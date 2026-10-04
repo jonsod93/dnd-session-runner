@@ -28,7 +28,11 @@ import { ConditionExpiryPrompt } from '../components/combat/ConditionExpiryPromp
 import { DiceRollToast }   from '../components/DiceRollToast'
 import { NotificationToast, useNotifications } from '../components/NotificationToast'
 import { SpellDrawer }     from '../components/SpellDrawer'
-import { uid, d20, abilityMod } from '../utils/combatUtils'
+import { uid } from '../utils/combatUtils'
+import { useDamageResolution } from '../hooks/useDamageResolution'
+import { TargetDownPrompt } from '../components/combat/TargetDownPrompt'
+import { RollModeContext } from '../hooks/useRollMode'
+import { RollModeToggle } from '../components/RollMode'
 
 export default function CombatTracker() {
   const combat = useCombatState()
@@ -49,8 +53,14 @@ export default function CombatTracker() {
   const [leftCollapsed,     setLeftCollapsed]     = useState(false)
   const [customLairActions, setCustomLairActions] = useState([])
   const [concCheck,         setConcCheck]         = useState(null) // pending concentration check
+  const [rollMode,          setRollMode]          = useState('normal') // d20 mode: 'advantage' | 'normal' | 'disadvantage'
 
   const mobileStatblockCombatant = combat.combatants.find((c) => c.id === mobileStatblockId) ?? null
+
+  // Damage application shared by the damage modal and targeted attacks
+  const resolution = useDamageResolution({ combat, setRolls, setConcCheck })
+  const resolveAttackRef = useRef(resolution.resolveAttack)
+  resolveAttackRef.current = resolution.resolveAttack
 
   const listRef = useRef(null)
 
@@ -82,6 +92,8 @@ export default function CombatTracker() {
 
   // ── Dice roll handler ────────────────────────────────────────────────────
   const handleRoll = useCallback((result) => {
+    // Attack rolls from an NPC with a target resolve against it (hit check + damage)
+    if (resolveAttackRef.current(result)) return
     setRolls((prev) => [...prev, { ...result, id: uid() }])
   }, [])
 
@@ -165,6 +177,7 @@ export default function CombatTracker() {
   ]
 
   return (
+    <RollModeContext.Provider value={isMobile ? 'normal' : rollMode}>
     <div className="flex neumorphic" style={{ height: 'calc(100vh - 48px)' }}>
 
 
@@ -237,10 +250,12 @@ export default function CombatTracker() {
               if (uri) setTimeout(() => spotify.play(uri), 1000)
               setShowInitModal(true)
             }}
-            className="btn-neon-gold !text-sm !px-4 !py-2"
+            className="btn-neon-gold !text-sm !px-4 !py-2 whitespace-nowrap shrink-0"
           >
             ⚔ Roll Initiative
           </button>
+
+          {!isMobile && <RollModeToggle mode={rollMode} onChange={setRollMode} />}
 
           <div className="flex-1" />
 
@@ -400,6 +415,7 @@ export default function CombatTracker() {
             if (selectedId) combat.updateUsage(selectedId, key, value)
           }}
           onRoll={handleRoll}
+          onSetTarget={combat.setTarget}
           onSpellClick={setActiveSpell}
           customLairActions={customLairActions}
           onAddCustomLairAction={(text) => setCustomLairActions((prev) => [...prev, text])}
@@ -475,45 +491,28 @@ export default function CombatTracker() {
         <DamageModal
           combatant={damageTarget}
           onConfirm={(amount) => {
-            // Check for concentration before applying damage
             if (amount > 0) {
-              const target = combat.combatants.find((c) => c.id === damageTargetId)
-              if (target) {
-                const concCond = target.conditions.find((c) => c.name === 'Concentration')
-                if (concCond) {
-                  const dc = Math.max(10, Math.floor(amount / 2))
-                  const conMod = abilityMod(target.statblock?.Abilities?.Con ?? 10)
-                  const roll = d20()
-                  const total = roll + conMod
-                  const success = total >= dc
-                  const modStr = conMod >= 0 ? `+${conMod}` : String(conMod)
-                  if (success) {
-                    setRolls((prev) => [...prev, {
-                      id: uid(),
-                      context: 'Concentration maintained',
-                      combatantName: target.name,
-                      label: `DC ${dc}`,
-                      detail: `d20(${roll})${modStr}`,
-                      total,
-                      rollType: 'save',
-                    }])
-                  } else {
-                    setConcCheck({
-                      combatantId: damageTargetId,
-                      combatantName: target.name,
-                      condId: concCond.id,
-                      dc,
-                      roll,
-                      conMod,
-                      total,
-                      success: false,
-                      spellName: concCond.spellName,
-                    })
-                  }
-                }
+              // Applies damage, rolls concentration (prompt on failure) and handles 0 HP targets
+              const res = resolution.dealDamage(damageTargetId, amount)
+              if (res?.conc?.held) {
+                const { conc, target } = res
+                const modStr = conc.conMod >= 0 ? `+${conc.conMod}` : String(conc.conMod)
+                setRolls((prev) => [...prev, {
+                  id: uid(),
+                  context: 'Concentration maintained',
+                  combatantName: target.name,
+                  label: `DC ${conc.dc}`,
+                  detail: `d20(${conc.d20Rolls.join(', ')})${modStr}`,
+                  total: conc.total,
+                  rollType: 'save',
+                  d20Rolls: conc.d20Rolls,
+                  d20Natural: conc.roll,
+                  rollMode: 'normal',
+                }])
               }
+            } else {
+              combat.applyDamage(damageTargetId, amount)
             }
-            combat.applyDamage(damageTargetId, amount)
             setDamageTargetId(null)
           }}
           onClose={() => setDamageTargetId(null)}
@@ -535,6 +534,16 @@ export default function CombatTracker() {
         />
       )}
 
+      {/* ── Target dropped to 0 HP: switch target? ───────────────────────── */}
+      {resolution.zeroPrompt && (
+        <TargetDownPrompt
+          prompt={resolution.zeroPrompt}
+          attacker={combat.combatants.find((c) => c.id === resolution.zeroPrompt.attackerId)}
+          combatants={combat.combatants}
+          onResolve={resolution.resolveZeroPrompt}
+        />
+      )}
+
       {/* ── Condition expiry prompts (save-required) ────────────────────── */}
       {saveExpiries.length > 0 && (() => {
         const e = saveExpiries[0]
@@ -551,7 +560,13 @@ export default function CombatTracker() {
 
       {/* ── Dice roll toast ──────────────────────────────────────────────── */}
       {rolls.length > 0 && (
-        <DiceRollToast rolls={rolls} onExpire={handleExpireRoll} spellDrawerOpen={!!activeSpell} />
+        <DiceRollToast
+          rolls={rolls}
+          onExpire={handleExpireRoll}
+          onChooseDamage={resolution.chooseDamage}
+          onUndo={resolution.undoAttack}
+          spellDrawerOpen={!!activeSpell}
+        />
       )}
 
       {/* ── Spell drawer ─────────────────────────────────────────────────── */}
@@ -562,5 +577,6 @@ export default function CombatTracker() {
       {/* ── Notifications ──────────────────────────────────────────────── */}
       <NotificationToast items={notifications.items} onExpire={notifications.expire} />
     </div>
+    </RollModeContext.Provider>
   )
 }

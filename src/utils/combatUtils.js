@@ -1,6 +1,20 @@
 // ── Dice ─────────────────────────────────────────────────────────────────────
 export const d20 = () => Math.floor(Math.random() * 20) + 1
 
+// Resulting { tempHp, current } after dealing `amount` damage (temp HP absorbs first).
+// current is null when the combatant has no tracked HP.
+export function computeDamage(combatant, amount) {
+  let remaining = Math.max(0, amount)
+  let tempHp = combatant.tempHp ?? 0
+  if (tempHp > 0) {
+    const absorbed = Math.min(tempHp, remaining)
+    tempHp -= absorbed
+    remaining -= absorbed
+  }
+  const current = combatant.hp ? Math.max(0, combatant.hp.current - remaining) : null
+  return { tempHp, current }
+}
+
 export const abilityMod = (score) => Math.floor((score - 10) / 2)
 export const formatMod = (mod) => (mod >= 0 ? `+${mod}` : String(mod))
 
@@ -61,4 +75,12 @@ export function getDamageTypeColor(type) {
   if (!type) return null
   const key = type.toLowerCase().trim()
   return DAMAGE_TYPE_COLORS[key] ?? null
+}
+
+// Evaluate a simple +/- formula like "17+12+13" or "-5 - 3".
+// Returns the integer result, or null when empty or invalid.
+export function evalSimpleSum(input) {
+  const expr = String(input ?? '').replace(/\s+/g, '')
+  if (!/^[+-]?\d+([+-]\d+)*$/.test(expr)) return null
+  return (expr.match(/[+-]?\d+/g) ?? []).reduce((sum, n) => sum + parseInt(n, 10), 0)
 }

@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
+import { RollModeBadge, D20Values } from '../RollMode'
 
 export function ConcentrationPrompt({ check, combatantName, onKeep, onDrop, onClose }) {
-  const { dc, roll, conMod, total, spellName } = check
+  const { dc, roll, d20Rolls = [roll], rollMode, conMod, total, spellName } = check
 
   useEffect(() => {
     const h = (e) => e.key === 'Escape' && onClose()
@@ -25,6 +26,7 @@ export function ConcentrationPrompt({ check, combatantName, onKeep, onDrop, onCl
         <p className="text-xs text-[#8a8884] mb-3">
           {combatantName}{spellName ? ` - ${spellName}` : ''}
         </p>
+        <RollModeBadge mode={rollMode} className="mb-3" />
 
         {/* DC and roll result */}
         <div className="flex items-stretch justify-center gap-3 mb-4">
@@ -39,7 +41,7 @@ export function ConcentrationPrompt({ check, combatantName, onKeep, onDrop, onCl
               {total}
             </div>
             <div className="text-[10px] text-[#5a5854] font-mono">
-              d20({roll}){modStr}
+              d20(<D20Values rolls={d20Rolls} natural={roll} />){modStr}
             </div>
           </div>
         </div>

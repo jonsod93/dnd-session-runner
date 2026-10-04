@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react'
-import { d20, abilityMod, formatMod } from '../../utils/combatUtils'
+import { abilityMod, formatMod } from '../../utils/combatUtils'
+import { rollD20 } from '../../utils/diceUtils'
+import { D20Values } from '../RollMode'
 
 const ABILITIES = ['Str', 'Dex', 'Con', 'Int', 'Wis', 'Cha']
 const ABILITY_FULL = { str: 'strength', dex: 'dexterity', con: 'constitution', int: 'intelligence', wis: 'wisdom', cha: 'charisma' }
@@ -28,9 +30,10 @@ export function ConditionExpiryPrompt({ expiry, combatant, onKeep, onClear }) {
 
   const handleRoll = (ability) => {
     const { mod } = getSaveMod(combatant?.statblock, ability)
-    const roll = d20()
-    const total = roll + mod
-    setRollResult({ ability, roll, mod, total })
+    // Saves to end a condition ignore the advantage toggle (it is meant for attacks)
+    const d20 = rollD20('normal')
+    const total = d20.natural + mod
+    setRollResult({ ability, roll: d20.natural, rolls: d20.rolls, mod, total })
   }
 
   // No-save: auto-dismissing notification
@@ -92,7 +95,7 @@ export function ConditionExpiryPrompt({ expiry, combatant, onKeep, onClear }) {
             <div className="text-xs text-[#8a8884] mb-0.5">{rollResult.ability} Save</div>
             <div className="text-xl font-bold font-mono text-gold-400">{rollResult.total}</div>
             <div className="text-[10px] text-[#5a5854] font-mono">
-              d20({rollResult.roll}){formatMod(rollResult.mod)}
+              d20(<D20Values rolls={rollResult.rolls} natural={rollResult.roll} />){formatMod(rollResult.mod)}
             </div>
           </div>
         )}

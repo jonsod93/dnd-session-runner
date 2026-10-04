@@ -1,5 +1,5 @@
 import { useReducer, useEffect } from 'react'
-import { uid, rollInitiative } from '../utils/combatUtils'
+import { uid, rollInitiative, computeDamage } from '../utils/combatUtils'
 
 const STORAGE_KEY = 'mythranos-combat-v1'
 
@@ -24,7 +24,10 @@ function reducer(state, action) {
       }
     }
     case 'REMOVE': {
-      const next = state.combatants.filter((c) => c.id !== action.id)
+      // Drop the combatant and clear any targets pointing at it
+      const next = state.combatants
+        .filter((c) => c.id !== action.id)
+        .map((c) => (c.targetId === action.id ? { ...c, targetId: null } : c))
       return {
         ...state,
         combatants: next,
@@ -86,26 +89,44 @@ function reducer(state, action) {
       return { ...state, combatants: updated, activeTurnId: nextId, roundCount: newRoundCount, pendingExpiries }
     }
     case 'DAMAGE': {
+      const target = state.combatants.find((c) => c.id === action.id)
+      if (!target) return state
+      const { tempHp: newTempHp, current: newCurrent } = computeDamage(target, action.amount)
+      // Reaching 0 HP clears every target pointing at this combatant
+      const droppedToZero = target.hp && target.hp.current > 0 && newCurrent === 0
       return {
         ...state,
         combatants: state.combatants.map((c) => {
-          if (c.id !== action.id) return c
-          let remaining = action.amount
-          let newTempHp = c.tempHp ?? 0
-          if (newTempHp > 0) {
-            const absorbed = Math.min(newTempHp, remaining)
-            newTempHp -= absorbed
-            remaining -= absorbed
+          if (c.id === action.id) {
+            if (!c.hp) return { ...c, tempHp: newTempHp }
+            return { ...c, tempHp: newTempHp, hp: { ...c.hp, current: newCurrent } }
           }
-          if (!c.hp) return { ...c, tempHp: newTempHp }
-          const newCurrent = Math.max(0, c.hp.current - remaining)
-          const autoDeathSaves = c.deathSaves ?? null
-          return {
-            ...c,
-            tempHp: newTempHp,
-            hp: { ...c.hp, current: newCurrent },
-            deathSaves: autoDeathSaves,
+          if (droppedToZero && c.targetId === action.id) return { ...c, targetId: null }
+          return c
+        }),
+      }
+    }
+    case 'SET_TARGET':
+      return {
+        ...state,
+        combatants: state.combatants.map((c) =>
+          c.id === action.id ? { ...c, targetId: action.targetId } : c
+        ),
+      }
+    case 'RESTORE': {
+      // Merge saved field snapshots back onto combatants (used by attack Undo)
+      const byId = new Map(action.patches.map((p) => [p.id, p]))
+      return {
+        ...state,
+        combatants: state.combatants.map((c) => {
+          const patch = byId.get(c.id)
+          if (!patch) return c
+          const { id, ...fields } = patch
+          // Never restore a target that has since left combat
+          if ('targetId' in fields && fields.targetId && !state.combatants.some((x) => x.id === fields.targetId)) {
+            delete fields.targetId
           }
+          return { ...c, ...fields }
         }),
       }
     }
@@ -225,6 +246,7 @@ export function useCombatState() {
           ...c,
           tempHp: c.tempHp ?? 0,
           deathSaves: c.deathSaves ?? null,
+          targetId: c.targetId ?? null,
         })),
       }
     } catch {
@@ -308,6 +330,7 @@ export function useCombatState() {
       usage: {},
       tempHp: 0,
       deathSaves: null,
+      targetId: null,
     }
     dispatch({ type: 'ADD', payload: c })
     return c
@@ -328,6 +351,8 @@ export function useCombatState() {
     else             dispatch({ type: 'HEAL',   id, amount: -amount })
   }
 
+  const setTarget        = (id, targetId)              => dispatch({ type: 'SET_TARGET', id, targetId })
+  const restore          = (patches)                   => dispatch({ type: 'RESTORE', patches })
   const setTempHp        = (id, amount)                => dispatch({ type: 'SET_TEMP_HP', id, amount })
   const setDeathSaves    = (id, successes, failures)   => dispatch({ type: 'SET_DEATH_SAVES', id, successes, failures })
   const toggleDeathSaves = (id)                        => dispatch({ type: 'TOGGLE_DEATH_SAVES', id })
@@ -341,5 +366,6 @@ export function useCombatState() {
     add, remove, setInitiatives, setActive, nextTurn,
     applyDamage, addCondition, removeCondition, reorder, clear, updateUsage,
     setTempHp, setDeathSaves, toggleDeathSaves, resolveExpiry,
+    setTarget, restore,
   }
 }

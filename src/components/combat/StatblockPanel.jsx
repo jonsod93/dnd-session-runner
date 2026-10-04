@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
-import { abilityMod, formatMod, getDamageTypeColor, d20 } from '../../utils/combatUtils'
-import { parseRichText, evalDiceExpr, rollDamageExpr } from '../../utils/diceUtils'
+import { abilityMod, formatMod, getDamageTypeColor } from '../../utils/combatUtils'
+import { parseRichText, evalDiceExpr, rollDamageExpr, rollD20 } from '../../utils/diceUtils'
+import { useRollMode } from '../../hooks/useRollMode'
 import { SPELL_REGEX } from '../../data/srdSpellNames'
 
 const ABILITIES = ['Str', 'Dex', 'Con', 'Int', 'Wis', 'Cha']
@@ -214,6 +215,7 @@ export { HighlightedText, RichContent, DAMAGE_TYPES }
 
 // ── Rich text renderer: dice rolls + spell names ──────────────────────────────
 function RichContent({ text, onRoll, onSpellClick, className, actionName, enableSpellLinks = true }) {
+  const rollMode = useRollMode()
   if (!text) return null
   const segments = parseRichText(text, enableSpellLinks ? SPELL_REGEX : null)
 
@@ -245,7 +247,7 @@ function RichContent({ text, onRoll, onSpellClick, className, actionName, enable
               style={color ? { color } : undefined}
               onClick={(e) => {
                 e.stopPropagation()
-                const result = evalDiceExpr(seg.expr)
+                const result = evalDiceExpr(seg.expr, { rollMode })
                 if (!result || !onRoll) return
 
                 // Non-d20 roll (clicking damage dice directly) - pass through as-is
@@ -254,7 +256,8 @@ function RichContent({ text, onRoll, onSpellClick, className, actionName, enable
                   return
                 }
 
-                const base = { ...result, context: attackType || actionName || null, damageType: null, damageTypeColor: null }
+                // attackRoll/attackText let the tracker resolve this against the attacker's target
+                const base = { ...result, context: attackType || actionName || null, damageType: null, damageTypeColor: null, attackRoll: true, attackText: text }
 
                 // Gather damage dice connected to the "Hit:" portion of the attack.
                 // Strategy: scan text segments between the "Hit:" marker and damage dice.
@@ -319,6 +322,7 @@ function RichContent({ text, onRoll, onSpellClick, className, actionName, enable
                     rolls.push({
                       label: dr.label, detail: dr.detail, total: dr.total,
                       damageType: dd.damageType, damageTypeColor: dd.color,
+                      critMin: isCrit ? dr.baseCount * dr.sides + dr.mod : undefined,
                     })
                     total += dr.total
                     if (isCrit) critMin += dr.baseCount * dr.sides + dr.mod
@@ -607,7 +611,7 @@ const MIN_WIDTH = 280
 const MAX_WIDTH = 700
 const DEFAULT_WIDTH = 320
 
-export function StatblockPanel({ combatant, combatants, onClear, onUsageChange, onRoll, onSpellClick, customLairActions, onAddCustomLairAction, onRemoveCustomLairAction, mobileOverlay = false }) {
+export function StatblockPanel({ combatant, combatants, onClear, onUsageChange, onRoll, onSpellClick, onSetTarget, customLairActions, onAddCustomLairAction, onRemoveCustomLairAction, mobileOverlay = false }) {
   const isLair = combatant?.type === 'lair'
   const [width, setWidth] = useState(() => {
     const saved = localStorage.getItem('statblock-panel-width')
@@ -736,15 +740,116 @@ export function StatblockPanel({ combatant, combatants, onClear, onUsageChange, 
           <p className="text-[#b8b5b0] text-sm">No statblock available.</p>
         </div>
       ) : (
-        <StatblockBody
-          sb={combatant.statblock}
-          usage={combatant.usage ?? {}}
-          onUsageChange={onUsageChange}
-          onRoll={onRoll ? (result) => onRoll({ ...result, combatantName: combatant.name }) : null}
-          onSpellClick={onSpellClick}
-        />
+        <>
+          <StatblockBody
+            sb={combatant.statblock}
+            usage={combatant.usage ?? {}}
+            onUsageChange={onUsageChange}
+            onRoll={onRoll ? (result) => onRoll({ ...result, combatantName: combatant.name, attackerId: combatant.id }) : null}
+            onSpellClick={onSpellClick}
+          />
+          {combatant.type === 'monster' && onSetTarget && (
+            <TargetPicker
+              attacker={combatant}
+              combatants={combatants ?? []}
+              onChange={(targetId) => onSetTarget(combatant.id, targetId)}
+            />
+          )}
+        </>
       )}
     </div>
+  )
+}
+
+// Footer picker for the combatant this statblock's attack rolls resolve against.
+// Only NPCs and custom combatants can be targeted (never PCs or lair actions).
+function TargetPicker({ attacker, combatants, onChange }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+  const target = combatants.find((c) => c.id === attacker.targetId) ?? null
+  const options = combatants.filter((c) => c.id !== attacker.id && c.type !== 'pc' && c.type !== 'lair')
+
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e) => { if (!ref.current?.contains(e.target)) setOpen(false) }
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false) }
+    window.addEventListener('mousedown', onDown)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('mousedown', onDown)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  const pick = (id) => { onChange(id); setOpen(false) }
+
+  return (
+    <div ref={ref} className="shrink-0 relative px-4 py-3 border-t border-white/[0.06] flex items-center gap-3">
+      <span className="label-section shrink-0">Target</span>
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="flex-1 min-w-0 flex items-center justify-between gap-2 text-sm rounded-lg px-3 py-1.5 text-left"
+        style={{ background: '#1e1e1e', boxShadow: 'var(--neum-inset)' }}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+      >
+        <span className={`truncate ${target ? 'text-[#e6e6e6] font-medium' : 'text-[#8a8884]'}`}>
+          {target ? target.name : 'None'}
+        </span>
+        <span className="flex items-center gap-2 shrink-0">
+          {target && <TargetStats c={target} />}
+          <span className="text-[#8a8884] text-xs">{open ? '▾' : '▴'}</span>
+        </span>
+      </button>
+
+      {open && (
+        <div
+          className="absolute left-4 right-4 bottom-full mb-1 z-30 rounded-xl p-1 max-h-72 overflow-y-auto glass-toast"
+          role="listbox"
+        >
+          <TargetOption selected={!target} onClick={() => pick(null)}>
+            <span className="text-[#8a8884]">None</span>
+          </TargetOption>
+          {options.length === 0 && (
+            <p className="text-xs text-[#8a8884] px-3 py-2">No NPCs or custom combatants in combat.</p>
+          )}
+          {options.map((c) => {
+            const down = c.hp && c.hp.current <= 0
+            return (
+              <TargetOption key={c.id} selected={target?.id === c.id} disabled={down} onClick={() => pick(c.id)}>
+                <span className="truncate text-[#e6e6e6]">{c.name}</span>
+                <TargetStats c={c} />
+              </TargetOption>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function TargetOption({ selected, disabled, onClick, children }) {
+  return (
+    <button
+      role="option"
+      aria-selected={selected}
+      disabled={disabled}
+      onClick={onClick}
+      className={`w-full flex items-center justify-between gap-2 text-sm rounded-lg px-3 py-1.5 text-left transition-colors ${
+        selected ? 'bg-gold-400/10' : 'hover:bg-white/[0.05]'
+      } ${disabled ? 'opacity-40 cursor-not-allowed' : ''}`}
+    >
+      {children}
+    </button>
+  )
+}
+
+function TargetStats({ c }) {
+  return (
+    <span className="text-xs font-mono text-[#8a8884] shrink-0">
+      {c.ac != null && <>AC {c.ac}</>}
+      {c.hp && <> · {c.hp.current <= 0 ? '0 HP' : `${c.hp.current}/${c.hp.max}`}</>}
+    </span>
   )
 }
 
@@ -752,18 +857,22 @@ export function StatblockBody({ sb, usage, onUsageChange, onRoll, onSpellClick, 
   const legendaryPerRound = sb.LegendaryActions?.length ? (sb.LegendaryActionsCount ?? 3) : null
 
   const sectionProps = { usage, onUsageChange, onRoll, onSpellClick, compact }
+  const rollMode = useRollMode()
 
   const handleAbilityRoll = (label, mod) => {
     if (!onRoll) return
-    const roll = d20()
-    const total = roll + mod
+    const d20 = rollD20(rollMode)
+    const total = d20.natural + mod
     const modStr = mod >= 0 ? `+${mod}` : `${mod}`
     onRoll({
       label: `d20${modStr}`,
-      detail: `[${roll}]${modStr} = ${total}`,
+      detail: `[${d20.rolls.join(', ')}]${modStr} = ${total}`,
       total,
       rollType: 'attack',
       context: label,
+      d20Rolls: d20.rolls,
+      d20Natural: d20.natural,
+      rollMode: d20.mode,
     })
   }
 

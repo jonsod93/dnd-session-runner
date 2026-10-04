@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Development Commands
 
 ```bash
-npm run dev      # Start Vite dev server (includes creature library API middleware)
+npm run dev      # Start Vite dev server (includes local API middleware plugins)
 npm run build    # Production build to /dist
 npm run preview  # Preview production build locally
 ```
@@ -14,50 +14,81 @@ No test framework or linter is configured.
 
 ## Tech Stack
 
-- **Frontend**: React 18, React Router v6, Tailwind CSS 3.4
+- **Frontend**: React 18, React Router v6, Tailwind CSS 3.4, GSAP (animations)
 - **Build**: Vite 5.1
-- **Deployment**: Vercel (serverless functions + static hosting)
-- **Storage**: Vercel Blob Storage (creatures, POIs), localStorage (caching, auth session)
+- **Deployment**: Vercel (serverless functions + static hosting + daily cron)
+- **Storage**: Vercel Blob Storage (creatures, PCs, POIs, travel path), localStorage (caching, auth token)
+- **Auth**: bcryptjs + JWT (jose)
 - **Music**: Spotify Web API (OAuth2 PKCE) for combat playlists
 - **Maps**: Leaflet + react-leaflet
 - **Drag & Drop**: @dnd-kit/core, @dnd-kit/sortable
-- **External API**: Notion API (via proxy)
+- **External API**: Notion API (via proxy) for the Mythranos campaign workspace
 
 ## Architecture
 
+### Routes (`src/App.jsx`)
+
+All routes sit behind an AuthGate that shows `LoginPage` when not authenticated.
+
+- `/` - CombatTracker
+- `/map` - MapPage
+- `/generators` - GeneratorsPage (shown as "Toolbox": name/loot/shop/trap generators, magic item search)
+- `/spotify-callback` - Spotify OAuth token exchange
+
 ### Project Structure
 
-- `src/pages/` - Route-level components: CombatTracker, MapPage, LoginPage
-- `src/components/combat/` - Combat UI: CombatantRow, StatblockPanel, StatblockEditor, modals (Ability, Damage, Initiative)
-- `src/components/map/` - Map UI: POIMarker, POIEditor
-- `src/hooks/` - State management: useAuth, useCombatState, useLibrary, usePOIs, useSpotify
-- `src/utils/` - Helpers: combatUtils, diceUtils, notionUtils
-- `src/data/` - Bundled creature library JSON and SRD spell names
-- `src/pages/SpotifyCallback.jsx` - Spotify OAuth token exchange
-- `api/` - Vercel serverless functions (creatures CRUD, POIs CRUD, Notion proxy, health check)
+- `src/pages/` - Route-level components: CombatTracker, MapPage, GeneratorsPage, LoginPage, SpotifyCallback
+- `src/components/` - Shared UI: Navigation, SpellDrawer, DiceRollToast, NotificationToast
+- `src/components/combat/` - Combat UI: CombatantRow, LeftPanel, StatblockPanel, StatblockEditor, DeathSaveTracker, ConcentrationPrompt, ConditionExpiryPrompt, modals (Ability, Damage, Initiative)
+- `src/components/map/` - Map UI: POIMarker, POIEditor, TravelPath, TravelPathEditor, JourneyPlayback, MeasurementOverlay, ScaleBar
+- `src/components/generators/` - GeneratorModal, SessionLinker (links generated content to a Notion session page)
+- `src/components/toolbox/` - ItemSearch (magic items from Notion)
+- `src/hooks/` - useAuth, useCombatState, useLibrary (creatures + PCs), usePOIs, useTravelPath, useSessionLink, useItemSearch, useSpotify, useIsMobile
+- `src/utils/` - combatUtils, diceUtils, notionUtils (browser Notion calls), notionCore (database IDs and pure parsing helpers shared with `api/`), nameGenerators (all generator logic and the `GENERATORS` registry)
+- `src/data/` - Bundled seed data: creature library (`improved-initiative.json`), `pcs.json`, `pois.json`, `travel-path.json`, SRD spell names
+- `api/` - Vercel serverless functions (see below)
+- `vite-*-api.js` - Vite dev-server plugins that emulate the API locally
+
+### Serverless API (`api/`)
+
+- `login.js` - Checks credentials against `AUTH_USERNAME` / `AUTH_PASSWORD_HASH` (bcrypt) and returns a 7-day HS256 JWT
+- `_lib/auth.js` - `verifyToken(req)` validates the `Authorization: Bearer <jwt>` header
+- `_lib/notionCache.js` - Server-side Notion fetching and POI blob helpers used by sync and seed
+- `creatures.js`, `pcs.js`, `pois.js`, `travel-path.js` - Blob-backed CRUD; mutations require a valid JWT
+- `notion.js` - Notion proxy; client passes the Notion sub-path in the `X-Notion-Path` header
+- `sync-notion.js` - Incremental sync of Notion Locations into the POI blob. Runs daily via the Vercel cron in `vercel.json`; accepts `CRON_SECRET` or `API_SECRET`
+- `seed-notion.js` - Manual, repeatable backfill of POI Notion previews (call until `remaining === 0`)
+- `health.js` - Health check
+
+Shared helpers live in `api/_lib/` because Vercel deploys every other file under `api/` as its own function (the Hobby plan caps the count). Notion parsing logic lives once in `src/utils/notionCore.js`, which both the browser and `api/_lib/notionCache.js` import, so it must stay free of browser and Vite-only APIs (`import.meta.env`, `localStorage`).
 
 ### Key Patterns
 
-**Combat state** uses `useReducer` in `useCombatState.js` for turn order, initiative, HP tracking, status conditions, and ability usage.
+**Combat state** uses `useReducer` in `useCombatState.js` for turn order, initiative, HP tracking, status conditions, concentration, death saves, ability usage, and NPC targets (`targetId`).
 
-**Creature library** has a dual-mode API: in dev, a Vite plugin (`vite-library-api.js`) handles POST/DELETE against the local JSON file. In production, `/api/creatures.js` uses Vercel Blob Storage with lazy migration (first request seeds blob from bundled data). The `useLibrary` hook caches to localStorage and handles legacy migration from old localStorage edits.
+**d20 rolls** go through `rollD20(mode)` in `diceUtils.js`. The combat toolbar's Advantage/Normal/Disadvantage toggle is provided via `RollModeContext` (`useRollMode.js`) and applies to attack rolls and statblock ability checks/saves only. Concentration saves, condition-end saves, initiative and damage always roll normally.
 
-**Notion integration** uses a catch-all proxy (`api/notion/[...path].js`) that forwards requests to the Notion API with server-side auth. In dev, Vite proxies `/notion-api` to `api.notion.com` with the API key injected.
+**Targeted attacks**: an NPC's target is picked at the bottom of its statblock (desktop only; NPCs and custom combatants, never PCs). d20 attack clicks from that statblock are resolved in `useDamageResolution.js`: hit vs AC, damage adjusted per type by `damageUtils.js` (parses free-text immunities/resistances/vulnerabilities, including "nonmagical"/silvered/adamantine conditions), applied automatically with Undo, then concentration and the "target reached 0 HP" prompt. Manual damage from `DamageModal` goes through the same `dealDamage` step. Damage/temp HP inputs accept simple `+`/`-` formulas (`evalSimpleSum`).
 
-**POIs** use the same dual-mode pattern as creatures: Vercel Blob Storage via `/api/pois.js` in production, with localStorage as a cache.
+**Dual-mode data APIs**: in dev, Vite plugins handle the API against local JSON files (`vite-library-api.js` for creatures, `vite-pois-api.js`, `vite-travel-path-api.js`). In production the matching `api/*.js` functions use Vercel Blob Storage with lazy migration (the first request seeds the blob from bundled data). Hooks cache to localStorage. There is no dev plugin for PCs. `useLibrary` also handles legacy migration from old localStorage edits, and allows same-name creatures from different sources.
+
+**Notion integration**: `notionUtils.js` calls `/api/notion/<path>` in dev (Vite proxy injects `NOTION_API_KEY`) and `/api/notion` with `X-Notion-Path` in production.
+
+**Auth**: `useAuth.jsx` posts to `/api/login`, stores the JWT in localStorage (`mythranos-auth-v1`) and checks expiry client-side. In dev, `vite-auth-api.js` accepts any credentials and signs a token with a fixed dev secret.
 
 **Spotify integration** triggers a combat playlist when "Roll Initiative" is clicked. Uses OAuth2 PKCE flow (`useSpotify.js`) with token storage in localStorage. Playlist URI configured via `VITE_SPOTIFY_PLAYLIST_URI`. Degrades gracefully if not connected.
 
-**Auth** is a simple hardcoded credential check in `useAuth.jsx` with localStorage session persistence and an AuthGate wrapper in App.jsx.
-
 ### Styling
 
-Tailwind with custom config: gold color palette, Cinzel (display), DM Sans (body), IBM Plex Mono (code) fonts. Dark theme (slate-950 background).
+Tailwind with custom config: orange/gold `gold` palette, Cinzel (display), DM Sans (body), IBM Plex Mono (code) fonts. Dark neumorphic theme: the `neumorphic` class and `--neu-*` / `--neum-*` CSS variables in `src/index.css` provide the raised/inset shadows used across pages.
 
 ## Environment Variables
 
 - `NOTION_API_KEY` - Notion integration token
-- `VITE_API_SECRET` / `API_SECRET` - Shared secret for creature library mutation auth
+- `AUTH_USERNAME`, `AUTH_PASSWORD_HASH` - Login credentials (bcrypt hash)
+- `JWT_SECRET` - Signs and verifies auth tokens
+- `API_SECRET` - Server-only secret for manual `/api/seed-notion` and `/api/sync-notion` calls
+- `CRON_SECRET` - Sent by Vercel cron to `/api/sync-notion`
 - `VITE_SPOTIFY_CLIENT_ID` - Spotify app client ID
 - `VITE_SPOTIFY_PLAYLIST_URI` - Spotify playlist URI for combat music
 

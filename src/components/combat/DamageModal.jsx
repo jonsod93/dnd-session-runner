@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { evalSimpleSum } from '../../utils/combatUtils'
 
 export function DamageModal({ combatant, onConfirm, onClose, onSetTempHp }) {
   const [value, setValue] = useState('')
@@ -14,12 +15,22 @@ export function DamageModal({ combatant, onConfirm, onClose, onSetTempHp }) {
     return () => window.removeEventListener('keydown', h)
   }, [onClose])
 
+  const parsed     = evalSimpleSum(value)
+  const tmpParsed  = evalSimpleSum(tempHpValue)
+  const dmgInvalid = value.trim() !== '' && parsed == null
+  const tmpInvalid = tempHpValue.trim() !== '' && (tmpParsed == null || tmpParsed < 0)
+  const isDmg      = parsed > 0
+  const isHeal     = parsed < 0
+  const isFormula  = (v) => /\d\s*[+-]\s*\d/.test(v)
+
   const handleApply = (e) => {
     e.preventDefault()
-    const dmgAmount = parseInt(value, 10)
-    const tmpAmount = parseInt(tempHpValue, 10)
-    const hasDmg = !isNaN(dmgAmount) && dmgAmount !== 0
-    const hasTmp = !isNaN(tmpAmount) && tmpAmount >= 0
+    // Inputs accept simple formulas ("17+12+13"); block apply while either is invalid
+    if (dmgInvalid || tmpInvalid) return
+    const dmgAmount = parsed
+    const tmpAmount = tmpParsed
+    const hasDmg = dmgAmount != null && dmgAmount !== 0
+    const hasTmp = tmpAmount != null && tmpAmount >= 0
 
     if (!hasDmg && !hasTmp) return
 
@@ -30,9 +41,6 @@ export function DamageModal({ combatant, onConfirm, onClose, onSetTempHp }) {
     if (!hasDmg) onClose()
   }
 
-  const parsed  = parseInt(value, 10)
-  const isDmg   = parsed > 0
-  const isHeal  = parsed < 0
 
   return (
     <div
@@ -68,14 +76,19 @@ export function DamageModal({ combatant, onConfirm, onClose, onSetTempHp }) {
           <label className="text-xs text-[#8a8884] block mb-1.5">Damage or Healing</label>
           <input
             ref={inputRef}
-            type="number"
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="e.g. 8 damage, -5 healing"
+            placeholder="e.g. 8 or 17+12+13, -5 heals"
             className="input-field font-mono"
           />
-          {value !== '' && !isNaN(parsed) && (
+          {dmgInvalid ? (
+            <p className="text-xs mt-1.5 text-[#8a8884]">Use numbers with + and - only</p>
+          ) : value.trim() !== '' && (
             <p className={`text-xs mt-1.5 ${isDmg ? 'text-red-400' : isHeal ? 'text-green-400' : 'text-[#8a8884]'}`}>
+              {isFormula(value) && <span className="font-mono">= {parsed} · </span>}
               {isDmg ? `${parsed} damage` : isHeal ? `${-parsed} healing` : 'no change'}
             </p>
           )}
@@ -84,13 +97,19 @@ export function DamageModal({ combatant, onConfirm, onClose, onSetTempHp }) {
           <div className="mt-4 pt-4 border-t border-black/[0.15]">
             <label className="text-xs text-[#8a8884] block mb-1.5">Temporary HP</label>
             <input
-              type="number"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
               value={tempHpValue}
               onChange={(e) => setTempHpValue(e.target.value)}
               placeholder={tempHp > 0 ? String(tempHp) : '0'}
-              min="0"
               className="input-field flex-1 font-mono !border-blue-400/20 focus:!border-blue-400/50"
             />
+            {tmpInvalid ? (
+              <p className="text-xs mt-1.5 text-[#8a8884]">Use numbers with + and - only (0 or more)</p>
+            ) : isFormula(tempHpValue) && (
+              <p className="text-xs mt-1.5 text-blue-400 font-mono">= {tmpParsed} temp HP</p>
+            )}
           </div>
 
           {/* Apply button */}

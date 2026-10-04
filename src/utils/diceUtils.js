@@ -2,9 +2,22 @@ export function rollDie(sides) {
   return Math.floor(Math.random() * sides) + 1
 }
 
+// Roll a d20 honoring the advantage mode ('advantage' | 'normal' | 'disadvantage').
+// Returns { natural, rolls, mode }: natural is the kept die, rolls holds every die rolled.
+export function rollD20(mode = 'normal') {
+  const first = rollDie(20)
+  if (mode !== 'advantage' && mode !== 'disadvantage') {
+    return { natural: first, rolls: [first], mode: 'normal' }
+  }
+  const second = rollDie(20)
+  const natural = mode === 'advantage' ? Math.max(first, second) : Math.min(first, second)
+  return { natural, rolls: [first, second], mode }
+}
+
 // Evaluate a dice expression string like "2d6+8", "d20+4", "1d4-1"
-// Returns { label, detail, total } or null if invalid
-export function evalDiceExpr(exprRaw) {
+// Returns { label, detail, total } or null if invalid.
+// rollMode applies to d20 rolls only; damage dice are never rolled twice.
+export function evalDiceExpr(exprRaw, { rollMode = 'normal' } = {}) {
   // Normalize l/L → 1 (common OCR/data typo) before parsing
   const expr = exprRaw.trim().toLowerCase().replace(/l/g, '1')
 
@@ -12,15 +25,17 @@ export function evalDiceExpr(exprRaw) {
   const attackM = expr.match(/^d20([+-]\d+)?$/)
   if (attackM) {
     const mod   = attackM[1] ? parseInt(attackM[1]) : 0
-    const roll  = rollDie(20)
-    const total = roll + mod
+    const d20   = rollD20(rollMode)
+    const total = d20.natural + mod
     const modStr = mod > 0 ? `+${mod}` : mod < 0 ? `${mod}` : ''
     return {
       label:    `d20${modStr}`,
-      detail:   `[${roll}]${modStr} = ${total}`,
+      detail:   `[${d20.rolls.join(', ')}]${modStr} = ${total}`,
       total,
       rollType: 'attack',
-      naturalRoll: roll,
+      naturalRoll: d20.natural,
+      d20Rolls: d20.rolls,
+      rollMode: d20.mode,
     }
   }
 
