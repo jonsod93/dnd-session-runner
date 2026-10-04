@@ -43,9 +43,9 @@ export function D20Values({ rolls, natural }) {
 // Three-way toggle for the combat toolbar
 export function RollModeToggle({ mode, onChange }) {
   const options = [
-    { value: 'advantage',    label: 'Advantage' },
-    { value: 'normal',       label: 'Normal' },
-    { value: 'disadvantage', label: 'Disadvantage' },
+    { value: 'advantage',    label: 'ADV',  name: 'advantage' },
+    { value: 'normal',       label: 'BASE', name: 'normal' },
+    { value: 'disadvantage', label: 'DIS',  name: 'disadvantage' },
   ]
   return (
     <div
@@ -71,7 +71,7 @@ export function RollModeToggle({ mode, onChange }) {
                 ? { color: style.color, background: style.bg, borderColor: style.border }
                 : { color: '#e6e6e6', background: '#2a2a2a', borderColor: 'rgba(255,255,255,0.08)' }
               : undefined}
-            title={opt.value === 'normal' ? 'Roll one d20' : `All d20 rolls use ${opt.label.toLowerCase()} until changed`}
+            title={opt.value === 'normal' ? 'Normal: roll one d20' : `All d20 rolls use ${opt.name} until changed`}
           >
             {opt.label}
           </button>
