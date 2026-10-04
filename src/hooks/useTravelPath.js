@@ -2,12 +2,13 @@ import { useState, useCallback, useEffect, useRef } from 'react'
 
 const LS_CACHE_KEY = 'mythranos-travel-path-v1'
 const LS_DIRTY_KEY = 'mythranos-travel-path-dirty'
-const API_SECRET = import.meta.env.VITE_API_SECRET || ''
 const DEBOUNCE_MS = 2000
+import { getToken } from './useAuth'
 
 function authHeaders() {
   const headers = { 'Content-Type': 'application/json' }
-  if (API_SECRET) headers['Authorization'] = `Bearer ${API_SECRET}`
+  const token = getToken()
+  if (token) headers['Authorization'] = `Bearer ${token}`
   return headers
 }
 

@@ -42,7 +42,7 @@ function readBundledJson() {
 
 // ── Auth check for write operations ─────────────────────────────────────────
 
-import { verifyToken } from './lib/auth.js'
+import { verifyToken } from './_lib/auth.js'
 
 async function checkAuth(req) {
   return verifyToken(req)

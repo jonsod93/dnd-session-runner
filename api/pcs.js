@@ -1,5 +1,5 @@
 import { put, list } from '@vercel/blob'
-import { verifyToken } from './lib/auth.js'
+import { verifyToken } from './_lib/auth.js'
 
 const BLOB_PATH = 'pcs.json'
 

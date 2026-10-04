@@ -28,6 +28,7 @@ export default function LoginPage() {
             <label className="block text-sm text-[#9a9894] mb-1.5">Username</label>
             <input
               type="text"
+              autoComplete="username"
               value={username}
               onChange={(e) => { setUsername(e.target.value); setError(false) }}
               autoFocus
@@ -39,6 +40,7 @@ export default function LoginPage() {
             <label className="block text-sm text-[#9a9894] mb-1.5">Password</label>
             <input
               type="password"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => { setPassword(e.target.value); setError(false) }}
               className="input-field w-full rounded-xl px-3 py-2 text-sm text-[#e6e6e6] placeholder:text-[#7a7874] transition-all"

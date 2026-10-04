@@ -1,4 +1,5 @@
 import { put, list } from '@vercel/blob'
+import { verifyToken } from './_lib/auth.js'
 
 const BLOB_PATH = 'travel-path.json'
 
@@ -17,11 +18,8 @@ async function writeBlob(data) {
   })
 }
 
-function checkAuth(req) {
-  const secret = process.env.API_SECRET
-  if (!secret) return true
-  const header = req.headers['authorization'] || ''
-  return header === `Bearer ${secret}`
+async function checkAuth(req) {
+  return verifyToken(req)
 }
 
 export default async function handler(req, res) {
@@ -33,7 +31,7 @@ export default async function handler(req, res) {
       return res.status(200).json(data ?? [])
     }
 
-    if (!checkAuth(req)) {
+    if (!(await checkAuth(req))) {
       return res.status(401).json({ error: 'Unauthorized' })
     }
 

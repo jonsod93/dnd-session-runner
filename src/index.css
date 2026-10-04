@@ -667,6 +667,22 @@
     border: none;
   }
 
+  /* Browser autofill (e.g. Chrome saved logins) forces a light background that
+     background-color cannot override; paint over it with a large inset shadow. */
+  .input-field:-webkit-autofill,
+  .input-field:-webkit-autofill:hover,
+  .input-field:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--text-primary, #e6e6e6);
+    caret-color: var(--text-primary, #e6e6e6);
+    box-shadow: inset 0 0 0 1000px #1a1a1a;
+    transition: background-color 9999s ease-in-out 0s;
+  }
+  .neumorphic .input-field:-webkit-autofill,
+  .neumorphic .input-field:-webkit-autofill:hover,
+  .neumorphic .input-field:-webkit-autofill:focus {
+    box-shadow: var(--neum-inset), inset 0 0 0 1000px #1a1a1a;
+  }
+
   /* Elements inside glass overlays */
   .glass-toast .input-field {
     background: #1a1a1a !important;
