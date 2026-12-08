@@ -182,7 +182,7 @@ export default function CombatTracker() {
 
 
       {/* ── Left panel ──────────────────────────────────────────────────── */}
-      <div className={isMobile && mobileTab === 'tracker' ? 'hidden' : 'contents'}>
+      <div className={isMobile && (mobileTab === 'tracker' || editor) ? 'hidden' : 'contents'}>
         <LeftPanel
           monsters={library.monsters}
           pcs={library.pcs}
@@ -235,6 +235,7 @@ export default function CombatTracker() {
             }
           }}
           onCancel={() => setEditor(null)}
+          mobile={isMobile}
         />
       ) : (
       <div className={`flex-1 flex flex-col min-w-0 ${isMobile && mobileTab === 'library' ? 'hidden' : ''}`}>
