@@ -55,7 +55,7 @@ All routes sit behind an AuthGate that shows `LoginPage` when not authenticated.
 - `_lib/auth.js` - `verifyToken(req)` validates the `Authorization: Bearer <jwt>` header
 - `_lib/notionCache.js` - Server-side Notion fetching and POI blob helpers used by sync and seed
 - `creatures.js`, `pcs.js`, `pois.js`, `travel-path.js` - Blob-backed CRUD; mutations require a valid JWT
-- `notion.js` - Notion proxy; client passes the Notion sub-path in the `X-Notion-Path` header
+- `notion.js` - Notion proxy (requires a valid JWT); client passes the Notion sub-path in the `X-Notion-Path` header
 - `sync-notion.js` - Incremental sync of Notion Locations into the POI blob. Runs daily via the Vercel cron in `vercel.json`; accepts `CRON_SECRET` or `API_SECRET`
 - `seed-notion.js` - Manual, repeatable backfill of POI Notion previews (call until `remaining === 0`)
 - `health.js` - Health check

@@ -2,8 +2,15 @@
  * Proxy for Notion API requests.
  * Client sends the Notion sub-path via X-Notion-Path header.
  * e.g. X-Notion-Path: v1/databases/abc123/query
+ * Requires a valid login JWT, since the proxy carries full workspace access.
  */
+import { verifyToken } from './_lib/auth.js'
+
 export default async function handler(req, res) {
+  if (!(await verifyToken(req))) {
+    return res.status(401).json({ error: 'Unauthorized' })
+  }
+
   const notionKey = process.env.NOTION_API_KEY
   if (!notionKey) {
     return res.status(500).json({ error: 'NOTION_API_KEY not configured' })

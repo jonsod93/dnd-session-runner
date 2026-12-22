@@ -9,6 +9,7 @@ import {
   extractPageProps,
   flattenBlocks,
 } from './notionCore'
+import { getToken } from '../hooks/useAuth'
 
 export * from './notionCore'
 
@@ -33,11 +34,13 @@ async function notionFetch(notionPath, options = {}) {
     return fetch(`/api/notion/${notionPath}`, options)
   }
   // Production: single serverless function with path in header
+  const token = getToken()
   return fetch('/api/notion', {
     ...options,
     headers: {
       ...options.headers,
       'X-Notion-Path': notionPath,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
   })
 }
