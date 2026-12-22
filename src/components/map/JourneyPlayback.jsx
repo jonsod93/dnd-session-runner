@@ -558,10 +558,9 @@ export function JourneyPlayback({ waypoints, playing, onStop, pois }) {
       }
 
       // ── Determine starting segment/position ────────────────────────
-      const startWpIdx = resumeFromWpIdx > 0 ? resumeFromWpIdx + 1 : 1
-      if (startWpIdx >= totalWaypoints) {
-        return 'done'
-      }
+      // Animate from the waypoint we're standing on (not the next one),
+      // otherwise the camera snaps ahead one waypoint before moving.
+      const startWpIdx = resumeFromWpIdx > 0 ? resumeFromWpIdx : 0
 
       // Find which segment and position within it
       const startInfo = flatMap[startWpIdx]
@@ -578,7 +577,8 @@ export function JourneyPlayback({ waypoints, playing, onStop, pois }) {
         const posStart = si === startInfo.segIdx ? startInfo.posInSeg : 0
 
         // ── Teleport transition ──────────────────────────────────────
-        if (segment.teleport && si > 0 && posStart === 0) {
+        // (Skipped when resuming at a teleport destination: we're already there.)
+        if (segment.teleport && si > 0 && posStart === 0 && si !== startInfo.segIdx) {
           const to = segment.positions[0]
           const prevSeg = segments[si - 1]
           const from = prevSeg.positions[prevSeg.positions.length - 1]
@@ -610,11 +610,12 @@ export function JourneyPlayback({ waypoints, playing, onStop, pois }) {
             const r = await wait(400)
             if (r === 'end' || cancelledRef.current) return 'end'
           }
+        }
 
-          if (segment.positions.length < 2) {
-            wpOffset += segment.positions.length
-            continue
-          }
+        // A lone teleport destination has no path to walk
+        if (segment.positions.length < 2) {
+          wpOffset += segment.positions.length
+          continue
         }
 
         // ── Build plan for this segment ──────────────────────────────
@@ -637,14 +638,10 @@ export function JourneyPlayback({ waypoints, playing, onStop, pois }) {
         const plan = buildSegmentPlan(subPositions, subMetas)
 
         // Figure out starting distance within this segment
+        // (posStart is the waypoint we're at; 0 = segment start or teleport landing)
         let startDist = 0
         if (posStart > 0) {
           const interpIdx = Math.min(posStart * POINTS_PER_SEGMENT, plan.interpolated.length - 1)
-          startDist = plan.cumDist[interpIdx]
-        } else if (si === 0 && resumeFromWpIdx <= 0) {
-          startDist = 0.1
-        } else if (segment.teleport) {
-          const interpIdx = Math.min(1 * POINTS_PER_SEGMENT, plan.interpolated.length - 1)
           startDist = plan.cumDist[interpIdx]
         }
 
@@ -652,11 +649,7 @@ export function JourneyPlayback({ waypoints, playing, onStop, pois }) {
         plan.eventStops = plan.eventStops.filter((s) => s.dist > startDist + 0.1)
 
         // Create polyline pre-filled to starting position
-        const initIdx = posStart > 0
-          ? Math.min(posStart * POINTS_PER_SEGMENT + 1, plan.interpolated.length)
-          : segment.teleport
-            ? Math.min(1 * POINTS_PER_SEGMENT + 1, plan.interpolated.length)
-            : 1
+        const initIdx = Math.min(posStart * POINTS_PER_SEGMENT + 1, plan.interpolated.length)
         const initPoints = plan.interpolated.slice(0, initIdx)
         const line = L.polyline(initPoints.length > 0 ? initPoints : [subPositions[0]], {
           renderer, ...LINE_STYLE,
