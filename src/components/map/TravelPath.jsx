@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useMap } from 'react-leaflet'
 import L from 'leaflet'
+import { addTeleportLink } from './teleportEffects'
 
 /**
  * Catmull-Rom spline interpolation for smooth curves through waypoints.
@@ -82,7 +83,12 @@ export function TravelPath({ waypoints, visible, editing }) {
 
     const group = L.layerGroup()
 
-    segments.forEach((segment) => {
+    segments.forEach((segment, si) => {
+      if (segment.teleport && si > 0) {
+        const prev = segments[si - 1].positions
+        addTeleportLink(group, prev[prev.length - 1], segment.positions[0])
+      }
+
       if (segment.positions.length < 2) return
 
       // Smooth the path with Catmull-Rom spline
