@@ -4,6 +4,11 @@ import { useMap } from 'react-leaflet'
 import L from 'leaflet'
 import { buildSegments, catmullRomSpline } from './TravelPath'
 import { useIsMobile } from '../../hooks/useIsMobile'
+import {
+  TELEPORT_LINK_STYLE, TELEPORT_LINK_ACTIVE_STYLE, prefersReducedMotion, teleportArc,
+  addTeleportLink, createTeleportBolt, createSigilMarker, createMoteMarker,
+  departTimeline, arcTimeline, arriveTimeline,
+} from './teleportEffects'
 
 // ── Distance helpers ──────────────────────────────────────────────────────────
 
@@ -253,9 +258,15 @@ export function JourneyPlayback({ waypoints, playing, onStop, pois }) {
     function fastForwardTo(group, renderer, targetWpIdx) {
       const { drawDot, drawLine } = createDrawHelpers(group, renderer)
       let wpIdx = 0
+      let prevEnd = null
 
       for (const segment of segments) {
         if (wpIdx > targetWpIdx) break
+
+        if (segment.teleport && prevEnd) {
+          addTeleportLink(group, prevEnd, segment.positions[0], renderer)
+        }
+        prevEnd = segment.positions[segment.positions.length - 1]
 
         const endCount = Math.min(segment.positions.length, targetWpIdx - wpIdx + 1)
         const positionsToUse = segment.positions.slice(0, endCount)
@@ -399,34 +410,107 @@ export function JourneyPlayback({ waypoints, playing, onStop, pois }) {
       })
     }
 
-    // ── Teleport flash animation ─────────────────────────────────────
+    // ── Teleport animation ───────────────────────────────────────────
+    // Depart (sigil collapses into a point) -> leap (mote arcs across the
+    // map, camera pulls back if needed) -> arrive (sigil + shockwave).
+    // The dotted arc and a bolt glyph stay on the map afterwards.
 
-    async function teleportTo(destination) {
-      // Flash 1 – slow
-      setTeleportFlash(true)
-      await wait(300)
-      if (cancelledRef.current) return
-      setTeleportFlash(false)
-      await wait(250)
-      if (cancelledRef.current) return
+    // Resolves 'done' when the promise settles, or the skip/end reason if
+    // the user interrupts first (onInterrupt runs in that case).
+    function interruptible(promise, onInterrupt) {
+      return new Promise((resolve) => {
+        if (cancelledRef.current) return resolve('end')
+        let settled = false
+        skipRef.current = (reason) => {
+          if (settled) return
+          settled = true
+          skipRef.current = null
+          onInterrupt?.(reason)
+          resolve(reason)
+        }
+        promise.then(() => {
+          if (settled) return
+          settled = true
+          skipRef.current = null
+          resolve('done')
+        })
+      })
+    }
 
-      // Flash 2 – faster
-      setTeleportFlash(true)
-      await wait(180)
-      if (cancelledRef.current) return
-      setTeleportFlash(false)
-      await wait(140)
-      if (cancelledRef.current) return
+    async function teleportTo(group, renderer, from, to, onLand) {
+      const arcPts = teleportArc(from, to)
+      const link = L.polyline([from], { renderer, ...TELEPORT_LINK_ACTIVE_STYLE })
+      group.addLayer(link)
 
-      // Flash 3 – fastest, camera moves here
-      setTeleportFlash(true)
-      await wait(100)
-      if (cancelledRef.current) return
-      map.setView(clampPos(destination), journeyZoomRef.current, { animate: false })
-      await wait(150)
-      if (cancelledRef.current) return
-      setTeleportFlash(false)
-      await wait(300) // fade out
+      const timelines = []
+      const transient = []
+      let landed = false
+      let finished = false
+
+      const addTransient = (layer) => { group.addLayer(layer); transient.push(layer); return layer }
+      const removeTransient = (layer) => { group.removeLayer(layer); transient.splice(transient.indexOf(layer), 1) }
+      const land = () => { if (!landed) { landed = true; onLand?.() } }
+      const play = (tl) => { timelines.push(tl); return tl.then() }
+
+      // Settle into the final state immediately (used on skip and at the end)
+      function finish() {
+        if (finished) return
+        finished = true
+        timelines.forEach((tl) => tl.kill())
+        transient.slice().forEach((l) => group.removeLayer(l))
+        link.setLatLngs(arcPts)
+        link.setStyle(TELEPORT_LINK_STYLE)
+        group.addLayer(createTeleportBolt(arcPts[Math.floor(arcPts.length / 2)]))
+        map.stop()
+        map.setView(clampPos(to), journeyZoomRef.current, { animate: false })
+        land()
+      }
+
+      // Returns true when the sequence should stop (ended or skipped)
+      async function step(promise) {
+        const r = await interruptible(promise, (reason) => { if (reason !== 'end') finish() })
+        if (r === 'end' || cancelledRef.current) {
+          timelines.forEach((tl) => tl.kill())
+          return true
+        }
+        return r !== 'done'
+      }
+
+      // Reduced motion: a soft fade to black and back
+      if (prefersReducedMotion()) {
+        setTeleportFlash(true)
+        await wait(350)
+        if (cancelledRef.current) return
+        finish()
+        setTeleportFlash(false)
+        await wait(350)
+        return
+      }
+
+      // 1. Depart
+      const departSigil = addTransient(createSigilMarker(from))
+      if (await step(play(departTimeline(departSigil)))) return
+      removeTransient(departSigil)
+
+      // 2. Leap: pull the camera back if both ends aren't already on screen
+      const needsZoomOut = !map.getBounds().pad(-0.15).contains(L.latLngBounds([from, to]))
+      const mote = addTransient(createMoteMarker(from))
+      const leap = [play(arcTimeline(arcPts, link, mote, { duration: 1.1, delay: needsZoomOut ? 0.35 : 0 }))]
+      if (needsZoomOut) {
+        leap.push(fitBoundsAsync([from, to], { padding: [110, 110], duration: 1.1 }))
+      }
+      if (await step(Promise.all(leap))) return
+      removeTransient(mote)
+      link.setStyle(TELEPORT_LINK_STYLE)
+
+      // 3. Fly in to the destination
+      if (await step(flyToAsync(to, journeyZoomRef.current, { duration: needsZoomOut ? 1.1 : 0.8 }))) return
+
+      // 4. Arrive
+      const arriveSigil = addTransient(createSigilMarker(to))
+      if (await step(play(arriveTimeline(arriveSigil, land)))) return
+
+      finish()
     }
 
     // ── Main playback (supports resuming from a waypoint index) ──────
@@ -496,17 +580,20 @@ export function JourneyPlayback({ waypoints, playing, onStop, pois }) {
         // ── Teleport transition ──────────────────────────────────────
         if (segment.teleport && si > 0 && posStart === 0) {
           const to = segment.positions[0]
-
-          setCurrentLabel('Teleport!')
-          await teleportTo(to)
-          if (cancelledRef.current) return 'end'
-
+          const prevSeg = segments[si - 1]
+          const from = prevSeg.positions[prevSeg.positions.length - 1]
           const destWpIdx = wpOffset
           const destWp = waypoints[destWpIdx]
+          const destPoi = destWp?.linkedPoiId ? pois?.find((p) => p.id === destWp.linkedPoiId) : null
+          const destName = destWp?.label || destPoi?.name || ''
 
-          if (destWp?.type === 'event' || destWpIdx === totalWaypoints - 1) {
-            drawDot(to, { radius: 5 })
-          }
+          setCurrentLabel(destName ? `Teleporting to ${destName}` : 'Teleporting')
+          await teleportTo(group, renderer, from, to, () => {
+            if (destWp?.type === 'event' || destWpIdx === totalWaypoints - 1) {
+              drawDot(to, { radius: destWpIdx === totalWaypoints - 1 ? 6 : 5 })
+            }
+          })
+          if (cancelledRef.current) return 'end'
 
           setCurrentLabel(destWp?.label || '')
           setProgress(Math.round((destWpIdx / totalWaypoints) * 100))
@@ -678,11 +765,11 @@ export function JourneyPlayback({ waypoints, playing, onStop, pois }) {
 
   return createPortal(
     <>
-      {/* Teleport flash overlay */}
+      {/* Teleport fade overlay (reduced-motion fallback only) */}
       <div
-        className="fixed inset-0 z-[2002] pointer-events-none transition-opacity duration-[120ms]"
+        className="fixed inset-0 z-[2002] pointer-events-none transition-opacity duration-300"
         style={{
-          background: 'radial-gradient(circle, rgba(200,220,240,0.85) 0%, rgba(15,20,30,0.95) 100%)',
+          background: 'radial-gradient(circle, rgba(40,32,18,0.92) 0%, rgba(8,8,10,0.97) 100%)',
           opacity: teleportFlash ? 1 : 0,
         }}
       />
