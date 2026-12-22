@@ -1,5 +1,12 @@
 import { useState } from 'react'
 
+// Grow a textarea to fit its content so long event text is fully visible
+function autoSize(el) {
+  if (!el) return
+  el.style.height = 'auto'
+  el.style.height = `${el.scrollHeight + 2}px`
+}
+
 /**
  * Panel for managing travel path waypoints.
  * Supports two waypoint types:
@@ -242,11 +249,12 @@ export function TravelPathEditor({ waypoints, pois, onAdd, onUpdate, onRemove, o
                         <div className="flex items-start gap-2">
                           <label className="text-xs text-[#9a9894] w-14 shrink-0 pt-1.5">Text</label>
                           <textarea
+                            ref={autoSize}
                             value={wp.customText || ''}
-                            onChange={(e) => onUpdate(wp.id, { customText: e.target.value })}
+                            onChange={(e) => { autoSize(e.target); onUpdate(wp.id, { customText: e.target.value }) }}
                             placeholder="What happened here..."
                             rows={2}
-                            className="flex-1 bg-[#1a1a1a] text-sm text-[#e6e6e6] placeholder:text-[#787774] px-2.5 py-1.5 rounded border border-white/[0.08] focus:outline-none focus:border-white/[0.2] transition-colors min-w-0 resize-none"
+                            className="flex-1 bg-[#1a1a1a] text-sm text-[#e6e6e6] placeholder:text-[#787774] px-2.5 py-1.5 rounded border border-white/[0.08] focus:outline-none focus:border-white/[0.2] transition-colors min-w-0 resize-none overflow-hidden leading-relaxed"
                             onClick={(e) => e.stopPropagation()}
                           />
                         </div>

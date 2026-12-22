@@ -776,9 +776,9 @@ export function JourneyPlayback({ waypoints, playing, onStop, pois }) {
 
       {/* Event info popup - centered on screen */}
       {eventPopup && (
-        <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[2001] animate-fade-in w-[80vw] max-w-[18rem] md:w-72">
+        <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[2001] animate-fade-in w-[calc(100vw-2rem)] max-w-md">
           <div className="bg-[#1e1e1e]/95 border border-white/[0.15] rounded-lg px-5 py-4 backdrop-blur-sm shadow-2xl text-center">
-            <h3 className="text-sm font-medium text-[#e6e6e6] mb-1 truncate">
+            <h3 className="text-sm font-medium text-[#e6e6e6] mb-1">
               {eventPopup.label}
             </h3>
             <div className="min-h-[1.25rem]">
@@ -788,7 +788,7 @@ export function JourneyPlayback({ waypoints, playing, onStop, pois }) {
             </div>
             <div className="min-h-[2rem] flex items-center justify-center">
               {eventPopup.text && (
-                <p className="text-xs text-[#b8b5b0] leading-relaxed line-clamp-4">{eventPopup.text}</p>
+                <p className="text-xs text-[#b8b5b0] leading-relaxed text-left max-h-[45vh] overflow-y-auto pr-1 whitespace-pre-line">{eventPopup.text}</p>
               )}
               {eventPopup.poiName && !eventPopup.text && (
                 <p className="text-xs text-[#9a9894] italic truncate">Location: {eventPopup.poiName}</p>
