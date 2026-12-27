@@ -17,3 +17,21 @@ export const LOGIN_STOPS = {
   "Solan's Caravan": "Solan's Caravan",
   "Tir'al'kar": "Tir'al'kar",
 }
+
+const ALDRIC = { name: 'Aldric Thornvale', image: '/portraits/aldric-thornvale.webp' }
+const AKRAM = { name: 'Prince Akram al-Nadir', image: '/portraits/prince-akram.webp' }
+
+// People shown at a stop, by the same labels. Just as public as the names above.
+// Images are made by scripts/build-portraits.mjs.
+const LOGIN_PORTRAITS = {
+  'Uronas': ALDRIC,
+  "Zah'raan": AKRAM,
+}
+
+// TEMPORARY: fills every other stop so the portraits can be tried out.
+// Set to null to show portraits only where they belong.
+const TEST_PORTRAIT = ALDRIC
+
+export function portraitFor(label) {
+  return LOGIN_PORTRAITS[label] ?? TEST_PORTRAIT
+}

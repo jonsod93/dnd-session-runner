@@ -1,3 +1,53 @@
+/* An ink sketch pinned to the map next to the stop */
+.map-flight-portrait {
+  position: absolute;
+  height: var(--portrait-h);
+  aspect-ratio: 3 / 4;
+  margin: 0;
+  padding: 11px 11px 0;
+  opacity: 0;
+  background: #e2c896; /* PAPER in scripts/build-portraits.mjs */
+  border: 2px solid #4a2612;
+  outline: 1px solid #4a2612;
+  outline-offset: -7px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+.map-flight-portrait[data-side='left'] { right: 140px; bottom: -60px; }
+.map-flight-portrait[data-side='right'] { left: 125px; bottom: -60px; }
+.map-flight-portrait[data-side='above'] { left: calc(var(--portrait-h) * -0.375); bottom: 86px; }
+
+.map-flight-portrait img {
+  width: 100%;
+  height: calc(100% - 44px);
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+.map-flight-portrait figcaption {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  padding-bottom: 6px;
+  font-family: Cinzel, serif;
+  font-size: clamp(11px, calc(var(--portrait-h) * 0.042), 16px);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  color: #2f1a0c;
+}
+/* The pin */
+.map-flight-portrait::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #b86a3a, #5a2410 60%, #35140a);
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.5);
+}
+
 .map-flight-toggle {
   position: fixed;
   left: 16px;

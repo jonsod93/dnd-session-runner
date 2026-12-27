@@ -7,18 +7,23 @@ const TILE_H = (PLANE.height / PLANE.rows) * PLANE_RES
 
 const tileUrl = (key) => `/maps/login/${key}.webp`
 
-// Resolves once the tiles are ready to paint, or after `timeout` on a slow
-// connection, where the soft base map stands in for them.
-export function preloadTiles(keys, timeout = 4000) {
-  const decodes = keys.map((key) => {
+// Resolves once the images are ready to paint, or after `timeout` on a slow
+// connection.
+export function preloadImages(urls, timeout = 4000) {
+  const decodes = urls.map((url) => {
     const img = new Image()
-    img.src = tileUrl(key)
+    img.src = url
     return img.decode().catch(() => {})
   })
   return Promise.race([
     Promise.all(decodes),
     new Promise((resolve) => setTimeout(resolve, timeout)),
   ])
+}
+
+// Until tiles arrive, the soft base map stands in for them
+export function preloadTiles(keys, timeout) {
+  return preloadImages(keys.map(tileUrl), timeout)
 }
 
 // The continent map as a flat sheet: a soft base image with sharp tiles on top.

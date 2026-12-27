@@ -76,7 +76,7 @@
   left: 0;
   opacity: 0;
 }
-.tilted-plate span {
+.tilted-plate-name {
   position: absolute;
   bottom: 34px;
   left: 0;
@@ -94,11 +94,11 @@
   outline-offset: -6px;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
 }
-.tilted-plate::after {
+.tilted-plate-name:not([hidden])::after {
   content: '';
   position: absolute;
-  bottom: 8px;
-  left: -1px;
+  top: calc(100% + 2px);
+  left: calc(50% - 1px);
   width: 2px;
   height: 26px;
   background: #4a2612;

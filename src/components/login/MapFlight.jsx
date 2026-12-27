@@ -3,7 +3,7 @@ import gsap from 'gsap'
 import { buildRoute, pointAt, tilesAround } from '../tilted/mapGeometry'
 import { createMotes, drawMotes, drawRoad, drawStop } from '../tilted/ink'
 import { createStage } from '../tilted/stage'
-import TiltedPlane, { preloadTiles } from '../tilted/TiltedPlane'
+import TiltedPlane, { preloadImages, preloadTiles } from '../tilted/TiltedPlane'
 import './MapFlight.css'
 
 // Each memory is one slow arrival. Lengths are in plane px, times in seconds.
@@ -13,10 +13,15 @@ const ZOOM_FROM = 1.65
 const ZOOM_TO = 1.95
 const FADE = 2.4
 const TRAVEL = 11
-const LINGER = 5
+const LINGER = 6.5
 
 // Signing in: dive into the place where the party is now
 const DIVE_ZOOM = 11
+
+const preloadPlace = (place) => Promise.all([
+  preloadTiles(tilesAround(place)),
+  preloadImages(place.portrait ? [place.portrait.image] : []),
+])
 
 async function loadRoute() {
   const build = (waypoints) => {
@@ -49,6 +54,7 @@ function MapFlight({ departing, onDeparted }) {
   const canvasRef = useRef(null)
   const plateRef = useRef(null)
   const plateTextRef = useRef(null)
+  const portraitRef = useRef(null)
   const veilRef = useRef(null)
   const timelineRef = useRef(null)
   const pausedRef = useRef(false)
@@ -104,10 +110,31 @@ function MapFlight({ departing, onDeparted }) {
       stage.measure()
       // Keep the current stop clear of the form: beside it on wide screens,
       // above it on narrow ones. Matches the breakpoint in LoginPage.
-      const wide = stage.view.width >= 1024
+      const { width, height } = stage.view
+      const wide = width >= 1024
+      // On narrow screens the stop sits just above the form, which leaves the
+      // rest of the space above it for the name and portrait
+      const stopY = wide ? height * 0.58 : Math.max(height * 0.2, height - 408 - 44)
       if (diving) stage.setFocus(0.5, 0.5)
-      else stage.setFocus(wide ? 0.36 : 0.5, wide ? 0.58 : 0.26)
+      else stage.setFocus(wide ? 0.36 : 0.5, stopY / height)
+      const room = wide ? Math.min(height * 0.42, (width * 0.36 - 160) / 0.75) : stopY - 116
+      const portraitHeight = Math.min(wide ? 380 : 250, room)
+      portraitRef.current.style.setProperty('--portrait-h', `${portraitHeight}px`)
+      portraitRef.current.style.display = portraitHeight < 130 ? 'none' : ''
+      placePortrait()
       if (still || pausedRef.current) render()
+    }
+
+    // Left of the stop, since the map prints most town names on the right. Only
+    // moves over when the road arrives from the left and there is room before the
+    // form. Narrow screens stack it above the name.
+    function placePortrait() {
+      if (!stop) return
+      const { width } = stage.view
+      const dx = stop.x - origin.x
+      const roadFromLeft = stop.dist > 0 && dx > Math.abs(stop.y - origin.y)
+      const side = width < 1024 ? 'above' : width >= 1500 && roadFromLeft ? 'right' : 'left'
+      portraitRef.current.dataset.side = side
     }
 
     function tick(_time, deltaMs) {
@@ -132,15 +159,21 @@ function MapFlight({ departing, onDeparted }) {
       origin = place.dist - start > 60 ? pointAt(route.points, start) : { x: place.x - 220, y: place.y + 90 }
       state.head = start
       plateTextRef.current.textContent = place.name ?? ''
-      plateRef.current.hidden = !place.name
+      plateTextRef.current.hidden = !place.name
+      const card = portraitRef.current
+      card.hidden = !place.portrait
+      if (place.portrait) {
+        card.querySelector('img').src = place.portrait.image
+        card.querySelector('figcaption').textContent = place.portrait.name
+      }
+      placePortrait()
     }
 
     async function remember(place) {
       const id = ++run
-      const keys = tilesAround(place)
-      await preloadTiles(keys)
+      await preloadPlace(place)
       if (id !== run) return
-      setTiles(keys)
+      setTiles(tilesAround(place))
       enter(place)
 
       const next = drawPlace()
@@ -155,7 +188,14 @@ function MapFlight({ departing, onDeparted }) {
       tl.to(state, { veil: 0, duration: FADE, ease: 'sine.inOut' }, 0)
       tl.to(state, { head: place.dist, duration: TRAVEL - 1, ease: 'sine.out' }, 0.6)
       tl.to(plateRef.current, { opacity: 1, duration: 1.6 }, TRAVEL - 2)
-      tl.call(() => preloadTiles(tilesAround(next)), null, TRAVEL)
+      const lean = gsap.utils.random([-3, -2, 2, 3])
+      tl.fromTo(
+        portraitRef.current,
+        { opacity: 0, y: 14, rotation: lean * 2 },
+        { opacity: 1, y: 0, rotation: lean, duration: 1.8, ease: 'power2.out' },
+        TRAVEL - 0.8,
+      )
+      tl.call(() => preloadPlace(next), null, TRAVEL)
       tl.to(state, { veil: 1, duration: FADE, ease: 'sine.inOut' }, TRAVEL + LINGER)
       tl.set(plateRef.current, { opacity: 0 })
       if (pausedRef.current) tl.pause()
@@ -200,6 +240,7 @@ function MapFlight({ departing, onDeparted }) {
       enter(place)
       Object.assign(state, { head: place.dist, pan: 0, zoom: ZOOM_FROM, spin: -8, veil: 0 })
       gsap.set(plateRef.current, { opacity: 1 })
+      gsap.set(portraitRef.current, { opacity: 1, rotation: -2 })
       resize()
       departRef.current = () => gsap.to(veilRef.current, { opacity: 1, duration: 0.4 })
       return () => {
@@ -256,7 +297,11 @@ function MapFlight({ departing, onDeparted }) {
         <div className="tilted-clouds" />
         <div className="tilted-light" />
         <div ref={plateRef} className="tilted-plate">
-          <span ref={plateTextRef} />
+          <span ref={plateTextRef} className="tilted-plate-name" />
+          <figure ref={portraitRef} className="map-flight-portrait" hidden>
+            <img alt="" />
+            <figcaption />
+          </figure>
         </div>
         <div ref={veilRef} className="tilted-veil" />
       </div>
