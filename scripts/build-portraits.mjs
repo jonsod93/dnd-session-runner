@@ -30,10 +30,27 @@ const PORTRAITS = [
   { file: 'zahir-ilyas.jpg', crop: { cx: 0.505, top: 0, height: 1 }, lift: 0.75 },
   { file: 'aeron-thalor.jpg', crop: { cx: 0.505, top: 0, height: 0.9 }, lift: 0.6 },
   { file: 'solan-varoth.jpg', crop: { cx: 0.545, top: 0.02, height: 0.95 }, lift: 0.55 },
+  { file: 'queen-seraphine.jpg', crop: { cx: 0.505, top: 0.03, height: 0.5 }, lift: 0.62 },
+  { file: 'the-blade.jpg', crop: { cx: 0.572, top: 0.01, height: 0.6 }, lift: 0.5 },
+  { file: 'aemon-blackthorn.jpg', crop: { cx: 0.47, top: 0, height: 0.85 }, lift: 0.55 },
+  { file: 'amara-vaelorus.jpg', crop: { cx: 0.492, top: 0.03, height: 0.62 }, lift: 0.75 },
+  { file: 'calai-vaelorus.jpg', crop: { cx: 0.505, top: 0.01, height: 0.55 }, lift: 0.75 },
+  { file: 'eldrina-othryss.jpg', crop: { cx: 0.485, top: 0, height: 0.62 }, lift: 0.6 },
+  { file: 'maelissa-fellcrest.jpg', crop: { cx: 0.505, top: 0.01, height: 0.48 }, lift: 0.6 },
+  { file: 'vaiel-sythrak.jpg', crop: { cx: 0.535, top: 0, height: 0.75 }, lift: 0.62 },
+  { file: 'quenlin.jpg', crop: { cx: 0.495, top: 0.0, height: 0.62 }, lift: 0.68 },
+  { file: 'kestrell.jpg', crop: { cx: 0.485, top: 0.01, height: 0.58 }, lift: 0.55 },
+  { file: 'zhaelyth-skeldar.jpg', crop: { cx: 0.505, top: 0.02, height: 0.45 }, lift: 0.52 },
 ]
 
 const INK = [58, 30, 14]
 const PAPER = [226, 200, 150]
+
+// Same grain every run, so rebuilding leaves finished portraits unchanged
+const grainAt = (i) => {
+  const n = Math.sin(i * 12.9898) * 43758.5453
+  return n - Math.floor(n) - 0.5
+}
 
 const smooth = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
@@ -74,7 +91,7 @@ for (const { file, crop, lift } of PORTRAITS) {
     const wash = 0.2 + 0.8 * (tone[i] / 255) ** lift
     // Fade to bare paper towards the edges, like an unfinished sketch
     const edge = smooth(0.62, 1.02, Math.hypot(x, y * 0.94))
-    const grain = (Math.random() - 0.5) * 0.05
+    const grain = grainAt(i) * 0.05
     const v = Math.min(1, Math.max(0, line * wash * (1 - edge) + edge + grain))
     for (let c = 0; c < 3; c++) out[i * 3 + c] = INK[c] + (PAPER[c] - INK[c]) * v
   }

@@ -16,7 +16,15 @@ export const LOGIN_STOPS = {
   "Sha'vezkora": "Sha'vezkora",
   "Solan's Caravan": "Solan's Caravan",
   "Tir'al'kar": "Tir'al'kar",
+  'Darkhaven': 'Darkhaven',
 }
+
+// Places shown even while the travel path has no event with that label. Position
+// is [lat, lng], as in the travel path. Once the path gets there, its event is
+// used instead and the road leading in is drawn.
+export const LOGIN_PLACES = [
+  { label: 'Darkhaven', position: [8960, 17716] },
+]
 
 const portrait = (file, name) => ({ name, image: `/portraits/${file}.webp` })
 
@@ -50,6 +58,19 @@ const LOGIN_PORTRAITS = {
   ],
   "Solan's Caravan": [SOLAN],
   "Tir'al'kar": [SOLAN],
+  'Darkhaven': [
+    portrait('queen-seraphine', 'Queen Seraphine Thalrûn'),
+    portrait('the-blade', 'The Blade of Mírgorûn'),
+    portrait('aemon-blackthorn', 'Aemon Blackthorn'),
+    portrait('amara-vaelorus', 'Amara Vaelorus'),
+    portrait('calai-vaelorus', 'Calai Vaelorus'),
+    portrait('eldrina-othryss', 'Eldrina Othryss'),
+    portrait('maelissa-fellcrest', 'Maelissa Fellcrest'),
+    portrait('vaiel-sythrak', "Vai'el Sythrak"),
+    portrait('quenlin', 'Quenlin'),
+    portrait('kestrell', 'Kestrell'),
+    portrait('zhaelyth-skeldar', 'Zhaelyth Skeldar'),
+  ],
 }
 
 export function portraitsFor(label) {

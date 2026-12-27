@@ -145,16 +145,16 @@ function MapFlight({ departing, onDeparted }) {
 
     // Places with several portraits take turns showing them
     const portraitQueues = new Map()
-    function nextPortrait({ dist, portraits }) {
-      if (!portraitQueues.get(dist)?.length) portraitQueues.set(dist, gsap.utils.shuffle([...portraits]))
-      return portraitQueues.get(dist).pop() ?? null
+    function nextPortrait({ label, portraits }) {
+      if (!portraitQueues.get(label)?.length) portraitQueues.set(label, gsap.utils.shuffle([...portraits]))
+      return portraitQueues.get(label).pop() ?? null
     }
 
     // Every place comes up once before any repeats
     function drawPlace() {
       if (!bag.length) {
         bag = gsap.utils.shuffle([...places])
-        if (bag.length > 1 && bag[bag.length - 1].dist === stop?.dist) bag.reverse()
+        if (bag.length > 1 && bag[bag.length - 1].label === stop?.label) bag.reverse()
       }
       const place = bag.pop()
       return { ...place, portrait: nextPortrait(place) }
@@ -163,7 +163,8 @@ function MapFlight({ departing, onDeparted }) {
     function enter(place) {
       stop = place
       const start = Math.max(0, place.dist - APPROACH)
-      // The journey's first stop has no road leading in: just drift towards it
+      // The first stop, and places off the path, have no road leading in: just
+      // drift towards them
       origin = place.dist - start > 60 ? pointAt(route.points, start) : { x: place.x - 220, y: place.y + 90 }
       state.head = start
       plateTextRef.current.textContent = place.name ?? ''
