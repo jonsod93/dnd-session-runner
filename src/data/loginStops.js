@@ -86,7 +86,7 @@ const LOGIN_PORTRAITS = {
     AVALLA,
     CLOAK,
   ],
-  "Sha'vezkora": [portrait('hall-of-voices', 'The Hall of Voices')],
+  "Sha'vezkora": [{ ...portrait('hall-of-voices', 'The Hall of Voices'), landscape: true }],
   "Soran's Caravan and Orumai's Tomb": [SOLAN],
   "Tir'al'kar": [SOLAN],
   "Vel'zarath": [KESTRELL],

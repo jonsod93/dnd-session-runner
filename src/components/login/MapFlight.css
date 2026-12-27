@@ -1,16 +1,13 @@
-/* Ink sketches pinned to the map in a row above the stop */
+/* Ink sketches pinned to the map around the stop. Placed by layout() in MapFlight.jsx */
 .map-flight-gallery {
   position: absolute;
+  top: 0;
   left: 0;
-  bottom: 96px;
-  display: flex;
 }
 .map-flight-portrait {
   --edge: clamp(7px, calc(var(--portrait-h) * 0.035), 11px);
-  position: relative;
-  flex: none;
+  position: absolute;
   height: var(--portrait-h);
-  aspect-ratio: 3 / 4; /* PORTRAIT_RATIO in MapFlight.jsx */
   margin: 0;
   padding: var(--edge) var(--edge) 0;
   opacity: 0;

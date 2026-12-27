@@ -16,10 +16,13 @@ const TRAVEL = 11
 const LINGER = 6.5
 const LINGER_EACH = 1 // extra time per portrait after the first
 
-// Portraits hang in a row above the stop
+// Portraits hang above the stop's name. Larger groups continue beneath the stop.
 const MAX_PORTRAITS = 5
-const PORTRAIT_HEIGHT = [0.4, 0.36, 0.32, 0.29, 0.29] // of the screen, by how many
-const PORTRAIT_RATIO = 3 / 4
+const MAX_IN_ROW = 3
+const PORTRAIT_HEIGHT = [0.4, 0.36, 0.32] // of the screen, by how many in a row
+const ratioOf = (portrait) => (portrait.landscape ? 1.55 : 3 / 4)
+const ABOVE = 96 // px from the stop to each row
+const BENEATH = 50
 const PORTRAIT_MIN_WIDTH = 100
 const PORTRAIT_DROP = [0, 10, -4, 8, -2] // hung a little unevenly, in px
 
@@ -117,7 +120,7 @@ function MapFlight({ departing, onDeparted }) {
       const anchor = project(stop)
       if (anchor) {
         plateRef.current.style.transform = `translate(${anchor.x}px, ${anchor.y}px)`
-        // Centred on the stop, but kept on screen and clear of the form
+        // Rows centre on the stop, but stay on screen and clear of the form
         const x = gsap.utils.clamp(gallery.left, gallery.right - gallery.width, anchor.x - gallery.width / 2)
         galleryRef.current.style.transform = `translateX(${x - anchor.x}px)`
       }
@@ -126,40 +129,57 @@ function MapFlight({ departing, onDeparted }) {
 
     function resize() {
       stage.measure()
-      // Keep the current stop clear of the form: beside it on wide screens,
-      // above it on narrow ones. Matches the breakpoint in LoginPage.
-      const { width, height } = stage.view
-      const wide = width >= 1024
-      // On narrow screens the stop sits just above the form, which leaves the
-      // rest of the space above it for the name and portraits
-      const stopY = wide ? height * 0.64 : Math.max(height * 0.2, height - 408 - 44)
-      if (diving) stage.setFocus(0.5, 0.5)
-      else stage.setFocus(wide ? 0.36 : 0.5, stopY / height)
-      hangPortraits()
+      layout()
       if (still || pausedRef.current) render()
     }
 
-    // As many as fit side by side, smaller the more there are
-    function hangPortraits() {
+    // Keeps the stop clear of the form: beside it on wide screens, above it on
+    // narrow ones. Matches the breakpoint in LoginPage. The portraits then get
+    // the space that is left, smaller the more there are.
+    function layout() {
       const { width, height } = stage.view
       const wide = width >= 1024
       const gap = wide ? 16 : 10
       gallery.left = wide ? 24 : 12
       gallery.right = wide ? width * 0.9 - 384 - 24 : width - 12 // the form is 384 wide, 10vw from the edge
       const space = gallery.right - gallery.left
-      const fit = Math.floor((space + gap) / (PORTRAIT_MIN_WIDTH + gap))
-      const count = Math.min(stop?.shown?.length ?? 0, fit)
-      const stopY = stage.view.focusY
-      const cardHeight = count && Math.min(
-        height * PORTRAIT_HEIGHT[count - 1],
-        stopY - 116,
-        (space - gap * (count - 1)) / count / PORTRAIT_RATIO,
+
+      let shown = stop?.shown ?? []
+      // Narrow screens have the form right beneath the stop, so just the one row
+      if (!wide) shown = shown.slice(0, Math.floor((space + gap) / (PORTRAIT_MIN_WIDTH + gap)))
+      const split = wide && shown.length > MAX_IN_ROW ? Math.ceil(shown.length / 2) : shown.length
+      const rows = [shown.slice(0, split), shown.slice(split)].filter((row) => row.length)
+
+      const stopY = !wide ? Math.max(height * 0.2, height - 408 - 44) : height * (rows.length > 1 ? 0.5 : 0.64)
+      if (diving) stage.setFocus(0.5, 0.5)
+      else stage.setFocus(wide ? 0.36 : 0.5, stopY / height)
+
+      const cardHeight = Math.min(
+        stopY - ABOVE - 20,
+        rows.length > 1 ? height - stopY - BENEATH - 28 : Infinity,
+        ...rows.map((row) => Math.min(
+          height * (PORTRAIT_HEIGHT[row.length - 1] ?? 0.29),
+          (space - gap * (row.length - 1)) / row.reduce((sum, p) => sum + ratioOf(p), 0),
+        )),
       )
-      const visible = cardHeight < 130 ? 0 : count
-      cards.forEach((card, i) => { card.hidden = i >= visible })
-      gallery.width = visible * cardHeight * PORTRAIT_RATIO + (visible - 1) * gap
+      const widthOf = (row) => row.reduce((sum, p) => sum + ratioOf(p) * cardHeight + gap, -gap)
+      gallery.width = Math.max(0, ...rows.map(widthOf))
       galleryRef.current.style.setProperty('--portrait-h', `${cardHeight}px`)
-      galleryRef.current.style.gap = `${gap}px`
+
+      cards.forEach((card) => { card.hidden = true })
+      if (cardHeight < 130) return
+      let next = 0
+      rows.forEach((row, r) => {
+        let x = (gallery.width - widthOf(row)) / 2
+        for (const portrait of row) {
+          const card = cards[next++]
+          card.hidden = false
+          card.style.left = `${x}px`
+          card.style.top = `${r ? BENEATH : -ABOVE - cardHeight}px`
+          card.style.width = `${ratioOf(portrait) * cardHeight}px`
+          x += ratioOf(portrait) * cardHeight + gap
+        }
+      })
     }
 
     function tick(_time, deltaMs) {
@@ -205,7 +225,7 @@ function MapFlight({ departing, onDeparted }) {
         cards[i].querySelector('img').src = image
         cards[i].querySelector('figcaption').textContent = name
       })
-      hangPortraits()
+      layout()
     }
 
     async function remember(place) {

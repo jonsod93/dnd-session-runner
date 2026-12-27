@@ -5,10 +5,10 @@ import { mkdir } from 'node:fs/promises'
 import sharp from 'sharp'
 
 const OUT = 'public/portraits'
-const WIDTH = 480
-const HEIGHT = 600
+const PORTRAIT = [480, 600]
+const LANDSCAPE = [960, 540]
 
-// crop: the 4:5 area to use, as fractions of the source image. `cx` is its
+// crop: the area to use (4:5, or 16:9 with `landscape`), as fractions of the source image. `cx` is its
 // centre, `top` its upper edge and `height` its height.
 // lift: below 1 brightens dark paintings before inking.
 const PORTRAITS = [
@@ -61,7 +61,7 @@ const PORTRAITS = [
   { file: 'spark.png', crop: { cx: 0.6, top: 0.12, height: 0.52 }, lift: 0.95 },
   { file: 'ygzereth.png', crop: { cx: 0.47, top: 0, height: 1 }, lift: 0.62 },
   { file: 'zengar.png', crop: { cx: 0.52, top: 0.05, height: 0.62 }, lift: 0.5 },
-  { file: 'hall-of-voices.webp', crop: { cx: 0.735, top: 0, height: 1 }, lift: 0.6 },
+  { file: 'hall-of-voices.webp', crop: { cx: 0.54, top: 0, height: 1 }, lift: 0.6, landscape: true },
 ]
 
 const INK = [58, 30, 14]
@@ -80,17 +80,18 @@ const smooth = (a, b, x) => {
 
 await mkdir(OUT, { recursive: true })
 
-for (const { file, crop, lift } of PORTRAITS) {
+for (const { file, crop, lift, landscape } of PORTRAITS) {
+  const [outW, outH] = landscape ? LANDSCAPE : PORTRAIT
   const src = sharp(`assets/portraits/${file}`)
   const meta = await src.metadata()
   const height = Math.round(meta.height * crop.height)
-  const width = Math.min(meta.width, Math.round((height * WIDTH) / HEIGHT))
+  const width = Math.min(meta.width, Math.round((height * outW) / outH))
   const left = Math.round(Math.min(meta.width - width, Math.max(0, meta.width * crop.cx - width / 2)))
   const top = Math.min(meta.height - height, Math.round(meta.height * crop.top))
 
   const grey = await src
     .extract({ left, top, width, height })
-    .resize(WIDTH, HEIGHT, { kernel: 'lanczos3' })
+    .resize(outW, outH, { kernel: 'lanczos3' })
     .flatten({ background: '#000' })
     .greyscale()
     .normalise({ lower: 1, upper: 99 })
@@ -102,22 +103,25 @@ for (const { file, crop, lift } of PORTRAITS) {
   const fine = await raw(sharp(grey).blur(0.6))
   const wide = await raw(sharp(grey).blur(9))
 
-  const out = Buffer.alloc(WIDTH * HEIGHT * 3)
-  for (let i = 0; i < WIDTH * HEIGHT; i++) {
-    const x = ((i % WIDTH) / WIDTH - 0.5) * 2
-    const y = (Math.floor(i / WIDTH) / HEIGHT - 0.5) * 2
+  const out = Buffer.alloc(outW * outH * 3)
+  for (let i = 0; i < outW * outH; i++) {
+    const x = ((i % outW) / outW - 0.5) * 2
+    const y = (Math.floor(i / outW) / outH - 0.5) * 2
     // Pen lines: where a pixel is darker than its surroundings
     const line = Math.min(1, (fine[i] + 14) / (wide[i] + 14)) ** 1.5
     // Wash: the painting's light and shade, kept off pure black
     const wash = 0.2 + 0.8 * (tone[i] / 255) ** lift
     // Fade to bare paper towards the edges, like an unfinished sketch
-    const edge = smooth(0.62, 1.02, Math.hypot(x, y * 0.94))
+    // (landscapes fade later and squarer, to show more of the scene)
+    const edge = landscape
+      ? smooth(0.78, 1, (x ** 4 + y ** 4) ** 0.25)
+      : smooth(0.62, 1.02, Math.hypot(x, y * 0.94))
     const grain = grainAt(i) * 0.05
     const v = Math.min(1, Math.max(0, line * wash * (1 - edge) + edge + grain))
     for (let c = 0; c < 3; c++) out[i * 3 + c] = INK[c] + (PAPER[c] - INK[c]) * v
   }
   const name = file.replace(/\.\w+$/, '')
-  await sharp(out, { raw: { width: WIDTH, height: HEIGHT, channels: 3 } })
+  await sharp(out, { raw: { width: outW, height: outH, channels: 3 } })
     .webp({ quality: 82 })
     .toFile(`${OUT}/${name}.webp`)
 }
