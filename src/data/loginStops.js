@@ -1,16 +1,17 @@
 // Travel path event labels that may be named on the login screen, and how.
 // The login screen is public, so stops missing from this list are drawn on the
 // route without a name. Keep spoilers out of it.
+// Names of places and people are spelled as in Notion.
 export const LOGIN_STOPS = {
   'Uronas': 'Uronas',
   'Bramlow': 'Bramlow',
   'Graymire': 'Graymire',
-  "Shtriga Nonna's Hut": "Nonna's Hut",
+  "Shtriga Nonna's Hut": "Shtriga Nonna's Hut",
   'Saltmere': 'Saltmere',
   'Leviathan, the city of blades and bargains': 'Leviathan',
   "The Hanged King's Tomb": "The Hanged King's Tomb",
   "Shadara's Cove": "Shadara's Cove",
-  'The lost temple of Zengar': 'The Lost Temple of Zengar',
+  'The lost temple of Zengar': 'Ruins of Zengar',
   'The corpse of a Nightmare': 'The Corpse of a Nightmare',
   "Rhizanth's Crossing": "Rhizanth's Crossing",
   "Zah'raan": "Zah'raan",
@@ -18,7 +19,7 @@ export const LOGIN_STOPS = {
   "Soran's Caravan and Orumai's Tomb": "Solan's Caravan",
   "Tir'al'kar": "Tir'al'kar",
   "We've got a vampire onboard!": 'The Desert Rose',
-  "Vel'zarath": "Vel'zarath",
+  "Vel'zarath": "Vel'Zarath",
   'Darkhaven': 'Darkhaven',
   'Khemrath': 'Khemrath',
 }
@@ -26,12 +27,12 @@ export const LOGIN_STOPS = {
 const portrait = (file, name) => ({ name, image: `/portraits/${file}.webp` })
 
 // People met in more than one place
-const ANTHRACIA = portrait('anthracia', 'Anthracia')
+const ANTHRACIA = portrait('anthracia', 'Anthracia, Princess of Venom')
 const AVALLA = portrait('lady-avalla', 'Lady Avalla Deseo')
-const BRECCA = portrait('brecca-nyvrlight', 'Brecca Nyvrlight')
+const BRECCA = portrait('brecca-nyvrlight', 'Brecca “Stray Wolf” Nyvrlight')
 const CLOAK = portrait('cloak', 'Cloak')
 const HANGED_KING = portrait('the-hanged-king', 'The Hanged King')
-const KESTRELL = portrait('kestrell', 'Kestrell')
+const KESTRELL = portrait('kestrell', 'Kestrell - The Wraith in Red')
 const KIRA = portrait('kira-greenwood', 'Kira Greenwood')
 const QAR = portrait('qar', 'Qar')
 const SOLAN = portrait('solan-varoth', 'Solan Varoth')
@@ -61,7 +62,7 @@ const LOGIN_PORTRAITS = {
   ],
   "The Hanged King's Tomb": [
     HANGED_KING,
-    portrait('veradis-kastell', 'Veradis Kastell'),
+    portrait('veradis-kastell', 'Captain Veradis Kastell'),
     portrait('blood-lord-varrox', 'Blood Lord Varrox'),
   ],
   "Shadara's Cove": [portrait('corben-thornstep', 'Corben Thornstep')],
@@ -70,13 +71,13 @@ const LOGIN_PORTRAITS = {
   "Rhizanth's Crossing": [
     portrait('chief-talanara', "Chief Ta'lanara"),
     portrait('saretha-duneveil', 'Captain Saretha Duneveil'),
-    portrait('sandstrider-eshren', 'Sandstrider Eshren'),
+    portrait('eshren-delar', 'Eshren “Ash-Hand” Delar'),
     HANGED_KING,
   ],
   "Zah'raan": [
     portrait('prince-akram', 'Prince Akram al-Nadir'),
     portrait('zahir-ilyas', 'Zahir Ilyas'),
-    portrait('aeron-thalor', 'Aeron Thalor'),
+    portrait('aeron-thalor', 'Archmage Aeron Thalor'),
     portrait('rhazim-athor', "Rhazim A'thor"),
     portrait('ygzereth', 'Ygzereth'),
     portrait('spark', 'Spark'),
@@ -85,6 +86,7 @@ const LOGIN_PORTRAITS = {
     AVALLA,
     CLOAK,
   ],
+  "Sha'vezkora": [portrait('hall-of-voices', 'The Hall of Voices')],
   "Soran's Caravan and Orumai's Tomb": [SOLAN],
   "Tir'al'kar": [SOLAN],
   "Vel'zarath": [KESTRELL],
@@ -96,11 +98,11 @@ const LOGIN_PORTRAITS = {
     portrait('amara-vaelorus', 'Amara Vaelorus'),
     portrait('calai-vaelorus', 'Calai Vaelorus'),
     portrait('eldrina-othryss', 'Eldrina Othryss'),
-    portrait('maelissa-fellcrest', 'Maelissa Fellcrest'),
+    portrait('maelissa-fellcrest', 'Lady Maelissa Fellcrest'),
     portrait('vaiel-sythrak', "Vai'el Sythrak"),
-    portrait('quenlin', 'Quenlin'),
+    portrait('quenlin', 'Quenlin The Queens Wit'),
     KESTRELL,
-    portrait('zhaelyth-skeldar', 'Zhaelyth Skeldar'),
+    portrait('zhaelyth-skeldar', 'Matriarch Zhaelyth Skeldar'),
   ],
 }
 

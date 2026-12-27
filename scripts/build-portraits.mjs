@@ -55,12 +55,13 @@ const PORTRAITS = [
   { file: 'qar.png', crop: { cx: 0.45, top: 0.02, height: 0.36 }, lift: 0.7 },
   { file: 'queen-bargnot.png', crop: { cx: 0.41, top: 0.1, height: 0.62 }, lift: 0.6 },
   { file: 'rhazim-athor.png', crop: { cx: 0.43, top: 0.18, height: 0.58 }, lift: 0.55 },
-  { file: 'sandstrider-eshren.png', crop: { cx: 0.48, top: 0.04, height: 0.58 }, lift: 0.75 },
+  { file: 'eshren-delar.png', crop: { cx: 0.48, top: 0.04, height: 0.58 }, lift: 0.75 },
   { file: 'scytha.png', crop: { cx: 0.24, top: 0, height: 0.58 }, lift: 0.75 },
   { file: 'shtriga-nonna.png', crop: { cx: 0.44, top: 0.03, height: 0.5 }, lift: 0.8 },
   { file: 'spark.png', crop: { cx: 0.6, top: 0.12, height: 0.52 }, lift: 0.95 },
   { file: 'ygzereth.png', crop: { cx: 0.47, top: 0, height: 1 }, lift: 0.62 },
   { file: 'zengar.png', crop: { cx: 0.52, top: 0.05, height: 0.62 }, lift: 0.5 },
+  { file: 'hall-of-voices.webp', crop: { cx: 0.735, top: 0, height: 1 }, lift: 0.6 },
 ]
 
 const INK = [58, 30, 14]
