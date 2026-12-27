@@ -81,7 +81,7 @@ export function addTeleportLink(group, from, to, renderer) {
   group.addLayer(createTeleportBolt(pts[Math.floor(pts.length / 2)]))
 }
 
-function sigilHtml() {
+export function sigilHtml() {
   const ticks = Array.from({ length: 24 }, (_, i) => {
     const a = (i / 24) * Math.PI * 2
     const r1 = i % 2 ? 56.5 : 55

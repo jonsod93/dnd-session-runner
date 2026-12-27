@@ -1,0 +1,121 @@
+.tilted-map {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #17110b;
+  perspective: 1400px; /* PERSPECTIVE in mapGeometry.js */
+}
+
+.tilted-plane {
+  position: absolute;
+  transform-origin: 0 0;
+  will-change: transform;
+  box-shadow: 0 0 80px 20px #000;
+}
+.tilted-plane img {
+  position: absolute;
+  max-width: none;
+}
+.tilted-plane .tilted-base {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tilted-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.88;
+}
+
+/* Cloud shadows sliding over the land */
+.tilted-clouds {
+  position: absolute;
+  inset: -20% 0 -20% -2700px;
+  background:
+    radial-gradient(closest-side, rgba(20, 13, 6, 0.42), transparent) 0 10% / 900px 420px repeat-x,
+    radial-gradient(closest-side, rgba(20, 13, 6, 0.32), transparent) 300px 75% / 1350px 520px repeat-x;
+  animation: tilted-clouds 90s linear infinite;
+}
+@keyframes tilted-clouds {
+  /* 2700px is a whole number of both cloud widths, so the loop is seamless */
+  from { transform: translateX(0); }
+  to { transform: translateX(2700px); }
+}
+
+/* Candlelight falling off into the dark, with a haze over the horizon */
+.tilted-light {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(23, 17, 11, 0.94), rgba(23, 17, 11, 0.35) 24%, transparent 46%),
+    radial-gradient(ellipse at var(--focus-x, 40%) 55%, transparent 25%, rgba(23, 17, 11, 0.8) 95%);
+}
+.tilted-light::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at var(--focus-x, 40%) 60%, rgba(255, 150, 50, 0.2), transparent 60%);
+  animation: tilted-flicker 7s ease-in-out infinite;
+}
+@keyframes tilted-flicker {
+  0%, 100% { opacity: 0.75; }
+  18% { opacity: 1; }
+  31% { opacity: 0.6; }
+  44% { opacity: 0.9; }
+  63% { opacity: 0.65; }
+  80% { opacity: 1; }
+}
+
+/* Name plate, styled after the map's own title box */
+.tilted-plate {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+}
+.tilted-plate span {
+  position: absolute;
+  bottom: 34px;
+  left: 0;
+  transform: translateX(-50%);
+  padding: 9px 20px 8px;
+  white-space: nowrap;
+  font-family: Cinzel, serif;
+  font-size: clamp(16px, 1.5vw, 24px);
+  font-weight: 700;
+  line-height: 1.2;
+  color: #2f1a0c;
+  background: #dcc08c;
+  border: 2px solid #4a2612;
+  outline: 1px solid #4a2612;
+  outline-offset: -6px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+}
+.tilted-plate::after {
+  content: '';
+  position: absolute;
+  bottom: 8px;
+  left: -1px;
+  width: 2px;
+  height: 26px;
+  background: #4a2612;
+}
+
+.tilted-veil {
+  position: absolute;
+  inset: 0;
+  background: #17110b;
+}
+
+.tilted-map[data-paused='true'] .tilted-clouds,
+.tilted-map[data-paused='true'] .tilted-light::after {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilted-clouds,
+  .tilted-light::after { animation: none; }
+}

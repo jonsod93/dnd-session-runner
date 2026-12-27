@@ -7,6 +7,7 @@ import { useTravelPath } from '../hooks/useTravelPath'
 import { POIMarker } from '../components/map/POIMarker'
 import { POIEditor } from '../components/map/POIEditor'
 import { TravelPath } from '../components/map/TravelPath'
+import { Journey3D } from '../components/map/Journey3D'
 import { JourneyPlayback } from '../components/map/JourneyPlayback'
 import { TravelPathEditor } from '../components/map/TravelPathEditor'
 import { MeasurementOverlay } from '../components/map/MeasurementOverlay'
@@ -87,7 +88,8 @@ export default function MapPage() {
   const [showTravelPath, setShowTravelPath] = useState(false)
   const [editingPath, setEditingPath] = useState(false)
   const [showPathEditor, setShowPathEditor] = useState(false)
-  const [journeyPlaying, setJourneyPlaying] = useState(false)
+  const [journeyMode, setJourneyMode] = useState(null) // null | 'flat' | '3d'
+  const journeyPlaying = journeyMode !== null
   const [measuring, setMeasuring] = useState(false)
   const measureRef = useRef(null)
 
@@ -116,7 +118,7 @@ export default function MapPage() {
   )
 
   const handleStopJourney = useCallback(() => {
-    setJourneyPlaying(false)
+    setJourneyMode(null)
   }, [])
 
   return (
@@ -162,7 +164,7 @@ export default function MapPage() {
         {/* Journey playback */}
         <JourneyPlayback
           waypoints={waypoints}
-          playing={journeyPlaying}
+          playing={journeyMode === 'flat'}
           onStop={handleStopJourney}
           pois={pois}
         />
@@ -177,6 +179,10 @@ export default function MapPage() {
         {/* Scale bar (visible when measuring) */}
         {measuring && <ScaleBar pixelsPerMile={MAP_CONFIG.pixelsPerMile} />}
       </MapContainer>
+
+      {journeyMode === '3d' && (
+        <Journey3D waypoints={waypoints} pois={pois} onStop={handleStopJourney} />
+      )}
 
       {/* ── Toolbar ─────────────────────────────────────────────────────── */}
       {!journeyPlaying && (
@@ -215,27 +221,31 @@ export default function MapPage() {
               </button>
             </div>
 
-            {(showTravelPath && waypoints.length >= 2 || editingPath) && (
+            {showTravelPath && waypoints.length >= 2 && (
               <div className="grid grid-cols-2 border-t border-white/[0.06]">
-                {showTravelPath && waypoints.length >= 2 ? (
-                  <button
-                    onClick={() => setJourneyPlaying(true)}
-                    disabled={journeyPlaying}
-                    className="text-xs px-3 py-1.5 text-[#9a9894] hover:text-gold-400 disabled:opacity-30 transition-colors text-left"
-                  >
-                    ▶ Journey
-                  </button>
-                ) : <span />}
-
-                {editingPath ? (
-                  <button
-                    onClick={() => setShowPathEditor(true)}
-                    className="text-xs px-3 py-1.5 text-[#9a9894] hover:text-[#e6e6e6] transition-colors text-left border-l border-white/[0.06]"
-                  >
-                    ≡ Waypoints ({waypoints.length})
-                  </button>
-                ) : <span />}
+                <button
+                  onClick={() => setJourneyMode('flat')}
+                  className="text-xs px-3 py-1.5 text-[#9a9894] hover:text-gold-400 transition-colors text-left"
+                >
+                  ▶ Journey
+                </button>
+                <button
+                  onClick={() => setJourneyMode('3d')}
+                  title="Play the journey over a tilted map"
+                  className="text-xs px-3 py-1.5 text-[#9a9894] hover:text-gold-400 transition-colors text-left border-l border-white/[0.06]"
+                >
+                  ▶ In 3D
+                </button>
               </div>
+            )}
+
+            {editingPath && (
+              <button
+                onClick={() => setShowPathEditor(true)}
+                className="w-full text-xs px-3 py-1.5 text-[#9a9894] hover:text-[#e6e6e6] transition-colors text-left border-t border-white/[0.06]"
+              >
+                ≡ Waypoints ({waypoints.length})
+              </button>
             )}
           </div>
 

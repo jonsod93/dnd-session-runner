@@ -8,9 +8,14 @@ import SpotifyCallback from './pages/SpotifyCallback.jsx'
 import { AuthProvider, useAuth } from './hooks/useAuth.jsx'
 
 function AuthGate({ children }) {
-  const { authed } = useAuth()
+  const { authed, justEntered } = useAuth()
   if (!authed) return <LoginPage />
-  return children
+  return (
+    <>
+      {children}
+      {justEntered && <div className="site-reveal" aria-hidden="true" />}
+    </>
+  )
 }
 
 export default function App() {

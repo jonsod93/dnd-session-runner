@@ -30,7 +30,10 @@ export function getToken() {
 
 export function AuthProvider({ children }) {
   const [authed, setAuthed] = useState(() => !!getStoredToken())
+  const [justEntered, setJustEntered] = useState(false)
 
+  // Stores the token but leaves the login page up, so it can play its exit
+  // animation before calling enter().
   const login = useCallback(async (username, password) => {
     try {
       const res = await fetch('/api/login', {
@@ -41,20 +44,25 @@ export function AuthProvider({ children }) {
       if (!res.ok) return false
       const { token } = await res.json()
       localStorage.setItem(AUTH_KEY, token)
-      setAuthed(true)
       return true
     } catch {
       return false
     }
   }, [])
 
+  const enter = useCallback(() => {
+    setJustEntered(true)
+    setAuthed(true)
+  }, [])
+
   const logout = useCallback(() => {
     localStorage.removeItem(AUTH_KEY)
     setAuthed(false)
+    setJustEntered(false)
   }, [])
 
   return (
-    <AuthContext.Provider value={{ authed, login, logout }}>
+    <AuthContext.Provider value={{ authed, justEntered, login, enter, logout }}>
       {children}
     </AuthContext.Provider>
   )

@@ -859,6 +859,20 @@
   }
 }
 
+/* ── Site fading in after the sign-in dive ─────────── */
+.site-reveal {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  pointer-events: none;
+  background: #17110b;
+  animation: site-reveal 1.3s ease-out 0.15s both;
+}
+@keyframes site-reveal {
+  from { opacity: 1; }
+  to { opacity: 0; visibility: hidden; }
+}
+
 /* ── Teleport (travel path playback) ────────────────── */
 .tp-icon {
   background: none;

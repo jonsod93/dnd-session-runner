@@ -1,0 +1,373 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import gsap from 'gsap'
+import { TILT, buildRoute, pointAt, tilesAround } from '../tilted/mapGeometry'
+import { INK, createMotes, drawMotes, drawRoad, drawStop } from '../tilted/ink'
+import { createStage } from '../tilted/stage'
+import TiltedPlane, { preloadTiles } from '../tilted/TiltedPlane'
+import { JourneyControls } from './JourneyControls'
+import { arriveTimeline, departTimeline, prefersReducedMotion, sigilHtml } from './teleportEffects'
+import './Journey3D.css'
+
+const WALK_SPEED = 170 // plane px per second, same pace as the flat journey
+const ZOOM = 1.6
+const FOCUS_Y = 0.68 // leaves room for the event text above the stop
+const AUTO_DELAY = 4 // seconds spent at an event with Auto on
+const SIGIL_SIZE = 0.85
+const GROUND_SQUASH = Math.cos((TILT * Math.PI) / 180)
+
+function describe(wp, pois) {
+  const poi = wp.linkedPoiId ? pois?.find((p) => p.id === wp.linkedPoiId) : null
+  return {
+    label: wp.label || poi?.name || 'Event',
+    text: wp.customText || (poi ? `Location: ${poi.name}` : ''),
+    session: wp.session,
+  }
+}
+
+// The whole journey in order, played over the tilted map. Pauses at each event
+// until the user moves on, like the flat JourneyPlayback.
+export function Journey3D({ waypoints, pois, onStop }) {
+  const rootRef = useRef(null)
+  const planeRef = useRef(null)
+  const canvasRef = useRef(null)
+  const sigilsRef = useRef(null)
+  const veilRef = useRef(null)
+  const actionsRef = useRef({})
+  const autoRef = useRef(false)
+  const poisRef = useRef(pois) // read at each stop, so a refresh can't restart the journey
+  poisRef.current = pois
+
+  const [baseLoaded, setBaseLoaded] = useState(false)
+  const [tiles, setTiles] = useState([])
+  const [event, setEvent] = useState(null)
+  const [label, setLabel] = useState('')
+  const [progress, setProgress] = useState(0)
+  const [canGoBack, setCanGoBack] = useState(false)
+  const [autoContinue, setAutoContinue] = useState(false)
+
+  const route = useMemo(() => buildRoute(waypoints), [waypoints])
+
+  // Layout effect so its cleanup runs before React clears the refs it reads
+  useLayoutEffect(() => {
+    if (!baseLoaded) return
+    const { points, nodes } = route
+    const last = nodes.length - 1
+    // Places to halt at: every event, plus both ends of the journey
+    const halts = nodes.map((_, i) => i).filter((i) => i === 0 || i === last || waypoints[i].type === 'event')
+
+    const stage = createStage({ root: rootRef.current, plane: planeRef.current, canvas: canvasRef.current })
+    const motes = createMotes()
+    const reduced = prefersReducedMotion()
+    const state = { head: 0, zoom: ZOOM, veil: 1, spark: 0 }
+    const camera = { x: nodes[0].x, y: nodes[0].y }
+    let sigils = []
+    let tileKeys = ''
+    let time = 0
+    let haltIdx = 0
+    let phase = 'intro' // intro | moving | halted | ending
+    let timeline = null
+
+    function streamTiles() {
+      const keys = tilesAround(camera, ZOOM / state.zoom)
+      const joined = keys.join()
+      if (joined === tileKeys) return
+      tileKeys = joined
+      setTiles(keys)
+    }
+
+    function drawParty(project) {
+      const p = project(pointAt(points, state.head))
+      if (!p) return
+      const { ctx } = stage
+      if (state.spark > 0) {
+        // Ember halo: dark enough at the rim to stand out on the parchment
+        const r = 34 * p.scale * state.spark
+        const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r)
+        halo.addColorStop(0, 'rgba(255, 236, 190, 1)')
+        halo.addColorStop(0.22, 'rgba(255, 150, 40, 0.95)')
+        halo.addColorStop(0.5, 'rgba(178, 62, 8, 0.5)')
+        halo.addColorStop(1, 'rgba(120, 40, 5, 0)')
+        ctx.fillStyle = halo
+        ctx.beginPath()
+        ctx.arc(p.x, p.y, r, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      ctx.globalAlpha = 1 - state.spark
+      ctx.fillStyle = '#d4a843'
+      ctx.strokeStyle = INK
+      ctx.lineWidth = 1.4 * p.scale
+      ctx.beginPath()
+      ctx.ellipse(p.x, p.y, 5.5 * p.scale, 4.2 * p.scale, 0, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.stroke()
+      ctx.globalAlpha = 1
+    }
+
+    function render() {
+      const project = stage.begin({
+        ...camera,
+        zoom: state.zoom,
+        spin: -8 + (reduced ? 0 : Math.sin(time * 0.06) * 6),
+      })
+      drawRoad(stage.ctx, points, state.head, project)
+      for (const i of halts) {
+        if (nodes[i].dist > state.head + 0.5) break
+        drawStop(stage.ctx, nodes[i], project)
+      }
+      drawParty(project)
+      if (!reduced) drawMotes(stage.ctx, motes, time, stage.view.width, stage.view.height)
+      for (const { el, node } of sigils) {
+        const p = project(node)
+        // Lay the sigil flat on the ground
+        if (p) el.style.transform = `translate(${p.x}px, ${p.y}px) scale(${p.scale * SIGIL_SIZE}, ${p.scale * SIGIL_SIZE * GROUND_SQUASH})`
+      }
+      veilRef.current.style.opacity = state.veil
+    }
+
+    function tick(_time, deltaMs) {
+      const dt = Math.min(deltaMs, 100) / 1000
+      time += dt
+      const target = pointAt(points, state.head)
+      const follow = reduced ? 1 : 1 - Math.exp(-dt * 3)
+      camera.x += (target.x - camera.x) * follow
+      camera.y += (target.y - camera.y) * follow
+      streamTiles()
+      render()
+    }
+
+    function clearSigils() {
+      sigils.forEach(({ el }) => el.remove())
+      sigils = []
+    }
+
+    function addSigil(node) {
+      const el = document.createElement('div')
+      el.className = 'journey3d-sigil'
+      el.innerHTML = sigilHtml()
+      sigilsRef.current.append(el)
+      sigils.push({ el, node })
+      return { getElement: () => el } // what the shared timelines expect
+    }
+
+    function play(build) {
+      timeline?.kill()
+      clearSigils()
+      timeline = gsap.timeline()
+      build(timeline)
+    }
+
+    function arrive() {
+      phase = 'halted'
+      const i = halts[haltIdx]
+      const wp = waypoints[i]
+      setProgress(Math.round((i / Math.max(1, last)) * 100))
+      setCanGoBack(haltIdx > 0)
+      if (wp.type !== 'event' && i === 0) {
+        setLabel(wp.label || 'Journey begins')
+        play((tl) => tl.call(advance, null, 0.8))
+        return
+      }
+      const info = describe(wp, poisRef.current)
+      setLabel(wp.label || (i === last ? 'Journey complete' : info.label))
+      if (wp.type === 'event') setEvent(info)
+      if (autoRef.current || wp.type !== 'event') play((tl) => tl.call(advance, null, AUTO_DELAY))
+    }
+
+    // Jump straight to a halt, without playing the road there
+    function jumpTo(idx) {
+      haltIdx = idx
+      phase = 'moving'
+      setEvent(null)
+      const { dist } = nodes[halts[idx]]
+      play((tl) => {
+        tl.to(state, { veil: 1, duration: 0.35, ease: 'sine.in' })
+        tl.call(() => {
+          Object.assign(state, { head: dist, zoom: ZOOM, spark: 0 })
+          Object.assign(camera, pointAt(points, dist))
+        })
+        tl.to(state, { veil: 0, duration: 0.5, ease: 'sine.out' })
+        tl.call(arrive)
+      })
+    }
+
+    function addWalk(tl, from, to) {
+      const length = to.dist - from.dist
+      if (length <= 0) return
+      const duration = Math.max(1.2, length / WALK_SPEED)
+      tl.to(state, { head: to.dist, duration, ease: 'sine.inOut' })
+      const zoom = ZOOM * (1 - gsap.utils.clamp(0, 0.28, length / 5000))
+      tl.to(state, { zoom, duration: duration / 2, ease: 'sine.inOut', yoyo: true, repeat: 1 }, '<')
+    }
+
+    // Sigil collapses at the start, a spark leaps the arc, sigil flares on landing
+    function addTeleport(tl, from, to, name) {
+      const duration = gsap.utils.clamp(1.1, 1.9, (to.dist - from.dist) / 500)
+      tl.call(() => setLabel(name ? `Teleporting to ${name}` : 'Teleporting'))
+      tl.add(departTimeline(addSigil(from)))
+      tl.to(state, { spark: 1, duration: 0.2 }, '-=0.2')
+      tl.to(state, { head: to.dist, duration, ease: 'power1.inOut' })
+      tl.to(state, { zoom: ZOOM * 0.68, duration: duration / 2, ease: 'sine.inOut', yoyo: true, repeat: 1 }, '<')
+      tl.add(arriveTimeline(addSigil(to)))
+      tl.to(state, { spark: 0, duration: 0.4 }, '<0.4')
+    }
+
+    function advance() {
+      if (phase === 'ending') return
+      if (haltIdx === halts.length - 1) return finish()
+      if (reduced) return jumpTo(haltIdx + 1)
+
+      const from = halts[haltIdx]
+      haltIdx++
+      const to = halts[haltIdx]
+      phase = 'moving'
+      setEvent(null)
+      setLabel('')
+      play((tl) => {
+        let walkStart = from
+        for (let i = from + 1; i <= to; i++) {
+          if (!nodes[i].teleport) continue
+          addWalk(tl, nodes[walkStart], nodes[i - 1])
+          addTeleport(tl, nodes[i - 1], nodes[i], waypoints[i].label)
+          walkStart = i
+        }
+        addWalk(tl, nodes[walkStart], nodes[to])
+        tl.call(arrive)
+      })
+    }
+
+    // Pull back from the map and fade out
+    function finish() {
+      if (phase === 'ending') return
+      phase = 'ending'
+      setEvent(null)
+      setLabel('Journey complete')
+      setProgress(100)
+      play((tl) => {
+        tl.to(state, { zoom: reduced ? ZOOM : 0.8, duration: 4, ease: 'sine.inOut' })
+        tl.to(state, { veil: 1, duration: 1.4, ease: 'sine.in' }, 2.6)
+        tl.call(onStop)
+      })
+    }
+
+    function end() {
+      phase = 'ending'
+      setEvent(null)
+      play((tl) => {
+        tl.to(state, { veil: 1, duration: 0.35 })
+        tl.call(onStop)
+      })
+    }
+
+    actionsRef.current = {
+      advance: () => { if (phase === 'halted') advance() },
+      back: () => { if (phase !== 'ending' && haltIdx > 0) jumpTo(haltIdx - 1) },
+      // While travelling, skip to where we are headed. At a halt, to the next.
+      skip: () => {
+        if (phase === 'ending' || phase === 'intro') return
+        if (phase === 'moving') jumpTo(haltIdx)
+        else if (haltIdx === halts.length - 1) finish()
+        else jumpTo(haltIdx + 1)
+      },
+      end,
+    }
+
+    const resize = () => {
+      stage.measure()
+      stage.setFocus(0.5, FOCUS_Y)
+    }
+    resize()
+    const observer = new ResizeObserver(resize)
+    observer.observe(rootRef.current)
+
+    let disposed = false
+    setLabel(waypoints[0].label || 'Journey begins')
+    preloadTiles(tilesAround(camera)).then(() => {
+      if (disposed || phase !== 'intro') return
+      play((tl) => {
+        tl.fromTo(state, { zoom: 1.1 }, { zoom: ZOOM, duration: 2.6, ease: 'sine.inOut' }, 0)
+        tl.to(state, { veil: 0, duration: 1.4, ease: 'sine.out' }, 0)
+        tl.call(arrive)
+      })
+    })
+    gsap.ticker.add(tick)
+
+    return () => {
+      disposed = true
+      actionsRef.current = {}
+      gsap.ticker.remove(tick)
+      timeline?.kill()
+      clearSigils()
+      observer.disconnect()
+    }
+  }, [baseLoaded, route, waypoints, onStop])
+
+  useEffect(() => {
+    const onKey = (e) => {
+      const action = {
+        Space: 'advance', ArrowRight: 'advance', ArrowLeft: 'back', Escape: 'end',
+      }[e.code]
+      if (!action) return
+      // Let a focused button or checkbox handle Space itself
+      if (e.code === 'Space' && e.target.closest?.('button, input')) return
+      e.preventDefault()
+      if (!e.repeat) run(action)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  function run(action) {
+    // Before the map has loaded there is nothing to animate, but End must work
+    if (action === 'end' && !actionsRef.current.end) onStop()
+    else actionsRef.current[action]?.()
+  }
+
+  function toggleAuto() {
+    const next = !autoContinue
+    autoRef.current = next
+    setAutoContinue(next)
+    if (next) run('advance')
+  }
+
+  return createPortal(
+    <div className="fixed inset-0 z-[2000]">
+      <div ref={rootRef} className="tilted-map">
+        <TiltedPlane ref={planeRef} tiles={tiles} onReady={() => setBaseLoaded(true)} />
+        <canvas ref={canvasRef} className="tilted-canvas" />
+        <div ref={sigilsRef} />
+        <div className="tilted-clouds" />
+        <div className="tilted-light" />
+        <div ref={veilRef} className="tilted-veil" />
+      </div>
+
+      {event && (
+        <div className="journey3d-event" style={{ '--focus-y': `${FOCUS_Y * 100}%` }}>
+          <div className="journey3d-card" key={event.label}>
+            <h3>{event.label}</h3>
+            {event.session && <p className="journey3d-session">Session {event.session}</p>}
+            {event.text && <p className="journey3d-text">{event.text}</p>}
+            <div className="journey3d-nav">
+              {canGoBack && <button type="button" onClick={() => run('back')}>&larr; Prev</button>}
+              <button type="button" onClick={() => run('advance')}>
+                {autoContinue ? 'Continuing...' : <>Next &rarr; <span>(Space)</span></>}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <JourneyControls
+        label={label}
+        progress={progress}
+        canGoBack={canGoBack}
+        autoContinue={autoContinue}
+        onBack={() => run('back')}
+        onSkip={() => run('skip')}
+        onToggleAuto={toggleAuto}
+        onEnd={() => run('end')}
+      />
+    </div>,
+    document.body
+  )
+}

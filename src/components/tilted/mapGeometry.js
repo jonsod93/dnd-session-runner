@@ -24,17 +24,19 @@ function catmullRom(p0, p1, p2, p3, t) {
 }
 
 function teleportArc(a, b, t) {
-  const lift = Math.hypot(b.x - a.x, b.y - a.y) * 0.18
-  return {
-    x: a.x + (b.x - a.x) * t,
-    y: a.y + (b.y - a.y) * t - Math.sin(Math.PI * t) * lift,
-  }
+  // Bows to the left of the travel direction, like the flat map's teleports, so
+  // a trip there and back draws two arcs instead of one on top of the other
+  const dx = b.x - a.x
+  const dy = b.y - a.y
+  const bow = 0.44 * t * (1 - t)
+  return { x: a.x + dx * t + dy * bow, y: a.y + dy * t - dx * bow }
 }
 
-// Turns waypoints into evenly sampled points with cumulative distance, plus the
-// event stops along them.
+// Turns waypoints into evenly sampled points with cumulative distance. `nodes`
+// are the waypoints themselves, `stops` the events that the login screen shows.
 export function buildRoute(waypoints) {
-  const nodes = waypoints.map((wp) => toPlane(wp.position))
+  const spots = waypoints.map((wp) => toPlane(wp.position))
+  const nodes = []
   const points = []
   const stops = []
   let dist = 0
@@ -47,25 +49,25 @@ export function buildRoute(waypoints) {
 
   waypoints.forEach((wp, i) => {
     if (i === 0) {
-      push(nodes[0], false)
+      push(spots[0], false)
     } else {
-      const a = nodes[i - 1]
-      const b = nodes[i]
+      const a = spots[i - 1]
+      const b = spots[i]
       const steps = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / SAMPLE_PX))
       // Teleports break the curve, so don't let it bend towards the far side
-      const before = i >= 2 && !waypoints[i - 1].teleport ? nodes[i - 2] : a
-      const after = i + 1 < nodes.length && !waypoints[i + 1].teleport ? nodes[i + 1] : b
+      const before = i >= 2 && !waypoints[i - 1].teleport ? spots[i - 2] : a
+      const after = i + 1 < spots.length && !waypoints[i + 1].teleport ? spots[i + 1] : b
       for (let s = 1; s <= steps; s++) {
         const t = s / steps
         push(wp.teleport ? teleportArc(a, b, t) : catmullRom(before, a, b, after, t), !!wp.teleport)
       }
     }
-    if (wp.type === 'event') {
-      stops.push({ ...nodes[i], dist, name: LOGIN_STOPS[wp.label] ?? null })
-    }
+    const node = { ...spots[i], dist, teleport: i > 0 && !!wp.teleport }
+    nodes.push(node)
+    if (wp.type === 'event') stops.push({ ...node, name: LOGIN_STOPS[wp.label] ?? null })
   })
 
-  return { points, stops, length: dist }
+  return { points, nodes, stops }
 }
 
 export function pointAt(points, dist) {
@@ -85,19 +87,23 @@ export function pointAt(points, dist) {
 
 // Tiles covering the ground visible around a point. The tilt shows more land
 // beyond the point than in front of it.
-export function tilesAround({ x, y }) {
+// `reach` widens the area for cameras further away.
+export function tilesAround({ x, y }, reach = 1) {
   const w = PLANE.width / PLANE.cols
   const h = PLANE.height / PLANE.rows
   const tiles = []
   for (let row = 0; row < PLANE.rows; row++) {
     for (let col = 0; col < PLANE.cols; col++) {
-      const inX = (col + 1) * w > x - 1100 && col * w < x + 1100
-      const inY = (row + 1) * h > y - 900 && row * h < y + 500
+      const inX = (col + 1) * w > x - 1100 * reach && col * w < x + 1100 * reach
+      const inY = (row + 1) * h > y - 900 * reach && row * h < y + 500 * reach
       if (inX && inY) tiles.push(`${row}-${col}`)
     }
   }
   return tiles
 }
+
+export const PERSPECTIVE = 1400
+export const TILT = 46
 
 const RAD = Math.PI / 180
 

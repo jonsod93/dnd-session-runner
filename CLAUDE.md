@@ -40,10 +40,11 @@ All routes sit behind an AuthGate that shows `LoginPage` when not authenticated.
 - `src/pages/` - Route-level components: CombatTracker, MapPage, GeneratorsPage, LoginPage, SpotifyCallback
 - `src/components/` - Shared UI: Navigation, SpellDrawer, DiceRollToast, NotificationToast
 - `src/components/combat/` - Combat UI: CombatantRow, LeftPanel, StatblockPanel, StatblockEditor, DeathSaveTracker, ConcentrationPrompt, ConditionExpiryPrompt, modals (Ability, Damage, Initiative)
-- `src/components/map/` - Map UI: POIMarker, POIEditor, TravelPath, TravelPathEditor, JourneyPlayback, MeasurementOverlay, ScaleBar
+- `src/components/map/` - Map UI: POIMarker, POIEditor, TravelPath, TravelPathEditor, JourneyPlayback (flat), Journey3D (tilted, full screen), JourneyControls, MeasurementOverlay, ScaleBar
 - `src/components/generators/` - GeneratorModal, SessionLinker (links generated content to a Notion session page)
 - `src/components/toolbox/` - ItemSearch (magic items from Notion)
-- `src/components/login/` - MapFlight (animated map background on the login screen; tiles in `public/maps/login/` come from `scripts/build-login-map.mjs`, and only stops listed in `src/data/loginStops.js` are named because the page is public)
+- `src/components/login/` - MapFlight (animated map background on the login screen, plus the zoom-in played after signing in; only stops listed in `src/data/loginStops.js` are named because the page is public)
+- `src/components/tilted/` - Shared tilted-map pieces used by MapFlight and Journey3D: route geometry and projection, canvas ink drawing, the tiled map plane. Tiles in `public/maps/login/` come from `scripts/build-login-map.mjs`
 - `src/hooks/` - useAuth, useCombatState, useLibrary (creatures + PCs), usePOIs, useTravelPath, useSessionLink, useItemSearch, useSpotify, useIsMobile
 - `src/utils/` - combatUtils, diceUtils, notionUtils (browser Notion calls), notionCore (database IDs and pure parsing helpers shared with `api/`), nameGenerators (all generator logic and the `GENERATORS` registry)
 - `src/data/` - Bundled seed data: creature library (`improved-initiative.json`), `pcs.json`, `pois.json`, `travel-path.json`, SRD spell names
@@ -75,7 +76,7 @@ Shared helpers live in `api/_lib/` because Vercel deploys every other file under
 
 **Notion integration**: `notionUtils.js` calls `/api/notion/<path>` in dev (Vite proxy injects `NOTION_API_KEY`) and `/api/notion` with `X-Notion-Path` in production.
 
-**Auth**: `useAuth.jsx` posts to `/api/login`, stores the JWT in localStorage (`mythranos-auth-v1`) and checks expiry client-side. In dev, `vite-auth-api.js` accepts any credentials and signs a token with a fixed dev secret.
+**Auth**: `useAuth.jsx` posts to `/api/login`, stores the JWT in localStorage (`mythranos-auth-v1`) and checks expiry client-side. `login()` only stores the token; `LoginPage` calls `enter()` once its exit animation is done. In dev, `vite-auth-api.js` accepts any credentials and signs a token with a fixed dev secret.
 
 **Spotify integration** triggers a combat playlist when "Roll Initiative" is clicked. Uses OAuth2 PKCE flow (`useSpotify.js`) with token storage in localStorage. Playlist URI configured via `VITE_SPOTIFY_PLAYLIST_URI`. Degrades gracefully if not connected.
 

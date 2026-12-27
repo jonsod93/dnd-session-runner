@@ -1,27 +1,36 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import MapFlight from '../components/login/MapFlight'
 
 export default function LoginPage() {
-  const { login } = useAuth()
+  const { login, enter } = useAuth()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState(false)
 
   const [loading, setLoading] = useState(false)
+  const [departing, setDeparting] = useState(false)
+
+  const handleDeparted = useCallback(() => enter(), [enter])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setLoading(true)
     const ok = await login(username, password)
+    if (ok) {
+      // Keep the form disabled while it fades out over the map
+      document.activeElement?.blur()
+      setDeparting(true)
+      return
+    }
     setLoading(false)
-    if (!ok) setError(true)
+    setError(true)
   }
 
   return (
     <div className="min-h-screen neumorphic flex items-end justify-center px-4 pb-16 lg:items-center lg:justify-end lg:pb-0 lg:pr-[10vw]">
-      <MapFlight />
-      <div className="relative w-full max-w-sm rounded-2xl bg-[#1d1b19] px-7 py-8 shadow-[0_24px_70px_rgba(0,0,0,0.65)]">
+      <MapFlight departing={departing} onDeparted={handleDeparted} />
+      <div className={`relative w-full max-w-sm rounded-2xl bg-[#1d1b19] px-7 py-8 shadow-[0_24px_70px_rgba(0,0,0,0.65)] transition-opacity duration-500 ${departing ? 'opacity-0 pointer-events-none' : ''}`}>
         <h1 className="font-display text-xl font-bold text-gold-400 text-center mb-1 tracking-widest uppercase">Mythranos</h1>
         <p className="text-sm text-[#9a9894] text-center mb-8">D&D Session Runner</p>
 
