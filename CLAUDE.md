@@ -40,11 +40,11 @@ All routes sit behind an AuthGate that shows `LoginPage` when not authenticated.
 - `src/pages/` - Route-level components: CombatTracker, MapPage, GeneratorsPage, LoginPage, SpotifyCallback
 - `src/components/` - Shared UI: Navigation, SpellDrawer, DiceRollToast, NotificationToast
 - `src/components/combat/` - Combat UI: CombatantRow, LeftPanel, StatblockPanel, StatblockEditor, DeathSaveTracker, ConcentrationPrompt, ConditionExpiryPrompt, modals (Ability, Damage, Initiative)
-- `src/components/map/` - Map UI: POIMarker, POIEditor, TravelPath, TravelPathEditor, JourneyPlayback (flat), Journey3D (tilted, full screen), JourneyControls, MeasurementOverlay, ScaleBar
+- `src/components/map/` - Map UI: POIMarker, POIEditor, TravelPath, TravelPathEditor, JourneyPlayback (flat), Journey3D (tilted, full screen, with the portraits from `src/data/loginStops.js` via JourneyPortraits), JourneyControls, MeasurementOverlay, ScaleBar
 - `src/components/generators/` - GeneratorModal, SessionLinker (links generated content to a Notion session page)
 - `src/components/toolbox/` - ItemSearch (magic items from Notion)
 - `src/components/login/` - MapFlight (animated map background on the login screen, plus the zoom-in played after signing in; stop names and character portraits are chosen in `src/data/loginStops.js` because the page is public; portraits are inked from `assets/portraits/` by `scripts/build-portraits.mjs`)
-- `src/components/tilted/` - Shared tilted-map pieces used by MapFlight and Journey3D: route geometry and projection, canvas ink drawing, the tiled map plane. Tiles in `public/maps/login/` come from `scripts/build-login-map.mjs`
+- `src/components/tilted/` - Shared tilted-map pieces used by MapFlight and Journey3D: route geometry and projection, canvas ink drawing, the tiled map plane, the InkPortrait card. Tiles in `public/maps/login/` come from `scripts/build-login-map.mjs`
 - `src/hooks/` - useAuth, useCombatState, useLibrary (creatures + PCs), usePOIs, useTravelPath, useSessionLink, useItemSearch, useSpotify, useIsMobile
 - `src/utils/` - combatUtils, diceUtils, notionUtils (browser Notion calls), notionCore (database IDs and pure parsing helpers shared with `api/`), nameGenerators (all generator logic and the `GENERATORS` registry)
 - `src/data/` - Bundled seed data: creature library (`improved-initiative.json`), `pcs.json`, `pois.json`, `travel-path.json`, SRD spell names

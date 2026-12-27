@@ -37,13 +37,12 @@ const KIRA = portrait('kira-greenwood', 'Kira Greenwood')
 const QAR = portrait('qar', 'Qar')
 const SOLAN = portrait('solan-varoth', 'Solan Varoth')
 
-// People shown at a stop, by the same labels. A handful are shown at
-// a time, and larger groups take turns. Just as public as the names above. Images are made by
+// People shown at a stop, by the same labels. The login screen and the
+// 3D journey both use them. Just as public as the names above. Images are made by
 // scripts/build-portraits.mjs.
 const LOGIN_PORTRAITS = {
   'Uronas': [
     portrait('aldric-thornvale', 'Aldric Thornvale'),
-    portrait('ash', 'Ash'),
     portrait('queen-bargnot', 'Queen Bargnot'),
   ],
   'Bramlow': [portrait('dohma-raskovar', 'Dohma Raskovar'), portrait('scytha', 'Scytha')],
@@ -92,6 +91,7 @@ const LOGIN_PORTRAITS = {
   "Vel'zarath": [KESTRELL],
   'Khemrath': [ANTHRACIA, AVALLA, QAR, CLOAK, portrait('lord-erasmus', 'Lord Erasmus Deseo')],
   'Darkhaven': [
+    ANTHRACIA,
     portrait('queen-seraphine', 'Queen Seraphine Thalrûn'),
     portrait('the-blade', 'The Blade of Mírgorûn'),
     portrait('aemon-blackthorn', 'Aemon Blackthorn'),

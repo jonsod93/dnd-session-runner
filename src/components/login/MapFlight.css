@@ -4,50 +4,9 @@
   top: 0;
   left: 0;
 }
-.map-flight-portrait {
-  --edge: clamp(7px, calc(var(--portrait-h) * 0.035), 11px);
+.map-flight-gallery .ink-portrait {
   position: absolute;
-  height: var(--portrait-h);
-  margin: 0;
-  padding: var(--edge) var(--edge) 0;
   opacity: 0;
-  background: #e2c896; /* PAPER in scripts/build-portraits.mjs */
-  border: 2px solid #4a2612;
-  outline: 1px solid #4a2612;
-  outline-offset: calc(4px - var(--edge));
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
-}
-
-.map-flight-portrait img {
-  width: 100%;
-  height: calc(100% - 44px);
-  object-fit: cover;
-  object-position: 50% 25%;
-}
-.map-flight-portrait figcaption {
-  display: grid;
-  place-items: center;
-  height: 40px;
-  padding-bottom: 6px;
-  font-family: Cinzel, serif;
-  font-size: clamp(11px, calc(var(--portrait-h) * 0.046), 16px);
-  font-weight: 700;
-  line-height: 1.1;
-  text-align: center;
-  text-wrap: balance;
-  color: #2f1a0c;
-}
-/* The pin */
-.map-flight-portrait::before {
-  content: '';
-  position: absolute;
-  top: -7px;
-  left: calc(50% - 7px);
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #b86a3a, #5a2410 60%, #35140a);
-  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.5);
 }
 
 .map-flight-toggle {

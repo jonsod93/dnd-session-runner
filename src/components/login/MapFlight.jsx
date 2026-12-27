@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { buildRoute, pointAt, tilesAround } from '../tilted/mapGeometry'
 import { createMotes, drawMotes, drawRoad, drawStop } from '../tilted/ink'
 import { createStage } from '../tilted/stage'
+import InkPortrait, { ratioOf, rowRatio } from '../tilted/InkPortrait'
 import TiltedPlane, { preloadImages, preloadTiles } from '../tilted/TiltedPlane'
 import './MapFlight.css'
 
@@ -14,13 +15,11 @@ const ZOOM_TO = 1.95
 const FADE = 2.4
 const TRAVEL = 11
 const LINGER = 6.5
-const LINGER_EACH = 1 // extra time per portrait after the first
+const LINGER_EACH = 0.7 // extra time per portrait after the first
 
 // Portraits hang above the stop's name. Larger groups continue beneath the stop.
-const MAX_PORTRAITS = 5
 const MAX_IN_ROW = 3
 const PORTRAIT_HEIGHT = [0.4, 0.36, 0.32] // of the screen, by how many in a row
-const ratioOf = (portrait) => (portrait.landscape ? 1.55 : 3 / 4)
 const ABOVE = 96 // px from the stop to each row
 const BENEATH = 50
 const PORTRAIT_MIN_WIDTH = 100
@@ -144,9 +143,9 @@ function MapFlight({ departing, onDeparted }) {
       gallery.right = wide ? width * 0.9 - 384 - 24 : width - 12 // the form is 384 wide, 10vw from the edge
       const space = gallery.right - gallery.left
 
-      let shown = stop?.shown ?? []
       // Narrow screens have the form right beneath the stop, so just the one row
-      if (!wide) shown = shown.slice(0, Math.floor((space + gap) / (PORTRAIT_MIN_WIDTH + gap)))
+      const fit = Math.floor((space + gap) / (PORTRAIT_MIN_WIDTH + gap)) * (wide ? 2 : 1)
+      const shown = (stop?.shown ?? []).slice(0, fit)
       const split = wide && shown.length > MAX_IN_ROW ? Math.ceil(shown.length / 2) : shown.length
       const rows = [shown.slice(0, split), shown.slice(split)].filter((row) => row.length)
 
@@ -159,10 +158,10 @@ function MapFlight({ departing, onDeparted }) {
         rows.length > 1 ? height - stopY - BENEATH - 28 : Infinity,
         ...rows.map((row) => Math.min(
           height * (PORTRAIT_HEIGHT[row.length - 1] ?? 0.29),
-          (space - gap * (row.length - 1)) / row.reduce((sum, p) => sum + ratioOf(p), 0),
+          (space - gap * (row.length - 1)) / rowRatio(row),
         )),
       )
-      const widthOf = (row) => row.reduce((sum, p) => sum + ratioOf(p) * cardHeight + gap, -gap)
+      const widthOf = (row) => rowRatio(row) * cardHeight + gap * (row.length - 1)
       gallery.width = Math.max(0, ...rows.map(widthOf))
       galleryRef.current.style.setProperty('--portrait-h', `${cardHeight}px`)
 
@@ -188,20 +187,6 @@ function MapFlight({ departing, onDeparted }) {
       render()
     }
 
-    // Where there are more portraits than fit, they take turns
-    const portraitQueues = new Map()
-    function nextPortraits({ label, portraits }) {
-      let queue = portraitQueues.get(label) ?? []
-      const count = Math.min(portraits.length, MAX_PORTRAITS)
-      const shown = queue.splice(0, count)
-      if (shown.length < count) {
-        queue = gsap.utils.shuffle(portraits.filter((p) => !shown.includes(p)))
-        shown.push(...queue.splice(0, count - shown.length))
-      }
-      portraitQueues.set(label, queue)
-      return shown
-    }
-
     // Every place comes up once before any repeats
     function drawPlace() {
       if (!bag.length) {
@@ -209,7 +194,8 @@ function MapFlight({ departing, onDeparted }) {
         if (bag.length > 1 && bag[bag.length - 1].label === stop?.label) bag.reverse()
       }
       const place = bag.pop()
-      return { ...place, shown: nextPortraits(place) }
+      // Shuffled, so small screens show different people each time
+      return { ...place, shown: gsap.utils.shuffle([...place.portraits]) }
     }
 
     function enter(place) {
@@ -237,7 +223,7 @@ function MapFlight({ departing, onDeparted }) {
 
       const next = drawPlace()
       const spin = gsap.utils.random(-16, 16)
-      const linger = LINGER + LINGER_EACH * Math.max(0, place.shown.length - 1)
+      const linger = LINGER + LINGER_EACH * Math.max(0, cards.filter((card) => !card.hidden).length - 1)
       const total = TRAVEL + linger + FADE
       const tl = gsap.timeline({ onComplete: () => remember(next) })
       timelineRef.current = tl
@@ -250,11 +236,12 @@ function MapFlight({ departing, onDeparted }) {
       tl.to(plateRef.current, { opacity: 1, duration: 1.6 }, TRAVEL - 2)
       cards.forEach((card, i) => {
         const lean = gsap.utils.random([-3, -2, 2, 3])
+        const drop = PORTRAIT_DROP[i % PORTRAIT_DROP.length]
         tl.fromTo(
           card,
-          { opacity: 0, y: PORTRAIT_DROP[i] + 14, rotation: lean * 2 },
-          { opacity: 1, y: PORTRAIT_DROP[i], rotation: lean, duration: 1.6, ease: 'power2.out' },
-          TRAVEL - 0.8 + i * 0.45,
+          { opacity: 0, y: drop + 14, rotation: lean * 2 },
+          { opacity: 1, y: drop, rotation: lean, duration: 1.6, ease: 'power2.out' },
+          TRAVEL - 0.8 + i * 0.3,
         )
       })
       tl.call(() => preloadPlace(next), null, TRAVEL)
@@ -302,7 +289,7 @@ function MapFlight({ departing, onDeparted }) {
       enter(place)
       Object.assign(state, { head: place.dist, pan: 0, zoom: ZOOM_FROM, spin: -8, veil: 0 })
       gsap.set(plateRef.current, { opacity: 1 })
-      gsap.set(cards, { opacity: 1, y: (i) => PORTRAIT_DROP[i], rotation: (i) => (i % 2 ? 2 : -2) })
+      gsap.set(cards, { opacity: 1, y: (i) => PORTRAIT_DROP[i % PORTRAIT_DROP.length], rotation: (i) => (i % 2 ? 2 : -2) })
       resize()
       departRef.current = () => gsap.to(veilRef.current, { opacity: 1, duration: 0.4 })
       return () => {
@@ -351,6 +338,8 @@ function MapFlight({ departing, onDeparted }) {
     setPaused(next)
   }
 
+  const mostPortraits = Math.max(0, ...(route?.stops ?? []).map((s) => s.portraits.length))
+
   return (
     <>
       <div ref={rootRef} className="tilted-map pointer-events-none" data-paused={paused && !departing} aria-hidden="true">
@@ -361,12 +350,7 @@ function MapFlight({ departing, onDeparted }) {
         <div ref={plateRef} className="tilted-plate">
           <span ref={plateTextRef} className="tilted-plate-name" />
           <div ref={galleryRef} className="map-flight-gallery">
-            {Array.from({ length: MAX_PORTRAITS }, (_, i) => (
-              <figure key={i} className="map-flight-portrait" hidden>
-                <img alt="" />
-                <figcaption />
-              </figure>
-            ))}
+            {Array.from({ length: mostPortraits }, (_, i) => <InkPortrait key={i} hidden />)}
           </div>
         </div>
         <div ref={veilRef} className="tilted-veil" />

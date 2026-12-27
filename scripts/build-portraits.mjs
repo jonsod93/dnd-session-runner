@@ -13,7 +13,6 @@ const LANDSCAPE = [960, 540]
 // lift: below 1 brightens dark paintings before inking.
 const PORTRAITS = [
   { file: 'aldric-thornvale.jpg', crop: { cx: 0.505, top: 0.01, height: 0.95 }, lift: 0.72 },
-  { file: 'ash.jpg', crop: { cx: 0.51, top: 0, height: 0.65 }, lift: 0.65 },
   { file: 'brecca-nyvrlight.jpg', crop: { cx: 0.5, top: 0.005, height: 0.75 }, lift: 0.7 },
   { file: 'kira-greenwood.jpg', crop: { cx: 0.5, top: 0.01, height: 0.75 }, lift: 0.72 },
   { file: 'harridan-flay.jpg', crop: { cx: 0.505, top: 0.01, height: 0.72 }, lift: 0.8 },

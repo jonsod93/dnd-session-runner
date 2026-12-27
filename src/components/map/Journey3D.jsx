@@ -4,8 +4,10 @@ import gsap from 'gsap'
 import { TILT, buildRoute, pointAt, tilesAround } from '../tilted/mapGeometry'
 import { INK, createMotes, drawMotes, drawRoad, drawStop } from '../tilted/ink'
 import { createStage } from '../tilted/stage'
-import TiltedPlane, { preloadTiles } from '../tilted/TiltedPlane'
+import TiltedPlane, { preloadImages, preloadTiles } from '../tilted/TiltedPlane'
+import { portraitsFor } from '../../data/loginStops'
 import { JourneyControls } from './JourneyControls'
+import { PortraitStrip, PortraitWalls, useWalls } from './JourneyPortraits'
 import { arriveTimeline, departTimeline, prefersReducedMotion, sigilHtml } from './teleportEffects'
 import './Journey3D.css'
 
@@ -13,6 +15,7 @@ const WALK_SPEED = 170 // plane px per second, same pace as the flat journey
 const ZOOM = 1.6
 const FOCUS_Y = 0.68 // leaves room for the event text above the stop
 const AUTO_DELAY = 4 // seconds spent at an event with Auto on
+const AUTO_DELAY_EACH = 0.5 // and a little more for each portrait
 const SIGIL_SIZE = 0.85
 const GROUND_SQUASH = Math.cos((TILT * Math.PI) / 180)
 
@@ -22,6 +25,7 @@ function describe(wp, pois) {
     label: wp.label || poi?.name || 'Event',
     text: wp.customText || (poi ? `Location: ${poi.name}` : ''),
     session: wp.session,
+    portraits: portraitsFor(wp.label),
   }
 }
 
@@ -45,6 +49,8 @@ export function Journey3D({ waypoints, pois, onStop }) {
   const [progress, setProgress] = useState(0)
   const [canGoBack, setCanGoBack] = useState(false)
   const [autoContinue, setAutoContinue] = useState(false)
+
+  const walls = useWalls(event?.portraits)
 
   const route = useMemo(() => buildRoute(waypoints), [waypoints])
 
@@ -171,12 +177,15 @@ export function Journey3D({ waypoints, pois, onStop }) {
       const info = describe(wp, poisRef.current)
       setLabel(wp.label || (i === last ? 'Journey complete' : info.label))
       if (wp.type === 'event') setEvent(info)
-      if (autoRef.current || wp.type !== 'event') play((tl) => tl.call(advance, null, AUTO_DELAY))
+      if (autoRef.current || wp.type !== 'event') play((tl) => tl.call(advance, null, AUTO_DELAY + AUTO_DELAY_EACH * info.portraits.length))
     }
+
+    const preloadHalt = () => preloadImages(portraitsFor(waypoints[halts[haltIdx]].label).map((p) => p.image))
 
     // Jump straight to a halt, without playing the road there
     function jumpTo(idx) {
       haltIdx = idx
+      preloadHalt()
       phase = 'moving'
       setEvent(null)
       const { dist } = nodes[halts[idx]]
@@ -219,6 +228,7 @@ export function Journey3D({ waypoints, pois, onStop }) {
 
       const from = halts[haltIdx]
       haltIdx++
+      preloadHalt()
       const to = halts[haltIdx]
       phase = 'moving'
       setEvent(null)
@@ -341,11 +351,13 @@ export function Journey3D({ waypoints, pois, onStop }) {
         <div ref={veilRef} className="tilted-veil" />
       </div>
 
+      {event && walls && <PortraitWalls walls={walls} />}
       {event && (
         <div className="journey3d-event" style={{ '--focus-y': `${FOCUS_Y * 100}%` }}>
           <div className="journey3d-card" key={event.label}>
             <h3>{event.label}</h3>
             {event.session && <p className="journey3d-session">Session {event.session}</p>}
+            {!walls && event.portraits.length > 0 && <PortraitStrip portraits={event.portraits} />}
             {event.text && <p className="journey3d-text">{event.text}</p>}
             <div className="journey3d-nav">
               {canGoBack && <button type="button" onClick={() => run('back')}>&larr; Prev</button>}
