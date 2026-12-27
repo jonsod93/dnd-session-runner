@@ -10,6 +10,21 @@ export function sortByInitiative(list) {
   return [...list].sort((a, b) => (b.initiative ?? -1) - (a.initiative ?? -1))
 }
 
+// Once a turn ends, "skip this turn's end" flags tied to it are spent
+function clearSkippedExpiries(combatants, endedTurnId) {
+  const isSpent = (cond) => cond.expiry?.skipCurrentTurn && cond.expiry.targetId === endedTurnId
+  return combatants.map((c) =>
+    c.conditions.some(isSpent)
+      ? {
+          ...c,
+          conditions: c.conditions.map((cond) =>
+            isSpent(cond) ? { ...cond, expiry: { ...cond.expiry, skipCurrentTurn: false } } : cond
+          ),
+        }
+      : c
+  )
+}
+
 // ── Reducer ───────────────────────────────────────────────────────────────────
 function reducer(state, action) {
   switch (action.type) {
@@ -41,7 +56,13 @@ function reducer(state, action) {
       return { ...state, combatants: sortByInitiative(updated) }
     }
     case 'SET_ACTIVE':
-      return { ...state, activeTurnId: action.id }
+      return {
+        ...state,
+        combatants: action.id === state.activeTurnId
+          ? state.combatants
+          : clearSkippedExpiries(state.combatants, state.activeTurnId),
+        activeTurnId: action.id,
+      }
     case 'NEXT_TURN': {
       const { combatants, activeTurnId } = state
       if (!combatants.length) return state
@@ -60,7 +81,11 @@ function reducer(state, action) {
       if (activeTurnId) {
         combatants.forEach((c) => {
           c.conditions.forEach((cond) => {
-            if (cond.expiry?.type === 'end_of_turn' && cond.expiry.targetId === activeTurnId) {
+            if (
+              cond.expiry?.type === 'end_of_turn' &&
+              cond.expiry.targetId === activeTurnId &&
+              !cond.expiry.skipCurrentTurn
+            ) {
               pendingExpiries.push({ combatantId: c.id, condition: cond })
             }
           })
@@ -77,7 +102,7 @@ function reducer(state, action) {
       })
 
       // Auto-clear legendary action and reaction usage for the combatant whose turn starts
-      const updated = combatants.map((c) => {
+      const updated = clearSkippedExpiries(combatants, activeTurnId).map((c) => {
         if (c.id !== nextId) return c
         const hasLegendary = c.statblock?.LegendaryActions?.length
         if (!hasLegendary && !c.statblock) return c
@@ -143,6 +168,16 @@ function reducer(state, action) {
     case 'ADD_CONDITION': {
       // Auto-stamp inflicterId from current active turn
       const condition = { ...action.condition, inflicterId: action.condition.inflicterId ?? state.activeTurnId }
+      // "End of X's turn" added during X's own turn means X's next turn, not the one in progress.
+      // Exception: a combatant saving on its own turn does get the save at the end of this turn.
+      const { expiry } = condition
+      if (
+        expiry?.type === 'end_of_turn' &&
+        expiry.targetId === state.activeTurnId &&
+        !(condition.needsSave && expiry.targetId === action.id)
+      ) {
+        condition.expiry = { ...expiry, skipCurrentTurn: true }
+      }
       return {
         ...state,
         combatants: state.combatants.map((c) => {

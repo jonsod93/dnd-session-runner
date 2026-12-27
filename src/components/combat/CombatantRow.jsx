@@ -92,7 +92,7 @@ export function CombatantRow({
     const spellInfo = cond.name === 'Concentration' && cond.spellName ? `Concentration: ${cond.spellName}` : ''
     const expiryTarget = cond.expiry ? combatants?.find((c) => c.id === cond.expiry.targetId) : null
     const expiryInfo = cond.expiry
-      ? `Expires: ${cond.expiry.type === 'end_of_turn' ? 'end' : 'start'} of ${expiryTarget?.name ?? 'unknown'}'s turn${cond.needsSave ? ' (save)' : ''}`
+      ? `Expires: ${cond.expiry.type === 'end_of_turn' ? 'end' : 'start'} of ${expiryTarget?.name ?? 'unknown'}'s ${cond.expiry.skipCurrentTurn ? 'next ' : ''}turn${cond.needsSave ? ' (save)' : ''}`
       : ''
     const title = [spellInfo, baseInfo, expiryInfo].filter(Boolean).join('\n')
     const label = cond.name === 'Concentration' && cond.spellName
@@ -369,10 +369,20 @@ function ConditionMenu({ anchor, onAdd, onClose, currentConditions = [], combata
     setSelectedCondition(null)
   }
 
+  const customCondition = { name: custom.trim(), color: 'bg-[#202226] text-[#e6e6e6]' }
+
+  const handleCustomDuration = () => {
+    if (customCondition.name) setSelectedCondition(customCondition)
+  }
+
   const handleCustomSubmit = (e) => {
     e.preventDefault()
-    const t = custom.trim()
-    if (t) onAdd({ name: t, color: 'bg-[#202226] text-[#e6e6e6]' })
+    if (!customCondition.name) return
+    if (isMobile && withDuration) {
+      handleCustomDuration()
+      return
+    }
+    onAdd(customCondition)
     setCustom('')
   }
 
@@ -549,6 +559,16 @@ function ConditionMenu({ anchor, onAdd, onClose, currentConditions = [], combata
                 className="input-field flex-1 min-w-0 !py-1 !text-sm !rounded-lg"
               />
               <button
+                type="button"
+                className="shrink-0 text-[#e6e6e6] opacity-60 enabled:hover:opacity-100 disabled:opacity-25 transition-opacity"
+                onClick={handleCustomDuration}
+                disabled={!customCondition.name}
+                title="Set duration"
+                aria-label="Set duration for custom condition"
+              >
+                <ClockIcon className="w-3.5 h-3.5" />
+              </button>
+              <button
                 type="submit"
                 className="shrink-0 text-xs px-2.5 py-1 font-semibold rounded-lg neu-btn-raised"
               >
@@ -623,7 +643,7 @@ function ConditionSubPanel({ condition, spellName, setSpellName, onConcentration
       >
         ← Back
       </button>
-      <p className="text-sm text-[#e6e6e6] font-medium">{condition.name}</p>
+      <p className="text-sm text-[#e6e6e6] font-medium break-words">{condition.name}</p>
 
       <div className="flex flex-col gap-1.5">
         <SegmentedToggle
@@ -659,7 +679,7 @@ function ConditionSubPanel({ condition, spellName, setSpellName, onConcentration
         onClick={handleDurationAdd}
         className="w-full text-sm rounded-xl px-3 py-1.5 neu-btn-raised"
       >
-        Add {condition.name}
+        Add {truncateName(condition.name, 30)}
       </button>
     </div>
   )
