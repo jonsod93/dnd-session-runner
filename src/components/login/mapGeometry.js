@@ -1,8 +1,12 @@
 import { LOGIN_STOPS } from '../../data/loginStops'
 
-// Size of the login map plane in CSS pixels. Tiles are cut to match by
+// Coordinate space for the login map. Tiles are cut to match by
 // scripts/build-login-map.mjs.
-export const PLANE = { width: 5760, height: 3240, cols: 8, rows: 6 }
+export const PLANE = { width: 5760, height: 3240, cols: 16, rows: 12 }
+
+// The DOM plane is laid out this much larger and scaled back down, so the
+// browser rasterises it sharply enough for close-ups.
+export const PLANE_RES = 2
 
 // Travel path positions are Leaflet [lat, lng] on a 23040 x 12960 map, y up
 const UNITS_PER_PX = 4
@@ -79,12 +83,28 @@ export function pointAt(points, dist) {
   return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }
 }
 
+// Tiles covering the ground visible around a point. The tilt shows more land
+// beyond the point than in front of it.
+export function tilesAround({ x, y }) {
+  const w = PLANE.width / PLANE.cols
+  const h = PLANE.height / PLANE.rows
+  const tiles = []
+  for (let row = 0; row < PLANE.rows; row++) {
+    for (let col = 0; col < PLANE.cols; col++) {
+      const inX = (col + 1) * w > x - 1100 && col * w < x + 1100
+      const inY = (row + 1) * h > y - 900 && row * h < y + 500
+      if (inX && inY) tiles.push(`${row}-${col}`)
+    }
+  }
+  return tiles
+}
+
 const RAD = Math.PI / 180
 
 // The same transform for the DOM plane (CSS) and the overlay canvas (maths), so
 // the route stays glued to the map while names stay upright and sharp.
 export function planeTransform({ x, y, zoom, tilt, spin }) {
-  return `rotateX(${tilt}deg) rotateZ(${spin}deg) scale(${zoom}) translate(${-x}px, ${-y}px)`
+  return `rotateX(${tilt}deg) rotateZ(${spin}deg) scale(${zoom / PLANE_RES}) translate(${-x * PLANE_RES}px, ${-y * PLANE_RES}px)`
 }
 
 export function createProjector({ x, y, zoom, tilt, spin }, { focusX, focusY, perspective }) {

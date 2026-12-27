@@ -1,27 +1,49 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
-import { PLANE, buildRoute, createProjector, planeTransform, pointAt } from './mapGeometry'
+import {
+  PLANE, PLANE_RES, buildRoute, createProjector, planeTransform, pointAt, tilesAround,
+} from './mapGeometry'
 import './MapFlight.css'
 
 const PERSPECTIVE = 1400
 const TILT = 46
-const SPIN = -11
-const TRAVEL_SPEED = 115 // plane px per second
+const INK = '#43230f'
 const MOTE_COUNT = 36
 
-const TILES = Array.from({ length: PLANE.rows * PLANE.cols }, (_, i) => ({
-  row: Math.floor(i / PLANE.cols),
-  col: i % PLANE.cols,
-}))
-const TILE_W = PLANE.width / PLANE.cols
-const TILE_H = PLANE.height / PLANE.rows
+// Each memory is one slow arrival. Lengths are in plane px, times in seconds.
+const APPROACH = 300 // stretch of road travelled on the way in
+const TRAIL = 620 // ink still visible behind the party
+const ZOOM_FROM = 1.65
+const ZOOM_TO = 1.95
+const FADE = 2.4
+const TRAVEL = 11
+const LINGER = 5
+
+const TILE_W = (PLANE.width / PLANE.cols) * PLANE_RES
+const TILE_H = (PLANE.height / PLANE.rows) * PLANE_RES
+
+const tileUrl = (key) => `/maps/login/${key}.webp`
+
+// Resolves once the tiles are ready to paint, or after a few seconds on a slow
+// connection, where the soft base map stands in for them.
+function preloadTiles(keys) {
+  const decodes = keys.map((key) => {
+    const img = new Image()
+    img.src = tileUrl(key)
+    return img.decode().catch(() => {})
+  })
+  return Promise.race([
+    Promise.all(decodes),
+    new Promise((resolve) => setTimeout(resolve, 4000)),
+  ])
+}
 
 async function loadRoute() {
   try {
     const res = await fetch('/api/travel-path', { signal: AbortSignal.timeout(5000) })
     if (res.ok) {
       const route = buildRoute(await res.json())
-      if (route.stops.length > 1) return route
+      if (route.stops.length > 0) return route
     }
   } catch {
     // Offline or API down: fall through to the bundled path
@@ -30,36 +52,40 @@ async function loadRoute() {
   return buildRoute(seed.default)
 }
 
-function drawRoute(ctx, route, drawnTo, project) {
-  const { points, stops } = route
+// Inks in the last stretch of road up to `head`, tapering away at its tail
+function drawTrail(ctx, { points }, head, project) {
+  const tail = head - TRAIL
   ctx.lineCap = 'round'
-  let prev = project(points[0])
-  for (let i = 1; i < points.length && points[i - 1].dist < drawnTo; i++) {
+  ctx.strokeStyle = INK
+  let prev = null
+  for (let i = 0; i < points.length; i++) {
     const p = points[i]
-    const next = project(p.dist > drawnTo ? pointAt(points, drawnTo) : p)
-    // Teleports are a dotted trail: draw every other pair of samples
+    if (p.dist < tail) continue
+    const next = project(p.dist > head ? pointAt(points, head) : p)
+    // Teleports are a dashed trail: draw every other pair of samples
     if (prev && next && !(p.teleport && i % 4 < 2)) {
-      ctx.strokeStyle = p.teleport ? '#c86020' : '#a3180f'
-      ctx.lineWidth = (p.teleport ? 3 : 5) * next.scale
+      const taper = Math.min(1, (p.dist - tail) / (TRAIL * 0.6))
+      ctx.lineWidth = 3.4 * next.scale * taper
       ctx.beginPath()
       ctx.moveTo(prev.x, prev.y)
       ctx.lineTo(next.x, next.y)
       ctx.stroke()
     }
     prev = next
+    if (p.dist > head) break
   }
-  for (const stop of stops) {
-    if (stop.dist > drawnTo + 1) break
-    const p = project(stop)
-    if (!p) continue
-    ctx.beginPath()
-    ctx.ellipse(p.x, p.y, 10 * p.scale, 7 * p.scale, 0, 0, Math.PI * 2)
-    ctx.fillStyle = '#a3180f'
-    ctx.fill()
-    ctx.lineWidth = 2.5 * p.scale
-    ctx.strokeStyle = '#f3dfb0'
-    ctx.stroke()
-  }
+}
+
+function drawStop(ctx, stop, project) {
+  const p = project(stop)
+  if (!p) return
+  ctx.beginPath()
+  ctx.ellipse(p.x, p.y, 7 * p.scale, 5 * p.scale, 0, 0, Math.PI * 2)
+  ctx.fillStyle = INK
+  ctx.fill()
+  ctx.lineWidth = 1.6 * p.scale
+  ctx.strokeStyle = '#f3dfb0'
+  ctx.stroke()
 }
 
 function createMotes() {
@@ -85,8 +111,9 @@ function drawMotes(ctx, motes, time, width, height) {
   ctx.globalAlpha = 1
 }
 
-// Decorative login background: a camera gliding over the tilted continent map
-// while the party's route is inked in behind it.
+// Decorative login background: memories from the journey. The camera drifts
+// over the tilted map as the party arrives somewhere they have been, then it
+// fades to another place, in no particular order, for as long as it is open.
 function MapFlight() {
   const rootRef = useRef(null)
   const planeRef = useRef(null)
@@ -100,6 +127,7 @@ function MapFlight() {
   const [baseLoaded, setBaseLoaded] = useState(false)
   const [paused, setPaused] = useState(false)
   const [route, setRoute] = useState(null)
+  const [tiles, setTiles] = useState([])
 
   useEffect(() => {
     let cancelled = false
@@ -117,28 +145,29 @@ function MapFlight() {
     const ctx = canvas.getContext('2d')
     const motes = createMotes()
     const view = { width: 0, height: 0, focusX: 0, focusY: 0, perspective: PERSPECTIVE, fit: 1 }
-    const state = { dist: 0, zoom: 1, veil: 1 }
-    const camera = { x: 0, y: 0, zoom: 1, tilt: TILT, spin: SPIN }
-    let plateStop = null
+    const state = { head: 0, pan: 0, zoom: ZOOM_FROM, spin: 0, veil: 1 }
+    const camera = { x: 0, y: 0, zoom: 1, tilt: TILT, spin: 0 }
+    const named = route.stops.filter((s) => s.name)
+    const places = named.length ? named : route.stops
+    let bag = []
+    let stop = null
+    let origin = null // where the camera starts its drift towards the stop
     let time = 0
     let still = false
 
-    function cameraTarget() {
-      const p = pointAt(route.points, state.dist)
-      return {
-        x: gsap.utils.clamp(500, PLANE.width - 500, p.x),
-        y: gsap.utils.clamp(500, PLANE.height - 450, p.y),
-      }
-    }
-
     function render() {
+      if (!stop) return
+      camera.x = stop.x + (origin.x - stop.x) * state.pan
+      camera.y = stop.y + (origin.y - stop.y) * state.pan
       camera.zoom = state.zoom * view.fit
+      camera.spin = state.spin
       planeRef.current.style.transform = planeTransform(camera)
       const project = createProjector(camera, view)
       ctx.clearRect(0, 0, view.width, view.height)
-      drawRoute(ctx, route, state.dist, project)
+      drawTrail(ctx, route, state.head, project)
+      drawStop(ctx, stop, project)
       if (!still) drawMotes(ctx, motes, time, view.width, view.height)
-      const anchor = plateStop && project(plateStop)
+      const anchor = project(stop)
       if (anchor) plateRef.current.style.transform = `translate(${anchor.x}px, ${anchor.y}px)`
       veilRef.current.style.opacity = state.veil
     }
@@ -165,45 +194,51 @@ function MapFlight() {
 
     function tick(_time, deltaMs) {
       if (pausedRef.current) return
-      const dt = Math.min(deltaMs, 100) / 1000
-      time += dt
-      const target = cameraTarget()
-      const follow = 1 - Math.exp(-dt * 2.2)
-      camera.x += (target.x - camera.x) * follow
-      camera.y += (target.y - camera.y) * follow
-      camera.spin = SPIN + Math.sin(time * 0.07) * 5
+      time += Math.min(deltaMs, 100) / 1000
       render()
     }
 
-    function showStop(tl, stop) {
-      if (!stop.name) return tl.to({}, { duration: 0.8 })
-      tl.call(() => {
-        plateStop = stop
-        plateTextRef.current.textContent = stop.name
-      })
-      tl.to(plateRef.current, { opacity: 1, duration: 0.7 })
-      tl.to(plateRef.current, { opacity: 0, duration: 0.5 }, '+=2.6')
+    // Every place comes up once before any repeats
+    function drawPlace() {
+      if (!bag.length) {
+        bag = gsap.utils.shuffle([...places])
+        if (bag.length > 1 && bag[bag.length - 1] === stop) bag.reverse()
+      }
+      return bag.pop()
     }
 
-    function fly(fromIdx) {
-      const { stops } = route
-      state.dist = stops[fromIdx].dist
-      state.zoom = 1
-      Object.assign(camera, cameraTarget())
-      const tl = gsap.timeline({ onComplete: () => fly(0) })
+    function enter(place) {
+      stop = place
+      const start = Math.max(0, place.dist - APPROACH)
+      // The journey's first stop has no road leading in: just drift towards it
+      origin = place.dist - start > 60 ? pointAt(route.points, start) : { x: place.x - 220, y: place.y + 90 }
+      state.head = start
+      plateTextRef.current.textContent = place.name ?? ''
+      plateRef.current.hidden = !place.name
+    }
+
+    async function remember(place, isCurrent) {
+      const keys = tilesAround(place)
+      await preloadTiles(keys)
+      if (!isCurrent()) return
+      setTiles(keys)
+      enter(place)
+
+      const next = drawPlace()
+      const spin = gsap.utils.random(-16, 16)
+      const total = TRAVEL + LINGER + FADE
+      const tl = gsap.timeline({ onComplete: () => remember(next, isCurrent) })
       timelineRef.current = tl
-      tl.to(state, { veil: 0, duration: 1.8, ease: 'power1.out' })
-      showStop(tl, stops[fromIdx])
-      for (let i = fromIdx + 1; i < stops.length; i++) {
-        const length = stops[i].dist - stops[i - 1].dist
-        const duration = gsap.utils.clamp(2.5, 13, length / TRAVEL_SPEED)
-        tl.to(state, { dist: stops[i].dist, duration, ease: 'sine.inOut' })
-        // Rise on the longer legs, settle back down on arrival
-        const rise = 1 - gsap.utils.clamp(0, 0.28, length / 4000)
-        tl.to(state, { zoom: rise, duration: duration / 2, ease: 'sine.inOut', yoyo: true, repeat: 1 }, '<')
-        showStop(tl, stops[i])
-      }
-      tl.to(state, { veil: 1, duration: 1.8, ease: 'power1.in' }, '+=1.5')
+      // The camera never quite stops, so arrivals settle rather than halt
+      tl.fromTo(state, { pan: 0.75 }, { pan: 0, duration: total, ease: 'sine.out' }, 0)
+      tl.fromTo(state, { zoom: ZOOM_FROM }, { zoom: ZOOM_TO, duration: total, ease: 'none' }, 0)
+      tl.fromTo(state, { spin }, { spin: spin + (spin > 0 ? -5 : 5), duration: total, ease: 'none' }, 0)
+      tl.to(state, { veil: 0, duration: FADE, ease: 'sine.inOut' }, 0)
+      tl.to(state, { head: place.dist, duration: TRAVEL - 1, ease: 'sine.out' }, 0.6)
+      tl.to(plateRef.current, { opacity: 1, duration: 1.6 }, TRAVEL - 2)
+      tl.call(() => preloadTiles(tilesAround(next)), null, TRAVEL)
+      tl.to(state, { veil: 1, duration: FADE, ease: 'sine.inOut' }, TRAVEL + LINGER)
+      tl.set(plateRef.current, { opacity: 0 })
       if (pausedRef.current) tl.pause()
     }
 
@@ -213,18 +248,25 @@ function MapFlight() {
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: reduce)', () => {
       still = true
-      Object.assign(state, { dist: route.length, zoom: 0.8, veil: 0 })
-      Object.assign(camera, cameraTarget(), { spin: SPIN })
+      const place = drawPlace()
+      setTiles(tilesAround(place))
+      enter(place)
+      Object.assign(state, { head: place.dist, pan: 0, zoom: ZOOM_FROM, spin: -8, veil: 0 })
+      gsap.set(plateRef.current, { opacity: 1 })
       resize()
-      return () => { still = false }
+      return () => {
+        still = false
+        gsap.set(plateRef.current, { opacity: 0 })
+      }
     })
     media.add('(prefers-reduced-motion: no-preference)', () => {
+      let current = true
       state.veil = 1
       resize()
-      // Start somewhere new each visit, since most logins only take seconds
-      fly(Math.floor(Math.random() * (route.stops.length - 1)))
+      remember(drawPlace(), () => current)
       gsap.ticker.add(tick)
       return () => {
+        current = false
         gsap.ticker.remove(tick)
         timelineRef.current?.kill()
         timelineRef.current = null
@@ -251,7 +293,7 @@ function MapFlight() {
         <div
           ref={planeRef}
           className="map-flight-plane"
-          style={{ width: PLANE.width, height: PLANE.height }}
+          style={{ width: PLANE.width * PLANE_RES, height: PLANE.height * PLANE_RES }}
         >
           <img
             src="/maps/login/base.webp"
@@ -259,15 +301,17 @@ function MapFlight() {
             className="map-flight-base"
             onLoad={() => setBaseLoaded(true)}
           />
-          {baseLoaded && TILES.map(({ row, col }) => (
-            <img
-              key={`${row}-${col}`}
-              src={`/maps/login/${row}-${col}.webp`}
-              alt=""
-              decoding="async"
-              style={{ left: col * TILE_W, top: row * TILE_H, width: TILE_W, height: TILE_H }}
-            />
-          ))}
+          {tiles.map((key) => {
+            const [row, col] = key.split('-').map(Number)
+            return (
+              <img
+                key={key}
+                src={tileUrl(key)}
+                alt=""
+                style={{ left: col * TILE_W, top: row * TILE_H, width: TILE_W, height: TILE_H }}
+              />
+            )
+          })}
         </div>
         <canvas ref={canvasRef} className="map-flight-canvas" />
         <div className="map-flight-clouds" />
