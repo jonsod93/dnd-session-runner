@@ -50,7 +50,11 @@ export function PortraitWalls({ walls: { cardHeight, sides } }) {
       <div
         key={side}
         className="journey3d-wall"
-        style={{ '--portrait-h': `${cardHeight}px`, '--event-w': `${EVENT_WIDTH}px`, [side ? 'right' : 'left']: 0 }}
+        style={{
+          '--portrait-h': `${cardHeight}px`,
+          [side ? 'left' : 'right']: `calc(50% + ${EVENT_WIDTH / 2 + MARGIN}px)`,
+          alignItems: side ? 'flex-start' : 'flex-end',
+        }}
       >
         {rows.map((row) => (
           <div key={row[0].name}>

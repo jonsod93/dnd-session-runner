@@ -104,12 +104,11 @@
   flex-direction: column;
   justify-content: center;
   gap: 16px;
-  width: calc(50% - var(--event-w) / 2);
   pointer-events: none;
 }
+/* Rows start at the card and grow outwards, however wide the screen is */
 .journey3d-wall > div {
   display: flex;
-  justify-content: center;
   gap: 16px;
 }
 .journey3d-wall .ink-portrait {
