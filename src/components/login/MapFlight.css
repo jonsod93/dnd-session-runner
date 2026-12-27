@@ -1,20 +1,25 @@
-/* An ink sketch pinned to the map next to the stop */
-.map-flight-portrait {
+/* Ink sketches pinned to the map in a row above the stop */
+.map-flight-gallery {
   position: absolute;
+  left: 0;
+  bottom: 96px;
+  display: flex;
+}
+.map-flight-portrait {
+  --edge: clamp(7px, calc(var(--portrait-h) * 0.035), 11px);
+  position: relative;
+  flex: none;
   height: var(--portrait-h);
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 3 / 4; /* PORTRAIT_RATIO in MapFlight.jsx */
   margin: 0;
-  padding: 11px 11px 0;
+  padding: var(--edge) var(--edge) 0;
   opacity: 0;
   background: #e2c896; /* PAPER in scripts/build-portraits.mjs */
   border: 2px solid #4a2612;
   outline: 1px solid #4a2612;
-  outline-offset: -7px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  outline-offset: calc(4px - var(--edge));
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
 }
-.map-flight-portrait[data-side='left'] { right: 140px; bottom: -60px; }
-.map-flight-portrait[data-side='right'] { left: 125px; bottom: -60px; }
-.map-flight-portrait[data-side='above'] { left: calc(var(--portrait-h) * -0.375); bottom: 86px; }
 
 .map-flight-portrait img {
   width: 100%;
@@ -28,11 +33,11 @@
   height: 40px;
   padding-bottom: 6px;
   font-family: Cinzel, serif;
-  font-size: clamp(11px, calc(var(--portrait-h) * 0.042), 16px);
+  font-size: clamp(11px, calc(var(--portrait-h) * 0.046), 16px);
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.1;
   text-align: center;
-  white-space: nowrap;
+  text-wrap: balance;
   color: #2f1a0c;
 }
 /* The pin */

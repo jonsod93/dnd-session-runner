@@ -1,21 +1,21 @@
 [
   {
     "position": [
-      6624,
-      7986
+      6612,
+      7984
     ],
     "type": "event",
     "label": "Uronas",
-    "customText": "The party meets",
+    "customText": "The reading of Aldric Thornvales final will and testament brings together four individuals who all knew Aldric in life. But not all is as it seems, Aldric did not die of natural causes and after a trip down into the sewers, fighting spiders and goblins, the group finds out Aldrics true motive for bringing them here. Investigate the war, investigate Graymire, trust only in each other and that Aldric choose you for a reason, trust no one else.",
     "linkedPoiId": null,
-    "session": null,
+    "session": 1,
     "teleport": false,
-    "id": "d812ff95-11d0-4200-8911-cc69a2030958"
+    "id": "f162a8b3-8e96-4fb9-8ce5-40f0944c87f8"
   },
   {
     "position": [
-      6592,
-      8572
+      6534,
+      8494
     ],
     "type": "travel",
     "label": "",
@@ -23,25 +23,38 @@
     "linkedPoiId": null,
     "session": null,
     "teleport": false,
-    "id": "d8579073-4866-40af-86fb-b8ce79eb6234"
+    "id": "33a9e883-01a0-458f-a1e8-9567c5b53826"
   },
   {
     "position": [
-      6684,
-      9082
+      6584,
+      8752
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "ff24ee6d-693e-4dc9-a1e9-e9d49ee8035e"
+  },
+  {
+    "position": [
+      6682,
+      9076
     ],
     "type": "event",
     "label": "Bramlow",
-    "customText": "Shit goes down",
+    "customText": "As the group arrives in Bramlow, hoping to get some rest after a week of travel they find the settlement under attack by orcs. The party do what they can, help with the attack and even follow the orcs back to their hideout where they save the mayor and other important people, but at a cost, their first revivify stone is used. They find a strange dark shard embedded in the orc leader and it finds its way into Samuels body. After the dust settles they rest up in the healing spring waters and the shard in Samuels body erupt, corrupting the healing waters. The group is put under investigation but the locals push Borul Haretusk, the Arcane Overseer in Bramlow, to let them go. He agrees as long as the party gives him something of theirs. The group all give him strands from their own hair. Surely that won't come back to bite them later.",
     "linkedPoiId": null,
-    "session": null,
+    "session": 4,
     "teleport": false,
-    "id": "4d4b4198-899e-45e2-9aa5-5cb26957c2ec"
+    "id": "b4f560db-e0ff-41ea-972f-38bc5d640c8f"
   },
   {
     "position": [
-      6356,
-      9652
+      6586,
+      9136
     ],
     "type": "travel",
     "label": "",
@@ -49,12 +62,12 @@
     "linkedPoiId": null,
     "session": null,
     "teleport": false,
-    "id": "f31592ab-f17a-4119-9076-ca5c4dfbbc68"
+    "id": "39571657-9706-4335-8c08-37a5ccc84657"
   },
   {
     "position": [
-      5918,
-      10124
+      6488,
+      9486
     ],
     "type": "travel",
     "label": "",
@@ -62,25 +75,90 @@
     "linkedPoiId": null,
     "session": null,
     "teleport": false,
-    "id": "9338f31c-72ae-4cd5-b3b5-48f074102223"
+    "id": "2011fdd1-df86-4738-833f-e7cbc100a316"
+  },
+  {
+    "position": [
+      6344,
+      9744
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "0418d66d-89aa-4a5c-891e-43bff0b6fbfa"
+  },
+  {
+    "position": [
+      6070,
+      9902
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "a02178f7-1571-4f83-a343-684ab17f2d7b"
+  },
+  {
+    "position": [
+      5932,
+      10218
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "2d90491a-bda5-44ab-8db0-ae9eca3af2a3"
+  },
+  {
+    "position": [
+      5868,
+      10440
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "e3557f47-244e-4f47-a8d9-48722004d4a1"
+  },
+  {
+    "position": [
+      5714,
+      10448
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "4940c81a-11c5-4c41-b4cc-b9ba130612c3"
   },
   {
     "position": [
       5600,
-      10574
+      10570
     ],
     "type": "event",
-    "label": "Graymire investigation",
-    "customText": "The party arrived at the scene of their investigation",
+    "label": "Graymire",
+    "customText": "This settlements destruction was the spark that lit the fires of war. Aldric believed something was wrong with how Mírgorûn could attack the settlement and in their investigation the party finds further proof that the defenses of the settlement was tampered with shortly before the attack. They find a name, Merrick Kael, a person of interest. Before they leave however, Marigold sees another name of interest, that of her younger sister, on the memorial from the attack. It turns out Marigold lost one of her siblings the day the war started without even knowing.",
     "linkedPoiId": null,
-    "session": null,
+    "session": 7,
     "teleport": false,
-    "id": "60aa1fa7-7394-47f7-8e7c-ef9fe1df1e40"
+    "id": "686c0d93-ffcb-476d-b1bf-9f4a06b5a37f"
   },
   {
     "position": [
-      5576,
-      10384
+      5546,
+      10500
     ],
     "type": "travel",
     "label": "",
@@ -88,12 +166,12 @@
     "linkedPoiId": null,
     "session": null,
     "teleport": false,
-    "id": "067af711-525f-4767-bc7d-1f5e223f8a68"
+    "id": "cbe9a034-b634-47f8-985d-826dfe28c710"
   },
   {
     "position": [
-      5706,
-      10282
+      5698,
+      10322
     ],
     "type": "travel",
     "label": "",
@@ -101,25 +179,12 @@
     "linkedPoiId": null,
     "session": null,
     "teleport": false,
-    "id": "a35aac1b-dc78-450b-887a-317d533600b2"
+    "id": "b07c3be5-29f8-403e-8c95-0b3e641a4e89"
   },
   {
     "position": [
-      5622,
-      9960
-    ],
-    "type": "event",
-    "label": "Brenna's hut",
-    "customText": "She's been taken! But luckily a bounty hunter called Kira shows up to help the party track down the Hag that took Brenna.",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "0b224df0-da8e-4330-b9bd-a45dbd546e4f"
-  },
-  {
-    "position": [
-      5544,
-      9530
+      5692,
+      10050
     ],
     "type": "travel",
     "label": "",
@@ -127,12 +192,12 @@
     "linkedPoiId": null,
     "session": null,
     "teleport": false,
-    "id": "9348159b-cfd6-44f5-95a6-18716d609ba0"
+    "id": "55523fa9-4b31-4642-9e6b-871492cd1839"
   },
   {
     "position": [
-      5412,
-      9282
+      5608,
+      9930
     ],
     "type": "travel",
     "label": "",
@@ -140,25 +205,64 @@
     "linkedPoiId": null,
     "session": null,
     "teleport": false,
-    "id": "ddd8ebfd-2583-4bea-a54b-ac1062583989"
+    "id": "5f123b61-f0f8-4d68-81fc-41b2d81eb599"
+  },
+  {
+    "position": [
+      5572,
+      9728
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "a415bc8f-5a80-4a3c-8000-0f0729445793"
+  },
+  {
+    "position": [
+      5552,
+      9486
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "b64c4237-da9d-4d67-a4fc-462c72fd387e"
+  },
+  {
+    "position": [
+      5440,
+      9294
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "9e41a2d4-e7cf-4e13-bd51-7726d44091ae"
   },
   {
     "position": [
       5310,
-      9126
+      9156
     ],
     "type": "event",
     "label": "Shtriga Nonna's Hut",
-    "customText": "The party fights Shtriga Nonna together with Kira, ensuring their alliance as they save Brenna.",
+    "customText": "The Adjacents catch up with Shtriga Nonna's hut and fight their way through the strange walking hut that is bigger on the inside. With Kiras help they manage to save Brenna. Brenna tells them that she ran into Merrick shortly after the Graymire attack and that he was hurt and heading south, probably down river. What happened to him after that she doesn't know.",
     "linkedPoiId": null,
-    "session": null,
+    "session": 8,
     "teleport": false,
-    "id": "15778fa5-60f1-4e2a-8d93-0af48becf796"
+    "id": "5f71121c-052e-4ec0-b545-8aaf2e81f4d3"
   },
   {
     "position": [
-      5262,
-      8736
+      5344,
+      9040
     ],
     "type": "travel",
     "label": "",
@@ -166,12 +270,12 @@
     "linkedPoiId": null,
     "session": null,
     "teleport": false,
-    "id": "551034a6-a49e-4eea-aff3-633f64f2839a"
+    "id": "f48c41bd-fa84-493c-b7e1-599fbe0b25c3"
   },
   {
     "position": [
-      5118,
-      8474
+      5310,
+      8826
     ],
     "type": "travel",
     "label": "",
@@ -179,12 +283,25 @@
     "linkedPoiId": null,
     "session": null,
     "teleport": false,
-    "id": "f31ad0e0-5e49-4e93-b1fc-1c44ead992bc"
+    "id": "b60b509b-7fcb-4600-90f1-bb572a06a63f"
   },
   {
     "position": [
-      5004,
-      8134
+      5236,
+      8684
+    ],
+    "type": "travel",
+    "label": "Waypoint 23",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "f4cbe2dc-4f2c-44d5-b977-4635e4d617fd"
+  },
+  {
+    "position": [
+      5192,
+      8560
     ],
     "type": "travel",
     "label": "",
@@ -192,12 +309,12 @@
     "linkedPoiId": null,
     "session": null,
     "teleport": false,
-    "id": "13d5f779-199c-4cbc-95aa-1284095d4df0"
+    "id": "2a7f3e02-c65a-4b9d-bfbe-3c9e80b7d73a"
   },
   {
     "position": [
-      4860,
-      7902
+      5114,
+      8506
     ],
     "type": "travel",
     "label": "",
@@ -205,12 +322,12 @@
     "linkedPoiId": null,
     "session": null,
     "teleport": false,
-    "id": "477ec6d6-2464-472f-b10c-5504bba3ff19"
+    "id": "dd5dcbda-f289-4a34-ba45-68ac399ffba0"
   },
   {
     "position": [
-      4784,
-      7754
+      5102,
+      8440
     ],
     "type": "travel",
     "label": "",
@@ -218,12 +335,12 @@
     "linkedPoiId": null,
     "session": null,
     "teleport": false,
-    "id": "56dcfffa-e91d-4eb2-af8c-3b8c705f13ef"
+    "id": "7612df97-ee18-4133-a1f0-2936764bd7e0"
   },
   {
     "position": [
-      4572,
-      7668
+      5044,
+      8404
     ],
     "type": "travel",
     "label": "",
@@ -231,12 +348,12 @@
     "linkedPoiId": null,
     "session": null,
     "teleport": false,
-    "id": "b82aa7e2-fc94-4320-a2a2-2b5d2ea03f21"
+    "id": "f850ad83-a143-4e9b-b10f-27992c947cee"
   },
   {
     "position": [
-      4088,
-      7706
+      5092,
+      8324
     ],
     "type": "travel",
     "label": "",
@@ -244,12 +361,12 @@
     "linkedPoiId": null,
     "session": null,
     "teleport": false,
-    "id": "e882a939-f71f-4c16-bf50-4bd50ad12d1a"
+    "id": "f452b73c-1017-43ec-b8b4-43c7d32088ab"
   },
   {
     "position": [
-      3928,
-      7588
+      5070,
+      8226
     ],
     "type": "travel",
     "label": "",
@@ -257,12 +374,12 @@
     "linkedPoiId": null,
     "session": null,
     "teleport": false,
-    "id": "b800f2f8-bafe-4e7b-b86a-8830c42216f7"
+    "id": "b9131168-485f-4b32-bf40-c48f7e2845ff"
   },
   {
     "position": [
-      3808,
-      7606
+      5014,
+      8068
     ],
     "type": "travel",
     "label": "",
@@ -270,38 +387,220 @@
     "linkedPoiId": null,
     "session": null,
     "teleport": false,
-    "id": "0b6ff11b-d7d3-438b-9a79-7fcdea7715f2"
+    "id": "b8e9fdeb-9d35-4344-835a-2c1678b52530"
   },
   {
     "position": [
-      3456,
-      7534
+      4944,
+      7978
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "0244887e-4eb8-4081-b9b6-e1b400427cc9"
+  },
+  {
+    "position": [
+      4866,
+      7780
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "d87f2242-4378-45f0-9192-476cdb3bd0ec"
+  },
+  {
+    "position": [
+      4792,
+      7740
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "a9170e87-0a62-4c30-b664-99d5c5bd116f"
+  },
+  {
+    "position": [
+      4692,
+      7718
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "b155bb6d-d679-4cc8-be33-8dab904e86fd"
+  },
+  {
+    "position": [
+      4612,
+      7640
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "da257ea7-96b1-49ae-999c-8633ff5d442f"
+  },
+  {
+    "position": [
+      4508,
+      7648
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "d18d2b81-3ce2-4b92-b9ae-cf62382c6dc0"
+  },
+  {
+    "position": [
+      4426,
+      7690
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "95032ef5-ac58-4417-bbc7-e2392d2592a6"
+  },
+  {
+    "position": [
+      4354,
+      7676
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "dbbb2dde-cd2b-4797-868a-a7e30631baaf"
+  },
+  {
+    "position": [
+      4224,
+      7692
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "e324bd93-b01a-4d5e-9c8d-5bf86654bee2"
+  },
+  {
+    "position": [
+      4186,
+      7730
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "53964b82-3f4c-4737-8e42-5742d96b1c3a"
+  },
+  {
+    "position": [
+      4098,
+      7686
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "46f80743-dac0-4802-a0f7-1ad4c2240acd"
+  },
+  {
+    "position": [
+      3980,
+      7590
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "aa2d6bd9-71fe-45fe-a689-942eff4d0430"
+  },
+  {
+    "position": [
+      3850,
+      7612
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "07ec209f-ecf5-4098-a43f-5d4c2afbedc9"
+  },
+  {
+    "position": [
+      3702,
+      7590
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "d6ed3b00-e774-4b47-a439-e86321442e7d"
+  },
+  {
+    "position": [
+      3624,
+      7618
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "5c489fc0-126a-4e87-8ba1-8edb4903de8f"
+  },
+  {
+    "position": [
+      3464,
+      7520
     ],
     "type": "event",
     "label": "Saltmere",
-    "customText": "Where did Merrick Kael go? And here is Brecca to help!",
+    "customText": "The group arrives in this small harbour town, tired from their journey and fights with both undead and Shtriga Nonna. Asking around the group finds out Merrick Kael did indeed come through here, asking for something called Leviathan. As luck would have it, the so called mercenary Brecca is here and knows about Leviathan. He'll take them there, for a favour. Help him get revenge on Uthrak, a man from Breccas past, and he'll get the group back on Merricks trail.",
     "linkedPoiId": null,
-    "session": null,
+    "session": 9,
     "teleport": false,
-    "id": "cede4e8d-f17e-4505-85a8-bb8d13cfed71"
+    "id": "0a121439-ae6a-4307-8b41-b8b9d23a9f4f"
   },
   {
     "position": [
-      2664,
-      7864
-    ],
-    "type": "event",
-    "label": "Leviathan, city of blades and bargains",
-    "customText": "Pirates Ahoy!",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "a8b5d305-7e9c-468f-abc2-6f3c7a8b4f5e"
-  },
-  {
-    "position": [
-      2072,
-      8088
+      2632,
+      6864
     ],
     "type": "travel",
     "label": "",
@@ -309,77 +608,90 @@
     "linkedPoiId": null,
     "session": null,
     "teleport": false,
-    "id": "9050ea3c-50e9-4d66-908b-0a497bd2767e"
+    "id": "04240947-7f95-4ae8-bcf0-69dba9d490cb"
+  },
+  {
+    "position": [
+      1592,
+      6656
+    ],
+    "type": "event",
+    "label": "Leviathan, the city of blades and bargains",
+    "customText": "Brecca brings the party to Leviathan, where they find rooms at Isolde Gleamreach's Gold Gardens and Marigold is unexpectedly reunited with Fendric Goldleaf at the Driftwood Consortium. Eryndor Galehart hires the Adjacents to retrieve the sword of Zagren the Ruthless from the Tomb of the Pirate King in the Sternwood, a relic the Corsair Cartel would pay handsomely to have instead. Back in the city the party is revealed to be branded traitors by Valhedria and is summoned by Admiral Harridan Flay. The hunt for Merrick Kael leads through Crayle \"Echohook\" Merrowdeep in the bilge, but Kira Greenwood is one step ahead, and the party is left dealing with Merrick's death and the spy who caused it.",
+    "linkedPoiId": null,
+    "session": 10,
+    "teleport": false,
+    "id": "1a397435-b1f8-4ea8-8989-f7855cd552e0"
+  },
+  {
+    "position": [
+      1168,
+      7472
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "111b4071-68bd-479d-82d9-183fed1a3d03"
+  },
+  {
+    "position": [
+      832,
+      8608
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "0112a217-45e0-470b-b977-f29c56565135"
+  },
+  {
+    "position": [
+      756,
+      9484
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "10c44111-2312-43c0-bfc2-6bc9322d57c8"
+  },
+  {
+    "position": [
+      944,
+      10428
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "75c2b707-d555-44d8-b241-085f70105ffc"
   },
   {
     "position": [
       1432,
-      8288
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "b93000c2-550d-4489-9ab5-50ec292b67f5"
-  },
-  {
-    "position": [
-      928,
-      8816
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "cdac031c-af8e-4dfc-aca0-03dda44310ed"
-  },
-  {
-    "position": [
-      824,
-      9720
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "a09a06d3-864d-48ab-87f1-5e161ad7a76e"
-  },
-  {
-    "position": [
-      864,
-      10216
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "5a37d716-c5d2-4e2d-9766-8b5e87dafe0c"
-  },
-  {
-    "position": [
-      1424,
-      10408
+      10392
     ],
     "type": "event",
     "label": "The Hanged King's Tomb",
-    "customText": "He is free once more, free to pursue his ultimate goal to fix Fathers design.",
+    "customText": "On Admiral Harridan Flay's request the party joins Captain Veradis Kastell in the Gallow Woods on The Traitor Isles to find out what happened to the crew of the Icebreaker. They uncover the crew's fate and witness the release of a being almost as old as Mythranos itself. Back on Leviathan, research at the Compass Point Library and a children's rhyme from Aldric's study give the being a title: The Hanged King. Veltria Nym of The Silent Voices refuses them access to Sha'vezkora, and with Valhedria closed to them the Adjacents decide their best chance is to learn Mírgorûn's side of the truth, and set out towards new shores.",
     "linkedPoiId": null,
-    "session": null,
+    "session": 14,
     "teleport": false,
-    "id": "7bd0e82c-c4bf-4d60-98ba-5c34d6a0538b"
+    "id": "eb12c82f-87d5-47ce-bee7-661c6722ab1a"
   },
   {
     "position": [
-      1160,
-      10680
+      1220,
+      11144
     ],
     "type": "travel",
     "label": "",
@@ -387,12 +699,12 @@
     "linkedPoiId": null,
     "session": null,
     "teleport": false,
-    "id": "c8c0ac0c-a1b9-40d5-ba6b-3ef5aa2f64d6"
+    "id": "87e5e093-5e30-47cf-8e90-f10ebdd78b23"
   },
   {
     "position": [
-      936,
-      10952
+      900,
+      12432
     ],
     "type": "travel",
     "label": "",
@@ -400,12 +712,12 @@
     "linkedPoiId": null,
     "session": null,
     "teleport": false,
-    "id": "b13b6e41-b1f1-488d-8b67-20a3fe13fdb9"
+    "id": "2dbc1d50-dd2b-4fb5-b453-a7d314d64dcb"
   },
   {
     "position": [
-      992,
-      11856
+      768,
+      13728
     ],
     "type": "travel",
     "label": "",
@@ -413,12 +725,12 @@
     "linkedPoiId": null,
     "session": null,
     "teleport": false,
-    "id": "370daeda-937f-4a01-b7fb-2db390cd41f4"
+    "id": "0eb7ab96-e4ea-431f-a3a3-743633a77f27"
   },
   {
     "position": [
-      1264,
-      13448
+      612,
+      15708
     ],
     "type": "travel",
     "label": "",
@@ -426,12 +738,12 @@
     "linkedPoiId": null,
     "session": null,
     "teleport": false,
-    "id": "796ba9a2-06cc-4452-bd7e-c4959c3d4065"
+    "id": "60b050d5-01d0-403f-9747-6ace4d235e73"
   },
   {
     "position": [
-      688,
-      14784
+      560,
+      16620
     ],
     "type": "travel",
     "label": "",
@@ -439,50 +751,271 @@
     "linkedPoiId": null,
     "session": null,
     "teleport": false,
-    "id": "23f37dfc-9ca0-4aa2-9930-b9cdb86e5f64"
+    "id": "9e178d04-2c2b-4e2c-8601-d7f3b01465a1"
   },
   {
     "position": [
-      360,
-      16280
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "63830e61-39c1-4bee-a82d-ecfc51b99d2d"
-  },
-  {
-    "position": [
-      464,
-      16760
+      1892,
+      16720
     ],
     "type": "event",
-    "label": "Get of my boat/city",
-    "customText": "Time to leave Leviathan",
+    "label": "Shadara's Cove",
+    "customText": "The party arrives in Shadara's Cove at the edge of the Emerald Jungle. Caravans are few and far between, the jungle is more dangerous than it used to be and rumours speak of restless spirits, a caravan that vanished upriver without a trace and Princess Kalila Orayn not having been seen in over a year. The Adjacents hire the Tabaxi guide Corben Thornstep to lead them through the jungle to Rhizanth's Crossing and onwards to Zah'raan, simply following the second sun.",
     "linkedPoiId": null,
-    "session": null,
+    "session": 16,
     "teleport": false,
-    "id": "1e139064-a5bc-4525-95f0-19fd08690c83"
+    "id": "a219d0ec-39a4-4651-96e3-ae43a23a8312"
   },
   {
     "position": [
-      1864,
-      16736
+      2136,
+      16660
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "cb368125-a057-4c9f-b697-c44a264cab42"
+  },
+  {
+    "position": [
+      2064,
+      16436
     ],
     "type": "event",
-    "label": "Sharada's Cove",
-    "customText": "Let us find a good guide, and Samuel tips his toe into spirituality",
+    "label": "The lost temple of Zengar",
+    "customText": "Deep in the Emerald Jungle the party finds themselves in the buried ruins of Zengar. The temple proves deadly: their guide Corben Thornstep does not make it out, and Chámel dies within its halls, forcing the party to use their second Revivify stone to bring him back. Alone and battered, the Adjacents press on through the jungle.",
     "linkedPoiId": null,
-    "session": null,
+    "session": 17,
     "teleport": false,
-    "id": "71d3d729-6160-4c0b-b9f8-368505cf6539"
+    "id": "063bb9f4-636e-4b5d-82a0-6996d92932f9"
   },
   {
     "position": [
-      2062,
+      2220,
+      16268
+    ],
+    "type": "event",
+    "label": "The corpse of a Nightmare",
+    "customText": "Tired, lost and possibly hunted, the party comes upon the decaying carcass of a nightmare, the same kind of creature Samuel has seen before. Its shifting pink and purple flesh is turning gray and the plant life around it has taken on an unnatural dark purple, almost black tint. Continuing through the jungle the party encounters spirits, wildlife and more nightmares before they are found by a squad of Sandstriders led by Captain Saretha Duneveil of the Dawnriders. After hearing their story and taking a few of the items they found, the Sandstriders pack up and escort the party to Rhizanth's Crossing.",
+    "linkedPoiId": null,
+    "session": 18,
+    "teleport": false,
+    "id": "b013f527-9395-44d6-91cb-8dc6a7326d8c"
+  },
+  {
+    "position": [
+      2528,
+      16184
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "4e3c0a94-a4fc-43eb-9b85-2e8ffd832766"
+  },
+  {
+    "position": [
+      2752,
+      16232
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "8abae331-419d-4fb4-b1db-527f169a7ec5"
+  },
+  {
+    "position": [
+      2904,
+      16248
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "5e96a4f2-d85e-4f88-b919-0af51e46c49b"
+  },
+  {
+    "position": [
+      3236,
+      16292
+    ],
+    "type": "event",
+    "label": "Rhizanth's Crossing",
+    "customText": "Back in civilization at last, the party helps the local trader Thalessa Marr find a Moonrose in a nearby ruin and stumbles upon a drug operation along the way. The next morning brings wails of grief as townsfolk all over Rhizanth's Crossing are found hanging from ropes by their necks, seemingly by their own choice. The Hanged King has come, and Thalessa turns out to be more than she seemed: his sister, a Steward whose essence he needs to repair something broken. The Adjacents fight The Hanged King to try and save her, and the survivors then follow the second sun with the Sandstriders towards Zah'raan.",
+    "linkedPoiId": null,
+    "session": 19,
+    "teleport": false,
+    "id": "4aed0c4b-5381-465c-8547-72a92036134e"
+  },
+  {
+    "position": [
+      3216,
+      16384
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "e10f4637-1205-4be6-8bc9-79a64508430f"
+  },
+  {
+    "position": [
+      3280,
+      16516
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "0156a24e-4ac4-467b-88db-9fcf4b636401"
+  },
+  {
+    "position": [
+      3372,
+      16640
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "4c3e1e98-2ab8-496c-9fd5-145af48f4a9f"
+  },
+  {
+    "position": [
+      3484,
+      16772
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "bc2f5dcb-d23f-4e4a-ac8e-75bcf9c37959"
+  },
+  {
+    "position": [
+      3632,
+      16740
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "c4e92c20-d4e5-48e2-83b1-4b395d53e8f1"
+  },
+  {
+    "position": [
+      3712,
+      16768
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "7e6816c4-79b5-4947-a707-f53cdf528a83"
+  },
+  {
+    "position": [
+      3812,
+      16852
+    ],
+    "type": "event",
+    "label": "Zah'raan",
+    "customText": "Crossing fields of glass where invading armies remain trapped, the party reaches Zah'raan, where Marigold collapses on entering the city. A friendly test of skill against Prince Akram al-Nadir and his companion Glint in the Arena of Shifting Sands is followed by a request for access to Sha'vezkora, which the Prince turns down for now, and Odd's harsh words are not appreciated. Together with the kobold inventor Soup the party investigates the missing Talador and the clues from the jungle, leading them into the tunnels beneath the Temple of Ygzereth. There they strike down the corrupted high priest Rhazim A'thor and the corrupted spirit Ygzereth itself, and Marigold cleanses the corrupted Nexus Roots. After being arrested under false names as a cover story, the party is invited to dinner with the Prince, where Odd's hand is cut off and gifted to Glint before the Prince finally grants them access to Sha'vezkora.",
+    "linkedPoiId": null,
+    "session": 21,
+    "teleport": false,
+    "id": "4042901e-369a-49b8-97a1-0ebb01230a83"
+  },
+  {
+    "position": [
+      2420,
+      19824
+    ],
+    "type": "event",
+    "label": "Sha'vezkora",
+    "customText": "The party walks the Hall of Voices, a library of skulls hollowed out of a mountain. Samuel is turned away when it turns out he does not carry Vel'kihrm blood as he has been led to believe, but Chámel does, and he is led by the head seer of The Silent Voices down to the order's most prized possession: the skull of the First Beggar. The Beggar turns out to be a saint, or a Steward, one of The Hanged King's siblings slain by his hands, and Chámel learns a great deal about The Hanged King before returning to Zah'raan.",
+    "linkedPoiId": null,
+    "session": 24,
+    "teleport": true,
+    "id": "9bb3fb6d-8a7a-4961-86a1-15ff34c94866"
+  },
+  {
+    "position": [
+      3812,
+      16852
+    ],
+    "type": "event",
+    "label": "Zah'raan",
+    "customText": "Back in Zah'raan, Odd runs into another blighted playing a game of fate where desperate blighted wager their lives, while the rest of the party meets Archmage Aeron Thalor (Illusion) and lays eyes on Umbrials, living spells created by Archmage Calia Duskmantle. The party declines Aeron's offer to return to Valhedria and face their crimes, and he makes his threat clear with illusions of their loved ones. With the Prince's help they plan to throw off any followers and head north to Mírgorûn, but Chámel is taken before they can leave, and a message from Qar, the master of Jackals from Odd's past, leads the party to The Black Iron Pact. The third Revivify stone is used.",
+    "linkedPoiId": null,
+    "session": 25,
+    "teleport": true,
+    "id": "3bba66b2-c96c-47cb-92de-56383a15b3c3"
+  },
+  {
+    "position": [
+      3952,
+      16896
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "90a6b9b5-21c2-424d-9bc5-0d6c4310ebda"
+  },
+  {
+    "position": [
+      4072,
+      17028
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "377cf0e7-f434-4b1d-bd73-c0b1105fec92"
+  },
+  {
+    "position": [
+      4300,
+      17196
+    ],
+    "type": "event",
+    "label": "Soran's Caravan and Orumai's Tomb",
+    "customText": "The party leaves Zah'raan behind and crosses the expanse, braving a sandstorm on the four day journey to the stopped caravan of Trade Prince Solan Varoth. Near the caravan a ruin has been uncovered, and inside the tomb the desert had kept hidden, its halls full of riddles, the forgotten king Orumai is trying to steal the body of Solan's son Diego, bound to a stone altar with crystals pulsing with stolen life. The Adjacents break the ritual, shatter the crystals and bring Diego back to his father. Solan rewards them with platinum and a cloak of lightbender fur, and the party travels on as honoured guests aboard his caravan of sand-ships.",
+    "linkedPoiId": null,
+    "session": 27,
+    "teleport": false,
+    "id": "83efc78a-a9c0-48f8-ba9b-ad65fa8258af"
+  },
+  {
+    "position": [
+      5116,
       16628
     ],
     "type": "travel",
@@ -491,12 +1024,12 @@
     "linkedPoiId": null,
     "session": null,
     "teleport": false,
-    "id": "cf010fa9-e824-4ba8-b97a-996f38782984"
+    "id": "c70a3b00-55c0-4f9f-bf53-37eb13339506"
   },
   {
     "position": [
-      2114,
-      16488
+      5268,
+      16640
     ],
     "type": "travel",
     "label": "",
@@ -504,12 +1037,12 @@
     "linkedPoiId": null,
     "session": null,
     "teleport": false,
-    "id": "ee391c35-241a-4cb8-885b-cd5c9da087cb"
+    "id": "b7f7d333-475d-4ba6-82af-e3ddec4bdd0c"
   },
   {
     "position": [
-      2042,
-      16402
+      5352,
+      16544
     ],
     "type": "travel",
     "label": "",
@@ -517,383 +1050,513 @@
     "linkedPoiId": null,
     "session": null,
     "teleport": false,
-    "id": "2d2c5f56-c029-4669-b330-57dd4087cdc6"
+    "id": "351e827f-bb5d-4a90-8303-feccedffeb37"
   },
   {
     "position": [
-      2120,
-      16298
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "da25c098-a33b-4a88-a40b-497eb52e5436"
-  },
-  {
-    "position": [
-      2258,
-      16244
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "a1f931e7-e0b6-47b4-9662-a4df68df9e3a"
-  },
-  {
-    "position": [
-      2378,
-      16226
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "4d9771ae-ee6f-4a05-8ee8-75c65deaaad0"
-  },
-  {
-    "position": [
-      2502,
-      16134
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "a3a90817-5c02-4523-8cc2-26c866e49748"
-  },
-  {
-    "position": [
-      2474,
-      16022
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "acf06020-329e-452b-9146-7dcb221616d9"
-  },
-  {
-    "position": [
-      2622,
-      15964
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "3e738435-766a-41b1-aadc-0097a4c0a07c"
-  },
-  {
-    "position": [
-      2698,
-      16092
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "562a700b-c918-4c2a-bfc0-60c4d1ddab66"
-  },
-  {
-    "position": [
-      2834,
-      16138
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "78a89ffd-ee93-4af9-845b-cad49e541679"
-  },
-  {
-    "position": [
-      2916,
-      16170
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "b5f6139b-da85-4b8d-bfda-12a2f51c9b58"
-  },
-  {
-    "position": [
-      3036,
-      16224
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "a6e30f03-48e5-467f-94a8-03cb438becda"
-  },
-  {
-    "position": [
-      3192,
-      16306
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "d8892646-d0c0-4fb4-81d1-2cc6e985dfa5"
-  },
-  {
-    "position": [
-      3242,
-      16296
-    ],
-    "type": "event",
-    "label": "Rhizanth's Crossing",
-    "customText": "Oh fuck we already meet THK again",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "714c0ee6-2e4d-4baf-ad7b-33050e813115"
-  },
-  {
-    "position": [
-      3306,
-      16488
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "999da31e-d9d0-453e-bedf-e9206f23b1d1"
-  },
-  {
-    "position": [
-      3358,
-      16638
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "04df8b4f-0168-465d-8fd7-13a57188be38"
-  },
-  {
-    "position": [
-      3444,
-      16720
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "f868a9c3-110e-4207-813d-b8c8f356d9bf"
-  },
-  {
-    "position": [
-      3562,
-      16738
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "fee0da2b-88d5-4a2d-bf47-df56c2472e39"
-  },
-  {
-    "position": [
-      3678,
-      16776
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "ac460e02-72e9-4ed0-bb0b-d33af8bf987a"
-  },
-  {
-    "position": [
-      3808,
-      16850
-    ],
-    "type": "event",
-    "label": "Zah'raan",
-    "customText": "The priesthood is corrupted!",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "0f0d14ec-3a47-4ebd-8ac3-a2b056e8293e"
-  },
-  {
-    "position": [
-      2418,
-      19824
-    ],
-    "type": "event",
-    "label": "Sha'vezkora",
-    "customText": "This is no ordinary library",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": true,
-    "id": "df7a387f-31fe-47f5-ad02-f3d0f22a09a4"
-  },
-  {
-    "position": [
-      3804,
-      16852
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": true,
-    "id": "190ac53b-947d-4ae1-9d5e-a7d28fe4ddd6"
-  },
-  {
-    "position": [
-      3892,
-      16874
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "55844185-109c-40fc-b031-792974621bb2"
-  },
-  {
-    "position": [
-      3976,
-      16980
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "a60a9201-987c-4568-90b6-77c42868a9b5"
-  },
-  {
-    "position": [
-      4104,
-      16976
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "021f03ff-0a00-4380-8fee-5344b844c4e1"
-  },
-  {
-    "position": [
-      4326,
-      16970
-    ],
-    "type": "event",
-    "label": "Solan's Caravan",
-    "customText": "After saving Diego from Orumai, the party travels on in style",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "e0ab7bb3-83e9-46c2-a0b0-d5b64456777d"
-  },
-  {
-    "position": [
-      4526,
-      16908
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "391842ae-d193-4e27-a912-2e5cb20d4d80"
-  },
-  {
-    "position": [
-      4748,
-      16710
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "b7a0737b-ad97-43de-b453-1b65e4f42fc1"
-  },
-  {
-    "position": [
-      4942,
-      16654
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "4b5b1e74-a414-4127-a574-8eae60b80c0f"
-  },
-  {
-    "position": [
-      5116,
-      16630
-    ],
-    "type": "travel",
-    "label": "",
-    "customText": "",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": false,
-    "id": "69ec5114-6869-428f-85b6-efe3c85072fb"
-  },
-  {
-    "position": [
-      5406,
-      16416
+      5416,
+      16400
     ],
     "type": "event",
     "label": "Tir'al'kar",
-    "customText": "Let's find a boat",
+    "customText": "The sand-ships bring the party to the mountain city of Tir'al'kar. Solan's platinum is put to good use: the local temple lifts the curse weighing on Chámel and the Ember Lens offers magical trinkets for the road ahead. When a blighted girl named Eva takes a dare too far and enters a coastal cave beneath the city as the tide rises, nobody else lifts a finger to help. The Adjacents go in anyway, fighting through barbed devils and a glyph trap before defeating the Bone Devil Bloodbones and getting Eva out safely. The party then finds passage on The Desert Rose, bound for Mírgorûn.",
+    "linkedPoiId": null,
+    "session": 28,
+    "teleport": false,
+    "id": "9f357390-5641-4f67-8245-87a947633e58"
+  },
+  {
+    "position": [
+      5484,
+      16308
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
     "linkedPoiId": null,
     "session": null,
     "teleport": false,
-    "id": "7b0fa149-dc87-4693-b346-b75650dab7ca"
+    "id": "bfd47adc-9989-4593-837d-19fc60662fe8"
+  },
+  {
+    "position": [
+      5552,
+      16386
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "bbd03832-09d2-4320-84da-8dc3ce509958"
+  },
+  {
+    "position": [
+      5618,
+      16442
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "6f2579ba-dd54-4f70-b3d7-901360f0e1fd"
+  },
+  {
+    "position": [
+      5680,
+      16394
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "334d2b4a-03e5-4677-a3d4-a5d3ac766471"
+  },
+  {
+    "position": [
+      5760,
+      16458
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "39045d13-0282-4141-8499-e6a8b52c6501"
+  },
+  {
+    "position": [
+      5850,
+      16448
+    ],
+    "type": "event",
+    "label": "We've got a vampire onboard!",
+    "customText": "Days into the voyage on The Desert Rose, strange things begin to happen. Tilo and Lord Edric fall ill, and Samuel's investigation against the captain's wishes gets him locked in the chicken coop by Captain Ilyra Sorn. As rumours of a blight outbreak spread among the crew, the party remains strangers onboard and suspicion falls easily on them. When the nightrigger Rellan returns feral after being missing for a day the party kills him, but Lord Edric and then Tilo are found dead, and it dawns on everyone that a vampire is still aboard. An offering of blood keeps it from killing again, and The Desert Rose finally reaches Vel'zarath.",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "3ab1a460-c129-4c6c-8523-18ae7c2017d9"
+  },
+  {
+    "position": [
+      5934,
+      16584
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "4b14cfb3-e000-4535-afd9-d04894e8e19b"
+  },
+  {
+    "position": [
+      6060,
+      16576
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "f245a63f-dd4b-43a4-9f19-68f17fbda03c"
+  },
+  {
+    "position": [
+      6402,
+      16932
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "9a93a3b6-8a37-4e58-b4ba-bb9c9129c489"
+  },
+  {
+    "position": [
+      6646,
+      16998
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "fe55d6ef-9cc6-48c7-a0e4-f8f88ab85636"
+  },
+  {
+    "position": [
+      6772,
+      16942
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "c928898c-24e3-45bb-89b4-826c26e3bab1"
+  },
+  {
+    "position": [
+      7170,
+      17276
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "8450eecf-12a9-4965-9dc5-648695e1525d"
+  },
+  {
+    "position": [
+      7214,
+      17978
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "f2c23497-7849-451c-8a5f-621a5ddcef16"
+  },
+  {
+    "position": [
+      7550,
+      18550
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "dc1cd2bb-d246-44fa-a0d9-21f2e0ed377b"
+  },
+  {
+    "position": [
+      7990,
+      18686
+    ],
+    "type": "event",
+    "label": "Vel'zarath",
+    "customText": "The party sets foot in Mírgorûn for the first time as ash falls over Vel'zarath. At the Anchor and Ink, a Driftwood Consortium front, Priscilla gives Marigold a letter and puts the Adjacents to work on her delayed cargo. The trail leads to a warehouse of strangely dull workers and, one night, to a break-in at the Harborcoil Storage where they find Saela and the vampires waiting in the dark. When Morines from The Desert Rose arrives the fight turns grim, until a swarm of red moths forms into Kestrell, the Wraith in Red. She tears the legs from Calinthe and Morines, kills Morines, welcomes the party to Mírgorûn and vanishes. The party delivers Saela to Priscilla and boards The Paragon towards Darkhaven.",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "f11e5f8a-02e1-45a4-9501-744b5febd6cc"
+  },
+  {
+    "position": [
+      8124.53526133505,
+      18647.482170207415
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "15b8bc1b-af54-412f-9101-9c4627c12292"
+  },
+  {
+    "position": [
+      8252.495703915369,
+      18755.46654852652
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "cbbe5ad9-62d2-4879-a34c-a32e5830685b"
+  },
+  {
+    "position": [
+      8268.49075923791,
+      18855.452084007175
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "13822aad-5607-46a8-aad7-e5962d320b78"
+  },
+  {
+    "position": [
+      8564.399282704899,
+      18931.441090972472
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "d28020b7-8eb4-4a7a-bb5c-22bc14194fde"
+  },
+  {
+    "position": [
+      8716.352308269028,
+      18891.44687678021
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "9d0b91bc-ad46-4322-8947-95af89529de0"
+  },
+  {
+    "position": [
+      8764.337474236649,
+      18783.462498461104
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "58da598a-12a4-4af6-87e4-c0a0ab580475"
+  },
+  {
+    "position": [
+      8684.362197623948,
+      18623.48564169206
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "8480b084-bee4-40fd-b086-2ddaa419fe75"
+  },
+  {
+    "position": [
+      8660.369614640138,
+      18515.50126337295
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "b8e0d27c-54ba-41af-bb21-479a4d1e4474"
+  },
+  {
+    "position": [
+      8736.346127422203,
+      18435.51283498843
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "9a8d0280-696d-43d3-a3d3-e4b2f87009a8"
+  },
+  {
+    "position": [
+      8756.339946575377,
+      18295.533085315514
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "384ef65a-aacc-485f-b45a-946addaf825d"
+  },
+  {
+    "position": [
+      8804.325112542998,
+      18187.548706996407
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "9c529999-e3f2-4f98-a5a2-d29d9ab68546"
+  },
+  {
+    "position": [
+      8936.284318953953,
+      17727.615243785396
+    ],
+    "type": "event",
+    "label": "Darkhaven",
+    "customText": "In the capital of Mírgorûn the Adjacents go full crime, swapping a diadem in the House of Eternal Forms to fulfil the Weaver's contract, which earns them an introduction to the Queen's court. In the Onyx Citadel they meet Quenlin, the Queen's Wit, Matriarch Zhaelyth Skeldar, a man bearing an arcane scar left by Eric Fontaine, and Kestrell once again, before making their case beneath the skull of Varkalos the Obsidian to the Onyx Court and Queen Seraphine Thalrûn. They spend a day with each of her advisors and learn that Ebonhold has fallen to Valhedria's new skyship, The Endeavor. The celebration of the Day of Names is interrupted by an act of terror, and the investigation that follows unmasks Lady Maelissa Fellcrest as the Weaver, with blight found among her possessions. After the Day of Names is held again and Odd celebrates the Song of Steps with the blighted community, the party sets out for Khemrath.",
+    "linkedPoiId": null,
+    "session": 35,
+    "teleport": false,
+    "id": "88fd1b98-bb6f-4c2e-b465-2d82c4d1cd73"
+  },
+  {
+    "position": [
+      8888,
+      17446
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "def407e8-bcd3-47f9-9400-94a8d53130b4"
+  },
+  {
+    "position": [
+      8960,
+      17236
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "4a84ff04-400a-4f99-aace-d84a0a3c724e"
+  },
+  {
+    "position": [
+      9114,
+      17194
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "fef05d52-cebe-4313-a970-776f1a3ef711"
+  },
+  {
+    "position": [
+      9286,
+      17024
+    ],
+    "type": "event",
+    "label": "Khemrath",
+    "customText": "The party explores Khemrath via the chainworks, walking the arms of the Holdfasts, the giant statues holding the two halves of the mountain together. In the oldest temple of the Ashen Resolve they meet Idris Qaleem, who calls them an investment of his, learn of the Storyteller and come to believe that Quenlin is a Steward. They witness the Blooming and the truth behind its beauty: the Blood Blossoms grow from the bodies of the condemned. At the dig, Samuel's family key unlocks the study of Émile, whose final confession reveals that every act of magic takes a life somewhere in the Blightlands. The truth drags Odd into a memory, and as he storms out the party is ambushed by Anthracia and The Black Iron Pact, out for revenge for her brother.",
+    "linkedPoiId": null,
+    "session": 40,
+    "teleport": false,
+    "id": "bfd6d92c-980e-4d51-9023-fd5f88f6767a"
+  },
+  {
+    "position": [
+      9196,
+      17150
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "8395c7d0-d177-4d3a-b2ad-f8f698e13ba1"
+  },
+  {
+    "position": [
+      9046,
+      17256
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "b54e95e5-5365-4957-9630-6d43f85579cc"
+  },
+  {
+    "position": [
+      8962,
+      17268
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "b8484f21-68fc-4cc7-a375-a87207efe45d"
+  },
+  {
+    "position": [
+      8868,
+      17394
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "a3d74951-c1b4-4c8e-962a-171e761c8156"
+  },
+  {
+    "position": [
+      8866,
+      17548
+    ],
+    "type": "travel",
+    "label": "",
+    "customText": "",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": false,
+    "id": "20ef552c-e643-4cef-afc3-df65f3960930"
+  },
+  {
+    "position": [
+      8956,
+      17712
+    ],
+    "type": "event",
+    "label": "Darkhaven",
+    "customText": "The Adjacents return to Darkhaven in a different state than they left it in.",
+    "linkedPoiId": null,
+    "session": 43,
+    "teleport": false,
+    "id": "1e6e6d69-8444-4fdd-a582-dfb58dab47a7"
+  },
+  {
+    "position": [
+      8000,
+      18674
+    ],
+    "type": "event",
+    "label": "Vel'zarath",
+    "customText": "The party teleports to Vel'zarath and board a royal vessel bound for Vel'kihrm.",
+    "linkedPoiId": null,
+    "session": null,
+    "teleport": true,
+    "id": "be6dfc23-4223-41d7-8a54-b8a16816a87d"
   }
 ]

@@ -41,6 +41,7 @@ const PORTRAITS = [
   { file: 'quenlin.jpg', crop: { cx: 0.495, top: 0.0, height: 0.62 }, lift: 0.68 },
   { file: 'kestrell.jpg', crop: { cx: 0.485, top: 0.01, height: 0.58 }, lift: 0.55 },
   { file: 'zhaelyth-skeldar.jpg', crop: { cx: 0.505, top: 0.02, height: 0.45 }, lift: 0.52 },
+  { file: 'anthracia.jpg', crop: { cx: 0.58, top: 0.08, height: 0.8 }, lift: 0.7 },
 ]
 
 const INK = [58, 30, 14]

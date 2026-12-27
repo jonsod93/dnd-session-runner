@@ -1,4 +1,4 @@
-import { LOGIN_PLACES, LOGIN_STOPS, portraitsFor } from '../../data/loginStops'
+import { LOGIN_STOPS, portraitsFor } from '../../data/loginStops'
 
 // Coordinate space for the login map. Tiles are cut to match by
 // scripts/build-login-map.mjs.
@@ -32,10 +32,6 @@ function teleportArc(a, b, t) {
   return { x: a.x + dx * t + dy * bow, y: a.y + dy * t - dx * bow }
 }
 
-const loginStop = (node, label) => ({
-  ...node, label, name: LOGIN_STOPS[label] ?? null, portraits: portraitsFor(label),
-})
-
 // Turns waypoints into evenly sampled points with cumulative distance. `nodes`
 // are the waypoints themselves, `stops` the events that the login screen shows.
 export function buildRoute(waypoints) {
@@ -68,13 +64,11 @@ export function buildRoute(waypoints) {
     }
     const node = { ...spots[i], dist, teleport: i > 0 && !!wp.teleport }
     nodes.push(node)
-    if (wp.type === 'event') stops.push(loginStop(node, wp.label))
+    if (wp.type === 'event') {
+      const { label } = wp
+      stops.push({ ...node, label, name: LOGIN_STOPS[label] ?? null, portraits: portraitsFor(label) })
+    }
   })
-
-  for (const { label, position } of LOGIN_PLACES) {
-    if (stops.some((s) => s.label === label)) continue
-    stops.push(loginStop({ ...toPlane(position), dist: 0, teleport: false }, label))
-  }
 
   return { points, nodes, stops }
 }
