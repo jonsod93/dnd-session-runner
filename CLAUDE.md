@@ -43,6 +43,7 @@ All routes sit behind an AuthGate that shows `LoginPage` when not authenticated.
 - `src/components/map/` - Map UI: POIMarker, POIEditor, TravelPath, TravelPathEditor, JourneyPlayback, MeasurementOverlay, ScaleBar
 - `src/components/generators/` - GeneratorModal, SessionLinker (links generated content to a Notion session page)
 - `src/components/toolbox/` - ItemSearch (magic items from Notion)
+- `src/components/login/` - MapFlight (animated map background on the login screen; tiles in `public/maps/login/` come from `scripts/build-login-map.mjs`, and only stops listed in `src/data/loginStops.js` are named because the page is public)
 - `src/hooks/` - useAuth, useCombatState, useLibrary (creatures + PCs), usePOIs, useTravelPath, useSessionLink, useItemSearch, useSpotify, useIsMobile
 - `src/utils/` - combatUtils, diceUtils, notionUtils (browser Notion calls), notionCore (database IDs and pure parsing helpers shared with `api/`), nameGenerators (all generator logic and the `GENERATORS` registry)
 - `src/data/` - Bundled seed data: creature library (`improved-initiative.json`), `pcs.json`, `pois.json`, `travel-path.json`, SRD spell names

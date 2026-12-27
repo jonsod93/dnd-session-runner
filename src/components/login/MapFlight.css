@@ -1,0 +1,139 @@
+.map-flight {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #17110b;
+  perspective: 1400px; /* PERSPECTIVE in MapFlight.jsx */
+  pointer-events: none;
+}
+
+.map-flight-plane {
+  position: absolute;
+  transform-origin: 0 0;
+  will-change: transform;
+  box-shadow: 0 0 80px 20px #000;
+}
+.map-flight-plane img {
+  position: absolute;
+  max-width: none;
+}
+.map-flight-plane .map-flight-base {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.map-flight-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.88;
+}
+
+/* Cloud shadows sliding over the land */
+.map-flight-clouds {
+  position: absolute;
+  inset: -20% 0 -20% -2700px;
+  background:
+    radial-gradient(closest-side, rgba(20, 13, 6, 0.42), transparent) 0 10% / 900px 420px repeat-x,
+    radial-gradient(closest-side, rgba(20, 13, 6, 0.32), transparent) 300px 75% / 1350px 520px repeat-x;
+  animation: map-flight-clouds 90s linear infinite;
+}
+@keyframes map-flight-clouds {
+  /* 2700px is a whole number of both cloud widths, so the loop is seamless */
+  from { transform: translateX(0); }
+  to { transform: translateX(2700px); }
+}
+
+/* Candlelight falling off into the dark, with a haze over the horizon */
+.map-flight-light {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(23, 17, 11, 0.94), rgba(23, 17, 11, 0.35) 24%, transparent 46%),
+    radial-gradient(ellipse at 40% 55%, transparent 25%, rgba(23, 17, 11, 0.8) 95%);
+}
+.map-flight-light::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 38% 60%, rgba(255, 150, 50, 0.2), transparent 60%);
+  animation: map-flight-flicker 7s ease-in-out infinite;
+}
+@keyframes map-flight-flicker {
+  0%, 100% { opacity: 0.75; }
+  18% { opacity: 1; }
+  31% { opacity: 0.6; }
+  44% { opacity: 0.9; }
+  63% { opacity: 0.65; }
+  80% { opacity: 1; }
+}
+
+/* Name plate, styled after the map's own title box */
+.map-flight-plate {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+}
+.map-flight-plate span {
+  position: absolute;
+  bottom: 34px;
+  left: 0;
+  transform: translateX(-50%);
+  padding: 9px 20px 8px;
+  white-space: nowrap;
+  font-family: Cinzel, serif;
+  font-size: clamp(16px, 1.5vw, 24px);
+  font-weight: 700;
+  line-height: 1.2;
+  color: #2f1a0c;
+  background: #dcc08c;
+  border: 2px solid #4a2612;
+  outline: 1px solid #4a2612;
+  outline-offset: -6px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+}
+.map-flight-plate::after {
+  content: '';
+  position: absolute;
+  bottom: 8px;
+  left: -1px;
+  width: 2px;
+  height: 26px;
+  background: #4a2612;
+}
+
+.map-flight-veil {
+  position: absolute;
+  inset: 0;
+  background: #17110b;
+}
+
+.map-flight-toggle {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: #e6d3a8;
+  background: rgba(23, 17, 11, 0.7);
+}
+.map-flight-toggle:hover { background: rgba(23, 17, 11, 0.95); }
+.map-flight-toggle:focus-visible { outline: 2px solid #ffb44a; outline-offset: 2px; }
+
+.map-flight[data-paused='true'] .map-flight-clouds,
+.map-flight[data-paused='true'] .map-flight-light::after {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-flight-clouds,
+  .map-flight-light::after { animation: none; }
+  .map-flight-toggle { display: none; }
+}
