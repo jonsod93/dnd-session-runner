@@ -1,4 +1,4 @@
-import { LOGIN_STOPS, portraitFor } from '../../data/loginStops'
+import { LOGIN_STOPS, portraitsFor } from '../../data/loginStops'
 
 // Coordinate space for the login map. Tiles are cut to match by
 // scripts/build-login-map.mjs.
@@ -65,7 +65,7 @@ export function buildRoute(waypoints) {
     const node = { ...spots[i], dist, teleport: i > 0 && !!wp.teleport }
     nodes.push(node)
     if (wp.type === 'event') {
-      stops.push({ ...node, name: LOGIN_STOPS[wp.label] ?? null, portrait: portraitFor(wp.label) })
+      stops.push({ ...node, name: LOGIN_STOPS[wp.label] ?? null, portraits: portraitsFor(wp.label) })
     }
   })
 

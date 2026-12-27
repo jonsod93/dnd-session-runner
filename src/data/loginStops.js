@@ -18,20 +18,40 @@ export const LOGIN_STOPS = {
   "Tir'al'kar": "Tir'al'kar",
 }
 
-const ALDRIC = { name: 'Aldric Thornvale', image: '/portraits/aldric-thornvale.webp' }
-const AKRAM = { name: 'Prince Akram al-Nadir', image: '/portraits/prince-akram.webp' }
+const portrait = (file, name) => ({ name, image: `/portraits/${file}.webp` })
 
-// People shown at a stop, by the same labels. Just as public as the names above.
-// Images are made by scripts/build-portraits.mjs.
+const SOLAN = portrait('solan-varoth', 'Solan Varoth')
+
+// People shown at a stop, by the same labels. With several, each visit shows a
+// different one. Just as public as the names above. Images are made by
+// scripts/build-portraits.mjs.
 const LOGIN_PORTRAITS = {
-  'Uronas': ALDRIC,
-  "Zah'raan": AKRAM,
+  'Uronas': [portrait('aldric-thornvale', 'Aldric Thornvale'), portrait('ash', 'Ash')],
+  "Shtriga Nonna's Hut": [portrait('kira-greenwood', 'Kira Greenwood')],
+  'Saltmere': [portrait('brecca-nyvrlight', 'Brecca Nyvrlight')],
+  'Leviathan, city of blades and bargains': [
+    portrait('harridan-flay', 'Admiral Harridan Flay'),
+    portrait('isolde-gleamreach', 'Isolde Gleamreach'),
+    portrait('calitha-wavescribe', 'Calitha Wavescribe'),
+    portrait('eryndor-galehart', 'Eryndor Galehart'),
+    portrait('grist-harrow', 'Grist Harrow'),
+    portrait('raviaan-lorvax', 'Raviaan Lorvax'),
+    portrait('merrick-kael', 'Merrick Kael'),
+  ],
+  "The Hanged King's Tomb": [
+    portrait('the-hanged-king', 'The Hanged King'),
+    portrait('veradis-kastell', 'Veradis Kastell'),
+  ],
+  "Rhizanth's Crossing": [portrait('chief-talanara', "Chief Ta'lanara")],
+  "Zah'raan": [
+    portrait('prince-akram', 'Prince Akram al-Nadir'),
+    portrait('zahir-ilyas', 'Zahir Ilyas'),
+    portrait('aeron-thalor', 'Aeron Thalor'),
+  ],
+  "Solan's Caravan": [SOLAN],
+  "Tir'al'kar": [SOLAN],
 }
 
-// TEMPORARY: fills every other stop so the portraits can be tried out.
-// Set to null to show portraits only where they belong.
-const TEST_PORTRAIT = ALDRIC
-
-export function portraitFor(label) {
-  return LOGIN_PORTRAITS[label] ?? TEST_PORTRAIT
+export function portraitsFor(label) {
+  return LOGIN_PORTRAITS[label] ?? []
 }

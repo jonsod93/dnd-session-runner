@@ -143,13 +143,21 @@ function MapFlight({ departing, onDeparted }) {
       render()
     }
 
+    // Places with several portraits take turns showing them
+    const portraitQueues = new Map()
+    function nextPortrait({ dist, portraits }) {
+      if (!portraitQueues.get(dist)?.length) portraitQueues.set(dist, gsap.utils.shuffle([...portraits]))
+      return portraitQueues.get(dist).pop() ?? null
+    }
+
     // Every place comes up once before any repeats
     function drawPlace() {
       if (!bag.length) {
         bag = gsap.utils.shuffle([...places])
-        if (bag.length > 1 && bag[bag.length - 1] === stop) bag.reverse()
+        if (bag.length > 1 && bag[bag.length - 1].dist === stop?.dist) bag.reverse()
       }
-      return bag.pop()
+      const place = bag.pop()
+      return { ...place, portrait: nextPortrait(place) }
     }
 
     function enter(place) {

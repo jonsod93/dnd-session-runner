@@ -43,7 +43,7 @@ All routes sit behind an AuthGate that shows `LoginPage` when not authenticated.
 - `src/components/map/` - Map UI: POIMarker, POIEditor, TravelPath, TravelPathEditor, JourneyPlayback (flat), Journey3D (tilted, full screen), JourneyControls, MeasurementOverlay, ScaleBar
 - `src/components/generators/` - GeneratorModal, SessionLinker (links generated content to a Notion session page)
 - `src/components/toolbox/` - ItemSearch (magic items from Notion)
-- `src/components/login/` - MapFlight (animated map background on the login screen, plus the zoom-in played after signing in; only stops listed in `src/data/loginStops.js` are named because the page is public)
+- `src/components/login/` - MapFlight (animated map background on the login screen, plus the zoom-in played after signing in; stop names and character portraits are chosen in `src/data/loginStops.js` because the page is public; portraits are inked from `assets/portraits/` by `scripts/build-portraits.mjs`)
 - `src/components/tilted/` - Shared tilted-map pieces used by MapFlight and Journey3D: route geometry and projection, canvas ink drawing, the tiled map plane. Tiles in `public/maps/login/` come from `scripts/build-login-map.mjs`
 - `src/hooks/` - useAuth, useCombatState, useLibrary (creatures + PCs), usePOIs, useTravelPath, useSessionLink, useItemSearch, useSpotify, useIsMobile
 - `src/utils/` - combatUtils, diceUtils, notionUtils (browser Notion calls), notionCore (database IDs and pure parsing helpers shared with `api/`), nameGenerators (all generator logic and the `GENERATORS` registry)

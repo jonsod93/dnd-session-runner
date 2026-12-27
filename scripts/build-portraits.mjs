@@ -12,8 +12,24 @@ const HEIGHT = 600
 // centre, `top` its upper edge and `height` its height.
 // lift: below 1 brightens dark paintings before inking.
 const PORTRAITS = [
-  { file: 'aldric-thornvale.png', crop: { cx: 0.475, top: 0, height: 1 }, lift: 0.72 },
+  { file: 'aldric-thornvale.jpg', crop: { cx: 0.505, top: 0.01, height: 0.95 }, lift: 0.72 },
+  { file: 'ash.jpg', crop: { cx: 0.51, top: 0, height: 0.65 }, lift: 0.65 },
+  { file: 'brecca-nyvrlight.jpg', crop: { cx: 0.5, top: 0.005, height: 0.75 }, lift: 0.7 },
+  { file: 'kira-greenwood.jpg', crop: { cx: 0.5, top: 0.01, height: 0.75 }, lift: 0.72 },
+  { file: 'harridan-flay.jpg', crop: { cx: 0.505, top: 0.01, height: 0.72 }, lift: 0.8 },
+  { file: 'isolde-gleamreach.jpg', crop: { cx: 0.52, top: 0, height: 0.85 }, lift: 0.8 },
+  { file: 'calitha-wavescribe.jpg', crop: { cx: 0.545, top: 0, height: 0.8 }, lift: 0.72 },
+  { file: 'eryndor-galehart.jpg', crop: { cx: 0.525, top: 0, height: 0.9 }, lift: 0.85 },
+  { file: 'grist-harrow.jpg', crop: { cx: 0.44, top: 0.05, height: 0.75 }, lift: 0.62 },
+  { file: 'raviaan-lorvax.jpg', crop: { cx: 0.52, top: 0, height: 0.72 }, lift: 0.8 },
+  { file: 'merrick-kael.jpg', crop: { cx: 0.43, top: 0, height: 0.75 }, lift: 0.65 },
+  { file: 'veradis-kastell.jpg', crop: { cx: 0.44, top: 0, height: 1 }, lift: 0.62 },
+  { file: 'the-hanged-king.jpg', crop: { cx: 0.53, top: 0, height: 1 }, lift: 0.65 },
+  { file: 'chief-talanara.jpg', crop: { cx: 0.51, top: 0, height: 0.7 }, lift: 0.68 },
   { file: 'prince-akram.jpg', crop: { cx: 0.47, top: 0.16, height: 0.72 }, lift: 0.62 },
+  { file: 'zahir-ilyas.jpg', crop: { cx: 0.505, top: 0, height: 1 }, lift: 0.75 },
+  { file: 'aeron-thalor.jpg', crop: { cx: 0.505, top: 0, height: 0.9 }, lift: 0.6 },
+  { file: 'solan-varoth.jpg', crop: { cx: 0.545, top: 0.02, height: 0.95 }, lift: 0.55 },
 ]
 
 const INK = [58, 30, 14]
