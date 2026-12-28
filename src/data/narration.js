@@ -22,8 +22,7 @@ const NARRATION = {
   "Tir'al'kar": ['16-tiralkar'],
   'The Desert Rose': ['17-the-desert-rose'],
   "Vel'zarath": ['18-velzarath'],
-  'Darkhaven': ['19-darkhaven', '21-darkhaven-once-more'],
-  'Khemrath': ['20-khemrath'],
+  'Darkhaven': ['19-darkhaven'],
 }
 
 // The recording for the waypoint at this index, or null
