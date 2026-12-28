@@ -66,7 +66,7 @@ export function buildRoute(waypoints) {
     nodes.push(node)
     if (wp.type === 'event') {
       const { label } = wp
-      stops.push({ ...node, label, name: LOGIN_STOPS[label] ?? null, portraits: portraitsFor(label) })
+      stops.push({ ...node, label, name: LOGIN_STOPS[label] ?? null, portraits: portraitsFor(waypoints, i) })
     }
   })
 

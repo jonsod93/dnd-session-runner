@@ -1,3 +1,5 @@
+import { earlierVisits } from './loginStops'
+
 // Recordings played at each stop of the 3D journey, by the exact label on the
 // travel path. A place visited more than once has one recording per visit, in
 // order. Stops missing from this list are silent.
@@ -28,7 +30,6 @@ const NARRATION = {
 export function narrationFor(waypoints, index) {
   const { label, type } = waypoints[index]
   if (type !== 'event') return null
-  const visit = waypoints.slice(0, index).filter((wp) => wp.type === 'event' && wp.label === label).length
-  const file = NARRATION[label]?.[visit]
+  const file = NARRATION[label]?.[earlierVisits(waypoints, index)]
   return file ? `/narration/${file}.m4a` : null
 }

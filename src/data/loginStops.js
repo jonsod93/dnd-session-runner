@@ -27,6 +27,7 @@ export const LOGIN_STOPS = {
 const portrait = (file, name) => ({ name, image: `/portraits/${file}.webp` })
 
 // People met in more than one place
+const AKRAM = portrait('prince-akram', 'Prince Akram al-Nadir')
 const ANTHRACIA = portrait('anthracia', 'Anthracia, Princess of Venom')
 const AVALLA = portrait('lady-avalla', 'Lady Avalla Deseo')
 const BRECCA = portrait('brecca-nyvrlight', 'Brecca “Stray Wolf” Nyvrlight')
@@ -40,6 +41,7 @@ const SOLAN = portrait('solan-varoth', 'Solan Varoth')
 // People shown at a stop, by the same labels. The login screen and the
 // 3D journey both use them. Just as public as the names above. Images are made by
 // scripts/build-portraits.mjs.
+// A place with different people on each visit has one list per visit, in order.
 const LOGIN_PORTRAITS = {
   'Uronas': [
     portrait('aldric-thornvale', 'Aldric Thornvale'),
@@ -74,16 +76,21 @@ const LOGIN_PORTRAITS = {
     HANGED_KING,
   ],
   "Zah'raan": [
-    portrait('prince-akram', 'Prince Akram al-Nadir'),
-    portrait('zahir-ilyas', 'Zahir Ilyas'),
-    portrait('aeron-thalor', 'Archmage Aeron Thalor'),
-    portrait('rhazim-athor', "Rhazim A'thor"),
-    portrait('ygzereth', 'Ygzereth'),
-    portrait('spark', 'Spark'),
-    portrait('athenodorus', 'Athenodorus'),
-    QAR,
-    AVALLA,
-    CLOAK,
+    [
+      AKRAM,
+      portrait('zahir-ilyas', 'Zahir Ilyas'),
+      portrait('rhazim-athor', "Rhazim A'thor"),
+      portrait('ygzereth', 'Ygzereth'),
+      portrait('glint', 'Glint'),
+    ],
+    [
+      AKRAM,
+      portrait('aeron-thalor', 'Archmage Aeron Thalor'),
+      portrait('athenodorus', 'Athenodorus'),
+      QAR,
+      AVALLA,
+      CLOAK,
+    ],
   ],
   "Sha'vezkora": [{ ...portrait('hall-of-voices', 'The Hall of Voices'), landscape: true }],
   "Soran's Caravan and Orumai's Tomb": [SOLAN],
@@ -106,6 +113,13 @@ const LOGIN_PORTRAITS = {
   ],
 }
 
-export function portraitsFor(label) {
-  return LOGIN_PORTRAITS[label] ?? []
+// How many times the path has already stopped at the place of this waypoint
+export function earlierVisits(waypoints, index) {
+  const { label } = waypoints[index]
+  return waypoints.slice(0, index).filter((wp) => wp.type === 'event' && wp.label === label).length
+}
+
+export function portraitsFor(waypoints, index) {
+  const list = LOGIN_PORTRAITS[waypoints[index].label] ?? []
+  return Array.isArray(list[0]) ? list[earlierVisits(waypoints, index)] ?? [] : list
 }

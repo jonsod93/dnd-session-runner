@@ -30,7 +30,7 @@ function describe(waypoints, index, pois) {
     label: wp.label || poi?.name || 'Event',
     text: wp.customText || (poi ? `Location: ${poi.name}` : ''),
     session: wp.session,
-    portraits: portraitsFor(wp.label),
+    portraits: portraitsFor(waypoints, index),
     narration: narrationFor(waypoints, index),
   }
 }
@@ -192,7 +192,7 @@ export function Journey3D({ waypoints, pois, onStop }) {
     }
 
     function readingTime() {
-      return AUTO_DELAY + AUTO_DELAY_EACH * portraitsFor(waypoints[halts[haltIdx]].label).length
+      return AUTO_DELAY + AUTO_DELAY_EACH * portraitsFor(waypoints, halts[haltIdx]).length
     }
 
     // Moves on after a while, if Auto is on now and still is then
@@ -215,7 +215,7 @@ export function Journey3D({ waypoints, pois, onStop }) {
     // On the way to a halt: silence the last one and fetch what the next needs
     function prepareHalt() {
       const i = halts[haltIdx]
-      preloadImages(portraitsFor(waypoints[i].label).map((p) => p.image))
+      preloadImages(portraitsFor(waypoints, i).map((p) => p.image))
       narrator.stop(voiceOnRef.current ? narrationFor(waypoints, i) : null)
     }
 

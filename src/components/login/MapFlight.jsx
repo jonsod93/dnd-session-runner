@@ -54,6 +54,18 @@ async function loadRoute() {
   return build(seed.default)
 }
 
+// The places to show. One visited more than once counts as one, with everyone
+// met there on any visit.
+function placesOf({ stops }) {
+  const named = stops.filter((s) => s.name)
+  return (named.length ? named : stops)
+    .filter((s, i, all) => all.findIndex((other) => other.label === s.label) === i)
+    .map((s) => {
+      const people = stops.filter((other) => other.label === s.label).flatMap((other) => other.portraits)
+      return { ...s, portraits: people.filter((p, i) => people.findIndex((other) => other.image === p.image) === i) }
+    })
+}
+
 // Decorative login background: memories from the journey. The camera drifts
 // over the tilted map as the party arrives somewhere they have been, then it
 // fades to another place, in no particular order, for as long as it is open.
@@ -90,10 +102,7 @@ function MapFlight({ departing, onDeparted }) {
     const stage = createStage({ root: rootRef.current, plane: planeRef.current, canvas: canvasRef.current })
     const motes = createMotes()
     const state = { head: 0, pan: 0, zoom: ZOOM_FROM, spin: 0, veil: 1 }
-    const named = route.stops.filter((s) => s.name)
-    // Places visited more than once count as one
-    const places = (named.length ? named : route.stops)
-      .filter((s, i, all) => all.findIndex((other) => other.label === s.label) === i)
+    const places = placesOf(route)
     const cards = [...galleryRef.current.children]
     // Where the row of portraits may be, and how wide it is
     const gallery = { left: 0, right: 0, width: 0 }
@@ -338,7 +347,7 @@ function MapFlight({ departing, onDeparted }) {
     setPaused(next)
   }
 
-  const mostPortraits = Math.max(0, ...(route?.stops ?? []).map((s) => s.portraits.length))
+  const mostPortraits = Math.max(0, ...(route ? placesOf(route) : []).map((s) => s.portraits.length))
 
   return (
     <>
