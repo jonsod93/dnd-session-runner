@@ -1,6 +1,8 @@
-// Control bar shared by the flat and 3D journey playback
+// Control bar shared by the flat and 3D journey playback. Only the 3D one has a
+// voice to turn on and off.
 export function JourneyControls({
   label, progress, canGoBack, autoContinue, onBack, onSkip, onToggleAuto, onEnd,
+  voiceOn, onToggleVoice,
 }) {
   return (
     <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[2000] w-[260px]">
@@ -46,6 +48,21 @@ export function JourneyControls({
             />
             <span className="text-xs text-[#9a9894] whitespace-nowrap">Auto</span>
           </label>
+
+          {onToggleVoice && (
+            <button
+              onClick={onToggleVoice}
+              className={`transition-colors ${voiceOn ? 'text-gold-400' : 'text-[#9a9894] hover:text-gold-400'}`}
+              title={voiceOn ? 'Turn the narrator off' : 'Turn the narrator on'}
+              aria-label="Narrator"
+              aria-pressed={voiceOn}
+            >
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
+                {voiceOn ? <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /> : <path d="M17 9.5l5 5M22 9.5l-5 5" />}
+              </svg>
+            </button>
+          )}
 
           <button
             onClick={onEnd}

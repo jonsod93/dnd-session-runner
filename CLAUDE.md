@@ -40,7 +40,7 @@ All routes sit behind an AuthGate that shows `LoginPage` when not authenticated.
 - `src/pages/` - Route-level components: CombatTracker, MapPage, GeneratorsPage, LoginPage, SpotifyCallback
 - `src/components/` - Shared UI: Navigation, SpellDrawer, DiceRollToast, NotificationToast
 - `src/components/combat/` - Combat UI: CombatantRow, LeftPanel, StatblockPanel, StatblockEditor, DeathSaveTracker, ConcentrationPrompt, ConditionExpiryPrompt, modals (Ability, Damage, Initiative)
-- `src/components/map/` - Map UI: POIMarker, POIEditor, TravelPath, TravelPathEditor, JourneyPlayback (flat), Journey3D (tilted, full screen, with the portraits from `src/data/loginStops.js` via JourneyPortraits), JourneyControls, MeasurementOverlay, ScaleBar
+- `src/components/map/` - Map UI: POIMarker, POIEditor, TravelPath, TravelPathEditor, JourneyPlayback (flat), Journey3D (tilted, full screen, with the portraits from `src/data/loginStops.js` via JourneyPortraits, and a narrator's voice via `narrator.js`: recordings per stop in `src/data/narration.js`, compressed into `public/narration/` by `scripts/build-narration.ps1`), JourneyControls, MeasurementOverlay, ScaleBar
 - `src/components/generators/` - GeneratorModal, SessionLinker (links generated content to a Notion session page)
 - `src/components/toolbox/` - ItemSearch (magic items from Notion)
 - `src/components/login/` - MapFlight (animated map background on the login screen, plus the zoom-in played after signing in; stop names and character portraits are chosen in `src/data/loginStops.js` because the page is public; portraits are inked from `assets/portraits/` by `scripts/build-portraits.mjs`)
