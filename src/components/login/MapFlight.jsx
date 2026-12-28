@@ -1,7 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { buildRoute, pointAt, tilesAround } from '../tilted/mapGeometry'
-import { renameStops } from '../../data/loginStops'
+import { loadTravelPath } from '../../data/loadTravelPath'
 import { createMotes, drawMotes, drawRoad, drawStop } from '../tilted/ink'
 import { createStage } from '../tilted/stage'
 import InkPortrait, { ratioOf, rowRatio } from '../tilted/InkPortrait'
@@ -35,25 +35,12 @@ const preloadPlace = (place) => Promise.all([
 ])
 
 async function loadRoute() {
-  const build = (saved) => {
-    const waypoints = renameStops(saved)
-    const route = buildRoute(waypoints)
-    const last = route.nodes[route.nodes.length - 1]
-    // Only shown once signed in, so its real label is fine here
-    route.latest = { ...last, name: waypoints[waypoints.length - 1].label }
-    return route
-  }
-  try {
-    const res = await fetch('/api/travel-path', { signal: AbortSignal.timeout(5000) })
-    if (res.ok) {
-      const waypoints = await res.json()
-      if (waypoints.some((wp) => wp.type === 'event')) return build(waypoints)
-    }
-  } catch {
-    // Offline or API down: fall through to the bundled path
-  }
-  const seed = await import('../../data/travel-path.json')
-  return build(seed.default)
+  const waypoints = await loadTravelPath()
+  const route = buildRoute(waypoints)
+  const last = route.nodes[route.nodes.length - 1]
+  // Only shown once signed in, so its real label is fine here
+  route.latest = { ...last, name: waypoints[waypoints.length - 1].label }
+  return route
 }
 
 // The places to show. One visited more than once counts as one, with everyone
@@ -72,7 +59,9 @@ function placesOf({ stops }) {
 // over the tilted map as the party arrives somewhere they have been, then it
 // fades to another place, in no particular order, for as long as it is open.
 // Setting `departing` plays the sign-in dive and then calls onDeparted.
-function MapFlight({ departing, onDeparted }) {
+// `quiet` leaves out the names, the portraits and the pause button, and centres
+// the view, for a page with something in the middle.
+function MapFlight({ departing, onDeparted, quiet = false }) {
   const rootRef = useRef(null)
   const planeRef = useRef(null)
   const canvasRef = useRef(null)
@@ -148,6 +137,10 @@ function MapFlight({ departing, onDeparted }) {
     // the space that is left, smaller the more there are.
     function layout() {
       const { width, height } = stage.view
+      if (quiet) {
+        stage.setFocus(0.5, 0.5)
+        return
+      }
       const wide = width >= 1024
       const gap = wide ? 16 : 10
       gallery.left = wide ? 24 : 12
@@ -206,7 +199,7 @@ function MapFlight({ departing, onDeparted }) {
       }
       const place = bag.pop()
       // Shuffled, so small screens show different people each time
-      return { ...place, shown: gsap.utils.shuffle([...place.portraits]) }
+      return quiet ? { ...place, name: null } : { ...place, shown: gsap.utils.shuffle([...place.portraits]) }
     }
 
     function enter(place) {
@@ -366,7 +359,7 @@ function MapFlight({ departing, onDeparted }) {
         </div>
         <div ref={veilRef} className="tilted-veil" />
       </div>
-      {!departing && (
+      {!departing && !quiet && (
         <button
           type="button"
           onClick={togglePaused}

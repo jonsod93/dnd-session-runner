@@ -6,10 +6,9 @@ import { buildSegments, catmullRomSpline } from './TravelPath'
 import { JourneyControls } from './JourneyControls'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import {
-  TELEPORT_LINK_STYLE, TELEPORT_LINK_ACTIVE_STYLE, prefersReducedMotion, teleportArc,
-  addTeleportLink, createTeleportBolt, createSigilMarker, createMoteMarker,
-  departTimeline, arcTimeline, arriveTimeline,
+  TELEPORT_LINK_STYLE, TELEPORT_LINK_ACTIVE_STYLE, prefersReducedMotion, teleportArc, departTimeline, arcTimeline, arriveTimeline,
 } from './teleportEffects'
+import { addTeleportLink, createTeleportBolt, createSigilMarker, createMoteMarker } from './teleportMarkers'
 
 // ── Distance helpers ──────────────────────────────────────────────────────────
 

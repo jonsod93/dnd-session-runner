@@ -1,0 +1,73 @@
+.journey-start {
+  position: fixed;
+  inset: 0;
+  background: #17110b;
+}
+
+/* Darkens the middle, so the button stands out wherever the map drifts */
+.journey-start-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(23, 17, 11, 0.55), rgba(23, 17, 11, 0.1) 60%, transparent);
+}
+
+.journey-start-main {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+  color: #f0dfb8;
+  animation: journey-start-in 1.6s ease-out 0.6s both;
+}
+@keyframes journey-start-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+/* The parchment of the event cards */
+.journey-start-button {
+  padding: 20px 38px;
+  font-family: Cinzel, serif;
+  font-size: clamp(18px, 4.6vw, 24px);
+  font-weight: 700;
+  color: #2f1a0c;
+  background: #dcc08c;
+  border: 2px solid #4a2612;
+  outline: 1px solid #4a2612;
+  outline-offset: -7px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
+  transition: background 0.25s, transform 0.25s;
+}
+.journey-start-button:hover { background: #ecd3a0; transform: translateY(-2px); }
+.journey-start-button:focus-visible { outline: 3px solid #ffb44a; outline-offset: 3px; }
+
+.journey-start-main p {
+  font-size: 15px;
+  text-shadow: 0 1px 8px #000, 0 0 3px #000;
+}
+.journey-start-main p button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.journey-start-main p button:hover { color: #fff; }
+.journey-start-main p button:focus-visible { outline: 2px solid #ffb44a; outline-offset: 3px; }
+
+.journey-dark {
+  position: absolute;
+  inset: 0;
+  background: #17110b;
+  animation: journey-dark 1.3s ease-in both; /* a little less than FADE_MS */
+}
+@keyframes journey-dark {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-start-main { animation-duration: 0.01s; animation-delay: 0s; }
+  .journey-start-button { transition: none; }
+}

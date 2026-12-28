@@ -35,6 +35,8 @@ All routes sit behind an AuthGate that shows `LoginPage` when not authenticated.
 - `/generators` - GeneratorsPage (shown as "Toolbox": name/loot/shop/trap generators, magic item search)
 - `/spotify-callback` - Spotify OAuth token exchange
 
+**Players' page**: `/journey` is a separate Vite entry (`journey.html`, `src/journey/`) with no sign-in, shared with the players. It holds only a start button and `Journey3D` in listener mode (`ListenerControls`). Being its own entry keeps the DM's pages, data and Leaflet out of its bundle, so never import those from `src/journey/` or from anything it uses. It may only call `GET /api/travel-path`.
+
 ### Project Structure
 
 - `src/pages/` - Route-level components: CombatTracker, MapPage, GeneratorsPage, LoginPage, SpotifyCallback
@@ -56,7 +58,7 @@ All routes sit behind an AuthGate that shows `LoginPage` when not authenticated.
 - `login.js` - Checks credentials against `AUTH_USERNAME` / `AUTH_PASSWORD_HASH` (bcrypt) and returns a 7-day HS256 JWT
 - `_lib/auth.js` - `verifyToken(req)` validates the `Authorization: Bearer <jwt>` header
 - `_lib/notionCache.js` - Server-side Notion fetching and POI blob helpers used by sync and seed
-- `creatures.js`, `pcs.js`, `pois.js`, `travel-path.js` - Blob-backed CRUD; mutations require a valid JWT
+- `creatures.js`, `pcs.js`, `pois.js`, `travel-path.js` - Blob-backed CRUD, all requiring a valid JWT, except reading `travel-path.js`, which the login screen and the players' page need. The others hold DM notes: keep their GET behind the JWT
 - `notion.js` - Notion proxy (requires a valid JWT); client passes the Notion sub-path in the `X-Notion-Path` header
 - `sync-notion.js` - Incremental sync of Notion Locations into the POI blob. Runs daily via the Vercel cron in `vercel.json`; accepts `CRON_SECRET` or `API_SECRET`
 - `seed-notion.js` - Manual, repeatable backfill of POI Notion previews (call until `remaining === 0`)

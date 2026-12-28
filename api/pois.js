@@ -27,15 +27,15 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
 
   try {
+    // Only the DM's own data lives here, so reading needs signing in too
+    if (!(await checkAuth(req))) {
+      return res.status(401).json({ error: 'Unauthorized' })
+    }
+
     // GET: return POI array
     if (req.method === 'GET') {
       const data = await readBlob()
       return res.status(200).json(data ?? [])
-    }
-
-    // Auth gate for mutations
-    if (!(await checkAuth(req))) {
-      return res.status(401).json({ error: 'Unauthorized' })
     }
 
     // POST: save full POI array

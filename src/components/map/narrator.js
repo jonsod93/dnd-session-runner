@@ -1,14 +1,23 @@
 import gsap from 'gsap'
 
 const FADE = 0.3
+const SILENCE = 'data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YaAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA'
+
+// Call this while handling a tap, and give the element to createNarrator. It may
+// then start by itself later, also on phones.
+export function unlockAudio() {
+  const audio = new Audio(SILENCE)
+  audio.play().catch(() => {})
+  return audio
+}
 
 // Plays one recording at a time. Everything goes through a single audio element,
 // because phones only let an element play by itself after it was started by a tap.
 //
 // Status: idle | playing | paused | blocked (the browser wants a tap first) |
 // ended | failed
-export function createNarrator(onStatus) {
-  const audio = new Audio()
+export function createNarrator(onStatus, audio = new Audio()) {
+  const listening = new AbortController()
   audio.preload = 'auto'
   let current = null
   let handlers = {}
@@ -33,7 +42,7 @@ export function createNarrator(onStatus) {
 
   function fail(next) {
     setStatus(next)
-    handlers.onFail?.()
+    handlers.onFail?.(next)
   }
 
   function start() {
@@ -49,7 +58,7 @@ export function createNarrator(onStatus) {
   audio.addEventListener('ended', () => {
     setStatus('ended')
     handlers.onEnd?.()
-  })
+  }, { signal: listening.signal })
 
   return {
     get status() { return status },
@@ -81,7 +90,10 @@ export function createNarrator(onStatus) {
       fade = gsap.to(audio, { volume: 0, duration: FADE, ease: 'none', onComplete: () => use(next) })
     },
 
+    setMuted(muted) { audio.muted = muted },
+
     dispose() {
+      listening.abort()
       handlers = {}
       use(null)
     },

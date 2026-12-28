@@ -222,7 +222,7 @@ export function useLibrary() {
           return
         }
 
-        const res = await fetch('/api/creatures')
+        const res = await fetch('/api/creatures', { headers: authHeaders() })
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
         const data = await res.json()
 
@@ -285,7 +285,7 @@ export function useLibrary() {
 
         console.log('[useLibrary] Migrating legacy PC data to server...')
         // Fetch current server PCs, apply hidden + custom changes
-        const res = await fetch('/api/pcs')
+        const res = await fetch('/api/pcs', { headers: authHeaders() })
         const serverPCs = res.ok ? await res.json() : bundledPCs
         const merged = serverPCs.filter((pc) => !hidden.has(pc.Name))
         for (const pc of custom) {
@@ -325,7 +325,7 @@ export function useLibrary() {
           return
         }
 
-        const res = await fetch('/api/pcs')
+        const res = await fetch('/api/pcs', { headers: authHeaders() })
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
         const data = await res.json()
         setPcList(data)

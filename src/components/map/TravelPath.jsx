@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useMap } from 'react-leaflet'
 import L from 'leaflet'
-import { addTeleportLink } from './teleportEffects'
+import { addTeleportLink } from './teleportMarkers'
 
 /**
  * Catmull-Rom spline interpolation for smooth curves through waypoints.

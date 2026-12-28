@@ -1,0 +1,67 @@
+.listener-controls {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 2000;
+  width: min(330px, calc(100vw - 24px));
+  padding: 10px 14px 6px;
+  transform: translateX(-50%);
+  color: #e6d3a8;
+  background: rgba(23, 17, 11, 0.88);
+  border: 1px solid rgba(220, 192, 140, 0.25);
+  border-radius: 14px;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
+}
+.listener-place {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+.listener-place span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.listener-place span:last-child { flex: none; opacity: 0.75; }
+.listener-progress {
+  height: 3px;
+  margin-top: 7px;
+  overflow: hidden;
+  background: rgba(220, 192, 140, 0.18);
+  border-radius: 2px;
+}
+.listener-progress div {
+  height: 100%;
+  background: #d8a24a;
+  transition: width 0.6s ease-out;
+}
+.listener-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2px;
+}
+.listener-buttons button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  transition: background 0.2s, color 0.2s;
+}
+.listener-buttons button:hover { color: #fff2d0; background: rgba(220, 192, 140, 0.12); }
+.listener-buttons button:focus-visible { outline: 2px solid #ffb44a; outline-offset: -2px; }
+.listener-buttons button:disabled { opacity: 0.3; pointer-events: none; }
+.listener-buttons svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.listener-buttons .big { color: #17110b; background: #dcc08c; }
+.listener-buttons .big:hover { color: #17110b; background: #f0d7a4; }
+.listener-buttons .big svg { stroke-width: 2.4; }

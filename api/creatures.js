@@ -54,13 +54,15 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
 
   try {
+    // Only the DM's own data lives here, so reading needs signing in too
+    if (!(await checkAuth(req))) {
+      return res.status(401).json({ error: 'Unauthorized' })
+    }
+
     // ── GET: return full library ──────────────────────────────────────────
     if (req.method === 'GET') {
       // ?reseed=true merges bundled JSON into blob (adds missing creatures)
       if (req.query.reseed === 'true') {
-        if (!(await checkAuth(req))) {
-          return res.status(401).json({ error: 'Unauthorized' })
-        }
         console.log('[api/creatures] Reseed requested, merging bundled JSON into blob...')
         const bundled = readBundledJson()
         const existing = (await readBlob()) || {}
@@ -105,9 +107,6 @@ export default async function handler(req, res) {
       // the bundled baseline over a previously populated library.
       if (!data) {
         if (req.query.bootstrap === 'true') {
-          if (!(await checkAuth(req))) {
-            return res.status(401).json({ error: 'Unauthorized' })
-          }
           console.log('[api/creatures] Bootstrap requested, seeding blob from bundled JSON...')
           data = readBundledJson()
           await writeBlob(data)
@@ -120,11 +119,6 @@ export default async function handler(req, res) {
       }
 
       return res.status(200).json(data)
-    }
-
-    // ── Auth gate for mutations ──────────────────────────────────────────
-    if (!(await checkAuth(req))) {
-      return res.status(401).json({ error: 'Unauthorized' })
     }
 
     // ── POST: add or update a creature ───────────────────────────────────

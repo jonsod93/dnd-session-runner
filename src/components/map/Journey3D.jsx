@@ -8,6 +8,7 @@ import TiltedPlane, { preloadImages, preloadTiles } from '../tilted/TiltedPlane'
 import { portraitsFor } from '../../data/loginStops'
 import { narrationFor } from '../../data/narration'
 import { JourneyControls } from './JourneyControls'
+import { ListenerControls } from './ListenerControls'
 import { PortraitStrip, PortraitWalls, useWalls } from './JourneyPortraits'
 import { createNarrator } from './narrator'
 import { arriveTimeline, departTimeline, prefersReducedMotion, sigilHtml } from './teleportEffects'
@@ -19,6 +20,7 @@ const FOCUS_Y = 0.68 // leaves room for the event text above the stop
 const AUTO_DELAY = 4 // seconds spent at an event with Auto on
 const AUTO_DELAY_EACH = 0.5 // and a little more for each portrait
 const VOICE_PAUSE = 1.5 // seconds from the last word to moving on, with Auto on
+const READING_SPEED = 16 // letters per second, where listeners have only the text
 const VOICE_KEY = 'mythranos-journey-voice'
 const SIGIL_SIZE = 0.85
 const GROUND_SQUASH = Math.cos((TILT * Math.PI) / 180)
@@ -37,14 +39,22 @@ function describe(waypoints, index, pois) {
 
 // The whole journey in order, played over the tilted map. Pauses at each event
 // until the user moves on, like the flat JourneyPlayback.
-export function Journey3D({ waypoints, pois, onStop }) {
+//
+// `listener` is for players, who only listen along: it always moves on by
+// itself, pausing pauses everything, and they get ListenerControls.
+//   audio    an element from unlockAudio()
+//   startAt  index of the waypoint to begin at
+//   onArrive called with the index of each waypoint it halts at
+export function Journey3D({ waypoints, pois, onStop, listener = null }) {
   const rootRef = useRef(null)
   const planeRef = useRef(null)
   const canvasRef = useRef(null)
   const sigilsRef = useRef(null)
   const veilRef = useRef(null)
   const actionsRef = useRef({})
-  const autoRef = useRef(false)
+  const autoRef = useRef(!!listener)
+  const listenerRef = useRef(listener)
+  listenerRef.current = listener
   const poisRef = useRef(pois) // read at each stop, so a refresh can't restart the journey
   poisRef.current = pois
 
@@ -55,9 +65,12 @@ export function Journey3D({ waypoints, pois, onStop }) {
   const [progress, setProgress] = useState(0)
   const [canGoBack, setCanGoBack] = useState(false)
   const [autoContinue, setAutoContinue] = useState(false)
-  const [voiceOn, setVoiceOn] = useState(() => localStorage.getItem(VOICE_KEY) !== 'off')
+  const [voiceOn, setVoiceOn] = useState(() => !!listener || localStorage.getItem(VOICE_KEY) !== 'off')
   const [voiceStatus, setVoiceStatus] = useState('idle')
   const voiceOnRef = useRef(voiceOn)
+  const [held, setHeld] = useState(false)
+  const [muted, setMuted] = useState(false)
+  const [place, setPlace] = useState({ at: 0, of: 1 }) // which halt, of how many
 
   const walls = useWalls(event?.portraits)
 
@@ -74,15 +87,18 @@ export function Journey3D({ waypoints, pois, onStop }) {
     const stage = createStage({ root: rootRef.current, plane: planeRef.current, canvas: canvasRef.current })
     const motes = createMotes()
     const reduced = prefersReducedMotion()
-    const state = { head: 0, zoom: ZOOM, veil: 1, spark: 0 }
-    const camera = { x: nodes[0].x, y: nodes[0].y }
+    const listening = !!listenerRef.current
+    const first = Math.max(0, halts.indexOf(listenerRef.current?.startAt))
+    const state = { head: nodes[halts[first]].dist, zoom: ZOOM, veil: 1, spark: 0 }
+    const camera = { x: nodes[halts[first]].x, y: nodes[halts[first]].y }
     let sigils = []
     let tileKeys = ''
     let time = 0
-    let haltIdx = 0
+    let haltIdx = first
     let phase = 'intro' // intro | moving | halted | ending
     let timeline = null
-    const narrator = createNarrator(setVoiceStatus)
+    let holding = false // paused by a listener
+    const narrator = createNarrator(setVoiceStatus, listenerRef.current?.audio)
 
     function streamTiles() {
       const keys = tilesAround(camera, ZOOM / state.zoom)
@@ -179,6 +195,8 @@ export function Journey3D({ waypoints, pois, onStop }) {
       const wp = waypoints[i]
       setProgress(Math.round((i / Math.max(1, last)) * 100))
       setCanGoBack(haltIdx > 0)
+      setPlace({ at: haltIdx, of: halts.length })
+      listenerRef.current?.onArrive(i)
       if (wp.type !== 'event' && i === 0) {
         setLabel(wp.label || 'Journey begins')
         play((tl) => tl.call(advance, null, 0.8))
@@ -192,7 +210,9 @@ export function Journey3D({ waypoints, pois, onStop }) {
     }
 
     function readingTime() {
-      return AUTO_DELAY + AUTO_DELAY_EACH * portraitsFor(waypoints, halts[haltIdx]).length
+      const i = halts[haltIdx]
+      const looking = AUTO_DELAY + AUTO_DELAY_EACH * portraitsFor(waypoints, i).length
+      return listening ? looking + (waypoints[i].customText?.length ?? 0) / READING_SPEED : looking
     }
 
     // Moves on after a while, if Auto is on now and still is then
@@ -207,9 +227,28 @@ export function Journey3D({ waypoints, pois, onStop }) {
       timeline?.kill()
       narrator.play(src, {
         onEnd: () => autoAdvance(VOICE_PAUSE),
-        onFail: () => autoAdvance(readingTime()),
+        onFail: (why) => {
+          // A listener would rather start it than miss it
+          if (listening && why === 'blocked') hold(true)
+          else autoAdvance(readingTime())
+        },
       })
       return true
+    }
+
+    function hold(on) {
+      if (phase === 'ending' || on === holding) return
+      holding = on
+      setHeld(on)
+      timeline?.paused(on)
+      if (on ? narrator.status === 'playing' : ['paused', 'blocked'].includes(narrator.status)) narrator.toggle()
+    }
+
+    // Moving somewhere else while paused: forget the pause, without a word from
+    // the stop being left
+    function release() {
+      holding = false
+      setHeld(false)
     }
 
     // On the way to a halt: silence the last one and fetch what the next needs
@@ -221,6 +260,7 @@ export function Journey3D({ waypoints, pois, onStop }) {
 
     // Jump straight to a halt, without playing the road there
     function jumpTo(idx) {
+      release()
       haltIdx = idx
       prepareHalt()
       phase = 'moving'
@@ -260,6 +300,7 @@ export function Journey3D({ waypoints, pois, onStop }) {
 
     function advance() {
       if (phase === 'ending') return
+      release()
       if (haltIdx === halts.length - 1) return finish()
       if (reduced) return jumpTo(haltIdx + 1)
 
@@ -319,6 +360,15 @@ export function Journey3D({ waypoints, pois, onStop }) {
         else jumpTo(haltIdx + 1)
       },
       end,
+      hold: () => hold(!holding),
+      mute: (on) => narrator.setMuted(on),
+      // Travel to the next stop. Again while on the way: be there at once.
+      next: () => {
+        if (phase === 'halted') advance()
+        else if (phase === 'moving') jumpTo(haltIdx)
+      },
+      first: () => { if (!['ending', 'intro'].includes(phase)) jumpTo(0) },
+      last: () => { if (!['ending', 'intro'].includes(phase)) jumpTo(halts.length - 1) },
       // Auto waits for the voice, otherwise it moves on at once
       autoOn: () => { if (phase === 'halted' && narrator.status !== 'playing') advance() },
       listen: () => {
@@ -345,7 +395,8 @@ export function Journey3D({ waypoints, pois, onStop }) {
     observer.observe(rootRef.current)
 
     let disposed = false
-    setLabel(waypoints[0].label || 'Journey begins')
+    setLabel(waypoints[halts[first]].label || 'Journey begins')
+    setPlace({ at: first, of: halts.length })
     preloadTiles(tilesAround(camera)).then(() => {
       if (disposed || phase !== 'intro') return
       play((tl) => {
@@ -369,18 +420,24 @@ export function Journey3D({ waypoints, pois, onStop }) {
 
   useEffect(() => {
     const onKey = (e) => {
-      const action = {
+      const action = (listenerRef.current ? {
+        Space: 'hold', ArrowRight: 'next', ArrowLeft: 'back', KeyM: 'mute',
+      } : {
         Space: 'advance', ArrowRight: 'advance', ArrowLeft: 'back', Escape: 'end',
-      }[e.code]
+      })[e.code]
       if (!action) return
       // Let a focused button or checkbox handle Space itself
       if (e.code === 'Space' && e.target.closest?.('button, input')) return
       e.preventDefault()
-      if (!e.repeat) run(action)
+      if (e.repeat) return
+      if (action === 'mute') setMuted((m) => !m)
+      else run(action)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+
+  useEffect(() => { actionsRef.current.mute?.(muted) }, [muted, baseLoaded])
 
   function run(action) {
     // Before the map has loaded there is nothing to animate, but End must work
@@ -424,7 +481,7 @@ export function Journey3D({ waypoints, pois, onStop }) {
             {event.session && <p className="journey3d-session">Session {event.session}</p>}
             {!walls && event.portraits.length > 0 && <PortraitStrip portraits={event.portraits} />}
             {event.text && <p className="journey3d-text">{event.text}</p>}
-            <div className="journey3d-nav">
+            {!listener && <div className="journey3d-nav">
               {canGoBack && <button type="button" onClick={() => run('back')}>&larr; Prev</button>}
               {canListen && (
                 <button type="button" onClick={() => run('listen')}>
@@ -434,23 +491,38 @@ export function Journey3D({ waypoints, pois, onStop }) {
               <button type="button" onClick={() => run('advance')}>
                 {autoContinue ? 'Continuing...' : <>Next &rarr; <span>(Space)</span></>}
               </button>
-            </div>
+            </div>}
           </div>
         </div>
       )}
 
-      <JourneyControls
-        label={label}
-        progress={progress}
-        canGoBack={canGoBack}
-        autoContinue={autoContinue}
-        onBack={() => run('back')}
-        onSkip={() => run('skip')}
-        onToggleAuto={toggleAuto}
-        voiceOn={voiceOn}
-        onToggleVoice={toggleVoice}
-        onEnd={() => run('end')}
-      />
+      {listener ? (
+        <ListenerControls
+          label={label}
+          place={place}
+          paused={held}
+          muted={muted}
+          onPause={() => run('hold')}
+          onMute={() => setMuted(!muted)}
+          onBack={() => run('back')}
+          onNext={() => run('next')}
+          onFirst={() => run('first')}
+          onLast={() => run('last')}
+        />
+      ) : (
+        <JourneyControls
+          label={label}
+          progress={progress}
+          canGoBack={canGoBack}
+          autoContinue={autoContinue}
+          onBack={() => run('back')}
+          onSkip={() => run('skip')}
+          onToggleAuto={toggleAuto}
+          voiceOn={voiceOn}
+          onToggleVoice={toggleVoice}
+          onEnd={() => run('end')}
+        />
+      )}
     </div>,
     document.body
   )

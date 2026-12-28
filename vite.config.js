@@ -8,6 +8,13 @@ import travelPathApiPlugin from './vite-travel-path-api.js'
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
+    build: {
+      rollupOptions: {
+        // journey.html is the page shared with the players. Being its own entry
+        // keeps the DM's pages and data out of what it loads.
+        input: ['index.html', 'journey.html'],
+      },
+    },
     plugins: [react(), authApiPlugin(), libraryApiPlugin(), poisApiPlugin(), travelPathApiPlugin()],
     server: {
       proxy: {

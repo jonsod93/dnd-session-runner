@@ -41,7 +41,7 @@ function clearDirty() {
 }
 
 async function fetchPOIs() {
-  const res = await fetch('/api/pois')
+  const res = await fetch('/api/pois', { headers: authHeaders() })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return res.json()
 }
