@@ -1,3 +1,15 @@
+// Stops that have been given a new name, by the label they were saved with.
+// Applied wherever the travel path is loaded, so everything below and in
+// narration.js uses the new names. The saved path gets them on its next edit.
+const RENAMED = {
+  "Soran's Caravan and Orumai's Tomb": "Solan's Caravan and Orumai's Tomb",
+  "We've got a vampire onboard!": 'The Desert Rose',
+}
+
+export function renameStops(waypoints) {
+  return waypoints.map((wp) => (Object.hasOwn(RENAMED, wp.label) ? { ...wp, label: RENAMED[wp.label] } : wp))
+}
+
 // Travel path event labels that may be named on the login screen, and how.
 // The login screen is public, so stops missing from this list are drawn on the
 // route without a name. Keep spoilers out of it.
@@ -16,9 +28,9 @@ export const LOGIN_STOPS = {
   "Rhizanth's Crossing": "Rhizanth's Crossing",
   "Zah'raan": "Zah'raan",
   "Sha'vezkora": "Sha'vezkora",
-  "Soran's Caravan and Orumai's Tomb": "Solan's Caravan",
+  "Solan's Caravan and Orumai's Tomb": "Solan's Caravan",
   "Tir'al'kar": "Tir'al'kar",
-  "We've got a vampire onboard!": 'The Desert Rose',
+  'The Desert Rose': 'The Desert Rose',
   "Vel'zarath": "Vel'Zarath",
   'Darkhaven': 'Darkhaven',
   'Khemrath': 'Khemrath',
@@ -93,7 +105,7 @@ const LOGIN_PORTRAITS = {
     ],
   ],
   "Sha'vezkora": [{ ...portrait('hall-of-voices', 'The Hall of Voices'), landscape: true }],
-  "Soran's Caravan and Orumai's Tomb": [SOLAN],
+  "Solan's Caravan and Orumai's Tomb": [SOLAN],
   "Tir'al'kar": [SOLAN],
   "Vel'zarath": [KESTRELL],
   'Khemrath': [ANTHRACIA, AVALLA, QAR, CLOAK, portrait('lord-erasmus', 'Lord Erasmus Deseo')],

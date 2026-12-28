@@ -4,6 +4,7 @@ const LS_CACHE_KEY = 'mythranos-travel-path-v1'
 const LS_DIRTY_KEY = 'mythranos-travel-path-dirty'
 const DEBOUNCE_MS = 2000
 import { getToken } from './useAuth'
+import { renameStops } from '../data/loginStops'
 
 function authHeaders() {
   const headers = { 'Content-Type': 'application/json' }
@@ -14,7 +15,7 @@ function authHeaders() {
 
 function loadCache() {
   try {
-    return JSON.parse(localStorage.getItem(LS_CACHE_KEY) || '[]')
+    return renameStops(JSON.parse(localStorage.getItem(LS_CACHE_KEY) || '[]'))
   } catch {
     return []
   }
@@ -43,7 +44,7 @@ function clearDirty() {
 async function fetchWaypoints() {
   const res = await fetch('/api/travel-path')
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  return res.json()
+  return renameStops(await res.json())
 }
 
 async function persistWaypoints(waypoints) {

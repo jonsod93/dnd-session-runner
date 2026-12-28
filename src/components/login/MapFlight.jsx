@@ -1,6 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { buildRoute, pointAt, tilesAround } from '../tilted/mapGeometry'
+import { renameStops } from '../../data/loginStops'
 import { createMotes, drawMotes, drawRoad, drawStop } from '../tilted/ink'
 import { createStage } from '../tilted/stage'
 import InkPortrait, { ratioOf, rowRatio } from '../tilted/InkPortrait'
@@ -34,7 +35,8 @@ const preloadPlace = (place) => Promise.all([
 ])
 
 async function loadRoute() {
-  const build = (waypoints) => {
+  const build = (saved) => {
+    const waypoints = renameStops(saved)
     const route = buildRoute(waypoints)
     const last = route.nodes[route.nodes.length - 1]
     // Only shown once signed in, so its real label is fine here

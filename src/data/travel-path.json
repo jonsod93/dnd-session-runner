@@ -1006,7 +1006,7 @@
       17196
     ],
     "type": "event",
-    "label": "Soran's Caravan and Orumai's Tomb",
+    "label": "Solan's Caravan and Orumai's Tomb",
     "customText": "The party leaves Zah'raan behind and crosses the expanse, braving a sandstorm on the four day journey to the stopped caravan of Trade Prince Solan Varoth. Near the caravan a ruin has been uncovered, and inside the tomb the desert had kept hidden, its halls full of riddles, the forgotten king Orumai is trying to steal the body of Solan's son Diego, bound to a stone altar with crystals pulsing with stolen life. The Adjacents break the ritual, shatter the crystals and bring Diego back to his father. Solan rewards them with platinum and a cloak of lightbender fur, and the party travels on as honoured guests aboard his caravan of sand-ships.",
     "linkedPoiId": null,
     "session": 27,
@@ -1136,7 +1136,7 @@
       16448
     ],
     "type": "event",
-    "label": "We've got a vampire onboard!",
+    "label": "The Desert Rose",
     "customText": "Days into the voyage on The Desert Rose, strange things begin to happen. Tilo and Lord Edric fall ill, and Samuel's investigation against the captain's wishes gets him locked in the chicken coop by Captain Ilyra Sorn. As rumours of a blight outbreak spread among the crew, the party remains strangers onboard and suspicion falls easily on them. When the nightrigger Rellan returns feral after being missing for a day the party kills him, but Lord Edric and then Tilo are found dead, and it dawns on everyone that a vampire is still aboard. An offering of blood keeps it from killing again, and The Desert Rose finally reaches Vel'zarath.",
     "linkedPoiId": null,
     "session": null,
