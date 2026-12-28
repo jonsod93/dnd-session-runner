@@ -1,9 +1,10 @@
 # Compresses the narration recordings for the 3D journey, using the AAC encoder
-# built into Windows. Reads one WAV per stop from narration/ (kept out of git)
+# built into Windows. Reads one WAV or MP3 per stop from narration/ (kept out of git)
 # and writes public/narration/*.m4a. Which stop plays which file is decided in
 # src/data/narration.js. Run from the repo root:
 #   powershell -ExecutionPolicy Bypass -File scripts/build-narration.ps1
-param([string]$Source = 'narration/audio/without-title', [string]$Out = 'public/narration')
+# Add -Only 01-uronas to redo a single stop.
+param([string]$Source = 'narration/audio/without-title', [string]$Out = 'public/narration', [string]$Only = '*')
 $ErrorActionPreference = 'Stop'
 
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
@@ -19,13 +20,13 @@ function Wait-Result($operation, [type]$type) { $forResult.MakeGenericMethod($ty
 New-Item -ItemType Directory -Force $Out | Out-Null
 $folder = Wait-Result ([Windows.Storage.StorageFolder]::GetFolderFromPathAsync((Resolve-Path $Out).Path)) ([Windows.Storage.StorageFolder])
 
-foreach ($wav in Get-ChildItem $Source -Filter *.wav | Sort-Object Name) {
+foreach ($recording in Get-ChildItem $Source | Where-Object { $_.Extension -in '.wav', '.mp3' -and $_.BaseName -like $Only } | Sort-Object Name) {
   $profile96 = [Windows.Media.MediaProperties.MediaEncodingProfile]::CreateM4a('Low')
   $profile96.Audio = [Windows.Media.MediaProperties.AudioEncodingProperties]::CreateAac(44100, 1, 96000)
-  $from = Wait-Result ([Windows.Storage.StorageFile]::GetFileFromPathAsync($wav.FullName)) ([Windows.Storage.StorageFile])
-  $to = Wait-Result ($folder.CreateFileAsync("$($wav.BaseName).m4a", 'ReplaceExisting')) ([Windows.Storage.StorageFile])
+  $from = Wait-Result ([Windows.Storage.StorageFile]::GetFileFromPathAsync($recording.FullName)) ([Windows.Storage.StorageFile])
+  $to = Wait-Result ($folder.CreateFileAsync("$($recording.BaseName).m4a", 'ReplaceExisting')) ([Windows.Storage.StorageFile])
   $job = Wait-Result ((New-Object Windows.Media.Transcoding.MediaTranscoder).PrepareFileTranscodeAsync($from, $to, $profile96)) ([Windows.Media.Transcoding.PrepareTranscodeResult])
-  if (-not $job.CanTranscode) { throw "$($wav.Name): $($job.FailureReason)" }
+  if (-not $job.CanTranscode) { throw "$($recording.Name): $($job.FailureReason)" }
   $forProgress.MakeGenericMethod([double]).Invoke($null, @($job.TranscodeAsync())).GetAwaiter().GetResult() | Out-Null
-  '{0}  {1:N0} kB' -f $wav.BaseName, ((Get-Item (Join-Path $Out "$($wav.BaseName).m4a")).Length / 1kB)
+  '{0}  {1:N0} kB' -f $recording.BaseName, ((Get-Item (Join-Path $Out "$($recording.BaseName).m4a")).Length / 1kB)
 }
