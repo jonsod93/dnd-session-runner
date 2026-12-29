@@ -67,7 +67,7 @@ const PLACES = {
   "The Hanged King's Tomb": {
     music: HEARTLAND,
     loops: [loop('dead-wood-wind', 0.2)],
-    details: [detail('rope-creak', 0.22, [10, 26]), detail('crow', 0.16, [20, 45])],
+    details: [detail('crow', 0.16, [20, 45])],
   },
   "Shadara's Cove": {
     music: JUNGLE,
@@ -84,11 +84,10 @@ const PLACES = {
     loops: [loop('jungle', 0.14), loop('flies', 0.1)],
     details: [detail('whispers', 0.14, [15, 35])],
   },
-  // The rope again: he has been here
   "Rhizanth's Crossing": {
     music: JUNGLE,
     loops: [loop('cicadas', 0.15)],
-    details: [detail('rope-creak', 0.22, [14, 32]), detail('bazaar', 0.13, [12, 28])],
+    details: [detail('bazaar', 0.13, [12, 28])],
   },
   "Zah'raan": [
     {
