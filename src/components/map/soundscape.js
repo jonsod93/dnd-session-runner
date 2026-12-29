@@ -13,6 +13,17 @@ const REFERENCE = 0.1 // the narrator's loudness (RMS), which every sound is bro
 const DUCKED = { ambience: 0.6, music: 0.4 } // how much is left under the voice
 const SWELL = 1.7 // the music on the road, where it is all there is to hear
 
+const SOUNDS_KEY = 'mythranos-journey-sounds'
+
+// Whether they were left on. Without localStorage (private browsing) they are.
+export function savedSounds() {
+  try { return localStorage.getItem(SOUNDS_KEY) !== 'off' } catch { return true }
+}
+
+export function saveSounds(on) {
+  try { localStorage.setItem(SOUNDS_KEY, on ? 'on' : 'off') } catch { /* on again next time */ }
+}
+
 let shared = null
 
 // One for the whole page. Call this while handling a tap, or phones stay silent.
@@ -74,6 +85,7 @@ export function createSoundscape({ enabled = true, effects = [] } = {}) {
   let speaking = false
   let travelling = false
   let disposed = false
+  let muted = false
 
   const gain = (value, to) => {
     const node = context.createGain()
@@ -216,6 +228,9 @@ export function createSoundscape({ enabled = true, effects = [] } = {}) {
   if (on) loadEffects()
 
   return {
+    get enabled() { return on },
+    get muted() { return muted },
+
     setScene(scene, seconds = SCENE_FADE) { change('scene', scene, startScene, seconds) },
     setMusic(music, seconds = MUSIC_FADE) { change('music', music, startMusic, seconds) },
 
@@ -262,7 +277,10 @@ export function createSoundscape({ enabled = true, effects = [] } = {}) {
       else context.resume().catch(() => {})
     },
 
-    setMuted(muted) { fade(master, muted ? 0 : 1, 0.15) },
+    setMuted(next) {
+      muted = next
+      fade(master, muted ? 0 : 1, 0.15)
+    },
 
     dispose() {
       disposed = true

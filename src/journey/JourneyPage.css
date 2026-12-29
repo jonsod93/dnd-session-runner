@@ -57,6 +57,33 @@
 .journey-start-main p button:hover { color: #fff; }
 .journey-start-main p button:focus-visible { outline: 2px solid #ffb44a; outline-offset: 3px; }
 
+.journey-start-music {
+  position: absolute;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 14px;
+  color: #e6d3a8;
+  background: rgba(23, 17, 11, 0.75);
+  border: 1px solid rgba(220, 192, 140, 0.25);
+  border-radius: 22px;
+  transition: color 0.2s, background 0.2s;
+}
+.journey-start-music:hover { color: #fff2d0; background: rgba(23, 17, 11, 0.92); }
+.journey-start-music:focus-visible { outline: 2px solid #ffb44a; outline-offset: 3px; }
+.journey-start-music svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .journey-dark {
   position: absolute;
   inset: 0;

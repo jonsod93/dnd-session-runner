@@ -13,10 +13,14 @@ const ICONS = {
   muted: 'M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5',
 }
 
+export function ControlIcon({ icon }) {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[icon]} /></svg>
+}
+
 function Control({ icon, name, big, ...rest }) {
   return (
     <button type="button" aria-label={name} title={name} className={big ? 'big' : undefined} {...rest}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[icon]} /></svg>
+      <ControlIcon icon={icon} />
     </button>
   )
 }

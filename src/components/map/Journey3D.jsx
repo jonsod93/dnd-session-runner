@@ -12,7 +12,7 @@ import { JourneyControls } from './JourneyControls'
 import { ListenerControls } from './ListenerControls'
 import { PortraitStrip, PortraitWalls, useWalls } from './JourneyPortraits'
 import { createNarrator } from './narrator'
-import { createSoundscape } from './soundscape'
+import { createSoundscape, saveSounds, savedSounds } from './soundscape'
 import { arriveTimeline, departTimeline, prefersReducedMotion, sigilHtml } from './teleportEffects'
 import './Journey3D.css'
 
@@ -24,13 +24,8 @@ const AUTO_DELAY_EACH = 0.5 // and a little more for each portrait
 const VOICE_PAUSE = 1.5 // seconds from the last word to moving on, with Auto on
 const READING_SPEED = 16 // letters per second, where listeners have only the text
 const VOICE_KEY = 'mythranos-journey-voice'
-const SOUNDS_KEY = 'mythranos-journey-sounds'
 const SIGIL_SIZE = 0.85
 const GROUND_SQUASH = Math.cos((TILT * Math.PI) / 180)
-
-function savedSounds() {
-  try { return localStorage.getItem(SOUNDS_KEY) !== 'off' } catch { return true }
-}
 
 function describe(waypoints, index, pois) {
   const wp = waypoints[index]
@@ -50,6 +45,7 @@ function describe(waypoints, index, pois) {
 // `listener` is for players, who only listen along: it always moves on by
 // itself, pausing pauses everything, and they get ListenerControls.
 //   audio    an element from unlockAudio()
+//   sounds   the page's soundscape, so its music plays on from the start page
 //   startAt  index of the waypoint to begin at
 //   onArrive called with the index of each waypoint it halts at
 export function Journey3D({ waypoints, pois, onStop, listener = null }) {
@@ -75,10 +71,10 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
   const [voiceOn, setVoiceOn] = useState(() => !!listener || localStorage.getItem(VOICE_KEY) !== 'off')
   const [voiceStatus, setVoiceStatus] = useState('idle')
   const voiceOnRef = useRef(voiceOn)
-  const [soundsOn, setSoundsOn] = useState(savedSounds)
+  const [soundsOn, setSoundsOn] = useState(() => listener?.sounds.enabled ?? savedSounds())
   const soundsOnRef = useRef(soundsOn)
   const [held, setHeld] = useState(false)
-  const [muted, setMuted] = useState(false)
+  const [muted, setMuted] = useState(() => listener?.sounds.muted ?? false)
   const [place, setPlace] = useState({ at: 0, of: 1 }) // which halt, of how many
 
   const walls = useWalls(event?.portraits)
@@ -107,7 +103,8 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
     let phase = 'intro' // intro | moving | halted | ending
     let timeline = null
     let holding = false // paused by a listener
-    const sounds = createSoundscape({ enabled: soundsOnRef.current, effects: Object.values(EFFECTS) })
+    const sounds = listenerRef.current?.sounds
+      ?? createSoundscape({ enabled: soundsOnRef.current, effects: Object.values(EFFECTS) })
     const narrator = createNarrator((status) => {
       setVoiceStatus(status)
       sounds.setSpeaking(status === 'playing')
@@ -450,7 +447,7 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
       gsap.ticker.remove(tick)
       timeline?.kill()
       narrator.dispose()
-      sounds.dispose()
+      if (!listening) sounds.dispose()
       clearSigils()
       observer.disconnect()
     }
@@ -502,7 +499,7 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
     const next = !soundsOn
     soundsOnRef.current = next
     setSoundsOn(next)
-    try { localStorage.setItem(SOUNDS_KEY, next ? 'on' : 'off') } catch { /* private browsing */ }
+    saveSounds(next)
     run('soundsChanged')
   }
 

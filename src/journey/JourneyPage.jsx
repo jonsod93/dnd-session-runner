@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import MapFlight from '../components/login/MapFlight'
 import { Journey3D } from '../components/map/Journey3D'
 import { unlockAudio } from '../components/map/narrator'
-import { unlockSounds } from '../components/map/soundscape'
+import { ControlIcon } from '../components/map/ListenerControls'
+import { createSoundscape, saveSounds, savedSounds, unlockSounds } from '../components/map/soundscape'
+import { EFFECTS, soundsFor } from '../data/soundscape'
 import { loadTravelPath } from '../data/loadTravelPath'
 import './JourneyPage.css'
 
@@ -45,6 +47,58 @@ function useWakeLock(active) {
   }, [active])
 }
 
+// The music that plays on the start page, and on into the journey. Browsers keep a
+// page silent until it is tapped, unless they have let it play before, so this
+// starts at once if it may and otherwise with the first tap or key anywhere.
+function useMusic(music, atStart) {
+  const [sounds, setSounds] = useState(null)
+  const [heard, setHeard] = useState(false)
+
+  useEffect(() => {
+    const context = unlockSounds()
+    const soundscape = createSoundscape({ enabled: savedSounds(), effects: Object.values(EFFECTS) })
+    const update = () => setHeard(context.state === 'running' && soundscape.enabled && !soundscape.muted)
+    context.addEventListener('statechange', update)
+    setSounds(soundscape)
+    return () => {
+      context.removeEventListener('statechange', update)
+      soundscape.dispose()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!sounds || !atStart || !music) return
+    sounds.setTravelling(true) // as loud as on the road
+    sounds.setMusic(music)
+    setHeard(unlockSounds().state === 'running' && sounds.enabled && !sounds.muted)
+
+    // The music button decides for itself
+    const wake = (e) => { if (!e.target.closest?.('.journey-start-music')) unlockSounds() }
+    const events = ['pointerdown', 'pointerup', 'keydown']
+    events.forEach((name) => window.addEventListener(name, wake))
+    // No music from a tab that is left behind
+    const onVisibility = () => sounds.hold(document.hidden)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      events.forEach((name) => window.removeEventListener(name, wake))
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [sounds, atStart, music])
+
+  const toggle = () => {
+    const on = !heard
+    if (on) {
+      unlockSounds()
+      sounds.setMuted(false)
+    }
+    sounds.setEnabled(on)
+    saveSounds(on)
+    setHeard(on)
+  }
+
+  return { sounds, heard, toggle }
+}
+
 // The page shared with the players: the journey to listen to, and nothing else.
 // It is a separate entry (journey.html) without sign-in, so keep anything of
 // the DM's out of what it imports.
@@ -55,6 +109,11 @@ export default function JourneyPage() {
   const sessionRef = useRef(null) // { audio, startAt } of the current listen
 
   useWakeLock(phase === 'playing')
+
+  const firstEvent = waypoints?.findIndex((wp) => wp.type === 'event') ?? 0
+  const resuming = resumeAt >= 0
+  const music = waypoints && soundsFor(waypoints, resuming ? resumeAt : firstEvent).music
+  const { sounds, heard, toggle } = useMusic(music, phase === 'start')
 
   useEffect(() => {
     let cancelled = false
@@ -69,7 +128,7 @@ export default function JourneyPage() {
   const begin = (startAt) => {
     // Must happen during the tap, or phones will not let him speak later
     unlockSounds()
-    sessionRef.current = { audio: unlockAudio(), startAt }
+    sessionRef.current = { audio: unlockAudio(), sounds, startAt }
     setPhase('leaving')
     setTimeout(() => setPhase('playing'), FADE_MS)
   }
@@ -94,8 +153,6 @@ export default function JourneyPage() {
     )
   }
 
-  const firstEvent = waypoints?.findIndex((wp) => wp.type === 'event') ?? 0
-  const resuming = resumeAt >= 0
   return (
     <div className="journey-start">
       <MapFlight quiet />
@@ -111,6 +168,10 @@ export default function JourneyPage() {
               <button type="button" onClick={() => begin(firstEvent)}>Start from the beginning</button>
             </p>
           )}
+          <button type="button" className="journey-start-music" aria-pressed={heard} onClick={toggle}>
+            <ControlIcon icon={heard ? 'music' : 'noMusic'} />
+            {heard ? 'Music on' : 'Play music'}
+          </button>
         </main>
       )}
       {phase === 'leaving' && <div className="journey-dark" />}
