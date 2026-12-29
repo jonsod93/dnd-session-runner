@@ -3,7 +3,7 @@
   left: 50%;
   bottom: max(16px, env(safe-area-inset-bottom));
   z-index: 2000;
-  width: min(330px, calc(100vw - 24px));
+  width: min(362px, calc(100vw - 24px));
   padding: 10px 14px 6px;
   transform: translateX(-50%);
   color: #e6d3a8;
@@ -45,7 +45,8 @@
 .listener-buttons button {
   display: grid;
   place-items: center;
-  width: 44px;
+  flex: 0 1 44px;
+  min-width: 0;
   height: 44px;
   border-radius: 50%;
   transition: background 0.2s, color 0.2s;

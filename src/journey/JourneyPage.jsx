@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import MapFlight from '../components/login/MapFlight'
 import { Journey3D } from '../components/map/Journey3D'
 import { unlockAudio } from '../components/map/narrator'
+import { unlockSounds } from '../components/map/soundscape'
 import { loadTravelPath } from '../data/loadTravelPath'
 import './JourneyPage.css'
 
@@ -67,6 +68,7 @@ export default function JourneyPage() {
 
   const begin = (startAt) => {
     // Must happen during the tap, or phones will not let him speak later
+    unlockSounds()
     sessionRef.current = { audio: unlockAudio(), startAt }
     setPhase('leaving')
     setTimeout(() => setPhase('playing'), FADE_MS)

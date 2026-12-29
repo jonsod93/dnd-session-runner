@@ -7,10 +7,12 @@ import { createStage } from '../tilted/stage'
 import TiltedPlane, { preloadImages, preloadTiles } from '../tilted/TiltedPlane'
 import { portraitsFor } from '../../data/loginStops'
 import { narrationFor } from '../../data/narration'
+import { EFFECTS, soundsFor } from '../../data/soundscape'
 import { JourneyControls } from './JourneyControls'
 import { ListenerControls } from './ListenerControls'
 import { PortraitStrip, PortraitWalls, useWalls } from './JourneyPortraits'
 import { createNarrator } from './narrator'
+import { createSoundscape } from './soundscape'
 import { arriveTimeline, departTimeline, prefersReducedMotion, sigilHtml } from './teleportEffects'
 import './Journey3D.css'
 
@@ -22,8 +24,13 @@ const AUTO_DELAY_EACH = 0.5 // and a little more for each portrait
 const VOICE_PAUSE = 1.5 // seconds from the last word to moving on, with Auto on
 const READING_SPEED = 16 // letters per second, where listeners have only the text
 const VOICE_KEY = 'mythranos-journey-voice'
+const SOUNDS_KEY = 'mythranos-journey-sounds'
 const SIGIL_SIZE = 0.85
 const GROUND_SQUASH = Math.cos((TILT * Math.PI) / 180)
+
+function savedSounds() {
+  try { return localStorage.getItem(SOUNDS_KEY) !== 'off' } catch { return true }
+}
 
 function describe(waypoints, index, pois) {
   const wp = waypoints[index]
@@ -68,6 +75,8 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
   const [voiceOn, setVoiceOn] = useState(() => !!listener || localStorage.getItem(VOICE_KEY) !== 'off')
   const [voiceStatus, setVoiceStatus] = useState('idle')
   const voiceOnRef = useRef(voiceOn)
+  const [soundsOn, setSoundsOn] = useState(savedSounds)
+  const soundsOnRef = useRef(soundsOn)
   const [held, setHeld] = useState(false)
   const [muted, setMuted] = useState(false)
   const [place, setPlace] = useState({ at: 0, of: 1 }) // which halt, of how many
@@ -98,7 +107,11 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
     let phase = 'intro' // intro | moving | halted | ending
     let timeline = null
     let holding = false // paused by a listener
-    const narrator = createNarrator(setVoiceStatus, listenerRef.current?.audio)
+    const sounds = createSoundscape({ enabled: soundsOnRef.current, effects: Object.values(EFFECTS) })
+    const narrator = createNarrator((status) => {
+      setVoiceStatus(status)
+      sounds.setSpeaking(status === 'playing')
+    }, listenerRef.current?.audio)
 
     function streamTiles() {
       const keys = tilesAround(camera, ZOOM / state.zoom)
@@ -190,9 +203,15 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
     }
 
     function arrive() {
+      const travelled = phase === 'moving'
       phase = 'halted'
       const i = halts[haltIdx]
       const wp = waypoints[i]
+      const { scene, music } = soundsFor(waypoints, i)
+      sounds.setTravelling(false)
+      sounds.setScene(scene)
+      sounds.setMusic(music)
+      if (travelled && wp.type === 'event') sounds.effect(EFFECTS.arrive)
       setProgress(Math.round((i / Math.max(1, last)) * 100))
       setCanGoBack(haltIdx > 0)
       setPlace({ at: haltIdx, of: halts.length })
@@ -241,12 +260,14 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
       holding = on
       setHeld(on)
       timeline?.paused(on)
+      sounds.hold(on)
       if (on ? narrator.status === 'playing' : ['paused', 'blocked'].includes(narrator.status)) narrator.toggle()
     }
 
     // Moving somewhere else while paused: forget the pause, without a word from
     // the stop being left
     function release() {
+      if (holding) sounds.hold(false)
       holding = false
       setHeld(false)
     }
@@ -256,6 +277,10 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
       const i = halts[haltIdx]
       preloadImages(portraitsFor(waypoints, i).map((p) => p.image))
       narrator.stop(voiceOnRef.current ? narrationFor(waypoints, i) : null)
+      const { scene, music } = soundsFor(waypoints, i)
+      sounds.setScene(null)
+      sounds.setMusic(music) // already on the way there
+      sounds.prepare(scene)
     }
 
     // Jump straight to a halt, without playing the road there
@@ -289,7 +314,10 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
     // Sigil collapses at the start, a spark leaps the arc, sigil flares on landing
     function addTeleport(tl, from, to, name) {
       const duration = gsap.utils.clamp(1.1, 1.9, (to.dist - from.dist) / 500)
-      tl.call(() => setLabel(name ? `Teleporting to ${name}` : 'Teleporting'))
+      tl.call(() => {
+        setLabel(name ? `Teleporting to ${name}` : 'Teleporting')
+        sounds.effect(EFFECTS.teleport)
+      })
       tl.add(departTimeline(addSigil(from)))
       tl.to(state, { spark: 1, duration: 0.2 }, '-=0.2')
       tl.to(state, { head: to.dist, duration, ease: 'power1.inOut' })
@@ -308,6 +336,7 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
       haltIdx++
       prepareHalt()
       const to = halts[haltIdx]
+      sounds.setTravelling(true)
       phase = 'moving'
       setEvent(null)
       setLabel('')
@@ -329,6 +358,8 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
       if (phase === 'ending') return
       phase = 'ending'
       narrator.stop()
+      sounds.setScene(null, 3)
+      sounds.setMusic(null, 3.8)
       setEvent(null)
       setLabel('Journey complete')
       setProgress(100)
@@ -342,6 +373,8 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
     function end() {
       phase = 'ending'
       narrator.stop()
+      sounds.setScene(null, 0.35)
+      sounds.setMusic(null, 0.35)
       setEvent(null)
       play((tl) => {
         tl.to(state, { veil: 1, duration: 0.35 })
@@ -361,7 +394,11 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
       },
       end,
       hold: () => hold(!holding),
-      mute: (on) => narrator.setMuted(on),
+      mute: (on) => {
+        narrator.setMuted(on)
+        sounds.setMuted(on)
+      },
+      soundsChanged: () => sounds.setEnabled(soundsOnRef.current),
       // Travel to the next stop. Again while on the way: be there at once.
       next: () => {
         if (phase === 'halted') advance()
@@ -413,6 +450,7 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
       gsap.ticker.remove(tick)
       timeline?.kill()
       narrator.dispose()
+      sounds.dispose()
       clearSigils()
       observer.disconnect()
     }
@@ -460,6 +498,14 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
     run('voiceChanged')
   }
 
+  function toggleSounds() {
+    const next = !soundsOn
+    soundsOnRef.current = next
+    setSoundsOn(next)
+    try { localStorage.setItem(SOUNDS_KEY, next ? 'on' : 'off') } catch { /* private browsing */ }
+    run('soundsChanged')
+  }
+
   const canListen = voiceOn && event?.narration && voiceStatus !== 'failed'
 
   return createPortal(
@@ -502,6 +548,8 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
           place={place}
           paused={held}
           muted={muted}
+          soundsOn={soundsOn}
+          onToggleSounds={toggleSounds}
           onPause={() => run('hold')}
           onMute={() => setMuted(!muted)}
           onBack={() => run('back')}
@@ -520,6 +568,8 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
           onToggleAuto={toggleAuto}
           voiceOn={voiceOn}
           onToggleVoice={toggleVoice}
+          soundsOn={soundsOn}
+          onToggleSounds={toggleSounds}
           onEnd={() => run('end')}
         />
       )}
