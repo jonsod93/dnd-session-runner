@@ -1545,18 +1545,5 @@
     "session": 43,
     "teleport": false,
     "id": "1e6e6d69-8444-4fdd-a582-dfb58dab47a7"
-  },
-  {
-    "position": [
-      8000,
-      18674
-    ],
-    "type": "event",
-    "label": "Vel'zarath",
-    "customText": "The party teleports to Vel'zarath and board a royal vessel bound for Vel'kihrm.",
-    "linkedPoiId": null,
-    "session": null,
-    "teleport": true,
-    "id": "be6dfc23-4223-41d7-8a54-b8a16816a87d"
   }
 ]
