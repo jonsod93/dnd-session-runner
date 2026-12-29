@@ -6,11 +6,13 @@ import { ControlIcon } from '../components/map/ListenerControls'
 import { createSoundscape, saveSounds, savedSounds, unlockSounds } from '../components/map/soundscape'
 import { EFFECTS, soundsFor } from '../data/soundscape'
 import { loadTravelPath } from '../data/loadTravelPath'
+import { isTold } from '../data/narration'
 import './JourneyPage.css'
 
 // Both hold the id of a stop, which survives stops being added to the path
 const PLACE_KEY = 'mythranos-listener-stop' // where they are, if in the middle of it
 const FINISHED_KEY = 'mythranos-listener-finished' // the last stop when they heard it all
+const UNTOLD = 'untold:' // put before that id if its own story was not recorded yet
 const FADE_MS = 1400 // .journey-dark
 
 function recall(key) {
@@ -27,12 +29,15 @@ function remember(key, id) {
 }
 
 // Where to pick up the journey: { at, after }, or null to start at the beginning.
-// `after` is set when they had heard it all and stops have been added since.
+// `after` is set when they had heard it all and more has been added since: new
+// stops, or the story of the last one (then `at` is that same stop).
 function findResume(path) {
   const at = path.findIndex((wp) => wp.id === recall(PLACE_KEY))
   if (at >= 0) return { at, after: -1 }
-  const after = path.findIndex((wp) => wp.id === recall(FINISHED_KEY))
+  const finished = recall(FINISHED_KEY) ?? ''
+  const after = path.findIndex((wp) => wp.id === finished.replace(UNTOLD, ''))
   if (after < 0) return null
+  if (finished.startsWith(UNTOLD) && isTold(path, after)) return { at: after, after }
   const next = path.findIndex((wp, i) => i > after && wp.type === 'event')
   return next < 0 ? null : { at: next, after }
 }
@@ -154,7 +159,8 @@ export default function JourneyPage() {
   // The only way out for a listener is past the last stop
   const handleStop = useCallback(() => {
     remember(PLACE_KEY, null)
-    remember(FINISHED_KEY, waypoints.filter((wp) => wp.type === 'event').pop().id)
+    const last = waypoints.filter((wp) => wp.type === 'event').pop()
+    remember(FINISHED_KEY, (isTold(waypoints, waypoints.indexOf(last)) ? '' : UNTOLD) + last.id)
     setResume(null)
     setPhase('start')
   }, [waypoints])
@@ -181,7 +187,7 @@ export default function JourneyPage() {
           {resume && (
             <p>
               {resume.after >= 0
-                ? `There is more to tell since ${waypoints[resume.after].label}.`
+                ? `There is more to tell ${resume.at === resume.after ? 'in' : 'since'} ${waypoints[resume.after].label}.`
                 : `You were in ${waypoints[resume.at].label}.`}{' '}
               <button type="button" onClick={() => begin(firstEvent)}>Start from the beginning</button>
             </p>

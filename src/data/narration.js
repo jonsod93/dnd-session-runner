@@ -2,7 +2,8 @@ import { earlierVisits } from './loginStops'
 
 // Recordings played at each stop of the 3D journey, by the exact label on the
 // travel path. A place visited more than once has one recording per visit, in
-// order. Stops missing from this list are silent.
+// order. Stops missing from this list are silent, except the last one on the path:
+// there he says that this is as far as the story goes (FINAL_STOP).
 // The files are made by scripts/build-narration.ps1.
 const NARRATION = {
   'Uronas': ['01-uronas'],
@@ -26,10 +27,17 @@ const NARRATION = {
   'Khemrath': ['20-khemrath'],
 }
 
+const FINAL_STOP = 'final-stop'
+
+const recordingOf = (waypoints, index) => NARRATION[waypoints[index].label]?.[earlierVisits(waypoints, index)]
+
+// Whether the story of this stop has been recorded
+export const isTold = (waypoints, index) => !!recordingOf(waypoints, index)
+
 // The recording for the waypoint at this index, or null
 export function narrationFor(waypoints, index) {
-  const { label, type } = waypoints[index]
-  if (type !== 'event') return null
-  const file = NARRATION[label]?.[earlierVisits(waypoints, index)]
+  if (waypoints[index].type !== 'event') return null
+  const isLast = !waypoints.some((wp, i) => i > index && wp.type === 'event')
+  const file = recordingOf(waypoints, index) ?? (isLast ? FINAL_STOP : null)
   return file ? `/narration/${file}.m4a` : null
 }
