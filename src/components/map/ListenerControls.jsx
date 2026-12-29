@@ -1,7 +1,7 @@
 import './ListenerControls.css'
 
 const ICONS = {
-  first: 'M12 5a7 7 0 1 1-6.6 4.7M5 4.5v5.4h5.4',
+  first: 'M20 6l-7 6 7 6zM12 6l-7 6 7 6zM3 6v12',
   back: 'M18 6l-8 6 8 6zM7 6v12',
   pause: 'M8.5 5.5v13M15.5 5.5v13',
   play: 'M7.5 5l11 7-11 7z',

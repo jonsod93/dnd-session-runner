@@ -8,20 +8,33 @@ import { EFFECTS, soundsFor } from '../data/soundscape'
 import { loadTravelPath } from '../data/loadTravelPath'
 import './JourneyPage.css'
 
-const PLACE_KEY = 'mythranos-listener-stop'
+// Both hold the id of a stop, which survives stops being added to the path
+const PLACE_KEY = 'mythranos-listener-stop' // where they are, if in the middle of it
+const FINISHED_KEY = 'mythranos-listener-finished' // the last stop when they heard it all
 const FADE_MS = 1400 // .journey-dark
 
-function savedPlace() {
-  try { return localStorage.getItem(PLACE_KEY) } catch { return null }
+function recall(key) {
+  try { return localStorage.getItem(key) } catch { return null }
 }
 
-function savePlace(id) {
+function remember(key, id) {
   try {
-    if (id) localStorage.setItem(PLACE_KEY, id)
-    else localStorage.removeItem(PLACE_KEY)
+    if (id) localStorage.setItem(key, id)
+    else localStorage.removeItem(key)
   } catch {
     // Private browsing: they just start over next time
   }
+}
+
+// Where to pick up the journey: { at, after }, or null to start at the beginning.
+// `after` is set when they had heard it all and stops have been added since.
+function findResume(path) {
+  const at = path.findIndex((wp) => wp.id === recall(PLACE_KEY))
+  if (at >= 0) return { at, after: -1 }
+  const after = path.findIndex((wp) => wp.id === recall(FINISHED_KEY))
+  if (after < 0) return null
+  const next = path.findIndex((wp, i) => i > after && wp.type === 'event')
+  return next < 0 ? null : { at: next, after }
 }
 
 // Phones would otherwise go dark in the middle of a story
@@ -105,14 +118,13 @@ function useMusic(music, atStart) {
 export default function JourneyPage() {
   const [waypoints, setWaypoints] = useState(null)
   const [phase, setPhase] = useState('start') // start | leaving | playing
-  const [resumeAt, setResumeAt] = useState(-1)
+  const [resume, setResume] = useState(null) // see findResume
   const sessionRef = useRef(null) // { audio, startAt } of the current listen
 
   useWakeLock(phase === 'playing')
 
   const firstEvent = waypoints?.findIndex((wp) => wp.type === 'event') ?? 0
-  const resuming = resumeAt >= 0
-  const music = waypoints && soundsFor(waypoints, resuming ? resumeAt : firstEvent).music
+  const music = waypoints && soundsFor(waypoints, resume ? resume.at : firstEvent).music
   const { sounds, heard, toggle } = useMusic(music, phase === 'start')
 
   useEffect(() => {
@@ -120,7 +132,7 @@ export default function JourneyPage() {
     loadTravelPath().then((path) => {
       if (cancelled) return
       setWaypoints(path)
-      setResumeAt(path.findIndex((wp) => wp.id === savedPlace()))
+      setResume(findResume(path))
     })
     return () => { cancelled = true }
   }, [])
@@ -134,14 +146,18 @@ export default function JourneyPage() {
   }
 
   const handleArrive = useCallback((index) => {
-    const events = waypoints.map((wp, i) => (wp.type === 'event' ? i : -1)).filter((i) => i >= 0)
-    // Nothing to come back to at either end
-    const worthwhile = index > events[0] && index < events[events.length - 1]
-    savePlace(worthwhile ? waypoints[index].id : null)
-    setResumeAt(worthwhile ? index : -1)
+    // At the first stop there is nothing to come back to
+    const begun = index > waypoints.findIndex((wp) => wp.type === 'event')
+    remember(PLACE_KEY, begun ? waypoints[index].id : null)
   }, [waypoints])
 
-  const handleStop = useCallback(() => setPhase('start'), [])
+  // The only way out for a listener is past the last stop
+  const handleStop = useCallback(() => {
+    remember(PLACE_KEY, null)
+    remember(FINISHED_KEY, waypoints.filter((wp) => wp.type === 'event').pop().id)
+    setResume(null)
+    setPhase('start')
+  }, [waypoints])
 
   if (phase === 'playing') {
     return (
@@ -159,12 +175,14 @@ export default function JourneyPage() {
       <div className="journey-start-shade" />
       {waypoints && (
         <main className="journey-start-main" inert={phase === 'leaving' ? '' : undefined}>
-          <button type="button" className="journey-start-button" onClick={() => begin(resuming ? resumeAt : firstEvent)}>
-            {resuming ? 'Continue your journey' : 'Listen to your journey'}
+          <button type="button" className="journey-start-button" onClick={() => begin(resume ? resume.at : firstEvent)}>
+            {resume ? 'Continue your journey' : 'Listen to your journey'}
           </button>
-          {resuming && (
+          {resume && (
             <p>
-              You were in {waypoints[resumeAt].label}.{' '}
+              {resume.after >= 0
+                ? `There is more to tell since ${waypoints[resume.after].label}.`
+                : `You were in ${waypoints[resume.at].label}.`}{' '}
               <button type="button" onClick={() => begin(firstEvent)}>Start from the beginning</button>
             </p>
           )}
