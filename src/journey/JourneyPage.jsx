@@ -117,6 +117,40 @@ function useMusic(music, atStart) {
   return { sounds, heard, toggle }
 }
 
+// The medallion on the start button
+function Compass() {
+  return (
+    <svg className="journey-start-compass" viewBox="-32 -32 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="compass-gold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffe9b0" />
+          <stop offset="0.45" stopColor="#d09a4a" />
+          <stop offset="1" stopColor="#8a5a22" />
+        </linearGradient>
+        <radialGradient id="compass-dark" cy="0.3">
+          <stop offset="0" stopColor="#4d2c15" />
+          <stop offset="1" stopColor="#1b0e06" />
+        </radialGradient>
+      </defs>
+      <circle r="29" fill="url(#compass-dark)" stroke="url(#compass-gold)" strokeWidth="2.4" />
+      <circle r="23.5" fill="none" stroke="#d09a4a" strokeWidth="2.6" strokeDasharray="0.7 5.452" />
+      <circle r="21" fill="none" stroke="#d09a4a" strokeWidth="0.7" />
+      <g className="journey-start-star">
+        {[45, 135, 225, 315, 0, 90, 180, 270].map((angle, i) => {
+          const [tip, waist] = i < 4 ? [13, 3.4] : [20, 4.2]
+          return (
+            <g key={angle} transform={`rotate(${angle})`}>
+              <path d={`M0 ${-tip}L${-waist} ${-waist}L0 0Z`} fill="#ffe3a3" />
+              <path d={`M0 ${-tip}L${waist} ${-waist}L0 0Z`} fill="#8f5c24" />
+            </g>
+          )
+        })}
+      </g>
+      <circle r="2.2" fill="#2a1609" stroke="#ffe3a3" strokeWidth="0.9" />
+    </svg>
+  )
+}
+
 // The page shared with the players: the journey to listen to, and nothing else.
 // It is a separate entry (journey.html) without sign-in, so keep anything of
 // the DM's out of what it imports.
@@ -182,7 +216,10 @@ export default function JourneyPage() {
       {waypoints && (
         <main className="journey-start-main" inert={phase === 'leaving' ? '' : undefined}>
           <button type="button" className="journey-start-button" onClick={() => begin(resume ? resume.at : firstEvent)}>
-            {resume ? 'Continue your journey' : 'Listen to your journey'}
+            <Compass />
+            <span className="journey-start-label">
+              {resume ? 'Continue your journey' : 'Listen to your journey'}
+            </span>
           </button>
           {resume && (
             <p>

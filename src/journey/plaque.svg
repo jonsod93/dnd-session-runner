@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <!-- The engraved frame of the start button, cut in nine by border-image: 48 px corners -->
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="144">
+      <stop offset="0" stop-color="#ffe9b0"/>
+      <stop offset=".16" stop-color="#d9a858"/>
+      <stop offset=".5" stop-color="#a8742f"/>
+      <stop offset=".84" stop-color="#8a5a22"/>
+      <stop offset="1" stop-color="#d8a552"/>
+    </linearGradient>
+  </defs>
+  <path d="M20 1.5H124A18.5 18.5 0 0 0 142.5 20V124A18.5 18.5 0 0 0 124 142.5H20A18.5 18.5 0 0 0 1.5 124V20A18.5 18.5 0 0 0 20 1.5Z" fill="none" stroke="#1a0d05" stroke-width="3"/>
+  <g fill="none" stroke="url(#g)">
+    <path d="M20 2H124A18 18 0 0 0 142 20V124A18 18 0 0 0 124 142H20A18 18 0 0 0 2 124V20A18 18 0 0 0 20 2Z" stroke-width="2.2"/>
+    <path d="M25 7H119A20 20 0 0 0 137 25V119A20 20 0 0 0 119 137H25A20 20 0 0 0 7 119V25A20 20 0 0 0 25 7Z" stroke-width=".8" opacity=".8"/>
+  </g>
+</svg>
