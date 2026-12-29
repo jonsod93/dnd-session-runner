@@ -94,6 +94,7 @@ const LOGIN_PORTRAITS = {
       portrait('rhazim-athor', "Rhazim A'thor"),
       portrait('ygzereth', 'Ygzereth'),
       portrait('glint', 'Glint'),
+      portrait('soup', 'Soup'),
     ],
     [
       AKRAM,

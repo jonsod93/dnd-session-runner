@@ -58,6 +58,7 @@ const PORTRAITS = [
   { file: 'scytha.png', crop: { cx: 0.24, top: 0, height: 0.58 }, lift: 0.75 },
   { file: 'shtriga-nonna.png', crop: { cx: 0.44, top: 0.03, height: 0.5 }, lift: 0.8 },
   { file: 'glint.png', crop: { cx: 0.6, top: 0.12, height: 0.52 }, lift: 0.95 },
+  { file: 'soup.jpg', crop: { cx: 0.485, top: 0.16, height: 0.66 }, lift: 0.7 },
   { file: 'ygzereth.png', crop: { cx: 0.47, top: 0, height: 1 }, lift: 0.62 },
   { file: 'zengar.png', crop: { cx: 0.52, top: 0.05, height: 0.62 }, lift: 0.5 },
   { file: 'hall-of-voices.webp', crop: { cx: 0.54, top: 0, height: 1 }, lift: 0.6, landscape: true },
