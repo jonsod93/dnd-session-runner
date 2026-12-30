@@ -15,7 +15,7 @@ export const build = follows('18-velzarath', ({ beat }) => {
   // The savages had paperwork
   beat('«At the anchor»', (b) => {
     spires(b, 1, { xs: [-4.6, -3.4, 4.2, 5.2] })
-    b.set(sign, 3, { w: 60, h: 80, size: 1.35, on: 'act', z: -1.4 })
+    b.set(sign, 3.45, { w: 60, h: 80, size: 1.35, on: 'act', z: -1.4 })
     b.shot(0.6, 1.6, 4.2).pan('«a letter waiting»-0.6', 0.8, 1.3, 2.9).pan('«Cargo for her»', 0.7, 1.6, 4)
     b.mood({ dim: 0.14 })
     ash(b, 0.35)

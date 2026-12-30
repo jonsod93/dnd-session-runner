@@ -1,5 +1,6 @@
 import { rubble, wagon } from '../scenes/places'
-import { camel, lily, stones } from './art'
+import { lily, stones } from './art'
+import { HARNESS, sandLizard } from './skimmers'
 import { minarets, palms, sands, stool, tents } from './sets'
 import { follows } from './story'
 
@@ -12,7 +13,6 @@ export const build = follows('11-rhizanths-crossing', ({ beat }) => {
     b.mood({ warm: 0.4 })
     tents(b, [[-3.8, 104, 74], [0.6, 120, 90, 1.3], [4.4, 96, 68]])
     palms(b, [[-1.8, 116, 6]])
-    b.set((c, t) => camel(c, 1, t * 3), -5, { w: 150, h: 92, hand: 0, size: 1.05, on: 'act', z: -1.4, live: true, fps: 24, dark: 0.8, move: (s) => [s * 0.75, 0], out: 14 })
     b.who('peddler', { x: 1.6, face: -1, from: 1.6, as: 'sit', do: [['«each take one»-0.8', 'hold'], ['«an interest in»', 'sit']], turns: [] })
     b.set(stool, 1.72, { w: 40, h: 24, on: 'act', z: -0.4 })
     b.party({ odd: -0.6, samuel: -1.5, marigold: { x: 0.3, nod: [['«an interest in»', 0.05]] }, chamel: -2.3 }, { walk: 1, takes: 5 })
@@ -89,8 +89,11 @@ export const build = follows('11-rhizanths-crossing', ({ beat }) => {
     b.shot(0, 1.8, 5).pan('«Few of them»', 0.8, 1.8, 4.6).pan('«Few ask what»', 0.8, 1.8, 4.6)
     b.mood({ warm: 0.5 })
     const ride = (s) => [s * 0.45, 0]
-    b.set((c, t) => camel(c, 1, t * 2.4), 1.2, { w: 150, h: 92, hand: 0, size: 1.1, on: 'act', z: -0.6, live: true, fps: 24, move: ride })
-    b.set((c, t) => camel(c, 1, t * 2.4 + 2), -4.2, { w: 150, h: 92, hand: 0, size: 1.1, on: 'act', z: -0.6, live: true, fps: 24, move: ride })
-    b.set((c, t) => wagon(c, t, 1), -1.4, { w: 150, h: 100, size: 1.35, on: 'act', z: 0.3, live: true, fps: 20, move: ride })
+    // A sand lizard pulls the wagon
+    b.set((c, t) => {
+      c.save(); c.scale(0.6, 0.6); sandLizard(c, t, { gait: t * 3.4, seed: 2 }); c.restore()
+      c.strokeStyle = '#110905'; c.lineWidth = 0.9; c.beginPath(); c.moveTo(HARNESS[0] * 0.6, HARNESS[1] * 0.6); c.quadraticCurveTo(-30, -20 + Math.sin(t * 5), -88, -22); c.stroke()
+    }, -0.3, { w: 270, h: 60, below: 6, hand: 0, res: 7, on: 'act', z: 0.2, live: true, fps: 50, move: ride })
+    b.set((c, t) => wagon(c, t, 1), -4.3, { w: 150, h: 100, size: 1.35, on: 'act', z: 0.3, live: true, fps: 20, move: ride })
   })
 })

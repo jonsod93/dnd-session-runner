@@ -348,24 +348,6 @@ export function raven(ctx, t, { flying = 1 } = {}) {
   ctx.fill()
 }
 
-export function camel(ctx, t, gait) {
-  const s = gait ? 1 : 0
-  ink(ctx, (p) => {
-    for (const [x, phase] of [[-21, 0], [-15, 2.2], [15, 3.1], [21, 5.2]]) {
-      const a = Math.sin(gait + phase) * 8 * s
-      p.limb([x, -30], [x + a * 0.4 + 1, -15], 3.4, 1.9)
-      p.limb([x + a * 0.4 + 1, -15], [x + a, -1], 1.9, 1.5)
-      p.limb([x + a, -1], [x + a + 3.4, -0.8], 1.7, 1.2)
-    }
-    p.soft([[-31, -29], [-29, -43], [-15, -46], [-2, -63], [10, -45], [25, -43], [29, -31], [10, -25], [-15, -25]])
-    body(p, [[23, -37], [35, -32], [41, -47], [43, -58]], (k) => 5 - k * 2)
-    p.poly([[38, -60], [44, -65], [56, -60], [57, -55], [45, -54]])
-    body(p, [[-29, -37], [-34, -27], [-33, -20]], () => 1)
-    p.poly([[-15, -44], [-13, -28], [8, -28], [9, -44], [-2, -52]])
-    p.cut([[-13, -33], [7, -33]], 0.9, LIGHT, 0.5)
-  }, { tone: '#33241a' })
-}
-
 // Somebody made of fire
 export function flameCook(ctx, t) {
   glow(ctx, 0, -30, 46, GOLD, 0.6)

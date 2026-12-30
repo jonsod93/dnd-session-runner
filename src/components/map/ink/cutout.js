@@ -262,6 +262,41 @@ const showing = (acts, t, kind) => {
   return n ? lerp(+kind.test(acts[n - 1][1]), now, ease((t - acts[n][0]) / (acts[n][2]?.blend ?? 0.25))) : now
 }
 
+// How thick an arm is in the drawing, above and below the elbow, in its pixels. The far one is
+// often half hidden behind the body, so that there is only a sliver of it to move
+const measured = new Map()
+function girthOf(name, sheet, img) {
+  if (measured.has(name)) return measured.get(name)
+  const { at, box: [bx, by, w, h], joints } = sheet.parts[name]
+  const [across, down] = [Math.ceil(w), Math.ceil(h)]
+  const aside = document.createElement('canvas')
+  aside.width = across
+  aside.height = down
+  const g = aside.getContext('2d', { willReadFrequently: true })
+  g.drawImage(img, ...at, w * sheet.scale, h * sheet.scale, 0, 0, w, h)
+  const { data } = g.getImageData(0, 0, across, down)
+  const there = (x, y) => { const [u, v] = [Math.round(x - bx), Math.round(y - by)]; return u >= 0 && v >= 0 && u < across && v < down && data[(v * across + u) * 4] > 90 }
+  const girth = [0, 1].map((i) => {
+    const [a, b] = [joints[i], joints[i + 1]]
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+    const [nx, ny] = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]
+    const found = [0.3, 0.42, 0.54, 0.66, 0.78].map((u) => {
+      const [x, y] = [lerp(a[0], b[0], u), lerp(a[1], b[1], u)]
+      let start = 0
+      while (start < l && !there(x + nx * start, y + ny * start)) start = start <= 0 ? 1 - start : -start
+      let [lo, hi] = [start, start]
+      while (there(x + nx * (lo - 1), y + ny * (lo - 1))) lo--
+      while (there(x + nx * (hi + 1), y + ny * (hi + 1))) hi++
+      return hi - lo + 1
+    }).sort((p, q) => p - q)
+    return found[2]
+  })
+  measured.set(name, girth)
+  return girth
+}
+// How thick they should at least be when they move, in metres, for somebody of full size
+const ARM = [0.118, 0.092]
+
 // spec: metres to a pixel, its size, and which part is what. See PUPPETS.
 export function cutout(pack, scene, spec, { light = false } = {}) {
   // Drawn by hand, or by the tailor (see tailor.js)
@@ -272,9 +307,15 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
   // own: how large the tailor's units are, for somebody who also has parts drawn by hand
   const about = { turn: { k: 1 }, parts: [] } // whether they are turning around, for all their parts
   const part = (name, scale = spec.sheet?.parts[name] ? spec.own ?? 1 : 1, turned) => { const p = new Part(name, ...sheetOf(name), m * scale, light ? 26 : 13, turned); p.set = about; about.parts.push(p); group.add(p.mesh); return p }
+  // How much wider than drawn an arm is while it moves, at the shoulder, elbow, wrist and tips
+  const wideOf = (name, scale) => {
+    if (spec.sheet?.parts[name]) return undefined
+    const [upper, fore] = girthOf(name, CUTOUTS[Object.keys(CUTOUTS).find((k) => CUTOUTS[k].parts[name])], drawn[Object.keys(CUTOUTS).find((k) => CUTOUTS[k].parts[name])]).map((girth, i) => Math.min(2.4, Math.max(1, (ARM[i] * size * (spec.body === 'woman' ? 0.8 : 1)) / (girth * m * scale))))
+    return upper > 1.04 || fore > 1.04 ? [upper, (upper + fore) / 2, 1 + (fore - 1) * 0.45, 1] : undefined
+  }
   const torso = part(spec.torso)
   const head = part(spec.head, spec.headScale)
-  const arms = Object.fromEntries(['r', 'l'].map((side) => [side, { still: spec.arms[side].still && part(spec.arms[side].still, spec.arms[side].scale), other: spec.arms[side].other && part(spec.arms[side].other), moves: part(spec.arms[side].moves, spec.arms[side].reach, spec.arms[side].turned), rest: spec.arms[side].rest, hidden: spec.arms[side].hidden, bows: spec.arms[side].bows, tells: spec.arms[side].tells, led: spec.arms[side].led, at: spec.shoulders[side].map((v, i) => v * m * (i ? -1 : 1)) }]))
+  const arms = Object.fromEntries(['r', 'l'].map((side) => [side, { still: spec.arms[side].still && part(spec.arms[side].still, spec.arms[side].scale), other: spec.arms[side].other && part(spec.arms[side].other), moves: part(spec.arms[side].moves, spec.arms[side].reach, spec.arms[side].turned), rest: spec.arms[side].rest, hidden: spec.arms[side].hidden, bows: spec.arms[side].bows, tells: spec.arms[side].tells, led: spec.arms[side].led, at: spec.shoulders[side].map((v, i) => v * m * (i ? -1 : 1)), wide: wideOf(spec.arms[side].moves, spec.arms[side].reach ?? 1) }]))
   const legs = Object.fromEntries(['r', 'l'].map((side) => [side, { leg: part(spec.legs[side].leg, spec.legs[side].scale), still: part(spec.legs[side].still, spec.legs[side].scale), moves: part(spec.legs[side].moves, spec.legs[side].scale), at: spec.hips?.[side].map((v, i) => v * m * (i ? -1 : 1)), stance: spec.legs[side].stance ?? 0 }]))
   const tails = (spec.tails ?? []).map((set) => ({ ...set, shift: set.shift && [set.shift[0] * m, -set.shift[1] * m], tail: new Tail(part(set.part, set.scale), set.stiff), half: set.half?.map((v) => v * m) }))
   for (const { tail, thin } of tails) if (thin) tail.part.mesh.material.userData.thin = thin
@@ -485,7 +526,7 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
             for (const [i, v] of [[1, E], [2, W]]) line[i] = line[i].map((c, n) => lerp(c, v[n], to[2]))
             if (line[3]) line[3] = go(line[2], to[5] ?? angle(sub(line[2], line[1])) + (to[3] ?? 0), one.lengths[2])
           }
-          one.lay(up(line), out, z + 0.01, set.hidden ? 0 : set.led ? shown * clamp((led[s]?.[2] ?? 0) * 1.4) : shown)
+          one.lay(up(line), out, z + 0.01, set.hidden ? 0 : set.led ? shown * clamp((led[s]?.[2] ?? 0) * 1.4) : shown, one === set.moves && set.wide ? set.wide.map((v) => lerp(v, 1, k)) : undefined)
           return line
         }
         // The hand on a staff stays there, until it is needed for something else
@@ -510,7 +551,7 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
           const a = turnTo(turnTo(angle(d), 1.02, guard), trail ?? (held.lengths[0] > 0.95 * size ? -0.72 : -0.98), eased)
           carry(held, up([hand, go(hand, a, held.lengths[0] * lerp(Math.max(0.5, Math.min(1, l)), 1, Math.max(guard, eased)))]), 1)
         } else held.mesh.visible = false
-        if (worn) carry(worn, clear(up(worn.joints.map(on))), 1 - armed)
+        if (worn) carry(worn, clear(up((spec.held.wears?.map(([x, y]) => [x * m, -y * m]) ?? worn.joints).map(on))), 1 - armed)
       }
       if (staff) {
         const [, , W, F] = hands[spec.staff.side ?? 'r']

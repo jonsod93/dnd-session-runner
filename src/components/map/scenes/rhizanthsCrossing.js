@@ -1,7 +1,7 @@
 import { CITIZENS, HANGED_KING, PEDDLER, PEDDLER_REVEALED, PRIEST, SANDSTRIDER, SARETHA } from './cast'
 import { INK, LIGHT, ink } from './figures'
 import { CAST, FEAR, GUARD, REACH, STAND, clamp, during, hash, lerp, span } from './motion'
-import { camel } from './beasts'
+import { sandLizard } from '../ink/skimmers'
 import { DARK, GOLD, glow, tent } from './props'
 import { domes, dunes, palm, rope, rubble, wagon } from './places'
 import { HANGING, SITTING, by, crowd, duel, mood, party, talking } from './stagecraft'
@@ -39,8 +39,6 @@ export const rhizanthsCrossing = {
     s.prop(20, -66, market, (c) => tent(c, 120, 88))
     s.prop(140, -48, market, (c) => tent(c, 96, 68))
     s.prop(-58, -44, market, (c) => palm(c, 116, 6, t))
-    s.prop(lerp(-250, 260, span(t, 0, 16)), -20, [0.4, 15], (c) => camel(c, t, t * 5), { size: 1.2, shadow: 20 })
-    s.prop(lerp(-330, 180, span(t, 0, 16)), -22, [0.4, 16], (c) => camel(c, t, t * 5 + 2), { size: 1.2, shadow: 20 })
     crowd(s, CITIZENS, [[-128, 14], [-96, 36], [142, 16]], [1, 48.4], { face: t % 8 < 4 ? 1 : -1 })
     // For luck
     s.actor({ ...PEDDLER, held: null }, [[0, 44, 16]], { from: 4.6, to: 48.6, face: -1, acts: [[0, 14.6, still({ ...SITTING, aF: 60, fF: 90 })], [14.6, 21, still({ ...REACH, lean: 8 })], [22, 40, talking(4)], [40, 45.6, still({ ...STAND, lean: 36, head: 10, aB: -40, fB: -80 })], [45.6, 48, still({ ...STAND, lean: -6, head: -10 })]] })
@@ -107,10 +105,8 @@ export const rhizanthsCrossing = {
     s.prop(0, -64, [173, 190], (c) => dunes(c, 480, 60, 5, t))
     ;[[120, 40, 70, 1], [156, 34, 96, 2], [190, 40, 64, 4]].forEach(([x, w, h, seed], i) => s.prop(x, -70, [176 + i * 0.4, 190], (c) => domes(c, w, h, seed, '#8f7a58')))
     const ride = (t - 173) * 11 - 120
-    s.prop(ride + 74, 6, [173.2, 190], (c) => camel(c, t, t * 5), { size: 1.25, shadow: 22 })
-    s.actor(SARETHA, [[0, ride + 74, 7]], { from: 173.2, to: 190, face: 1, y: 52, shadow: 0, size: 0.9, acts: [[0, 300, still(SITTING)]], over: -1 })
+    s.prop(ride + 112, 6, [173.2, 190], (c) => sandLizard(c, t, { gait: t * 4 }), { size: 0.72, shadow: 22 })
     s.prop(ride, 16, [173.2, 190], (c) => wagon(c, t, 1), { size: 1.35, shadow: 34 })
-    s.prop(ride - 92, 8, [173.2, 190], (c) => camel(c, t, t * 5 + 2), { size: 1.25, shadow: 22 })
     return { shake: 4 * during(t, burst, burst + 1.6, 0.1, 1.2) + 2.4 * during(t, 129, 134, 0.4, 1.4) }
   },
 }

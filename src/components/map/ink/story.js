@@ -46,6 +46,9 @@ const POSES = {
   hit: ['Hit_Chest', { speed: 0.25, blend: 0.15 }], head: ['Hit_Head', { speed: 0.25, blend: 0.15 }], blown: ['Hit_Knockback', { speed: 0.42, blend: 0.15 }], work: ['TreeChopping_Loop', { speed: 0.7, blend: 0.6 }], dance: ['Dance_Loop', { speed: 0.6, blend: 0.8 }],
   slump: ['Zombie_Idle_Loop', { speed: STILL, blend: 0.8 }], claw: ['Zombie_Scratch', { speed: 0.6, blend: 0.4 }], hang: ['Swim_Idle_Loop', { speed: 0, start: 0.4, blend: 0.1 }], float: ['Swim_Idle_Loop', { speed: 0.35, blend: 0.8 }],
 }
+// What is over in a moment. Nobody stays at the end of it: then they are on guard again, if
+// they have a weapon out, or simply stand
+const ONCE = { slash: 1, strike: 1, heavy: 1, dash: 1, hit: 1, head: 1, shoot: 0, claw: 0, throw: 0, reach: 0, drink: 0 }
 // The rope that somebody hangs from, twisted, with the noose around their neck
 function hanging(c) {
   c.strokeStyle = c.fillStyle = '#110905'; c.lineCap = 'round'
@@ -196,7 +199,7 @@ export async function tell(play, recording, write) {
         const seed = hash(name.length * 7 + x * 3.1 + i)
         const pose = (when, id, how = {}) => { const [clip, set] = POSES[id] ?? [id, {}]; return [when, clip, { blend: 0.7, start: set.speed === STILL ? seed * 2 : 0, ...set, ...how }] }
         const acts = [pose(-99, as)]
-        path.acts = (own) => {
+        path.acts = (own, _doing, _stand, moves) => {
           for (const l of walks) {
             if (l.far < 0.05) continue
             const [clip, pace] = GAITS[l.how]
@@ -206,6 +209,14 @@ export async function tell(play, recording, write) {
             acts.push([l.when, clip, { blend: 0.45, clock: (t) => 0.3 + (way * (walked(t) - begun)) / (pace * own), loop: true }], pose(l.when + l.long - 0.25, as, { blend: 0.55 }))
           }
           for (const [when, id, how] of known(does)) acts.push(pose(T(when), id, how))
+          const out = armed ? (armed === true ? [from - 1, to] : [T2(armed[0], from), T2(armed[1], to)]) : null
+          for (const [when, id, how] of known(does)) {
+            if (!(id in ONCE)) continue
+            const [at, clip, { speed = 1, start = 0 }] = pose(T(when), id, how)
+            const over = at + ((moves[clip]?.duration ?? 1) - start) / speed - 0.1
+            const next = Math.min(...acts.map(([p]) => p).filter((p) => p > at + 0.01), c)
+            if (next > over + 0.6) acts.push(pose(over, as === 'guard' || (ONCE[id] && out && over >= out[0] && over < out[1]) ? 'guard' : as === 'stand' ? 'stand' : as, { blend: 1 }))
+          }
           return acts.sort((p, q) => p[0] - q[0])
         }
         path.calm = (t) => { let now = 0; let k = 1; for (let n = acts.length - 1; n >= 0; n--) if (acts[n][0] <= t) { now = acts[n][2].calm ?? 0; k = ease((t - acts[n][0]) / (acts[n][2].blend ?? 0.3)); return n ? lerp(acts[n - 1][2].calm ?? 0, now, k) : now } return 0 }

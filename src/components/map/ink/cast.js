@@ -30,7 +30,8 @@ const SAMUEL = {
   legs: { r: { leg: 's.near', still: 's.toe', moves: 's.shoe' }, l: { leg: 's.near', still: 's.shoe', moves: 's.shoe', stance: 0.05 } },
   hips: { r: [888, 560], l: [952, 560] },
   tails: [{ part: 's.back', side: -1 }, { part: 's.front', side: 1 }],
-  held: { part: 's.rapier', worn: true, long: 0.86 },
+  // At his hip with the pommel in front, and the point out behind him
+  held: { part: 's.rapier', worn: true, long: 0.86, wears: [[1040, 500], [608, 722]] },
 }
 // wants: { l: 1 } for the book
 export function samuel(pack, scene) {

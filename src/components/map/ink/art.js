@@ -594,42 +594,6 @@ export function bookshelf(c, w, h, seed) {
   }
 }
 
-// A camel on the road. gait: where it is in its stride
-export function camel(c, t, gait) {
-  c.fillStyle = c.strokeStyle = INK
-  c.lineCap = 'round'
-  const bob = Math.sin(gait * 2) * 0.9
-  const leg = (x, phase, back) => {
-    const a = Math.sin(gait + phase) * 9
-    const lift = Math.max(0, Math.cos(gait + phase)) * 5
-    const knee = [x + a * 0.45 + (back ? -3 : 1.4), -21 - lift * 0.4]
-    const foot = [x + a, -2.4 - lift]
-    limb(c, spline([[x, -42 + bob], [x + (back ? -3 : 0.6), -32 + bob], knee, [lerp(knee[0], foot[0], 0.5) + (back ? 1 : -0.4), -11 - lift * 0.8], foot], { fine: 6 }), (k) => (k < 0.45 ? lerp(back ? 6.4 : 4.8, 2.5, k / 0.45) : 2.2 - 0.6 * Math.sin((k - 0.45) * 3)) + (Math.abs(k - 0.48) < 0.06 ? 0.7 : 0))
-    shape(c, spline([[foot[0] - 2.4, foot[1] + 2.4], [foot[0] - 1.6, foot[1] - 0.6], [foot[0] + 1.6, foot[1] - 0.8], [foot[0] + 4.6, foot[1] + 1.4], [foot[0] + 4.4, foot[1] + 2.6]], { closed: true, fine: 4 }))
-  }
-  leg(-19, Math.PI, true); leg(18, 0.4, false)
-  limb(c, spline([[-28, -46 + bob], [-33, -40], [-34, -30 + Math.sin(t * 2) * 1.4], [-32.6, -25]]), (k) => 1.5 - 0.7 * k); fur(c, spline([[-34, -28], [-35, -23], [-32.6, -20], [-31, -25]], { closed: true }), { long: 2.6, every: 0.6, lean: 0.2, droop: 0.9 })
-  const body = spline([[-29, -46], [-27, -54], [-18, -57], [-10, -64], [-2, -74], [6, -72], [12, -60], [20, -56], [27, -52], [30, -44], [24, -37], [10, -35], [-8, -36.4], [-22, -37]].map(([x, y]) => [x, y + bob]), { closed: true })
-  shape(c, body)
-  fur(c, body, { long: (k, x, y) => (y < -60 ? 2.6 : y > -39 ? 1.8 : 0.7), every: 0.7, lean: 0.7, droop: 0.4, seed: 5 })
-  // The neck dips before it rises
-  const n = Math.sin(gait * 2 + 0.6) * 1.2
-  const neck = spline([[24, -47 + bob], [33, -42 + bob], [41, -46 + n], [46, -56 + n], [48.6, -66 + n], [51, -72 + n]], { fine: 8 })
-  limb(c, neck, (k) => 7.4 - 4 * k ** 0.7)
-  fur(c, spline([[27, -39], [36, -35], [43, -42], [46, -52], [40, -46], [32, -44]].map(([x, y]) => [x, y + n]), { closed: true }), { long: 3, every: 0.7, lean: 0.3, droop: 0.9, seed: 7 })
-  shape(c, spline([[46, -68], [46.4, -74], [50, -77.4], [54.6, -76.6], [58.6, -73.4], [63.6, -71.6], [66.6, -69.4], [66.4, -66.8], [63, -65.6], [65, -63.8], [62.6, -62], [57, -63.4], [51, -64.6]].map(([x, y]) => [x, y + n]), { closed: true, fine: 6 }))
-  shape(c, spline([[49, -75.4], [46.4, -79.6], [48.6, -81.4], [51.4, -76.6]].map(([x, y]) => [x, y + n]), { closed: true, fine: 4 }))
-  cut(c, () => { c.beginPath(); c.ellipse(56, -72.4 + n, 0.9, 0.6, 0.3, 0, 7); c.fill(); c.lineWidth = 0.4; line(c, spline([[58, -66 + n], [62, -66.4 + n], [65, -66.8 + n]])) }, 0.8)
-  // Saddle, bags and tassels
-  shape(c, spline([[-15, -58], [-13, -66], [-4, -76.4], [7, -75], [15, -61], [14, -44], [9, -39], [-9, -39], [-15, -46]].map(([x, y]) => [x, y + bob]), { closed: true, fine: 6 }))
-  for (let i = 0; i < 9; i++) { const x = -14 + i * 3.4; const s = Math.sin(t * 2.4 + i) * 0.6; limb(c, [[x, -40 + bob], [x + s, -34 + bob]], (k) => 0.5 + 0.7 * k) }
-  shape(c, spline([[-20, -56], [-12, -58], [-10, -48], [-13, -42], [-20, -43]].map(([x, y]) => [x, y + bob]), { closed: true, fine: 5 }))
-  cut(c, () => { c.lineWidth = 0.55; for (const y of [-60, -54, -48]) for (let i = 0; i < 7; i++) line(c, [[-9 + i * 3.2, y + 2 + bob], [-7.4 + i * 3.2, y - 1 + bob], [-5.8 + i * 3.2, y + 2 + bob]]); line(c, spline([[-12, -63 + bob], [0, -61 + bob], [12, -62 + bob]])); line(c, spline([[-13, -44 + bob], [0, -42.6 + bob], [13, -44 + bob]])) }, 0.5)
-  c.lineWidth = 0.5
-  line(c, spline([[60, -66 + n], [46, -50 + n], [14, -56 + bob]]))
-  leg(-14, 0, true); leg(23, Math.PI + 0.4, false)
-}
-
 // A flower with torn petals. open: 0 to 1
 export function blossom(c, size, open, t, seed) {
   if (open <= 0) return

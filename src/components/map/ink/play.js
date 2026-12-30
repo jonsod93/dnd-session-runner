@@ -189,7 +189,7 @@ export async function openPlay(canvas, build, { width, height, onStruggle, flow:
         own?.(t, bones)
       }
       one.again = ({ path, doing, acts, stand, walk, from = -99, to = Infinity, enters = 0.9, leaves = 0.9, armed, strikes, brush = [0.25, 1], keep = 1, clean = true, recede, foot, ...more }) => {
-        const stay = { path, acts: acts ?? path.acts?.(figure.size, doing, stand) ?? moves(path, doing, { size: figure.size, stand, walk }), from, to, enters, leaves, armedFrom: armed?.[0] ?? Infinity, armedTo: armed?.[1] ?? Infinity, strikes, keep, clean, recede, foot, ...more }
+        const stay = { path, acts: acts ?? path.acts?.(figure.size, doing, stand, pack.moves) ?? moves(path, doing, { size: figure.size, stand, walk }), from, to, enters, leaves, armedFrom: armed?.[0] ?? Infinity, armedTo: armed?.[1] ?? Infinity, strikes, keep, clean, recede, foot, ...more }
         if (armed) {
           one.weapon ??= one.armed()
           if (strikes && one.weapon && !one.brush) { one.brush = sweep(...brush); stage.sheets.stroke.add(one.brush.mesh) }

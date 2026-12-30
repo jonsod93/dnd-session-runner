@@ -386,6 +386,13 @@ const MASTS = [[[588, 330], [587, 780], 12], [[878, 190], [871, 860], 14], [[113
 
 // It sails to the right, and lies in the water at 0,0. Its deck amidships is DECK_AT pixels
 // higher. sail: 0 for all of them furled, to 1
+// The rope ladders and stays that end behind a sail in the drawing, and go on behind it: [where
+// their ropes begin, where they meet at the mast], and single ropes
+const LADDERS = [
+  [[[535, 716], [549, 717], [562, 719]], [580, 528]], [[[650, 674], [635, 754]], [592, 530]], [[[804, 716], [824, 716], [845, 717]], [866, 410]],
+  [[[945, 735], [919, 737]], [884, 410]], [[[994, 576], [987, 614], [985, 652]], [890, 412]],
+]
+const STAYS = [[[334, 670], [584, 468]], [[374, 638], [440, 566]], [[978, 252], [884, 150]], [[977, 314], [884, 246]], [[912, 380], [884, 250]], [[830, 380], [872, 250]], [[622, 534], [596, 350]], [[536, 546], [584, 350]]]
 export const DECK_AT = 77
 export function vesselDrawn(c, t, { size = 0.0087, sail = 1 } = {}) {
   c.save()
@@ -400,6 +407,14 @@ export function vesselDrawn(c, t, { size = 0.0087, sail = 1 } = {}) {
       for (const [, sheet] of SAILS) { outline(sheet); c.lineWidth = 13; c.fill(); c.stroke() }
       c.globalCompositeOperation = 'source-over'
       c.fillStyle = c.strokeStyle = INKED; c.lineCap = 'round'
+      const rope = (a, b, w) => { c.lineWidth = w; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke() }
+      for (const [feet, top] of LADDERS) {
+        for (const foot of feet) rope(foot, [top[0] + (foot[0] - top[0]) * 0.06, top[1]], 4.6)
+        const [one, other] = [feet[0], feet.at(-1)]
+        const steps = Math.round(Math.hypot(one[0] - top[0], one[1] - top[1]) / 27)
+        for (let i = 0; i < steps - 1; i++) { const k = i / steps; const at = (p) => [p[0] + (top[0] + (p[0] - top[0]) * 0.06 - p[0]) * k, p[1] + (top[1] - p[1]) * k]; const [p, q] = [at(one), at(other)]; const out = Math.sign(p[0] - q[0]) * 3; rope([p[0] + out, p[1]], [q[0] - out, q[1]], 3.4) }
+      }
+      for (const [a, b] of STAYS) rope(a, b, 3.6)
       for (const [[ax, ay], [bx, by], w] of MASTS) { c.lineWidth = w * 2; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke() }
       // Drawn up towards their yard
       for (const [[a, b], sheet] of SAILS) {
@@ -407,6 +422,8 @@ export function vesselDrawn(c, t, { size = 0.0087, sail = 1 } = {}) {
         outline(sheet.map(([x, y]) => { const k = ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy); const [px, py] = [a[0] + dx * k, a[1] + dy * k]; return [px + (x - px) * s, py + (y - py) * s] }))
         c.fill(); c.lineWidth = 9; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke()
       }
+      // Into the drawing as it is, without a jump
+      if (sail > 0.8) { c.globalAlpha = (sail - 0.8) / 0.19; paste(c, ['ship'], INKED); c.globalAlpha = 1 }
     }
   })
   c.restore()

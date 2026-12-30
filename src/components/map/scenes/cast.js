@@ -62,7 +62,7 @@ export const VAMPIRES = [
 ]
 export const MORINES = { ...VAMPIRE, height: 60, build: 0.96, seed: 43, hat: 'short', robe: 0.55, collar: true, cape: 60 }
 export const LOVER = { ...VAMPIRE, height: 55, build: 0.88, seed: 44, hat: 'long', hair: 36, robe: 1 }
-export const SHIPPER = { height: 53, build: 0.95, seed: 45, hat: 'bun', robe: 1, collar: true, held: 'letter' }
+export const SHIPPER = { height: 42, build: 0.95, seed: 45, gnome: true, ears: true, hat: 'bun', robe: 1, collar: true, held: 'letter' }
 export const SCOUT = { height: 53, build: 0.94, seed: 46, hat: 'hood', cape: 50 }
 export const FOREMAN = { height: 55, build: 1.4, seed: 47, hat: 'cap', beard: 4 }
 export const WORKER = { height: 53, build: 1.1, seed: 48, hat: 'cap', held: 'crate' }

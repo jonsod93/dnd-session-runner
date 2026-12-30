@@ -47,14 +47,14 @@ export const build = follows('16-tiralkar', ({ beat }) => {
   // A living thing, and seeing fuel
   beat('«once people who»', (b) => {
     hollow(b, 9, { back: 2.4 })
-    b.shot(0, 1.8, 4.6).pan('«locked him up»-0.6', 0, 1.4, 3.4).pan('«Mortals do have»', 0, 1.6, 3.8)
+    b.shot(0, 1.8, 4.6).pan('«locked him up»-0.6', 0, 1.6, 3.9).pan('«Mortals do have»', 0, 1.6, 3.8)
     b.mood({ warm: 0.6 })
-    b.set((c) => gateway(c, 130, 124, { thick: 24, seed: 6 }), 0, { hand: 0, w: 170, h: 140, size: 1.05, on: 'act', z: -3, dark: 0.8 })
+    b.set((c) => gateway(c, 206, 136, { thick: 24, seed: 6 }), 0, { hand: 0, w: 250, h: 160, size: 1.05, on: 'act', z: -3, dark: 0.8 })
     b.who('servant', { x: 0, face: 1, sheet: 'blaze', nod: [['«locked him up»', 0.45]], do: [['«locked him up»+0.6', 'kneel']] })
     b.light(0, 1, 1.4, 0.4)
     b.set((c) => cage(c, 66, 84, 0), 0, { w: 90, h: 110, size: 1.05, on: 'act', z: 0.6, in: '«locked him up»-0.2', takes: 0.2, move: (s, t) => [0, Math.max(0, 3.6 - Math.max(0, t - b.T('«locked him up»')) ** 2 * 5)] })
     b.hit('«locked him up»+0.85', 0, 0.1, 8)
-    ;[[-2.1, 1], [2.1, -1]].forEach(([x, face], n) => b.who(`hobgoblins.${n}#smith`, { x, face, light: true, do: [[1 + n * 0.7, 'work', { start: n }], ['«locked him up»-0.6', 'stand']], armed: [0, '«locked him up»-0.6'] }))
+    ;[[-1.95, 1], [1.95, -1]].forEach(([x, face], n) => b.who(`hobgoblins.${n}#smith`, { x, face, light: true, do: [[1 + n * 0.7, 'work', { start: n }], ['«locked him up»-0.6', 'stand']], armed: [0, '«locked him up»-0.6'] }))
   })
   beat('«Now he cooks»', (b) => {
     cookery(b)
@@ -121,8 +121,6 @@ export const build = follows('16-tiralkar', ({ beat }) => {
     b.who('children.1', { x: 0.9, face: 1, do: [[1.6, 'hold'], ['«I watched very»', 'stand']] })
     b.who('children.0', { x: 4.6, enter: false, go: [[0, 1.5, 1.8, 'run']], face: -1, turns: [], do: [[1.8, 'hold'], ['«I watched very»', 'stand']] })
     b.party({ odd: { x: 0.1, as: 'kneel', do: [['«I watched very»', 'stand']] }, samuel: -1, marigold: -0.5, chamel: -1.8 }, { later: true })
-    // Somebody is watching, with great interest
-    b.who('idris', { x: -3.6, face: 1, back: 0.75, z: -1, from: '«I watched very»-0.4', enter: 2.6, hands: () => ({}), nod: -0.05 })
   })
   beat('«speaking of other»-0.6', (b) => {
     b.shot(0, 2.3, 5.8)
