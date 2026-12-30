@@ -7,14 +7,14 @@ export const build = follows('21-darkhaven-once-more', ({ beat }) => {
   beat('«They came back to»', (b) => {
     capital(b, 0.4)
     ash(b)
-    b.shot(0, 2.9, 7).pan('«the same ash»', 0, 2, 5.2, 4)
+    b.shot(-0.2, 3.5, 8.4).pan('«the same ash»', 0, 2, 5.2, 4)
     b.mood({ dim: 0.2, back: 1.3 })
     ;[-2.6, 2.8].forEach((x, i) => b.set((c, t) => banner(c, 124, t * 0.35 + i), x, { w: 90, h: 134, size: 1.1, on: 'act', z: -2, live: true, fps: 24, dark: 0.85 }))
     b.party({ odd: 0.6, samuel: -0.4, marigold: 0.1, chamel: -1.3 }, { later: true, walk: 1, takes: 6 })
   })
   // Hours earlier
   beat('«However death had»', (b) => {
-    capital(b, -0.6)
+    capital(b, -0.6, { peak: -1.75, high: 4.6 })
     ash(b)
     b.shot(-0.4, 1.9, 5).pan('«many of their»-0.6', 0.2, 2.7, 5.8).pan('«his court was here»-1.6', 0.8, 1.9, 5).pan('«looking for quenlin»-0.4', 1.2, 1.7, 4.4)
     b.mood({ dim: 0.28 }).mood({ dim: 0.42 }, '«his court was here»-1.6', undefined, 3)

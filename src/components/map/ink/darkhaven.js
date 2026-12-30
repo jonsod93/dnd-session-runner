@@ -21,7 +21,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     capital(b, 0.4)
     ash(b)
     ;[-2.6, 2.8].forEach((x, i) => b.set((c, t) => banner(c, 124, t * 0.35 + i), x, { w: 90, h: 134, size: 1.1, on: 'act', z: -2, live: true, fps: 24, dark: 0.85 }))
-    b.shot(0, 2.9, 7).pan('«does not simply knock»-1', 0, 1.8, 4.8)
+    b.shot(-0.2, 3.5, 8.4).pan('«does not simply knock»-1', 0, 1.8, 4.8)
     b.mood({ dim: 0.2, back: 1.3 })
     b.party({ odd: 0.6, samuel: -0.4, marigold: 0.1, chamel: -1.3 }, { later: true, walk: 1, takes: 5 })
   })
@@ -129,7 +129,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
   })
   // Such a heavy heart
   beat('«In the city they»', (b) => {
-    capital(b, 0.4, { size: 1.15, y: -1.6, flip: true })
+    capital(b, 0.4, { size: 1.15, y: -1.6, flip: true, peak: -2.3, high: 4.1 })
     ash(b, 0.4)
     b.shot(0.2, 1.6, 4.2).pan('«She had come to»', 1, 1.3, 3).pan('«I wonder how»-0.4', 0.8, 1.4, 2.7)
     b.mood({ dim: 0.18 })
@@ -139,7 +139,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
   })
   // Yes, that diadem
   beat('«Then came the day»', (b) => {
-    capital(b, -0.6)
+    capital(b, -0.6, { peak: -1.75, high: 4.6 })
     ash(b, 0.4)
     const BOOM = '«quite the disaster»'
     b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-62, 0); c.lineTo(-54, -28); c.lineTo(54, -28); c.lineTo(62, 0); c.fill() }, 0.8, { w: 130, h: 34, on: 'act', z: -1 })
@@ -191,7 +191,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
   }
   // Some songs are only songs
   beat('«So the day of»', (b) => {
-    capital(b, 0.6, { size: 0.9 })
+    capital(b, 0.6, { size: 0.9, peak: -2.2, high: 4.2 })
     b.shot(0, 1.7, 4.6).pan('«a song was»-0.6', 0, 1.5, 3.6).pan('«The hanged kings»', 0, 2.3, 5.6)
     b.mood({ night: 0.3, dim: 0.14 }).mood({ dim: 0.34 }, '«The hanged kings»-0.4')
     b.who('chamel', { x: 0, face: 1, playing: [['«a song was»-0.8']], z: 0.3 })
@@ -201,7 +201,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
   })
   // Every step resounds through time
   beat('«They walked the»', (b) => {
-    capital(b, 0.6, { size: 0.9, on: 'far' })
+    capital(b, 0.6, { size: 0.9, on: 'far', peak: -2.2, high: 4.2 })
     b.shot(0, 1.7, 5)
     b.mood({ dim: 0.12 })
     const walkers = ['blighted.0', 'blighted.1', 'odd_later', 'blighted.2', 'samuel']
