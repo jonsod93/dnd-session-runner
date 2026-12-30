@@ -101,6 +101,40 @@ export function lightbender(c, t, { perched = false, gait = 0, leap = 0, nod = 0
   c.restore()
 }
 
+// ── Ygzereth ─────────────────────────────────────────────────────────────────
+
+// The spirit of the jungle under the city: two flowers for heads, on a body of roots. heal: 0
+// while it is ill and hangs its heads, to 1 once it is itself again
+export function ygzereth(c, t, { heal = 0 } = {}) {
+  const breath = Math.sin(t * (0.9 + 0.3 * heal))
+  const down = 1 - heal
+  c.save()
+  c.scale(0.172, 0.172)
+  c.translate(-770, -1000)
+  // It sags on its legs
+  const body = () => { c.translate(0, 60 * down + 5 * breath) }
+  const leg = (name, at, lean) => { c.save(); c.translate(at[0], at[1] + 60 * down + 5 * breath); c.rotate(lean * down * 0.09); c.scale(1, 1 - (60 * down + 5 * breath) / (985 - at[1])); c.translate(-at[0], -at[1]); paste(c, [name], INKED); c.restore() }
+  leg('y.e', [1130, 590], -1)
+  leg('y.a', [410, 650], 1)
+  leg('y.c', [890, 640], 0.6)
+  c.save(); body(); piece(c, 'y.vine', [1180, 480], (0.03 + 0.03 * heal) * Math.sin(t * 0.7) + 0.12 * down); c.restore()
+  leg('y.d', [1060, 610], -0.5)
+  leg('y.b', [780, 620], 0.8)
+  c.save()
+  body()
+  paste(c, ['y.body'], INKED)
+  for (const [name, [x, y], [u, v], way] of [['y.1', [450, 430], [450, 280], -1], ['y.2', [1010, 480], [1020, 310], 1]]) {
+    // The petals close a little around the heart of each flower
+    const open = 0.8 + 0.2 * heal + 0.012 * Math.sin(t * 1.1 + way)
+    const flower = () => piece(c, name, [x, y], way * 0.2 * down + 0.025 * Math.sin(t * 0.8 + way), () => { c.translate(u, v); c.scale(open, open); c.translate(-u, -v) })
+    // Out of the dark behind it first, or its lines would be lost
+    cut(c, flower)
+    flower()
+  }
+  c.restore()
+  c.restore()
+}
+
 // ── The spears of the Hanged King ────────────────────────────────────────────
 
 // One of three that no hand holds. Its middle at 0,0, its point upwards

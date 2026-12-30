@@ -26,8 +26,8 @@ const BODIES = {
   HIGH_PRIEST: { body: 'e3', ...HOOD, k: 1.04 }, HIGH_PRIEST_TURNED: { body: 'e3', ...HOOD, k: 1.28 }, PRIEST: { body: 'e2', ...HOOD }, FRIEND: { body: 'h1', head: 'h3' }, SPEAKER: { body: 'e2', ...HOOD },
   ARCHMAGE: { body: 'g3', ...HOOD, k: 1.04 }, QAR: { body: 'h2', k: 1.1 }, ATHENODORUS: { body: 'h2', head: 'h1', k: 1.08, cape: 30 }, AVALLA: { body: 'h6' }, CLOAK: { body: 'e3', ...HOOD },
   ERASMUS: { body: 'h3', k: 1.08 }, ANTHRACIA: { body: 'h4', head: 'h6', k: 1.03 }, SOLAN: { body: 'h1', ...HOOD, k: 1.1 }, FORGOTTEN_KING: { body: 'e3', ...HOOD, k: 1.26 },
-  MATRIARCH: { body: 'e6', ...HOOD, k: 1.12 }, SCARRED: { body: 'e1', ...HOOD, k: 1.02 }, QUENLIN: { body: 'h1', ...HOOD }, QUEEN: { body: 'h6', diadem: 0.5, k: 1.07 }, AMARA: { body: 'e4', ...HOOD, k: 1.04 },
-  BLACKTHORN: { body: 'h3', ...HOOD, k: 1.26 }, FELLCREST: { body: 'h6', head: 'h4' }, KEEPER: { body: 'h6', ...HOOD }, BLADE: { body: 'blade', k: 1.14, held: undefined }, ELDRINA: { body: 'd6', k: 1.02 },
+  MATRIARCH: { body: 'matriarch', k: 1.12, held: undefined }, SCARRED: { body: 'vaiel', k: 1.02 }, QUENLIN: { body: 'quenlin', violin: undefined, held: undefined }, QUEEN: { body: 'seraphine', k: 1.07 }, AMARA: { body: 'amara', k: 1.05, held: undefined },
+  BLACKTHORN: { body: 'blackthorn', k: 1.26, held: undefined }, FELLCREST: { body: 'fellcrest' }, KESTRELL: { body: 'kestrell' }, KEEPER: { body: 'h6', ...HOOD }, BLADE: { body: 'blade', k: 1.14, held: undefined }, ELDRINA: { body: 'eldrina', k: 1.02, held: undefined },
   MORINES: { body: 'h1' }, LOVER: { body: 'e6', head: 'h6' }, SHIPPER: { body: 'h4' }, SCOUT: { body: 'h5', ...HOOD }, FOREMAN: { body: 'h3', head: 'h2' }, WORKER: { body: 'h2', head: 'h1', held: undefined, k: 0.96 }, FERAL: { body: 'h1', k: 0.94 },
   CAPTAIN: { body: 'h5', ...HOOD, k: 0.95 }, RESEARCHER: { body: 'h5' },
 }
@@ -62,6 +62,7 @@ const SPECIAL = {
   crowned_queen: () => ({ ...look('QUEEN'), diadem: 1 }),
   sister: () => ({ body: 'g5' }),
   corben: () => ({ ...look('CORBEN'), height: 60, held: 'greataxe', behind: undefined }),
+  calai: () => ({ body: 'calai', k: 0.97 }),
   // The princess of the Emerald Jungle
   kalila: () => ({ body: 't6', diadem: 0.55 }),
   // They all shave their heads, and most of them are women

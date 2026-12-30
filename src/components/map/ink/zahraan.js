@@ -1,9 +1,9 @@
 import { glassTomb } from '../scenes/places'
-import { gateway, rootMother, stones } from './art'
+import { gateway, stones } from './art'
 import { shard } from './props'
 import { columns, hollow, minarets, ring, sands, stands } from './sets'
 import { follows } from './story'
-import { lightbender as beast } from './traced'
+import { lightbender as beast, ygzereth } from './traced'
 
 const CITY = [[-4.8, 44, 76, 1], [-3.6, 36, 104, 2], [-2.3, 46, 84, 4], [2.2, 48, 96, 7], [3.6, 38, 118, 8], [4.9, 46, 80, 10]]
 const lightbender = (b, x, how = {}, pose = () => ({})) => b.set((c, t) => beast(c, t, pose(t)), x, { w: 170, h: 142, hand: 0, glows: true, res: 4, size: 0.88, on: 'act', z: -0.5, live: true, flip: true, ...how })
@@ -71,8 +71,8 @@ export const build = follows('12-zahraan', ({ beat }) => {
   })
   beat('«Flowers gone wrong»', (b) => {
     deep(b)
-    b.shot(0, 1.7, 4.6).pan('«part way to»-1', 0.6, 1.5, 3.8).pan('«partway to»-1', 0.6, 1.5, 3.8).pan('«own spirit was»-0.6', 1.3, 2, 4.8).pan('«about it upstairs»-1.4', 0.9, 2.5, 5)
-    b.set((c, t) => rootMother(c, t * 0.4, { heal: 0 }), 2.6, { hand: 0, w: 260, h: 200, size: 0.98, on: 'act', z: -3, dark: 0.8, live: true, fps: 24, in: '«own spirit was»-0.8', takes: 2 })
+    b.shot(0, 1.7, 4.6).pan('«part way to»-1', 0.6, 1.5, 3.8).pan('«partway to»-1', 0.6, 1.5, 3.8).pan('«own spirit was»-1.6', 1.3, 2.1, 5.2).pan('«about it upstairs»-1.4', 1, 2.9, 6.4)
+    b.set((c, t) => ygzereth(c, t, { heal: 0 }), 3, { hand: 0, glows: true, w: 270, h: 200, size: 0.76, on: 'act', z: -3, dark: 0.86, live: true, res: 3.4, in: '«own spirit was»-0.8', takes: 2 })
     ;[[-2.8, 0.7], [-1.6, 1], [3.8, 1.2]].forEach(([x, y], n) => { const it = shard(0.16 + 0.03 * n); b.thing(it, (s, o, t) => { o.position.set(x, y + 0.05 * Math.sin(t * 0.8 + n), -1); o.rotation.y = t * 0.3 + n }, { in: `«black shards»+${(n * 0.3).toFixed(1)}` }) })
     b.crowd(['priest'], [0.7, 1.6], { from: '«part way to»-1.4', face: -1, as: 'slump', bow: 0.3 })
     b.who('high_priest', { x: 1, y: 3.35, z: -4, size: 1, from: '«about it upstairs»-1', back: 0.5, face: -1, nod: 0.1 })
@@ -80,11 +80,11 @@ export const build = follows('12-zahraan', ({ beat }) => {
   })
   beat('«tunnels beneath the»-1', (b) => {
     deep(b)
-    b.shot(-0.2, 1.3, 3.8).pan('«ended its agony»-1', 0.9, 1.9, 4.8).pan('«cleansed what»-0.4', 1.2, 1.6, 4)
+    b.shot(0.5, 1.9, 4.9).pan('«ended its agony»-1', 1, 2.1, 5.2).pan('«cleansed what»-0.4', 1.4, 2.1, 4.8)
     b.mood({ dim: 0.34 }).mood({ dim: 0 }, '«cleansed what»-0.4')
     b.who('friend', { x: 0.5, do: [[-9, 'dead']], face: -1, clean: false })
-    const heal = b.ramp([['«cleansed what»', 1, 4]])
-    b.set((c, t) => rootMother(c, t * 0.4, { heal: heal(t) }), 2.8, { hand: 0, w: 260, h: 200, size: 0.98, on: 'act', z: -3, dark: 0.8, live: true, fps: 24, in: '«did not save»-0.8', takes: 2 })
+    const heal = b.ramp([['«cleansed what»-0.3', 1, 2.2]])
+    b.set((c, t) => ygzereth(c, t, { heal: heal(t) }), 2.9, { hand: 0, glows: true, w: 270, h: 200, size: 0.76, on: 'act', z: -3, dark: 0.86, live: true, res: 3.4, in: '«did not save»-0.8', takes: 2 })
     b.party({ odd: { x: -0.6, nod: [[0.6, 0.35]], do: [['«ended its agony»-0.4', 'strike'], ['«cleansed what»-0.6', 'stand']], armed: ['«ended its agony»-1', '«cleansed what»-0.6'] }, samuel: { x: -1.5, nod: 0.3 }, marigold: { x: -1, go: [['«cleansed what»-1', 1.2, 2.2]], nod: [['«cleansed what»+1', -0.2]] }, chamel: { x: -2.3, nod: 0.3 } })
     b.light(2.6, 1.6, 2, 0.6, '«cleansed what»+0.4', undefined, 3)
   })

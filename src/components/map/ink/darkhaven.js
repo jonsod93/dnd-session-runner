@@ -51,10 +51,10 @@ export const build = follows('19-darkhaven', ({ beat }) => {
   beat('«They waited outside»', (b) => {
     court(b)
     b.set((c) => portal(c, 92, 150, { seed: 7, pointed: true, planks: true }), 0.4, { hand: 0, w: 110, h: 160, size: 1.15, on: 'mid', dark: 1.6 })
-    b.shot(0.3, 1.8, 4.8).pan('«Matriarch»-0.6', 2.4, 1.6, 3.2).pan('«arcane scar»-0.8', 1.8, 1.5, 3).pan('«His brothers»-0.4', 0, 1.5, 4).pan('«And quenlin»-0.4', 1, 1.5, 3.2).pan('«Marigold found his»-0.4', 0, 1.35, 3.4)
-    b.who('matriarch', { x: 3.2, face: -1, from: 0.6 })
-    b.who('scarred', { x: 2.3, face: -1, from: 1, nod: [['«arcane scar»', 0.12]] })
-    b.light((s) => [2.22, 1.46 + 0.02 * Math.sin(s)], 0, 0.12, 0.8, '«arcane scar»-0.4', '«His brothers»+2')
+    b.shot(0.3, 1.8, 4.8).pan('«Matriarch»-0.6', 3, 1.7, 3.4).pan('«arcane scar»-0.8', 1.8, 1.5, 3).pan('«His brothers»-0.4', 0, 1.5, 4).pan('«And quenlin»-0.4', 1, 1.5, 3.2).pan('«Marigold found his»-0.4', 0, 1.35, 3.4)
+    b.who('matriarch', { x: 3.95, face: -1, from: 0.6 })
+    b.who('scarred', { x: 2.35, face: -1, from: 1, nod: [['«arcane scar»', 0.12]] })
+    b.light((s) => [2.27, 1.73 + 0.02 * Math.sin(s)], 0, 0.12, 0.8, '«arcane scar»-0.4', '«His brothers»+2')
     b.who('quenlin', { x: 1.2, face: -1, from: '«And quenlin»-1', playing: [['«crimson violin»-1']], z: 0.3 })
     b.party({ odd: -1.4, samuel: { x: -0.7, go: [['«knew at once»-0.4', 0, 1.2]] }, marigold: { x: -0.9, gap: 0.8, go: [['«Marigold found his»', -0.2, 1.4]], nod: [['«almost familiar»-0.4', -0.15]] }, chamel: -2.3 }, { later: true })
   })
@@ -92,7 +92,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     b.who(name, { x: 1.4, face: -1, do: [[0.8, 'talk'], [Math.max(3, b.long - 2.2), 'stand']] })
     more(b)
   }, { forms: 0.9, melts: 0.7 })
-  lesson('«Amara mistress of»', 'amara')
+  lesson('«Amara mistress of»', 'amara', (b) => b.who('calai', { x: 2.7, face: -1, from: 0.8, z: -0.3 }))
   lesson('«Aemon blackthorn»', 'blackthorn', (b) => {
     b.shot(0.4, 1.9, 4.4)
     b.set((c) => ship(c, 1, {}), -1.6, { y: 2.9, w: 230, h: 180, below: 30, size: 0.4, on: 'act', z: -2, dark: 0.7, in: '«Ebonhold»-0.4', move: (s, t) => [Math.max(0, t - b.T('«Ebonhold»')) * 0.22, 0] })

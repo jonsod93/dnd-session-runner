@@ -3,14 +3,16 @@ import { tailor } from './tailor'
 
 // The people drawn for every race in assets/silhouettes/ as bodies for the rest of the cast,
 // numbered from left to right in their picture: h humans, e elves, d dwarves, t tabaxi,
-// g gnomes, o orcs, u hobgoblins and n goblins (h1 to h6, and so on). And three who have a
-// drawing of their own: king, blade and akram. Where to cut them: scripts/ink-people.mjs and
+// g gnomes, o orcs, u hobgoblins and n goblins (h1 to h6, and so on). And those who have a
+// drawing of their own, by name: king, akram and everybody at the court of Mírgorûn. Where to cut them: scripts/ink-people.mjs and
 // scripts/ink-more-people.mjs.
 
 // Metres to a pixel, how tall that makes them compared to somebody of 57 in the flat cast
-const KINDS = { h: [0.00228, 1], e: [0.00228, 1], t: [0.0023, 1], d: [0.00248, 0.8], g: [0.00235, 0.72], o: [0.00232, 1], u: [0.0031, 1], n: [0.00265, 0.64], king: [0.0016, 1], blade: [0.00153, 1], akram: [0.00158, 1] }
+const KINDS = { h: [0.00228, 1], e: [0.00228, 1], t: [0.0023, 1], d: [0.00248, 0.8], g: [0.00235, 0.72], o: [0.00232, 1], u: [0.0031, 1], n: [0.00265, 0.64], king: [0.0016, 1], blade: [0.00153, 1], akram: [0.00158, 1],
+  amara: [0.00135, 1], blackthorn: [0.00137, 1], calai: [0.00133, 1], eldrina: [0.00115, 0.8], kestrell: [0.0009, 0.68], fellcrest: [0.00125, 1], seraphine: [0.00118, 1], quenlin: [0.00126, 1], vaiel: [0.00128, 1], matriarch: [0.0013, 1],
+}
 const kindOf = (who) => KINDS[who] ?? KINDS[who[0]]
-const WOMEN = new Set(['h4', 'h5', 'h6', 'e4', 'e5', 'e6', 'd4', 'd5', 'd6', 't4', 't5', 't6', 'g4', 'g5', 'g6', 'o4', 'o5', 'o6', 'u4', 'n5'])
+const WOMEN = new Set(['h4', 'h5', 'h6', 'e4', 'e5', 'e6', 'd4', 'd5', 'd6', 't4', 't5', 't6', 'g4', 'g5', 'g6', 'o4', 'o5', 'o6', 'u4', 'n5', 'amara', 'calai', 'eldrina', 'kestrell', 'fellcrest', 'seraphine', 'matriarch'])
 const WIDE = new Set(['h6', 'e6', 't6', 'o6']) // sleeves so wide that the far one only looks right as it hangs
 const CROSSED = { d2: 'd3', g2: 'g1', n2: 'n3' } // arms over their chest, and whose they borrow to measure by
 
@@ -20,7 +22,11 @@ const partOf = (name) => { for (const sheet of Object.values(CUTOUTS)) if (sheet
 const HANGING = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'e1', 'e2', 'e3', 'e4', 'e5', 't1', 't2', 't3', 't4', 'd1', 'd3', 'o1', 'o2', 'o3', 'o4', 'o5', 'u1', 'u2', 'u3', 'u5', 'n3'])
 // Who carries something in the hand that is nearest to us in the drawing, and so uses the
 // other one for everything else
-const OTHER = new Set(['akram', 'u6', 'n4'])
+const OTHER = new Set(['akram', 'u6', 'n4', 'blackthorn'])
+// Whose gown hides their legs even in the drawing, and where the ground is there. They walk
+// on somebody else's
+const GOWNS = { fellcrest: 1506, seraphine: 1506, matriarch: 1512 }
+const LEGS = 'h6'
 
 // look: { body: 'h1', head: whose head they have instead, or 'own' for the one the tailor
 // makes from their look, k: how large they are }, and what else is in their look: cape,
@@ -43,37 +49,48 @@ export function bodied(look, scene, fine) {
   const short = tall < 1 ? 0.76 : 1 // what small people carry
   const arms = CROSSED[body]
   const hand = (side) => (OTHER.has(body) ? { r: 'l', l: 'r' }[side] : side)
-  const limbs = (side) => (arms ? { moves: `${arms}.${side}`, hidden: true } : side === 'l' && WIDE.has(body) ? { still: made.staff ? undefined : part('l'), moves: part('r') } : { moves: part(side) })
+  const limbs = (side) => (body === 'quenlin' ? { r: { still: part('bow'), moves: part('r'), bows: true }, l: { still: part('violin'), moves: part('l') } }[side] : arms ? { moves: `${arms}.${side}`, hidden: true } : side === 'l' && WIDE.has(body) ? { still: made.staff ? undefined : part('l'), moves: part('r') } : { moves: part(side) })
   const shoulder = (side) => partOf(arms ? part('torso') : part(side)).joints[arms ? 1 : 0]
-  const skirt = partOf(part('skirt'))
+  const skirt = part('skirt') && partOf(part('skirt'))
+  const [hx, hy] = [torso.joints[0][0], torso.joints[0][1] + 50]
+  const borrowed = GOWNS[body] && ((GOWNS[body] - hy) * metres) / ((862 - partOf(`${LEGS}.lr`).joints[0][1]) * kindOf(LEGS)[0])
   // What they carry in their drawing, unless they are given something else
   const [sword, staff] = ['sword', 'staff'].map((name) => (look.held ? null : part(name)))
   const reach = (name) => { const [[a, b], [x, y]] = partOf(name).joints; return Math.hypot(x - a, y - b) * metres * k }
-  const [sx, , sw] = skirt.box
+  const [sx, , sw] = skirt?.box ?? []
+  // Where their hand is in the drawing, which way the elbow points and how the hand is turned
+  const asDrawn = ({ ground }) => {
+    const [S, E, W, F] = partOf(part(hand('l'))).joints
+    const way = (a, b) => Math.atan2(a[1] - b[1], b[0] - a[0])
+    const apart = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b))
+    return { side: 'l', below: ground - W[1], out: ((W[0] - torso.joints[0][0]) * metres) / tall, bend: apart(way(S, W), way(S, E)) > 0 ? 1 : -1, turned: apart(way(W, F), way(E, W)), lean: true }
+  }
   return {
     sheet: made.sheet, own: scale / metres, metres: metres * k, size, body: WOMEN.has(body) ? 'woman' : 'man',
     torso: part('torso'), head: own ? 'head' : `${head}.head`, headScale,
     shoulders: { r: shoulder(hand('r')), l: shoulder(hand('l')) }, arms: { r: limbs(hand('r')), l: limbs(hand('l')) },
-    legs: Object.fromEntries(['r', 'l'].map((s) => [s, { leg: part(`l${s}`), still: part(`f${s}`), moves: part('fl') }])),
+    legs: Object.fromEntries(['r', 'l'].map((s) => [s, borrowed ? { leg: `${LEGS}.l${s}`, still: `${LEGS}.f${s}`, moves: `${LEGS}.fl`, scale: (borrowed * kindOf(LEGS)[0]) / metres } : { leg: part(`l${s}`), still: part(`f${s}`), moves: part('fl') }])),
+    hips: borrowed && { r: [hx - 28, hy], l: [hx + 28, hy] },
     tails: [
       ...(part('cape') ? [{ part: part('cape'), from: 'back', side: -1 }] : []),
-      ...(part('cloak') ? [{ part: part('cloak'), free: true, stiff: 0.6 }] : []),
+      ...(part('mantle') ? [{ part: part('mantle'), from: 'back', stiff: 1.2 }] : []),
+      ...['cloak', 'train'].filter(part).map((name) => ({ part: part(name), free: true, stiff: 0.6 })),
       ...(!own && partOf(`${head}.braid`) ? [{ part: `${head}.braid`, scale: headScale, from: 'head', behind: 0.12, stiff: 0.9 }] : []),
       // Hair that the wind has hold of
       ...(!own && partOf(`${head}.hair`) ? [{ part: `${head}.hair`, scale: headScale, from: 'head', free: true, stiff: 0.45 }] : []),
       ...(part('tail') ? [{ part: part('tail'), free: true, stiff: 0.7 }] : []),
-      { part: part('skirt'), stiff: 1.6, half: skirt.joints.map(([x], i) => (i ? Math.max(20, Math.min(x - sx, sx + sw - x)) : 50)) },
+      ...(skirt ? [{ part: part('skirt'), stiff: 1.6, half: skirt.joints.map(([x], i) => (i ? Math.max(20, Math.min(x - sx, sx + sw - x)) : 50)) }] : []),
       // Everything below the neck is hung from their own shoulders
       ...made.tails.filter(({ part: name }) => made.sheet.parts[name]).map((tail) => ({ ...tail, shift: tail.from === 'head' ? undefined : shift, behind: 0.2 })),
     ],
     fixed: [...made.fixed.filter(({ part: name }) => name === 'shield'), ...(look.diadem ? [{ part: 'diadem', on: 'head', at: BROWS[own ? body : head].map((p) => p.map((v) => v * (headScale ?? 1))) }] : [])],
-    held: sword ? { part: sword, long: reach(sword), trail: SWORDS[body], steady: true } : body === 'akram' && staff ? { part: staff, long: 1.1 } : made.held && { ...made.held, scale: (scale / metres) * short, trail: HANGING.has(body) ? -2.2 : undefined }, staff: staff ? { part: staff, scale: 1, ...STAFFS[body] } : made.staff && { ...made.staff, side: body === 'g3' ? 'r' : 'l', scale: (scale / metres) * (made.staff.hangs ? 1 : short) },
+    held: sword ? { part: sword, long: reach(sword), trail: SWORDS[body], steady: true } : body === 'akram' && staff ? { part: staff, long: 1.1 } : made.held && { ...made.held, scale: (scale / metres) * short, trail: HANGING.has(body) ? -2.2 : undefined }, staff: staff ? { part: staff, scale: 1, ...(STAFFS[body].ground ? asDrawn(STAFFS[body]) : STAFFS[body]) } : made.staff && { ...made.staff, side: body === 'g3' ? 'r' : 'l', scale: (scale / metres) * (made.staff.hangs ? 1 : short) },
     stoop: made.stoop,
   }
 }
 // How a blade hangs from the hand in the drawing. And their staffs: how far below the hand the
-// ground is, in which hand, and where that is if it is not in front of them
+// ground is, and in which hand. Or only where the ground is, to hold it just as in the drawing
 const SWORDS = { u1: -1.11, u6: 1.4, blade: -0.44 }
-const STAFFS = { g6: { below: 320, side: 'l' }, u4: { below: 455, side: 'l' }, n4: { below: 308, side: 'l', out: -0.58, bend: -1 }, akram: { below: 733, side: 'l', out: -0.4, bend: -1 } }
+const STAFFS = { g6: { below: 320, side: 'l' }, u4: { below: 455, side: 'l' }, n4: { ground: 780 }, akram: { ground: 1258 }, amara: { ground: 1503 }, blackthorn: { ground: 1440 }, matriarch: { ground: 1512 } }
 // Where a crown sits: from the back of the head to the forehead
-const BROWS = { h6: [[1562, 118], [1652, 126]], h4: [[1040, 118], [1106, 124]], e6: [[1566, 108], [1648, 112]], t6: [[1606, 128], [1690, 138]], king: [[580, 148], [686, 158]], n5: [[1262, 348], [1336, 356]] }
+const BROWS = { h6: [[1562, 118], [1652, 126]], h4: [[1040, 118], [1106, 124]], e6: [[1566, 108], [1648, 112]], t6: [[1606, 128], [1690, 138]], king: [[580, 148], [686, 158]], n5: [[1262, 348], [1336, 356]], seraphine: [[446, 92], [592, 76]] }

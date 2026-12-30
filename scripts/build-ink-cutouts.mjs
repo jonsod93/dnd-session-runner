@@ -113,8 +113,13 @@ for (const [name, people] of Object.entries(PEOPLE)) SHEETS[name] = { picture: `
 SHEETS.left = { picture: 'gnomes.webp', scale: 1.2, quality: 0.8, flip: true, parts: partsOf(LEFT) }
 const LARGE = { orcs: [1, 34], hobgoblins: [0.75, 25], goblins: [0.8, 26] }
 for (const [name, people] of Object.entries(RACES)) SHEETS[name] = { picture: `${name}.webp`, scale: 1.2, quality: 0.8, parts: partsOf(people, ...LARGE[name]) }
-// ink: what is filled in, where something they carry has left its outline on them
-for (const [name, { ink, ...people }] of Object.entries(LEADERS)) SHEETS[name] = { picture: `${name}.webp`, scale: 0.9, quality: 0.8, ink, parts: partsOf(people, 1.4, 44) }
+// ink: what is filled in, where something they carry, or a hand, has left its outline on
+// them. bare: the parts that are cut from the picture as it was
+for (const [name, { ink, flip, bare = [], ...people }] of Object.entries(LEADERS)) {
+  const parts = partsOf(people, 1.4, 44)
+  for (const who of Object.keys(people)) for (const part of bare) { const cut = parts[`${who}.${part}`]; cut[2] = { ...cut[2], bare: true } }
+  SHEETS[name] = { picture: `${name}.webp`, scale: 0.9, quality: 0.8, ink, flip, parts }
+}
 for (const [name, parts] of Object.entries(BEASTS)) SHEETS[name] = { picture: `${name}.webp`, scale: 0.9, quality: 0.8, parts }
 // It looks to the left, and is drawn on a canvas instead (see traced.js). The joint is what a
 // piece turns around.
@@ -143,7 +148,8 @@ const i=new Image();i.onload=()=>{
     const caps=(more.shoulders??[]).map(({polygon,from,to,round})=>({poly:polygon.map(f),from:f(from),to:f(to),round}))
     const before=(c,p)=>(p[0]-c.from[0])*(c.to[0]-c.from[0])+(p[1]-c.from[1])*(c.to[1]-c.from[1])
     const disc=more.disc&&{at:f(more.disc[0]),r:more.disc[1]}
-    const every=[...poly,...(disc?[[-1,-1],[1,1]].map(([x,y])=>[disc.at[0]+x*disc.r,disc.at[1]+y*disc.r]):[]),...caps.flatMap(c=>c.poly.filter(p=>before(c,p)<Math.hypot(c.to[0]-c.from[0],c.to[1]-c.from[1])*40))]
+    const near=(c,p)=>Math.hypot(p[0]-c.from[0],p[1]-c.from[1])<2.6*c.round
+    const every=[...poly,...(disc?[[-1,-1],[1,1]].map(([x,y])=>[disc.at[0]+x*disc.r,disc.at[1]+y*disc.r]):[]),...caps.flatMap(c=>c.poly.filter(p=>near(c,p)&&before(c,p)<Math.hypot(c.to[0]-c.from[0],c.to[1]-c.from[1])*40))]
     const xs=every.map(p=>p[0]),ys=every.map(p=>p[1])
     const x=Math.floor(Math.min(...xs))-3,y=Math.floor(Math.min(...ys))-3
     return {name,poly,joints,caps,round:more.round,bare:more.bare,disc,x,y,w:Math.ceil(Math.max(...xs))+3-x,h:Math.ceil(Math.max(...ys))+3-y}
@@ -165,16 +171,19 @@ const i=new Image();i.onload=()=>{
     b.fillStyle='#fff';b.lineJoin='round';b.beginPath();p.poly.forEach(([x,y],n)=>b[n?'lineTo':'moveTo']((x-p.x)*k,(y-p.y)*k));b.closePath();b.fill()
     // Round where it meets the next one
     const e=b.getImageData(0,0,w,h)
-    const within=(from,to,round,keep)=>{ // keeps what is past the joint, or round it, or the other way around
+    // Keeps what is past the joint, or round it, or the other way around. A hand that is raised above
+    // the shoulder is far from it, and still belongs to the arm
+    const within=(from,to,round,keep)=>{
       const q=b.getImageData(0,0,w,h),l=Math.hypot(to[0]-from[0],to[1]-from[1])
       for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=x/k+p.x-from[0],v=y/k+p.y-from[1],past=(u*(to[0]-from[0])+v*(to[1]-from[1]))/l
-        const s=keep?Math.max(past+1,round-Math.hypot(u,v)):4-past
+        const far=Math.hypot(u,v)-2.6*round
+        const s=keep?Math.max(past+1,round-Math.hypot(u,v),far):Math.min(4-past,-far)
         q.data[(y*w+x)*4+3]*=Math.min(1,Math.max(0,s))}
       return q}
     if(p.round){const q=within(p.joints[0],p.joints[1],p.round,true);e.data.set(q.data)}
     for(const c of p.caps){
       b.clearRect(0,0,w,h);b.beginPath();c.poly.forEach(([x,y],n)=>b[n?'lineTo':'moveTo']((x-p.x)*k,(y-p.y)*k));b.closePath();b.fill()
-      const q=within(c.from,c.to,0,false);for(let n=3;n<q.data.length;n+=4)e.data[n]=Math.max(e.data[n],q.data[n])}
+      const q=within(c.from,c.to,c.round,false);for(let n=3;n<q.data.length;n+=4)e.data[n]=Math.max(e.data[n],q.data[n])}
     if(p.disc)for(let y=0;y<h;y++)for(let x=0;x<w;x++){const n=(y*w+x)*4+3;e.data[n]=Math.max(e.data[n],255*Math.min(1,Math.max(0,(p.disc.r-Math.hypot(x/k+p.x-p.disc.at[0],y/k+p.y-p.disc.at[1]))/3)))}
     const d=a.getImageData(0,0,w,h)
     for(let n=0;n<d.data.length;n+=4){
