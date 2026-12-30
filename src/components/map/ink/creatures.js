@@ -1,0 +1,244 @@
+import { Group } from 'three'
+import { paste } from './cutout'
+import { drawn } from './drawn'
+import { ease } from './figure'
+
+// Beasts, monsters and whoever else is not built like the rest of us, from the drawings in
+// assets/silhouettes/: cut into as few pieces as their joints call for (see BEASTS in
+// scripts/ink-more-people.mjs), which turn around them. They look the way they do in their
+// drawing: `flip` of a set turns them around.
+
+const INKED = '#110905'
+const piece = (c, name, [x, y], angle, then) => { c.save(); c.translate(x, y); c.rotate(angle); c.translate(-x, -y); then?.(); paste(c, [name], INKED); c.restore() }
+// size: metres to a pixel of the drawing. [x, y]: what stands at 0,0
+const drawnAt = (c, size, [x, y], draw) => { c.save(); c.scale(size * 31, size * 31); c.translate(-x, -y); draw(); c.restore() }
+const wave = (t, speed, late = 0) => Math.sin(t * speed + late)
+
+// ── The Chimera in the rafters ───────────────────────────────────────────────
+
+// Lion and goat, with a snake for a tail, on a beam that is a little too narrow for it.
+// It looks right
+export function chimera(c, t) {
+  drawnAt(c, 0.0024, [800, 985], () => {
+    piece(c, 'x.wing', [770, 420], 0.035 * wave(t, 0.8))
+    piece(c, 'x.snake', [470, 640], 0.05 * wave(t, 1.1) + 0.02 * wave(t, 2.7))
+    piece(c, 'x.goat', [1060, 330], 0.04 * wave(t, 0.9, 1.4))
+    paste(c, ['x.body'], INKED)
+  })
+  c.fillStyle = INKED
+  c.beginPath(); c.moveTo(-260, -1); c.bezierCurveTo(-120, -3.4, 90, 0.6, 260, -1.6); c.lineTo(259, 9); c.bezierCurveTo(100, 7, -110, 11, -260, 8.6); c.fill()
+}
+
+// ── The one who howls ────────────────────────────────────────────────────────
+
+// Looks right. howl: how far its head is thrown back, 0 to 1
+export function werewolf(c, t, { howl = 1 } = {}) {
+  const breath = wave(t, 1.6)
+  drawnAt(c, 0.0019, [560, 1505], () => {
+    piece(c, 'w.tail', [365, 880], 0.06 * wave(t, 1.1))
+    piece(c, 'w.right', [735, 520], -0.05 * breath)
+    piece(c, 'w.head', [550, 310], 0.34 * (1 - howl) + 0.025 * breath)
+    paste(c, ['w.body'], INKED)
+    piece(c, 'w.left', [395, 460], 0.05 * breath)
+  })
+}
+
+// ── Khraff ───────────────────────────────────────────────────────────────────
+
+// Sits and talks, looking right
+export function khraff(c, t) {
+  drawnAt(c, 0.00112, [740, 1165], () => {
+    paste(c, ['k.body'], INKED)
+    piece(c, 'k.head', [900, 400], 0.05 * wave(t, 1.3) + 0.025 * wave(t, 4.1))
+  })
+}
+
+// ── The Phoenix of Highspire ─────────────────────────────────────────────────
+
+// In the air, with its breast at 0,0
+export function phoenix(c, t) {
+  drawnAt(c, 0.0029, [780, 420], () => {
+    const beat = wave(t, 1.2)
+    piece(c, 'f.tail', [720, 560], 0.05 * wave(t, 0.8, 1))
+    piece(c, 'f.left', [735, 400], 0.07 * beat)
+    piece(c, 'f.right', [860, 410], -0.07 * beat)
+    paste(c, ['f.body'], INKED)
+  })
+}
+
+// ── Scytha ───────────────────────────────────────────────────────────────────
+
+// With those who ride her. She looks left. step: where she is in her walk, stride: how far
+// she lifts her feet, 0 to 1. roar: how wide open her jaws are, 0 to 1
+export const SCYTHA_EYE = [298, 262]
+export const SCYTHA_FEET = [700, 985]
+export function scytha(c, t, { size = 0.0075, step = 0, stride = 0, roar = 0.5 } = {}) {
+  drawnAt(c, size, SCYTHA_FEET, () => {
+    const breath = wave(t, 1.1)
+    piece(c, 'sc.far', [575, 700], 0.2 * stride * Math.sin(step + Math.PI))
+    piece(c, 'sc.tail', [985, 620], 0.03 * wave(t, 0.7) + 0.02 * wave(t, 1.9))
+    paste(c, ['sc.body'], INKED)
+    piece(c, 'sc.near', [765, 610], 0.2 * stride * Math.sin(step))
+    c.save()
+    c.translate(440, 340); c.rotate(0.02 * breath - 0.05 * roar); c.translate(-440, -340)
+    piece(c, 'sc.jaw', [340, 340], 0.16 - 0.24 * roar)
+    paste(c, ['sc.head'], INKED)
+    c.restore()
+  })
+}
+
+// ── Devils ───────────────────────────────────────────────────────────────────
+
+// Of bone, larger than anybody. It looks left. claw: it strikes, 0 to 1 and back. hurt: how
+// far it is thrown back. fall: from 0 on its feet to 1 on the ground
+export function boneDevil(c, t, { claw = 0, hurt = 0, fall = 0 } = {}) {
+  const breath = wave(t, 1.4)
+  c.save()
+  c.rotate(0.16 * hurt + 1.1 * fall)
+  c.scale(1, 1 - 0.25 * fall)
+  drawnAt(c, 0.0035, [800, 1225], () => {
+    piece(c, 'd.tail', [800, 730], 0.03 * wave(t, 0.9))
+    piece(c, 'd.two', [800, 760], 0.08 * hurt)
+    piece(c, 'd.one', [705, 765], -0.05 * claw)
+    c.save()
+    c.translate(740, 740); c.rotate(0.012 * breath - 0.14 * claw + 0.12 * hurt); c.translate(-740, -740)
+    piece(c, 'd.far', [468, 655], 0.06 * wave(t, 1.1, 2) + 0.5 * claw)
+    paste(c, ['d.body'], INKED)
+    piece(c, 'd.head', [430, 560], 0.04 * breath - 0.1 * claw + 0.2 * hurt)
+    piece(c, 'd.near', [600, 545], 0.05 * wave(t, 1.2) + 0.75 * claw)
+    c.restore()
+  })
+  c.restore()
+}
+
+// With barbs all over. It looks right, and crouches. fall: 0 to 1
+export function barbedDevil(c, t, { fall = 0 } = {}) {
+  c.save()
+  c.translate(0, -23 * fall)
+  c.rotate(-1.35 * fall)
+  c.scale(1 + 0.012 * wave(t, 1.7), 1 - 0.012 * wave(t, 1.7))
+  drawnAt(c, 0.0034, [270, 1295], () => paste(c, ['d.barbed'], INKED))
+  c.restore()
+}
+
+// ── Shtriga Nonna ────────────────────────────────────────────────────────────
+
+// On her stick, looking left. speaks: 0 to 1, for her free hand. nod: how far she looks down
+export function nonna(c, t, { speaks = 0, nod = 0 } = {}) {
+  drawnAt(c, 0.00122, [520, 1490], () => {
+    paste(c, ['n.body'], INKED)
+    piece(c, 'n.head', [470, 420], -0.12 * nod + 0.012 * wave(t, 0.9) + 0.02 * speaks * wave(t, 2.3))
+    piece(c, 'n.hand', [610, 700], 0.03 * wave(t, 0.8) + speaks * (0.14 + 0.13 * wave(t, 1.9)))
+  })
+}
+
+// What she is. claw: 0 to 1 and back. fall: how far she has sunk to the ground
+export function nonnaRoused(c, t, { claw = 0, fall = 0 } = {}) {
+  const breath = wave(t, 0.9)
+  c.save()
+  c.rotate(-0.5 * fall)
+  c.scale(1 + 0.12 * fall, 1 - 0.72 * fall)
+  drawnAt(c, 0.0018, [520, 1500], () => {
+    c.save()
+    // She leans into it
+    c.translate(500, 1450); c.rotate(0.008 * breath - 0.1 * claw); c.translate(-500, -1450)
+    paste(c, ['mn.body'], INKED)
+    piece(c, 'mn.claw', [710, 540], 0.05 * wave(t, 1.2) - 0.9 * claw)
+    piece(c, 'mn.head', [520, 380], 0.025 * wave(t, 0.9, 1) - 0.06 * claw)
+    c.restore()
+    piece(c, 'mn.staff', [250, 435], 0.006 * breath)
+  })
+  c.restore()
+}
+
+// ── Soup ─────────────────────────────────────────────────────────────────────
+
+// With everything he owns on his back. He looks left. walk: how far he is in his steps, in
+// radians, and going: whether he walks at all, 0 to 1. speaks: 0 to 1
+export function soup(c, t, { walk = 0, going = 0, speaks = 0 } = {}) {
+  const swing = Math.sin(walk)
+  const rests = 1 - going
+  drawnAt(c, 0.001, [560, 1455], () => {
+    // Everything he carries goes up and down with him
+    const up = -14 * going * Math.abs(Math.cos(walk))
+    c.save(); c.translate(0, up)
+    piece(c, 'p.tail', [670, 1170], 0.08 * wave(t, 1.4) + 0.1 * going * swing)
+    c.restore()
+    // The foot that he kicks out in the drawing comes down when he stands
+    c.save(); c.translate(0, up)
+    c.translate(300, 1130); c.rotate(-0.92 * rests - 0.45 * going * (1 - swing) * 0.5); c.scale(1 + 0.32 * rests, 1 + 0.2 * rests); c.translate(-300, -1130)
+    paste(c, ['p.kick'], INKED)
+    c.restore()
+    piece(c, 'p.leg', [605, 1140], 0.28 * going * swing)
+    c.save(); c.translate(560, 1300 + up); c.rotate(0.03 * going * swing + 0.006 * wave(t, 1.3)); c.translate(-560, -1300)
+    paste(c, ['p.body'], INKED)
+    piece(c, 'p.head', [430, 670], 0.02 * wave(t, 1.1) + 0.05 * speaks * wave(t, 3.1) + 0.03 * going * swing)
+    c.restore()
+  })
+}
+
+// ── Places ───────────────────────────────────────────────────────────────────
+
+// The skull of a dragon, with a throne between its jaws. The seat is 1.2 metres up
+export const skullThrone = (c, size = 0.0055) => drawnAt(c, size, [768, 1000], () => paste(c, ['throne'], INKED))
+
+// A dead tree, `high` units high. There are seven: 3 is only a stump, and 4 lies over
+const TREES = [[230, 500, 480], [640, 465, 440], [1010, 480, 440], [1350, 455, 400], [120, 940, 365], [750, 965, 440], [1120, 975, 460]]
+export function deadTree(c, high, n, { flip = false } = {}) {
+  const [x, y, tall] = TREES[n]
+  c.save()
+  if (flip) c.scale(-1, 1)
+  drawnAt(c, high / tall / 31, [x, y], () => paste(c, [`tree.${n}`], INKED))
+  c.restore()
+}
+
+// ── Cosmos ───────────────────────────────────────────────────────────────────
+
+// Follows Marigold (see play.js), and walks towards +x: in his drawing he looks left.
+// step(t, pace): pace 0 for standing still. turn(k): around, 0 to 1
+export function cosmos() {
+  const [size, floor] = [0.00088, 848]
+  const g = new Group()
+  const made = (name, [x, y], [w, h], z) => {
+    const { object } = drawn((c) => { c.scale(-size * 31, size * 31); c.translate(-x, -y); paste(c, [name], INKED) }, { w, h, below: h, hand: 0, res: 16 })
+    object.position.set((700 - x) * size, (floor - y) * size, z)
+    g.add(object)
+    return object
+  }
+  const tail = made('c.tail2', [1045, 520], [20, 11], -0.01)
+  const legs = [['c.fore', [460, 630]], ['c.back2', [765, 650]], ['c.near2', [625, 630]], ['c.hind', [930, 630]]].map(([name, at]) => made(name, at, [12, 7.5], 0))
+  const body = made('c.body', [700, 640], [24, 12.5], 0)
+  const head = made('c.face', [510, 440], [19, 7.5], 0.01)
+  const [bodyY, headY] = [body.position.y, head.position.y]
+  // He turns around in the ink like everybody else: another one of him, looking the other way
+  const pieces = [...g.children]
+  const twin = new Group()
+  twin.scale.x = -1
+  twin.visible = false
+  const others = pieces.map((one) => {
+    const other = one.clone()
+    other.material = one.material.clone()
+    other.material.uniforms = { ...one.material.uniforms, uDark: { value: 0 } }
+    twin.add(other)
+    return other
+  })
+  const dark = pieces.map((one) => one.material.uniforms.uDark.value)
+  g.add(twin)
+  return {
+    object: g,
+    turn(k) {
+      twin.visible = k < 1
+      const [now, was] = [ease(k * 1.7), 1 - ease(k * 1.7 - 0.7)]
+      pieces.forEach((one, i) => { one.material.uniforms.uDark.value = dark[i] * now; others[i].material.uniforms.uDark.value = dark[i] * was })
+      if (k < 1) pieces.forEach((one, i) => { others[i].position.copy(one.position); others[i].rotation.copy(one.rotation); others[i].scale.copy(one.scale) })
+    },
+    step(t, pace) {
+      legs.forEach((leg, i) => { leg.rotation.z = 0.42 * pace * Math.sin(t * 9 + [0, Math.PI, Math.PI * 0.95, Math.PI * 1.95][i]) })
+      const up = 0.008 * pace * Math.sin(t * 18)
+      body.position.y = bodyY + up
+      head.position.y = headY + up * 1.4
+      head.rotation.z = 0.045 * wave(t, 1.7) + 0.03 * pace
+      tail.rotation.z = 0.07 * wave(t, 2.1) + 0.12 * pace * wave(t, 9)
+    },
+  }
+}

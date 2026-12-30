@@ -1,6 +1,7 @@
 import { cage } from '../scenes/places'
 import { gateway, rocks } from './art'
 import { cliffs, chamber, columns, hollow, minarets, pier, sea, stands, vessel } from './sets'
+import { barbedDevil, boneDevil } from './creatures'
 import { follows } from './story'
 
 const mountain = (b, how = {}) => {
@@ -9,6 +10,8 @@ const mountain = (b, how = {}) => {
 }
 const cookery = (b) => { chamber(b, 55); stands(b, 1.5, { w: 70 }); b.mood({ warm: 0.5 }) }
 
+// Old Bloodbones
+const BONES = { w: 190, h: 142, below: 14, hand: 0, res: 5, on: 'act', z: -0.6, live: true, fps: 30 }
 export const build = follows('16-tiralkar', ({ beat }) => {
   beat('«The dunes turned»', (b) => {
     mountain(b)
@@ -90,23 +93,24 @@ export const build = follows('16-tiralkar', ({ beat }) => {
     b.shot(-0.2, 1.6, 4.4).pan('«a trapped glyph»', 0, 1.4, 4).pan('«at the very back»-0.4', 1.6, 2, 5.2).pan('«You may guess»', 1.9, 1.8, 3.8).pan('«The water climbed»-0.4', 0.9, 1.9, 5)
     const up = b.ramp([['«a rising sea»', 0.35, 8]])
     sea(b, { y: -0.05, rows: 3, front: 2, move: (s, t) => [0, up(t)] })
-    ;[0, 1].forEach((n) => b.who(`devils.${n}`, { x: 1.1 + n * 0.9, face: -1, light: true, armed: true, as: 'guard', do: [[`«a trapped glyph»-${(1.4 - n * 0.4).toFixed(1)}`, 'fall']], to: '«at the very back»' }))
+    ;[0, 1].forEach((n) => { const falls = b.ramp([[`«a trapped glyph»-${(1.4 - n * 0.4).toFixed(1)}`, 1, 0.9]]); b.set((c, t) => barbedDevil(c, t + n * 2, { fall: falls(t) }), 1.2 + n * 1.35, { w: 130, h: 62, below: 40, hand: 0, res: 6, on: 'act', z: -0.4 - n * 0.4, live: true, fps: 30, flip: true, size: 1 - n * 0.06, out: '«at the very back»-0.8', takes: 0.8 }) })
     b.party({
       odd: { x: -0.7, do: [['«a trapped glyph»-2', 'strike'], ['«a trapped glyph»', 'crouch'], ['«at the very back»', 'guard']], strikes: [['«a trapped glyph»-2', 1.8]] }, samuel: { x: -1.8, do: [['«a trapped glyph»-1.6', 'shoot'], ['«a trapped glyph»+0.2', 'crouch'], ['«at the very back»', 'guard']] },
       marigold: { x: -1.3 }, chamel: { x: -2.6, do: [['«a trapped glyph»+0.2', 'crouch'], ['«at the very back»', 'guard']] },
     }, { later: true, as: 'guard', armed: true, alone: true })
     b.light(-0.1, 0.4, 1.3, 0.8, '«a trapped glyph»', '«a trapped glyph»+1.6', 0.4)
-    b.who('bone_devil', { x: 3.1, face: -1, from: '«at the very back»-0.3', enter: 2, bow: [['«at the very back»-0.4', 0.7, 0.01], ['«with a little girl»', 0.3, 2.4]], do: [['«You may guess»', 'stand']] })
-    b.who('children.1', { x: 4, face: -1, as: 'crouch', from: '«with a little girl»-0.6', nod: 0.4, z: 0.3 })
+    b.set((c, t) => boneDevil(c, t), 3.3, { ...BONES, in: '«at the very back»-0.3', takes: 2 })
+    b.who('children.1', { x: 4.7, face: -1, as: 'crouch', from: '«with a little girl»-0.6', nod: 0.4, z: 0.3 })
   })
   beat('«They did not hesitate»', (b) => {
     hollow(b, 37, { w: 440, h: 200 })
     b.shot(1.2, 1.9, 5).pan('«eva was safe»-0.6', 0.4, 1.4, 3.6)
     b.mood({ dim: 0.3 })
     sea(b, { y: 0.28, rows: 3, front: 2 })
-    b.who('bone_devil', { x: 2.7, face: -1, do: [[0.4, 'claw'], [2.6, 'hit'], ['«when it was»-0.4', 'fall']], to: '«eva was safe»+1', leave: 1.6 })
+    const [claws, hurts, falls] = [b.ramp([[0.5, 1, 0.5], [1.5, 0, 0.8]]), b.ramp([[2, 1, 0.4], [3, 0.3, 1.2]]), b.ramp([['«when it was»-0.4', 1, 1.8]])]
+    b.set((c, t) => boneDevil(c, t, { claw: claws(t), hurt: hurts(t), fall: falls(t) }), 3, { ...BONES, out: '«eva was safe»-0.4', takes: 1.4 })
     b.party({ odd: { x: 0.2, go: [[0.2, 1.2, 0.9]], do: [[1.2, 'strike'], [3.4, 'guard'], ['«eva was safe»-0.4', 'stand']], strikes: [[1.2, 1.8]] }, samuel: { x: -0.9, do: [[2, 'dash'], ['«eva was safe»-0.4', 'stand']] }, marigold: { x: -0.4 }, chamel: { x: -1.7, do: [['«eva was safe»-0.4', 'stand']] } }, { later: true, armed: [0, '«eva was safe»-0.4'], as: 'guard', alone: true })
-    b.who('children.1', { x: 4, face: -1, as: 'crouch', go: [['«eva was safe»-0.6', 1.6, 1.8, 'jog']], do: [['«eva was safe»+1', 'hold']], z: 0.3 })
+    b.who('children.1', { x: 4.7, face: -1, as: 'crouch', go: [['«eva was safe»-0.6', 1.6, 1.8, 'jog']], do: [['«eva was safe»+1', 'hold']], z: 0.3 })
     b.hit(2.2, 2.2, 1.6, 10)
   }, { forms: 0.8 })
   // They never once stopped to wonder what was in it for them

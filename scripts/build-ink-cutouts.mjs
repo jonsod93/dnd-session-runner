@@ -1,6 +1,6 @@
 // Cuts the silhouettes in assets/silhouettes/ into the parts of a shadow puppet.
 //
-//   node scripts/build-ink-cutouts.mjs [name]
+//   node scripts/build-ink-cutouts.mjs [name ...]
 //
 // Every part is cut out along a polygon, in the pixels of its picture. They overlap where
 // they meet, so that nothing opens up when a joint bends. Since everything is black, the
@@ -204,7 +204,7 @@ const i=new Image();i.onload=()=>{
 const profile = mkdtempSync(join(tmpdir(), 'ink-cutouts-'))
 const made = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : {}
 for (const [name, sheet] of Object.entries(SHEETS)) {
-  if (process.argv[2] && process.argv[2] !== name) continue
+  if (process.argv[2] && !process.argv.slice(2).includes(name)) continue
   const file = join(profile, `${name}.html`)
   writeFileSync(file, page(sheet))
   const { stdout } = spawnSync(CHROME, ['--headless=new', '--allow-file-access-from-files', `--user-data-dir=${join(profile, name)}`, '--virtual-time-budget=20000', '--dump-dom', pathToFileURL(file).href], { encoding: 'utf8', maxBuffer: 1e9 })

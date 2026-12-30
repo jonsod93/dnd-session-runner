@@ -372,15 +372,18 @@ const raised = ([a, b, ...rest], under) => [a, [a[0] + 8, a[1] - under], [b[0] -
 const lowered = (polygon, under) => { const low = Math.max(...polygon.map((p) => p[1])); return polygon.map(([x, y]) => [x, y > low - under * 0.63 ? y + under : y]) }
 // The shoulder itself belongs to the chest. The arm begins with a round joint underneath.
 const ROUND = { d: 50, g: 38 }
+// But not of those who only have this arm as they stand in their drawing, and move somebody
+// else's (LENT in src/components/map/ink/bodies.js): theirs is whole
+const WHOLE = new Set(['aldric.r', 'aldric.l', 'brecca.r', 'brecca.l', 'flay.r', 'flay.l', 'solan.r', 'solan.l', 'heir.r'])
 // scale: how large they are in their picture, compared to the humans in theirs. neck: how much
 // around the foot of the neck belongs to both the head and the chest
 export const partsOf = (people, scale = 1, neck = 0) => Object.fromEntries(Object.entries(people).flatMap(([who, parts]) => {
-  const arms = ['r', 'l'].filter((side) => parts[side]).map((side) => { const [polygon, [from, to]] = parts[side]; return { polygon, from, to, round: (ROUND[who[0]] ?? 35) * scale } })
+  const arms = ['r', 'l'].filter((side) => parts[side] && !WHOLE.has(`${who}.${side}`)).map((side) => { const [polygon, [from, to]] = parts[side]; return { polygon, from, to, round: (ROUND[who[0]] ?? 35) * scale } })
   return Object.entries(parts).map(([name, cut]) => {
     if (name === 'skirt') return [`${who}.${name}`, [raised(cut, 38 * scale), hang(cut)]]
     if (name === 'torso') return [`${who}.${name}`, [lowered(cut[0], 38 * scale), cut[1], { shoulders: arms, disc: neck && [cut[1][2], neck] }]]
     if (name === 'head' && neck) return [`${who}.${name}`, [...cut, { disc: [cut[1][0], neck] }]]
-    if (name === 'r' || name === 'l') return [`${who}.${name}`, [...cut, { round: (ROUND[who[0]] ?? 35) * scale }]]
+    if ((name === 'r' || name === 'l') && !WHOLE.has(`${who}.${name}`)) return [`${who}.${name}`, [...cut, { round: (ROUND[who[0]] ?? 35) * scale }]]
     if (name === 'sword' || name === 'staff') return [`${who}.${name}`, [...cut, { bare: true }]]
     return [`${who}.${name}`, cut]
   })

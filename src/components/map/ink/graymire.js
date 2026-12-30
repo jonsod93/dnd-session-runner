@@ -1,6 +1,7 @@
 import { hut } from './art'
 import { memorial } from '../scenes/places'
 import { homes, ruins, woods } from './sets'
+import { nonnaRoused } from './creatures'
 import { follows } from './story'
 
 export const build = follows('03-graymire', ({ beat }) => {
@@ -51,8 +52,8 @@ export const build = follows('03-graymire', ({ beat }) => {
       x: -3.2, go: [[0.4, 0.2, 5.2]], do: [['«with a memory so heavy»', 'kneel'], ['«She wished to become»', 'stand']], nod: [['«with a memory so heavy»', 0.5], ['«She wished to become»', -0.1], ['«Be careful what you»', 0]],
       bow: [['«By the time she changed»', -0.25]],
     })
-    b.set((c, t) => hut(c, t * 0.3, { up: 1 }), 3.4, { w: 170, h: 190, size: 1.35, hand: 0, in: '«Be careful what you»-0.4', takes: 2.6, on: 'act', z: -4, dark: 0.7 })
-    b.who('nonna_roused', { size: 1.35, x: 3.1, face: -1, z: 0.4, from: '«be very careful who»+0.6', enter: 3, bow: 0.2 })
+    b.set((c, t) => hut(c, t * 0.3, { up: 1 }), 4.3, { w: 170, h: 190, size: 1.35, hand: 0, in: '«Be careful what you»-0.4', takes: 2.6, on: 'act', z: -4, dark: 0.7 })
+    b.set((c, t) => nonnaRoused(c, t), 2, { w: 110, h: 90, below: 5, hand: 0, res: 6, on: 'act', live: true, fps: 30, size: 1.12, z: 0.4, in: '«be very careful who»+0.6', takes: 3 })
     b.dark('«By the time she changed»+1.4', undefined, 2.6, 1.8)
   })
 })

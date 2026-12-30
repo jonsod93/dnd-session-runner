@@ -1,12 +1,12 @@
-import { SCYTHA, SCYTHA_EYE } from '../scenes/traced'
+import { SCYTHA_EYE, SCYTHA_FEET, deadTree, phoenix, scytha } from './creatures'
 import { aldric, chamel, chief, girl, marigold, mayor, odd, orc, overseer, samuel, villager } from './cast'
 import { ease, lerp } from './figure'
 import { hash } from './hash'
 import { during, route } from './play'
 import { retold } from './story'
-import { house, ridge, tree } from './art'
+import { house, ridge } from './art'
 import { PER_UNIT, drawn } from './drawn'
-import { column, cutOut, eyes, flame, grass, logs, palisade, pebble, pediment, phoenix, shard, tent } from './props'
+import { column, cutOut, eyes, flame, grass, logs, palisade, pebble, pediment, shard, tent } from './props'
 
 // Bramlow. Times are seconds into the recording 02-bramlow.
 
@@ -19,7 +19,7 @@ const AFTER = 150.6
 const put = (group, object, x, y = 0, z = -9, size = 1) => { object.position.set(x, y, z); object.scale.setScalar(size); group.add(object); return object }
 
 // A tree so many metres high
-const grown = (seed, high) => { const h = high * 32; return drawn((c) => tree(c, h, seed, { gnarl: 1.1 }), { w: h * 1.7, h: h * 1.3, hand: 0 }).object }
+const grown = (seed, high) => { const h = high * 32; return drawn((c) => deadTree(c, h, [0, 2, 5, 6][seed % 4], { flip: seed % 3 === 0 }), { w: h * 2.4, h: h * 1.15, below: 10, hand: 0 }).object }
 
 // [x, seed, size, and how it is built]
 const TOWN = [
@@ -83,21 +83,23 @@ function town(play) {
 
   // Scytha is behind it all. She leans into the picture from the side while the town
   // burns, and is off with the orcs when they have what they came for.
-  const SHE = 4.5 / 195
+  const SHE = 0.0062 // metres to a pixel of her drawing
   const [HERE, LEAVES] = [9, 17.8]
-  const scytha = cutOut(SCYTHA, SHE)
+  const her = drawn((c, t) => { const go = Math.max(0, t - LEAVES); scytha(c, t, { size: SHE, step: go * 3.4, stride: ease(go / 1.2), roar: 0.5 + 0.5 * Math.sin(t * 0.9) }) }, { w: 300, h: 194, below: 5, live: true, fps: 30, hand: 0, res: 4 })
   // She backs away, and never takes her eyes off them
   const at = (t) => { const gone = Math.max(0, t - LEAVES); return HERE + 3.4 * (1 - ease((t - FIRE - 0.4) / 3.6)) + 0.12 * gone * gone + 0.25 * gone }
-  play.thing(scytha, (t, it) => {
+  play.thing(her.object, (t, it) => {
+    if (t > FIRE - 1 && t < 25) her.step(t)
     const step = ease((t - LEAVES) / 1.4)
     it.position.set(at(t), -0.1 + 0.05 * step * Math.abs(Math.sin(t * 2)), -1.4)
     it.rotation.z = 0.01 * Math.sin(t * 0.9) - 0.016 * step * Math.sin(t * 2)
     it.scale.set(1, 1 + 0.01 * Math.sin(t * 1.2), 1)
-    return 1.15 * ease((t - FIRE - 0.4) / 1.6) * (1 - ease((t - 21.6) / 2))
+    // Thinner than those who run in front of her
+    return 0.86 * ease((t - FIRE - 0.4) / 1.6) * (1 - ease((t - 21.6) / 2))
   }, { sharp: false })
   play.eye = (t) => {
     if (t < FIRE || t > 25) return null
-    return [at(t) + SCYTHA_EYE[0] * SHE, -0.1 - SCYTHA_EYE[1] * SHE, 0.17, during(t, 10.4, 22.8, 1.6, 1.2) * (0.85 + 0.15 * Math.sin(t * 5))]
+    return [at(t) + (SCYTHA_EYE[0] - SCYTHA_FEET[0]) * SHE, -0.1 + (SCYTHA_FEET[1] - SCYTHA_EYE[1]) * SHE, 0.12, during(t, 10.4, 22.8, 1.6, 1.2) * (0.85 + 0.15 * Math.sin(t * 5))]
   }
 }
 
@@ -268,7 +270,9 @@ function sanctuary(play) {
   play.person(villager, { set: { seed: 3 }, path: route([[121.4, 9.2], [126.4, 4.2]], { z: 0.3 }), from: 120.6, to: AFTER, enters: false, leaves: 1.2, clean: false })
 
   // The Phoenix of Highspire
-  play.thing(phoenix(), (t, bird) => {
+  const flames = drawn(phoenix, { w: 180, h: 66, below: 66, live: true, fps: 40, hand: 0, res: 5 })
+  play.thing(flames.object, (t, bird) => {
+    if (t > 132 && t < 142) flames.step(t)
     const up = during(t, 133.4, 140, 2.6, 1.4)
     bird.position.set(0.1, lerp(2.5, 3.05, ease((t - 133.4) / 4)), 0)
     bird.scale.setScalar(0.72 + 0.16 * up)

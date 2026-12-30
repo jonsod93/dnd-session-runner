@@ -1,8 +1,13 @@
 import { cage, cauldron, chair, hearth } from '../scenes/places'
 import { bookshelf, hut } from './art'
-import { cat, chimera, troll } from './beasts'
+import { cat, troll } from './beasts'
+import { chimera, nonna, nonnaRoused } from './creatures'
 import { woods } from './sets'
 import { follows } from './story'
+
+// Shtriga Nonna, on her stick and as what she is, looking left
+const HERSELF = { w: 70, h: 56, below: 3, hand: 0, res: 9, on: 'act', live: true, fps: 30 }
+const ROUSED = { w: 110, h: 90, below: 5, hand: 0, res: 6, on: 'act', live: true, fps: 30 }
 
 export const build = follows('04-shtriga-nonnas-hut', ({ beat }) => {
   beat('«Now picture a cottage»', (b) => {
@@ -32,27 +37,28 @@ export const build = follows('04-shtriga-nonnas-hut', ({ beat }) => {
     b.set((c, t) => cauldron(c, t * 0.6), 0.9, { w: 90, h: 90, size: 1.3, on: 'act', z: -1, live: true, fps: 15 })
     b.set((c, t) => troll(c, t * 0.5), 2.9, { w: 160, h: 60, size: 1.15, on: 'act', z: 0.3, live: true, fps: 20, res: 3.4, hand: 0, in: '«sleeping trolls»-0.5' })
     b.set((c, t) => cat(c, t * 0.3), -1.4, { w: 60, h: 40, size: 1.05, on: 'act', z: 0.6, live: true, fps: 24, res: 5, hand: 0, in: '«not entirely alive»-1' })
-    b.set((c, t) => chimera(c, t, 1), 0.2, { y: 4.6, w: 310, h: 100, below: 120, size: 1.05, hand: 0, res: 2.8, on: 'act', z: -0.5, live: true, fps: 20, in: '«something with far too»', takes: 2.2 })
+    b.set((c, t) => chimera(c, t), 0.2, { y: 3.25, w: 524, h: 84, below: 14, hand: 0, res: 4, on: 'act', z: -0.5, live: true, fps: 24, in: '«something with far too»', takes: 2.2 })
   })
   const kitchen = (b) => {
     b.mood({ back: 1.8, warm: 0.5, dim: 0.2 })
     b.set((c, t) => hearth(c, t, 0), -3.1, { w: 100, h: 130, size: 1.3 })
     b.fire(-3.1, 0.25, 0.5, 0.8).light(-3.1, 0.7, 1.2, 0.34)
-    b.set((c, t) => cauldron(c, t * 0.6), 0.6, { w: 90, h: 90, size: 1.3, on: 'act', z: -1, live: true, fps: 15 })
+    b.set((c, t) => cauldron(c, t * 0.6), 0.42, { w: 90, h: 90, size: 1.02, on: 'act', z: -1, live: true, fps: 15 })
   }
   beat('«at the heart of it all»', (b) => {
     kitchen(b)
     b.shot(0.5, 1.4, 3.4).pan('«Tell me what troubles»', 1.1, 1.35, 2.7).pan('«I can make it go»', 1, 2, 4.6, 2.4)
-    b.who('nonna', { x: 1.55, face: -1, z: 0.3, do: [['«frail old woman»', 'tend'], ['«Come in dear»', 'talk'], ['«I can make it go»-0.4', 'stand']], nod: [[0.6, 0.35], ['«Come in dear»', 0]] })
+    const [says, nods] = [b.ramp([['«Come in dear»', 1, 0.8], ['«I can make it go»-0.4', 0, 0.8]]), b.ramp([[0.6, 1, 1.2], ['«Come in dear»', 0, 1]])]
+    b.set((c, t) => nonna(c, t, { speaks: says(t), nod: nods(t) }), 1.75, { ...HERSELF, z: 0.3 })
     // What stands behind her
-    b.who('nonna_roused', { size: 1.25, x: 2.1, face: -1, z: -1.4, back: 0.7, from: '«I can make it go»-0.5', enter: 1.8, bow: 0.15 })
+    b.set((c, t) => nonnaRoused(c, t), 2.7, { ...ROUSED, size: 1.12, z: -2.4, dark: 0.75, in: '«I can make it go»-0.5', takes: 1.8 })
     b.mood({ dim: 0.42 }, '«I can make it go»-0.6')
   })
   // Only to forget
   beat('«That was what»', (b) => {
     kitchen(b)
     b.shot(-0.2, 1.4, 3.5).pan('«tried to take it all back»', -0.6, 1.5, 3.9).pan('«So into a cage»', -1.4, 1.3, 3)
-    b.who('nonna', { x: 1.6, face: -1, z: 0.3 })
+    b.set((c, t) => nonna(c, t), 1.75, { ...HERSELF, z: 0.3 })
     b.who('survivor', { x: -3.8, enter: false, go: [[0.1, -0.95, 3.2], ['«tried to take it all back»+0.4', -1.6, 1.4]], do: [['«Only to forget»-0.4', 'kneel'], ['«tried to take it all back»', 'stand'], ['«So into a cage»+1', 'kneel']], face: 1, turns: [['«tried to take it all back»+2.2', 1]], nod: [['«Only to forget»', 0.4], ['«tried to take it all back»', 0], ['«So into a cage»+1.4', 0.5]] })
     b.set((c) => cage(c, 50, 66, 0), -1.6, { w: 80, h: 100, size: 1.15, on: 'act', z: 1, in: '«So into a cage»-0.1', takes: 0.2, y: 0, move: (s, t) => [0, Math.max(0, 3.4 - (t - b.T('«So into a cage»')) ** 2 * 5)] })
     b.hit('«So into a cage»+0.85', -1.6, 0.1, 8)
@@ -68,8 +74,9 @@ export const build = follows('04-shtriga-nonnas-hut', ({ beat }) => {
   beat('«They fought»', (b) => {
     b.shot(0.4, 2.4, 5.8).pan('«and they got Brenna»-0.3', -0.4, 1.7, 4.4, 2)
     b.mood({ dim: 0.3, warm: 0.4 })
-    b.set((c, t) => chimera(c, t, 1), 0.6, { y: 5, w: 310, h: 100, below: 120, size: 1.05, hand: 0, res: 2.8, on: 'mid', live: true, fps: 20 })
-    b.who('nonna_roused', { size: 1.2, x: 2.4, face: -1, do: [['«they bled»-0.6', 'claw'], ['«and they got Brenna»-0.2', 'fall']], bow: [[0, 0.2]] })
+    b.set((c, t) => chimera(c, t), 0, { y: 3.1, w: 524, h: 84, below: 14, hand: 0, res: 3.4, on: 'mid', live: true, fps: 20, flip: true })
+    const [strikes, falls] = [b.ramp([['«they bled»-0.7', 1, 0.5], ['«they bled»+0.3', 0, 0.9]]), b.ramp([['«and they got Brenna»-0.4', 1, 1.6]])]
+    b.set((c, t) => nonnaRoused(c, t, { claw: strikes(t), fall: falls(t) }), 2.4, { ...ROUSED, z: -0.2 })
     b.party({
       odd: { x: -0.1, go: [[0.4, 0.9, 1]], do: [[1.3, 'strike'], ['«they bled»+0.4', 'hit'], ['«they bled»+1.4', 'guard']], strikes: [[1.3, 2]] }, samuel: { x: -1.6, do: [['«they bled»+0.6', 'dash']] }, marigold: { x: -2.4, do: [['«they bled»', 'cast']], nod: -0.1 },
       chamel: { x: -0.9, to: '«they bled»+0.8', do: [['«they bled»', 'blown']] },

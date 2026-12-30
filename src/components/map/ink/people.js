@@ -16,16 +16,16 @@ const MORE = { HIGH_PRIEST_TURNED: { behind: undefined, tendrils: 6 }, NONNA_ROU
 const HOOD = { head: 'own' }
 const BODIES = {
   NOTARY: { body: 'h1', k: 0.93 }, SURVIVOR: { body: 'h4', head: 'h5', k: 0.97 }, NONNA: { body: 'h6', head: 'h4', k: 0.84, stoop: 9 },
-  KIRA: { body: 'e5', head: 'e4', k: 0.95 }, MERRICK: { body: 'h1', head: 'h3', cape: 40 }, BRECCA: { body: 'h3', head: 'h1', k: 1.02 },
-  BARON: { body: 'h2', head: 'h3' }, SOLDIER: { body: 'h2', ...HOOD }, FLAY: { body: 'h1', ...HOOD, k: 0.97 },
+  KIRA: { body: 'e5', head: 'e4', k: 0.95 }, MERRICK: { body: 'merrick', held: undefined }, BRECCA: { body: 'brecca', held: 'axe', k: 1.03 },
+  BARON: { body: 'h2', head: 'h3' }, SOLDIER: { body: 'h2', ...HOOD }, FLAY: { body: 'flay', held: undefined },
   BROTHER: { body: 'g1', k: 0.98 }, FAMOUS_BROTHER: { body: 'h1', k: 1.05, cape: 46 }, GALEHART: { body: 'e1', k: 1.03 }, BONESEEKER: { body: 'h6', head: 'h2', k: 1.02 },
-  PIRATE_KING: { body: 'h3', ...HOOD, k: 1.08 }, VERADIS: { body: 'g1', ...HOOD, k: 1.02 }, TRAVELLER: { body: 'h2', head: 'h3' },
+  PIRATE_KING: { body: 'h3', ...HOOD, k: 1.08 }, VERADIS: { body: 'veradis', k: 1.02 }, TRAVELLER: { body: 'h2', head: 'h3' },
   CALITHA: { body: 'e6' }, WIDOW: { body: 'h6', head: 'h4' }, HIGH_MAGE: { body: 'e3', k: 1.02 }, CORBEN: { body: 't3', k: 1.08 }, VILLAGER: { body: 'h5' },
   CULTIST: { body: 'h2', ...HOOD }, OLD_WOMAN: { body: 'h6', ...HOOD, k: 0.88 }, DRYAD: { body: 'e6', ...HOOD }, SARETHA: { body: 'h5', head: 'h4', k: 1.05 }, SANDSTRIDER: { body: 'h2', ...HOOD },
   PEDDLER_REVEALED: { body: 'h6', ...HOOD, k: 1.25 }, PRINCE: { body: 'akram', k: 1.1, held: undefined }, GUARD_LOOK: { body: 'h2', ...HOOD, k: 1.03 },
   HIGH_PRIEST: { body: 'e3', ...HOOD, k: 1.04 }, HIGH_PRIEST_TURNED: { body: 'e3', ...HOOD, k: 1.28 }, PRIEST: { body: 'e2', ...HOOD }, FRIEND: { body: 'h1', head: 'h3' }, SPEAKER: { body: 'e2', ...HOOD },
-  ARCHMAGE: { body: 'g3', ...HOOD, k: 1.04 }, QAR: { body: 'h2', k: 1.1 }, ATHENODORUS: { body: 'h2', head: 'h1', k: 1.08, cape: 30 }, AVALLA: { body: 'h6' }, CLOAK: { body: 'e3', ...HOOD },
-  ERASMUS: { body: 'h3', k: 1.08 }, ANTHRACIA: { body: 'h4', head: 'h6', k: 1.03 }, SOLAN: { body: 'h1', ...HOOD, k: 1.1 }, FORGOTTEN_KING: { body: 'e3', ...HOOD, k: 1.26 },
+  ARCHMAGE: { body: 'aeron', k: 1.04, held: undefined }, QAR: { body: 'h2', k: 1.1 }, ATHENODORUS: { body: 'h2', head: 'h1', k: 1.08, cape: 30 }, AVALLA: { body: 'h6' }, CLOAK: { body: 'e3', ...HOOD },
+  ERASMUS: { body: 'h3', k: 1.08 }, ANTHRACIA: { body: 'h4', head: 'h6', k: 1.03 }, SOLAN: { body: 'solan', k: 1.1, held: undefined }, FORGOTTEN_KING: { body: 'e3', ...HOOD, k: 1.26 },
   MATRIARCH: { body: 'matriarch', k: 1.12, held: undefined }, SCARRED: { body: 'vaiel', k: 1.02 }, QUENLIN: { body: 'quenlin', violin: undefined, held: undefined }, QUEEN: { body: 'seraphine', k: 1.07 }, AMARA: { body: 'amara', k: 1.05, held: undefined },
   BLACKTHORN: { body: 'blackthorn', k: 1.26, held: undefined }, FELLCREST: { body: 'fellcrest' }, KESTRELL: { body: 'kestrell' }, KEEPER: { body: 'h6', ...HOOD }, BLADE: { body: 'blade', k: 1.14, held: undefined }, ELDRINA: { body: 'eldrina', k: 1.02, held: undefined },
   MORINES: { body: 'h1' }, LOVER: { body: 'e6', head: 'h6' }, SHIPPER: { body: 'h4' }, SCOUT: { body: 'h5', ...HOOD }, FOREMAN: { body: 'h3', head: 'h2' }, WORKER: { body: 'h2', head: 'h1', held: undefined, k: 0.96 }, FERAL: { body: 'h1', k: 0.94 },
@@ -62,6 +62,10 @@ const SPECIAL = {
   crowned_queen: () => ({ ...look('QUEEN'), diadem: 1 }),
   sister: () => ({ body: 'g5' }),
   corben: () => ({ ...look('CORBEN'), height: 60, held: 'greataxe', behind: undefined }),
+  // Aldric Thornvale of Uronas, the son of Solan Varoth, and the first mate of Admiral Flay
+  aldric: () => ({ body: 'aldric' }),
+  boy: () => ({ body: 'heir', k: 0.8 }),
+  illithid: () => ({ body: 'illithid', k: 1.06 }),
   calai: () => ({ body: 'calai', k: 0.97 }),
   // The princess of the Emerald Jungle
   kalila: () => ({ body: 't6' }),

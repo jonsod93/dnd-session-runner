@@ -4,18 +4,23 @@ import { tailor } from './tailor'
 // The people drawn for every race in assets/silhouettes/ as bodies for the rest of the cast,
 // numbered from left to right in their picture: h humans, e elves, d dwarves, t tabaxi,
 // g gnomes, o orcs, u hobgoblins and n goblins (h1 to h6, and so on). And those who have a
-// drawing of their own, by name: king, akram, everybody at the court of Mírgorûn, and
-// idris, who tells the story. Where to cut them: scripts/ink-people.mjs and
+// drawing of their own, by name: king, akram, everybody at the court of Mírgorûn, idris, who
+// tells the story, and aldric, brecca, merrick, solan and his heir, flay and the illithid at
+// her side, veradis and aeron. Where to cut them: scripts/ink-people.mjs and
 // scripts/ink-more-people.mjs.
 
 // Metres to a pixel, how tall that makes them compared to somebody of 57 in the flat cast
 const KINDS = { h: [0.00228, 1], e: [0.00228, 1], t: [0.0023, 1], d: [0.00248, 0.8], g: [0.00235, 0.72], o: [0.00232, 1], u: [0.0031, 1], n: [0.00265, 0.64], king: [0.0016, 1], blade: [0.00153, 1], akram: [0.00158, 1],
   amara: [0.00135, 1], blackthorn: [0.00137, 1], calai: [0.00133, 1], eldrina: [0.00115, 0.8], kestrell: [0.0009, 0.68], fellcrest: [0.00125, 1], seraphine: [0.00118, 1], quenlin: [0.00126, 1], vaiel: [0.00128, 1], matriarch: [0.0013, 1],
   idris: [0.00126, 1],
+  aldric: [0.00122, 1], brecca: [0.00123, 1], merrick: [0.00121, 1], solan: [0.00122, 1], heir: [0.00122, 1], flay: [0.0012, 1], illithid: [0.0012, 1], veradis: [0.00103, 0.74], aeron: [0.00104, 0.74],
 }
 const kindOf = (who) => KINDS[who] ?? KINDS[who[0]]
-const WOMEN = new Set(['h4', 'h5', 'h6', 'e4', 'e5', 'e6', 'd4', 'd5', 'd6', 't4', 't5', 't6', 'g4', 'g5', 'g6', 'o4', 'o5', 'o6', 'u4', 'n5', 'amara', 'calai', 'eldrina', 'kestrell', 'fellcrest', 'seraphine', 'matriarch'])
+const WOMEN = new Set(['h4', 'h5', 'h6', 'e4', 'e5', 'e6', 'd4', 'd5', 'd6', 't4', 't5', 't6', 'g4', 'g5', 'g6', 'o4', 'o5', 'o6', 'u4', 'n5', 'amara', 'calai', 'eldrina', 'kestrell', 'fellcrest', 'seraphine', 'matriarch', 'flay'])
 const WIDE = new Set(['h6', 'e6', 't6', 'o6']) // sleeves so wide that the far one only looks right as it hangs
+// Whose hands are in their pockets, folded or busy in the drawing. They stand like that, and
+// use the arms of somebody dressed much like them for everything else: [r, l]
+const LENT = { aldric: ['merrick.r', 'merrick.l'], brecca: ['merrick.r', 'merrick.l'], flay: ['merrick.r', 'merrick.l'], solan: ['heir.l', 'heir.l'], heir: ['heir.l'] }
 const CROSSED = { d2: 'd3', g2: 'g1', n2: 'n3' } // arms over their chest, and whose they borrow to measure by
 
 const partOf = (name) => { for (const sheet of Object.values(CUTOUTS)) if (sheet.parts[name]) return sheet.parts[name]; return null }
@@ -54,7 +59,8 @@ export function bodied(look, scene, fine) {
   const hand = (side) => (OTHER.has(body) ? { r: 'l', l: 'r' }[side] : side)
   // He tells with the open hand that he holds out behind him in the drawing. In front of
   // him it is turned over
-  const limbs = (side) => (body === 'idris' ? { still: look.looms && side === 'l' ? undefined : part(side), moves: part('arm'), turned: true, tells: side === 'r', led: look.looms && side === 'l' } : body === 'quenlin' ? { r: { still: part('bow'), moves: part('r'), bows: true }, l: { still: part('violin'), moves: part('l') } }[side] : arms ? { moves: `${arms}.${side}`, hidden: true } : side === 'l' && WIDE.has(body) ? { still: made.staff ? undefined : part('l'), moves: part('r') } : { moves: part(side) })
+  const lent = (side) => LENT[body]?.[side === 'r' ? 0 : 1]
+  const limbs = (side) => (lent(side) ? { still: part(side), moves: lent(side), reach: kindOf(lent(side).split('.')[0])[0] / metres, tells: side === 'r' } : body === 'idris' ? { still: look.looms && side === 'l' ? undefined : part(side), moves: part('arm'), turned: true, tells: side === 'r', led: look.looms && side === 'l' } : body === 'quenlin' ? { r: { still: part('bow'), moves: part('r'), bows: true }, l: { still: part('violin'), moves: part('l') } }[side] : arms ? { moves: `${arms}.${side}`, hidden: true } : side === 'l' && WIDE.has(body) ? { still: made.staff ? undefined : part('l'), moves: part('r') } : { moves: part(side) })
   const shoulder = (side) => partOf(arms ? part('torso') : part(side)).joints[arms ? 1 : 0]
   const skirt = part('skirt') && partOf(part('skirt'))
   const [hx, hy] = [torso.joints[0][0], torso.joints[0][1] + 50]

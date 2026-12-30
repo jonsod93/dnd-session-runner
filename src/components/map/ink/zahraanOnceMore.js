@@ -1,8 +1,9 @@
-import { dragonThrone, huntersMap, tapestry, wagon } from '../scenes/places'
+import { huntersMap, tapestry, wagon } from '../scenes/places'
 import { bookshelf, letter } from './art'
 import { jackal } from './beasts'
 import { sword } from './props'
 import { columns, minarets, palms, sands, stands, stool, umbral } from './sets'
+import { skullThrone } from './creatures'
 import { follows } from './story'
 
 const jackals = (b, list, how = {}) => list.forEach(([x, n, flip = true]) => b.set((c, t) => jackal(c, t * 0.3 + n), x, { w: 130, h: 90, size: 1.05, on: 'act', z: -0.8 - n * 0.2, dark: 0.7, live: true, fps: 20, flip, ...how }))
@@ -59,7 +60,7 @@ export const build = follows('14-zahraan-once-more', ({ beat }) => {
     ;[-3.8, 4].forEach((x, i) => b.set((c) => bookshelf(c, 84, 124, 4 + i * 5), x, { w: 100, h: 140, hand: 0, size: 1.15 }))
     b.shot(0, 1.8, 4.4).pan('«Kneeling»-0.8', 0.9, 1.9, 3.2).pan('«someone found him»-0.6', -0.4, 1.7, 4.4, 1.6)
     b.set((c) => tapestry(c, 150, 122), 1, { y: 0.8, w: 170, h: 136, on: 'act', z: -2, dark: 0.75 })
-    b.set((c) => dragonThrone(c), 1.4, { y: 1.1, w: 250, h: 190, size: 0.42, on: 'act', z: -1.6, dark: 1.2, in: '«the skeletal jaws»-0.6' })
+    b.set((c) => skullThrone(c), 1.05, { y: 1.35, w: 272, h: 174, below: 6, hand: 0, res: 4, size: 0.42, on: 'act', z: -1.6, dark: 1.2, in: '«the skeletal jaws»-0.6' })
     b.who('chamel', { x: -4.6, enter: false, go: [[0, -0.6, 3.4]], nod: [['«woven into»', -0.25], ['«someone found him»', 0]], do: [['«Old thread»-0.4', 'hold'], ['«someone found him»-0.2', 'stand']], turns: [['«someone found him»+0.5', -1]] })
     b.who('cloak', { x: -4.4, enter: false, from: '«someone found him»-1.4', go: [['«someone found him»-1.2', -2, 2.4]] })
     b.who('erasmus', { x: -5.4, enter: false, from: '«someone found him»-1.2', go: [['«someone found him»-0.9', -2.9, 2.6]] })

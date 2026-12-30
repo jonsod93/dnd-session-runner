@@ -1,7 +1,7 @@
 import * as LOOKS from '../scenes/cast'
 import { cutout } from './cutout'
 import { dressed, fiddle } from './dressed'
-import { raccoon } from './props'
+import { cosmos as raccoon } from './creatures'
 import { weaponSheet } from './tailor'
 
 // Drawn by those who play them, or for them, and cut out for the shadow stage. Pixels are
@@ -61,7 +61,6 @@ const MARIGOLD = {
 export function marigold(pack, scene) {
   const actor = cutout(pack, scene, MARIGOLD)
   const cosmos = raccoon()
-  cosmos.object.scale.setScalar(1.15)
   scene.add(cosmos.object)
   actor.cosmos = cosmos
   return actor
@@ -89,7 +88,7 @@ export const chief = dressed({ body: 'o3', k: 1.24, height: 76, build: 1.5, seed
 // Borul Haretusk, the Arcane Overseer of Bramlow
 export const overseer = dressed({ ...LOOKS.OVERSEER, collar: undefined, hat: 'hood', body: 'e3', head: 'own', k: 1.03, cape: 0 })
 // Aldric, as they remember him
-export const aldric = dressed({ body: 'h1', head: 'h3' })
+export const aldric = dressed({ body: 'aldric' })
 
 // Idris Qaleem, who tells the story. hands: (t) => { r, l }, where each hand is led when he
 // conducts his puppets: [x, y, z, how much, open, , down]. That is where the tips of the

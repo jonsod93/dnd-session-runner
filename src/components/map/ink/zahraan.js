@@ -2,6 +2,7 @@ import { glassTomb } from '../scenes/places'
 import { gateway, stones } from './art'
 import { shard } from './props'
 import { columns, hollow, minarets, ring, sands, stands } from './sets'
+import { soup } from './creatures'
 import { follows } from './story'
 import { lightbender as beast, ygzereth } from './traced'
 
@@ -15,6 +16,8 @@ const hand = (c) => {
   for (const [x, y, a, b, u, v, w] of [[0, -7.4, 7, -13, 13, -12.4, 2.7], [1.6, -5.4, 10, -10, 16.4, -7.6, 2.8], [2, -3.2, 10, -5.6, 16, -3, 2.7], [1, -1.2, 7, -1.8, 12.6, 0.4, 2.4], [-6, -7.6, -4, -14, 1.4, -17, 2.8]]) { c.lineWidth = w; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(a, b, u, v); c.stroke() }
 }
 
+// Soup, with everything he owns
+const SOUP = { w: 42, h: 46, below: 3, hand: 0, res: 16, on: 'act', z: 0.2, live: true, fps: 40 }
 export const build = follows('12-zahraan', ({ beat }) => {
   // Armies, still trapped inside the glass
   beat('«Past fields of»', (b) => {
@@ -57,7 +60,8 @@ export const build = follows('12-zahraan', ({ beat }) => {
     b.shot(0, 1.6, 4.4).pan('«new friend of»', 0.6, 1.1, 3).pan('«Yes soup»-0.3', 0.7, 0.8, 1.9, 1.6)
     b.who('friend', { x: 2.2, face: -1, back: 0.9, z: -1, to: '«still missing»+2.4', leave: 2 })
     b.party({ odd: -0.7, samuel: -1.6, marigold: { x: -0.1, gap: 0.8 }, chamel: -2.4 })
-    b.who('soup', { x: 4, enter: false, from: '«new friend of»-1', go: [['«new friend of»-0.8', 0.95, 3]], face: -1, turns: [], do: [['«Yes soup»-1.4', 'talk'], ['«Yes soup»+0.2', 'stand']] })
+    const [comes, says] = [b.ramp([['«new friend of»-0.8', 1, 3]]), b.ramp([['«Yes soup»-1.4', 1, 0.5], ['«Yes soup»+0.2', 0, 0.6]])]
+    b.set((c, t) => soup(c, t, { walk: comes(t) * 16, going: Math.min(1, 8 * comes(t) * (1 - comes(t))), speaks: says(t) }), 0.95, { ...SOUP, in: '«new friend of»-1', takes: 0.2, move: (s, t) => [3.4 * (1 - comes(t)), 0] })
   })
   // Rotting beneath their feet
   const deep = (b) => { hollow(b, 17, { w: 420, h: 190 }) }
@@ -67,7 +71,8 @@ export const build = follows('12-zahraan', ({ beat }) => {
     b.set((c) => { c.fillStyle = '#5d482f'; c.beginPath(); c.moveTo(-76, 0); c.lineTo(0, -44); c.lineTo(76, 0); c.lineTo(72, 7); c.lineTo(-72, 7); c.fill() }, 2.25, { y: 5, w: 170, h: 60, size: 1.05 })
     b.who('high_priest', { x: 2.8, face: -1 })
     b.party({ odd: { x: -0.6, do: [['«They had a plan»', 'talk'], ['«flawless in»', 'stand']] }, samuel: { x: -1.4, do: [['«flawless in»-0.4', 'nod']] }, marigold: { x: -1, }, chamel: -2.2 })
-    b.who('soup', { x: 0, face: -1, do: [['«flawless in»', 'talk']] })
+    const says = b.ramp([['«flawless in»', 1, 0.5]])
+    b.set((c, t) => soup(c, t, { speaks: says(t) }), 0.4, SOUP)
   })
   beat('«Flowers gone wrong»', (b) => {
     deep(b)

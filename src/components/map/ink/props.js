@@ -5,9 +5,7 @@ import { SVGLoader } from 'three/addons/loaders/SVGLoader.js'
 import { NIGHTMARE } from '../scenes/traced'
 import { air, inkMaterial } from './ink'
 import { glowing } from './stage'
-import { fur, limb, shape, soften, spline } from './art'
-import { drawn } from './drawn'
-import { ease } from './figure'
+import { soften } from './art'
 import { hash } from './hash'
 
 const solid = (o = {}) => inkMaterial({ rim: 0, ...o })
@@ -122,69 +120,6 @@ export function sword(length = 0.95) {
   g.add(new Mesh(new CylinderGeometry(0.014, 0.017, 0.24, 6).translate(0, -0.05, 0), ink))
   g.add(new Mesh(new CylinderGeometry(0.03, 0.03, 0.03, 8).rotateX(Math.PI / 2).translate(0, -0.18, 0), ink))
   return g
-}
-
-// Cosmos, on all fours, walking towards +x. step(t, pace): pace 0 for standing still.
-// Drawn in hundredths of a metre, twice as large as he is.
-export function raccoon() {
-  const g = new Group()
-  const S = 31 / 200 // to the units of `drawn`
-  const piece = (w, h, below, draw) => { const { object } = drawn((c) => { c.save(); c.scale(S, S); c.fillStyle = c.strokeStyle = '#110905'; c.lineCap = 'round'; draw(c); c.restore() }, { w: w * S, h: h * S, below: below * S, hand: 0, res: 16 }); g.add(object); return object }
-  const furry = (c, points, long, more) => { const o = spline(points, { closed: true, fine: 8 }); shape(c, o); fur(c, o, { long, every: 0.85, lean: 0.9, droop: 0.35, ...more }) }
-  const body = piece(100, 40, 40, (c) => furry(c, [[-36, -4], [-39, -14], [-30, -25], [-13, -30], [6, -26], [22, -21], [33, -19], [37, -10], [33, -1], [22, 4], [6, 8], [-14, 9], [-29, 6]], (k, x, y) => (y < 0 ? 4.6 : 3.4)))
-  body.position.set(0, 0.2, 0)
-  const head = piece(60, 34, 30, (c) => {
-    for (const [x, k] of [[-7, 1], [1, 0.86]]) furry(c, [[x - 4, -8], [x - 5, -17 * k], [x - 1, -21 * k], [x + 4, -17 * k], [x + 6, -8]], 1.4)
-    furry(c, [[-15, 2], [-14, -7], [-6, -13], [4, -12], [11, -7], [18, -3], [23, 0], [24, 3], [20, 5], [12, 7], [3, 11], [-7, 12]], (k, x) => (x < 6 ? 5 : 0.8))
-    c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 0.55; c.lineWidth = 1.5
-    c.beginPath(); c.moveTo(3, -8.6); c.quadraticCurveTo(9, -7, 13, -3.6); c.stroke()
-    c.beginPath(); c.moveTo(0, 4); c.quadraticCurveTo(7, 4.6, 14, 3.4); c.stroke()
-    c.beginPath(); c.arc(8.6, -2, 0.9, 0, 7); c.fill()
-  })
-  head.position.set(0.225, 0.24, 0)
-  const legs = [[0.13, 0], [0.095, 0], [-0.12, 1], [-0.155, 1]].map(([x, hind]) => {
-    const leg = piece(40, 12, 40, (c) => {
-      furry(c, hind ? [[-9, -8], [9, -8], [9, 4], [4, 14], [3, 22], [-3, 23], [-6, 14], [-10, 4]] : [[-6, -8], [6, -8], [5, 6], [3, 22], [-3, 22], [-5, 6]], 2)
-      shape(c, spline([[-4, 21], [3, 20], [9, 23], [12, 26], [8, 28], [-4, 28]], { closed: true, fine: 5 }))
-      for (let i = 0; i < 4; i++) limb(c, [[7 + i * 1.3, 25], [12 + i * 1.4, 28]], (k) => 0.9 * (1 - k) + 0.2)
-    })
-    leg.position.set(x, 0.14, 0)
-    return leg
-  })
-  // The rings of his tail, dark and light
-  const N = 9
-  const tail = Array.from({ length: N }, (_, i) => piece(30, 14, 14, (c) => { c.globalAlpha = i % 2 ? 0.5 : 1; const w = 7.6 + 2.6 * Math.sin((i / N) * Math.PI) - (i > 6 ? (i - 6) * 1.7 : 0); furry(c, [[-4.6, -w * 0.94], [4.4, -w], [4.4, w], [-4.6, w * 0.94]], 2.8) }))
-  // He turns around in the ink like everybody else: another one of him, looking the other way
-  const pieces = [...g.children]
-  const twin = new Group()
-  twin.scale.x = -1
-  twin.visible = false
-  const others = pieces.map((one) => {
-    const other = one.clone()
-    other.material = one.material.clone()
-    other.material.uniforms = { ...one.material.uniforms, uDark: { value: 0 } }
-    twin.add(other)
-    return other
-  })
-  const dark = pieces.map((one) => one.material.uniforms.uDark.value)
-  g.add(twin)
-  return {
-    object: g,
-    // k: how far he is, 0 to 1
-    turn(k) {
-      twin.visible = k < 1
-      const [now, was] = [ease(k * 1.7), 1 - ease(k * 1.7 - 0.7)]
-      pieces.forEach((one, i) => { one.material.uniforms.uDark.value = dark[i] * now; others[i].material.uniforms.uDark.value = dark[i] * was })
-      if (k < 1) pieces.forEach((one, i) => { others[i].position.copy(one.position); others[i].rotation.copy(one.rotation); others[i].scale.copy(one.scale) })
-    },
-    step(t, pace) {
-      legs.forEach((leg, i) => { leg.rotation.z = 0.5 * pace * Math.sin(t * 9 + [0, Math.PI, Math.PI * 0.9, Math.PI * 1.9][i]) })
-      head.rotation.z = 0.06 * Math.sin(t * 1.7) - 0.05 * pace
-      head.position.y = 0.24 + 0.006 * pace * Math.sin(t * 18)
-      let [x, y] = [-0.165, 0.21]
-      tail.forEach((ring, i) => { const a = Math.PI + 0.42 - i * 0.2 + 0.1 * Math.sin(t * 2.1 - i * 0.6); x += Math.cos(a) * 0.036; y += Math.sin(a) * 0.036; ring.position.set(x, y, -0.001); ring.rotation.z = a })
-    },
-  }
 }
 
 // One stroke of a brush that follows a path, thick in front and thin behind.
@@ -343,50 +278,6 @@ export function cutOut(d, scale, { density = 1 } = {}) {
   const mesh = new Mesh(geometry, solid({ density }))
   mesh.frustumCulled = false
   return mesh
-}
-
-// A great bird, seen from the front with its wings raised, about 4 wide. One single shape
-// that fills with orange ink. Only the tips of the wings move, and slowly.
-export function phoenix() {
-  // The right half, from the crown down to the tail. The left mirrors it.
-  const wing = [[0.075, 0.62], [0.13, 0.5], [0.3, 0.46], [0.62, 0.62], [0.98, 0.92], [1.34, 1.3], [1.72, 1.62], [2.06, 1.78]]
-  // The feathers along the back of the wing, long at the tip and short by the body
-  const feathers = [[2.02, 1.42], [1.9, 1.5], [2, 0.98], [1.76, 1.16], [1.86, 0.58], [1.55, 0.84], [1.62, 0.22], [1.3, 0.55], [1.32, -0.06], [1.02, 0.3], [1, -0.24], [0.76, 0.1], [0.7, -0.3], [0.5, -0.04], [0.43, -0.34], [0.29, -0.14]]
-  const tail = [[0.21, -0.42], [0.36, -0.86], [0.62, -1.34], [0.4, -1.14], [0.42, -1.72], [0.23, -1.3], [0.17, -2.02], [0.075, -1.42]]
-  const half = [...wing, ...feathers, ...tail]
-  const s = new Shape()
-  s.moveTo(0, 0.8)
-  const draw = (side, list) => {
-    for (let i = 0; i < list.length; i++) {
-      const [x, y] = list[i]
-      const [px, py] = list[i - 1] ?? [0, side > 0 ? 0.8 : -1.5]
-      // Bent rather than straight, as if put down by a brush
-      s.quadraticCurveTo(side * ((px + x) / 2 + (y - py) * 0.1), (py + y) / 2 - (x - px) * 0.1, side * x, y)
-    }
-  }
-  draw(1, half)
-  s.lineTo(0, -1.5)
-  draw(-1, [...half].reverse())
-  s.closePath()
-  const geometry = new ShapeGeometry(s, 5)
-  // Its head, turned to the side
-  const head = new Shape()
-  head.moveTo(-0.11, 0.6)
-  head.bezierCurveTo(-0.15, 0.86, -0.08, 1.05, 0.08, 1.06)
-  head.bezierCurveTo(0.17, 1.06, 0.22, 1, 0.36, 0.9)
-  head.bezierCurveTo(0.24, 0.92, 0.17, 0.9, 0.14, 0.83)
-  head.bezierCurveTo(0.12, 0.76, 0.13, 0.68, 0.11, 0.58)
-  const crest = [[-0.02, 1.03, -0.3, 1.36], [-0.06, 0.98, -0.42, 1.2], [-0.09, 0.9, -0.44, 1.02]].map(([x, y, tx, ty]) => { const c = new Shape(); c.moveTo(x + 0.05, y + 0.02); c.quadraticCurveTo((x + tx) / 2 + 0.02, ty, tx, ty); c.quadraticCurveTo((x + tx) / 2, ty - 0.12, x - 0.02, y - 0.06); return c })
-  const uniforms = { uTime: air.uTime, uDensity: { value: 0 } }
-  const fire = new ShaderMaterial({
-    side: DoubleSide, depthTest: false, depthWrite: false, uniforms,
-    vertexShader: 'uniform float uTime; varying vec2 vP; void main() { vec3 p = position; float out2 = p.x * p.x; p.y += out2 * .045 * sin(uTime * .9) * step(-.4, p.y); p.x += .02 * p.y * p.y * sin(uTime * .7) * step(p.y, -.4); vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }',
-    // Solid by the body, thinner towards the tips
-    fragmentShader: 'uniform float uDensity; varying vec2 vP; void main() { float d = uDensity * (1. - .32 * smoothstep(.5, 2., length(vP))); gl_FragColor = vec4(d, d, d, 1.); }',
-  })
-  const g = new Group()
-  for (const shape of [geometry, ...[head, ...crest].map((x) => new ShapeGeometry(x, 8))]) { const m = new Mesh(shape, fire); m.frustumCulled = false; g.add(m) }
-  return g
 }
 
 // Two eyes, nothing but black ink, about 3 wide. Their edges are torn, and they run a

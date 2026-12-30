@@ -64,7 +64,7 @@ export const build = follows('15-solans-caravan', ({ beat }) => {
     b.shot(0.3, 1.6, 4.2).pan('«He paid in»-0.4', 0.6, 1.3, 3.2)
     b.mood({ warm: 0.4 })
     b.who('solan', { x: 1.6, face: -1, do: [[0.8, 'kneel'], ['«grateful princes»', 'stand'], ['«He paid in»', 'hold'], ['«lightbender fur»', 'stand']] })
-    b.who('boy', { x: 1, face: 1, turns: [['«grateful princes»+1', -1]], z: 0.3 })
+    b.who('boy', { x: 2.5, face: -1, z: 0.3 })
     b.party({ odd: -0.6, samuel: -1.5, marigold: { x: -0.1, gap: 0.8 }, chamel: -2.3 }, { later: true })
     b.set((c) => { c.fillStyle = '#110905'; c.fillRect(-20, -17, 40, 17); c.beginPath(); c.moveTo(-20, -19); c.lineTo(-23, -34); c.quadraticCurveTo(0, -44, 22, -36); c.lineTo(20, -19); c.fill() }, 0.55, { w: 60, h: 50, on: 'act', z: 0.7, in: '«He paid in»-0.4' })
     b.light(0.55, 0.62, 0.45, 0.8, '«He paid in»-0.2')

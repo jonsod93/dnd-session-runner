@@ -1,7 +1,8 @@
-import { cage, chair, dragonThrone, memorial } from '../scenes/places'
+import { cage, chair, memorial } from '../scenes/places'
 import { banner, ship, spire } from '../scenes/props'
 import { colossus, house, portal } from './art'
 import { ash, chamber, columns, hollow, moths, spires, stands, umbral } from './sets'
+import { skullThrone } from './creatures'
 import { follows } from './story'
 
 const diadem = (c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-14, 2); [[-16, -8], [-8, -3], [-6, -13], [-1.6, -4.6], [0, -19], [1.6, -4.6], [6, -13], [8, -3], [16, -8], [14, 2]].forEach(([x, y]) => c.lineTo(x, y)); c.fill() }
@@ -9,11 +10,9 @@ const diadem = (c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-14, 2)
 const court = (b) => { columns(b, [-4.4, -3, 3.2, 4.6]); b.mood({ back: 1.3 }) }
 // In the jaws of a dragon
 const throne = (b, { queen = 'queen', face = -1, ...how } = {}) => {
-  b.set((c) => dragonThrone(c), 1.3, { y: 0.5, w: 290, h: 230, size: 1, on: 'act', z: -3, dark: 0.72 })
-  b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-60, 0); c.lineTo(-50, -12); c.lineTo(50, -12); c.lineTo(60, 0); c.fill(); c.fillRect(-38, -20, 76, 9) }, 1.3, { w: 130, h: 26, on: 'act', z: -1.6 })
-  b.set((c) => { c.fillStyle = '#110905'; c.fillRect(-13, -14, 26, 14); c.beginPath(); c.moveTo(9, -10); c.lineTo(10, -34); c.lineTo(16, -40); c.lineTo(15, 0); c.lineTo(9, 0); c.fill() }, 1.35, { y: 0.62, w: 50, h: 44, on: 'act', z: -1.4 })
+  b.set((c) => skullThrone(c), 1.3, { y: 0, w: 272, h: 174, below: 6, hand: 0, res: 4, on: 'act', z: -3, dark: 0.6 })
   b.mood({ back: 1.6, dim: 0.2 })
-  if (queen) b.who(queen, { x: 1.25, y: 0.62, z: -1, face, as: 'sit', ...how })
+  if (queen) b.who(queen, { x: 1.3, y: 0.7, z: -1, face, as: 'sit', ...how })
 }
 const PEOPLE = { odd: -1.2, samuel: -2.1, marigold: -1.7, chamel: -2.9 }
 

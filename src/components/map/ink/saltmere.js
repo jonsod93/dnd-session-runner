@@ -1,4 +1,4 @@
-import { wolf } from './beasts'
+import { werewolf } from './creatures'
 import { bed, blanket, fog, mill, rain } from '../scenes/places'
 import { DECK, chamber, homes, pier, sea, stands, vessel } from './sets'
 import { follows } from './story'
@@ -54,7 +54,8 @@ export const build = follows('05-saltmere', ({ beat }) => {
     b.set((c) => mill(c, 1), 3.2, { w: 200, h: 240, size: 1.35 })
     b.who('baron', { x: 1.5, face: -1, go: [['«that howls»+0.8', 2.5, 1.6]], turns: [['«that howls»+0.9', -1]], do: [['«Some debts are»-1', 'guard'], ['«not paid in»', 'fall']], armed: ['«that howls»+1.4'] })
     b.who('brecca', { x: 0.2, face: 1, limp: [['«afflicted shall»', 0.7], ['«that howls»+1', 0]], go: [['«Some debts are»+0.2', 1.7, 1.2]], do: [['«Some debts are»-1.4', 'guard'], ['«Some debts are»+1.4', 'strike']], strikes: [['«Some debts are»+1.4', 1.6]], armed: ['«that howls»+2'] })
-    b.set((c, t) => wolf(c, t), -0.9, { y: 0.25, w: 170, h: 116, size: 1, on: 'act', z: -4, live: true, fps: 24, hand: 0, res: 3.4, dark: 0.72, in: '«that howls»-1.4', out: '«Some debts are»-0.6' })
+    const howls = b.ramp([['«that howls»-0.8', 1, 1.2]])
+    b.set((c, t) => werewolf(c, t, { howl: 0.4 + 0.6 * howls(t) }), -0.9, { y: -0.08, w: 70, h: 96, below: 4, size: 1.15, on: 'act', z: -4, live: true, fps: 30, hand: 0, res: 7, dark: 0.72, in: '«that howls»-1.4', out: '«Some debts are»-0.6' })
     b.party({ odd: -2.4, samuel: -3, marigold: -2, chamel: -3.6 }, { from: '«Some debts are»-1' })
   })
   // Not his ship, but why bother with details

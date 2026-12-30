@@ -58,7 +58,8 @@ export function paste(c, names, tone) {
       g.putImageData(picture, 0, 0)
       pasted.set(key, aside)
     }
-    c.drawImage(pasted.get(key), x, y, w, h)
+    // Also where the soft spots of the flat scenes are left out (see drawn.js)
+    CanvasRenderingContext2D.prototype.drawImage.call(c, pasted.get(key), x, y, w, h)
   }
 }
 
@@ -564,7 +565,7 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
         // What flies out behind them falls while they turn, and flies out again after
         const falls = gone < 1 ? 0.85 * Math.sqrt(1 - (2 * round - 1) ** 2) : 0
         tail.step(t, up(goal).map(([x, y]) => [gone < 1 ? swung(x) : out(x), Math.max(FLOOR, y - falls * Math.abs(x - goal[0][0]))]))
-        cloth.lay(tail.at.map(([x, y]) => [back(x), y]), out, z - 0.01, 1, wide, bed, true)
+        cloth.lay(tail.at.map(([x, y]) => [back(x), y]), out, z - 0.01, 1, wide, steady < 0.3 ? bed : figure.root.position.y - 0.03, true)
       }
       for (const { mesh, twin } of about.parts) if (twin && !mesh.visible) twin.visible = false
       actor.spot = { up, out, on, z, f, lift, neck: N, top }

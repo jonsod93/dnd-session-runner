@@ -1,6 +1,7 @@
 import { arena, docks, dunes, pillar, room, rope, table } from '../scenes/places'
 import { ship, spire, waves } from '../scenes/props'
 import { bookshelf, cave, domes, house, island, jungle, palm, ridge, rocks, ruin, tent, tree, undergrowth, skull as drawSkull } from './art'
+import { deadTree } from './creatures'
 import { ease, lerp, turning } from './figure'
 import { hash } from './hash'
 import { KING, floatingSpear } from './traced'
@@ -21,7 +22,7 @@ export const homes = (b, list, { burn, ...how } = {}) => list.forEach(([x, seed,
   at(seed % 2 ? -0.26 : 0.26, h * 1.04, 0.42, 0.85, 1)
 })
 export const ruins = (b, list, how = {}) => list.forEach(([x, seed, size = 1.4, w = 92, h = 60]) => b.set((c) => ruin(c, w, h, seed), x, { w: w * 1.5, h: h * 1.75, size, hand: 0, ...how }))
-export const woods = (b, list, how = {}) => list.forEach(([x, seed, h = 170, gnarl = 1.1]) => b.set((c) => tree(c, h, seed, { gnarl }), x, { w: h * 1.7, h: h * 1.3, size: 1, hand: 0, ...how }))
+export const woods = (b, list, how = {}) => list.forEach(([x, seed, h = 170, gnarl = 1.1]) => b.set((c) => (gnarl < 0.8 ? tree(c, h, seed, { gnarl }) : deadTree(c, h, [0, 2, 5, 6, 1][seed % 5], { flip: seed % 3 === 0 })), x, { w: h * 2.4, h: h * 1.15, below: 12, size: 1, hand: 0, ...how }))
 export const greens = (b, seed, { x = 0, ...how } = {}) => {
   b.set((c) => jungle(c, 440, 176, seed), x, { w: 520, h: 215, size: 1.1, hand: 0, ...how })
   // Leaves close by, in the corners
