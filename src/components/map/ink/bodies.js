@@ -100,7 +100,7 @@ export function bodied(look, scene, fine) {
     ],
     fixed: [...made.fixed.filter(({ part: name }) => name === 'shield'), ...(look.diadem ? [{ part: 'diadem', on: 'head', at: BROWS[own ? body : head].map((p) => p.map((v) => v * (headScale ?? 1))) }] : [])],
     held: sword ? { part: sword, long: reach(sword), trail: SWORDS[body], steady: true } : body === 'akram' && staff ? { part: staff, long: 1.1 } : made.held && { ...made.held, scale: (scale / metres) * short, trail: HANGING.has(body) ? -2.2 : undefined }, staff: staff ? { part: staff, scale: 1, ...(STAFFS[body].ground ? asDrawn(STAFFS[body]) : STAFFS[body]) } : made.staff && { ...made.staff, side: body === 'g3' ? 'r' : 'l', scale: (scale / metres) * (made.staff.hangs ? 1 : short) },
-    stoop: made.stoop,
+    stoop: made.stoop, gaze: body === 'idris' ? 0.3 : 0,
   }
 }
 // Whose hair the wind has hold of in the drawing, although it should fall: how much of the way

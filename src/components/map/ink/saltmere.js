@@ -60,13 +60,13 @@ export const build = follows('05-saltmere', ({ beat }) => {
   })
   // Not his ship, but why bother with details
   beat('«With that unpleasantness»', (b) => {
-    b.shot(0.2, 2.2, 5.4).pan('«The guards on the»-0.4', -1.6, 1.6, 3.7).pan('«as soldiers came»-0.6', -0.4, 2, 5)
+    b.shot(0.2, 2.2, 5.4).pan('«The guards on the»-0.4', -1.6, 1.6, 3.7).pan('«as soldiers came»-0.6', -0.9, 2, 5.4)
     b.mood({ night: 0.4 })
     sea(b, { y: -0.35 })
     pier(b, -2.6, 220)
     vessel(b, 4.6, { sail: 0, y: -0.35, dark: 0.6 })
-    b.crowd(['soldier'], [-2.6, -1.4], { from: '«The guards on the»-1', as: 'sit', bow: 0.3, nod: 0.6, z: -0.5, each: (n) => ({ face: n ? -1 : 1, limp: 0.35 }) })
-    b.crowd(['soldier'], [-6, -7, -7.8], { from: '«as soldiers came»-0.6', enter: false, face: 1, armed: true, each: (n, x) => ({ go: [[`«as soldiers came»+${n * 0.2}`, x + 4.2, 2.2, 'jog']], do: [['«as soldiers came»+2.6', 'call']] }) })
+    b.crowd(['soldier'], [-2.9, -2], { from: '«The guards on the»-1', as: 'sit', bow: 0.3, nod: 0.6, z: -0.5, each: (n) => ({ face: n ? -1 : 1, limp: 0.35 }) })
+    b.crowd(['soldier'], [-7.9, -8.8, -9.6], { from: '«as soldiers came»-0.6', enter: false, face: 1, armed: true, each: (n, x) => ({ go: [[`«as soldiers came»+${n * 0.2}`, x + 4.2, 2.2, 'jog']], do: [['«as soldiers came»+2.6', 'call']] }) })
     b.party({ odd: 0.4, samuel: -0.4, marigold: 0.1, chamel: -1.2 }, { alone: true, turns: [['«as soldiers came»+0.4', -1], ['«or sail»', 1]] })
     b.who('brecca', { x: 3.6, y: 0.42, z: -0.6, from: 1.6, face: -1, do: [['«or sail»-0.4', 'call']] })
   })

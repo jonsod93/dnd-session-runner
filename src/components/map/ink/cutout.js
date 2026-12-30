@@ -415,7 +415,7 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
       const spine = [P, C, N]
       const nod = now.head.angle - idle.head.angle
       const lean = turnTo(now.chest.angle, torso.angles[1], calm) - torso.angles[1]
-      const top = go(N, head.angles[0] + turnTo(lean * 0.4 + nod, nod, 0.75), head.lengths[0])
+      const top = go(N, head.angles[0] + turnTo(lean * 0.4 + nod, nod, 0.75) - (spec.gaze ?? 0), head.lengths[0])
       // Where something of the body is that is not a joint
       const on = (point) => {
         if (!torso.found) torso.found = new Map()
@@ -501,6 +501,7 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
       // Simply standing there it points at the ground
       const eased = armed && !actor.hands ? (spec.held.steady ? 1 - showing(stay.acts, t, /^(Sword|Spell|Death|Hit|Roll)/) : idles) : 0
       const trail = spec.held?.trail // the way the blade points when the arm hangs as in the drawing
+      const seated = showing(stay.acts, t, /^Sitting/)
       const hands = {}
       for (const s of ['r', 'l']) {
         const set = arms[s]
@@ -514,7 +515,10 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
           const stroke = set.bows && one === set.still && actor.playing?.(t) > 0.5 ? 0.07 * Math.sin(t * 2.3) + 0.02 * Math.sin(t * 5.1) : set.tells && one === set.still ? showing(stay.acts, t, /^Idle_Talk/) * (0.09 * Math.sin(t * 1.7) + 0.04 * Math.sin(t * 2.9)) : 0
           ;['upper', 'lower', 'hand'].slice(0, one.lengths.length).forEach((name, i) => line.push(go(line[i], way(`${name}_${s}`, one === set.moves && set.rest ? set.rest[i] : one.angles[i], k) + stroke * i, name === 'hand' ? one.lengths[i] : reach(`${name}_${s}`, one.lengths[i], k))))
           // Playing an instrument, the hands are where that is
-          const to = led[s] ?? actor.hands?.[s] ?? (s === 'r' && eased > 0.01 && !trail ? [S[0] + 0.16 * size, S[1] + lift - 0.56 * size, eased, 0.1] : s === 'r' && guard > 0.01 ? [S[0] + 0.36 * size, S[1] + lift - 0.4 * size, guard, 0.5] : null)
+          const natural = led[s] ?? actor.hands?.[s] ?? (s === 'r' && eased > 0.01 && !trail ? [S[0] + 0.16 * size, S[1] + lift - 0.56 * size, eased, 0.1] : s === 'r' && guard > 0.01 ? [S[0] + 0.36 * size, S[1] + lift - 0.4 * size, guard, 0.5] : null)
+          // A hand in the lap stays there, and does not reach past the knee
+          const lap = natural ? 0 : seated * clamp((line[2][0] - S[0] - 0.24 * size) / (0.1 * size))
+          const to = lap > 0 ? [S[0] + 0.24 * size, line[2][1] + lift, lap] : natural
           if (to && to[2] > 0) {
             const [a, b] = [one.lengths[0], one.lengths[1]]
             const goal = [to[0], to[1] - lift]

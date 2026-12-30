@@ -11,7 +11,7 @@ export const build = follows('final-stop', ({ beat }) => {
     b.mood({ dim: 0.12 }).mood({ dim: 0.36 }, '«Choose well»-0.6', undefined, 5)
     b.grass(9, 0.2)
     const open = b.ramp([['«That part is»-0.8', 1, 1.6]])
-    him(b, { hands: (t) => ({ r: [1.1, 2.9, -2.6, open(t) * (t < b.T('«Or should i»') + 3 ? 1 : 0.999), open(t), {}, 6] }), nod: [[0, 0.12, 0.01], ['«Or should i»', -0.04, 1.6]] })
+    him(b, { hands: (t) => ({ l: [1.5 + 0.03 * Math.sin(t * 0.6), 2.9 + 0.04 * Math.sin(t * 0.8), -4.9, open(t), 0.2] }), nod: [[0, 0.12, 0.01], ['«Or should i»', -0.04, 1.6]] })
     // Those on the stage turn to look at those who are watching
     const turn = { turns: [['«up to you»-0.2', -1]] }
     b.party({ odd: { x: 2.9, ...turn }, samuel: { x: 1.1, nod: [['«up to you»+0.6', 0.12]] }, marigold: { x: 2, nod: [['«up to you»+0.8', 0.15]] }, chamel: { x: 0.3 } }, { later: true })

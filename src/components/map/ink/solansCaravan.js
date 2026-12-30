@@ -12,7 +12,7 @@ export const build = follows('15-solans-caravan', ({ beat }) => {
     b.mood({ warm: 0.5 }).mood({ dim: 0.4, back: 1.6 }, '«a sandstorm»-0.6', '«a little something»')
     b.wind(1, '«a sandstorm»-0.6', '«a little something»-0.4')
     const lean = { bow: [['«a sandstorm»', 0.45], ['«a little something»-0.6', 0]], nod: [['«a sandstorm»', 0.2], ['«a little something»-0.6', 0]] }
-    b.party({ odd: { x: 0.2, ...lean }, samuel: { x: -0.8, ...lean, go: [['«a crate stamped»-1.6', 0.7, 1.6]], do: [['«a crate stamped»+0.4', 'tend'], ['«miners from home»+1', 'stand']] }, marigold: { x: -0.3, ...lean }, chamel: { x: -1.8, ...lean } }, { later: true, walk: 1, takes: 3.6 })
+    b.party({ odd: { x: -0.4, ...lean }, samuel: { x: 0.2, ...lean, go: [['«a crate stamped»-1.6', 0.7, 1.6]], do: [['«a crate stamped»+0.4', 'tend'], ['«miners from home»+1', 'stand']] }, marigold: { x: -1, ...lean }, chamel: { x: -1.8, ...lean } }, { later: true, walk: 1, takes: 3.6 })
     b.set((c, t) => sandstorm(c, 340, 180, t, 1), 0, { w: 420, h: 220, size: 1.1, on: 'mid', z: -2, live: true, fps: 30, res: 1, glows: true, in: '«a sandstorm»-0.8', out: '«a little something»-1.4', takes: 1.4 })
     b.set((c) => { c.rotate(-0.12); crates(c, 2) }, 1.75, { w: 80, h: 70, size: 0.95, on: 'act', z: -0.3, in: '«a little something»-0.6' })
   })

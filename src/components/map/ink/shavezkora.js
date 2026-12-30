@@ -19,7 +19,7 @@ export const build = follows('13-shavezkora', ({ beat }) => {
     ;[-4.6, 0, 4.6].forEach((x, i) => wall(b, x, i + 1))
     b.mood({ back: 1.6 }).mood({ dim: 0.2 }, '«ask for blood»-0.6')
     b.shot(0, 2.6, 5.4).pan('«One simply asks»', -0.6, 1.8, 4.2).pan('«who should greet»-0.4', 0.4, 1.6, 4).pan('«ask for blood»-1', 1.4, 1.6, 4).pan('«our investigator»-0.6', -0.8, 1.4, 2.9)
-    b.party({ odd: { x: -1.4, nod: [[1, -0.3], ['«who should greet»', 0]] }, samuel: { x: -0.6, nod: [[1, -0.3], ['«who should greet»', 0], ['«our investigator»+0.6', 0.4]], go: [['«Samuel did not»-0.3', 0.3, 1.2], ['«our investigator»-0.2', -0.5, 1.6]] }, marigold: { x: -2 }, chamel: { x: -2.8, go: [['«chamel had it»-0.4', 2.5, 4.4]], back: [['«chamel had it»+3', 0.8]], to: '«our investigator»' } }, { later: true })
+    b.party({ odd: { x: -1.7, nod: [[1, -0.3], ['«who should greet»', 0]] }, samuel: { x: -0.9, nod: [[1, -0.3], ['«who should greet»', 0], ['«our investigator»+0.6', 0.4]], go: [['«Samuel did not»-0.3', 0.3, 1.2], ['«our investigator»-0.2', -0.5, 1.6]] }, marigold: { x: -2.3 }, chamel: { x: -0.1, go: [['«chamel had it»-0.4', 2.5, 3.4]], back: [['«chamel had it»+3', 0.8]], to: '«our investigator»' } }, { later: true })
     b.who('boneseeker', { x: 5, enter: false, from: '«who should greet»-1', go: [['«who should greet»-0.8', 1.4, 2.8]], face: -1, turns: [], do: [['«putting questions»', 'talk'], ['«ask for blood»', 'stand'], ['«Samuel did not»', 'call']] })
     b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-28, 0); c.lineTo(-28, -76); c.lineTo(0, -100); c.lineTo(28, -76); c.lineTo(28, 0); c.fill() }, 3.1, { w: 80, h: 110, on: 'mid', z: -7, dark: 1.6, in: '«ask for blood»-1.4' })
   })

@@ -46,6 +46,19 @@ const POSES = {
   hit: ['Hit_Chest', { speed: 0.25, blend: 0.15 }], head: ['Hit_Head', { speed: 0.25, blend: 0.15 }], blown: ['Hit_Knockback', { speed: 0.42, blend: 0.15 }], work: ['TreeChopping_Loop', { speed: 0.7, blend: 0.6 }], dance: ['Dance_Loop', { speed: 0.6, blend: 0.8 }],
   slump: ['Zombie_Idle_Loop', { speed: STILL, blend: 0.8 }], claw: ['Zombie_Scratch', { speed: 0.6, blend: 0.4 }], hang: ['Swim_Idle_Loop', { speed: 0, start: 0.4, blend: 0.1 }], float: ['Swim_Idle_Loop', { speed: 0.35, blend: 0.8 }],
 }
+// Shadows that touch melt into one, so the four of them get elbow room: each moves as little as
+// possible, and nobody changes places
+const roomFor = (people) => {
+  const xs = people.map((one) => one.x)
+  const order = xs.map((_, n) => n).sort((a, b) => xs[a] - xs[b])
+  for (let round = 0; round < 40; round++) for (let i = 1; i < order.length; i++) {
+    const [a, b] = [order[i - 1], order[i]]
+    const short = (people[a].small || people[b].small ? 0.54 : 0.62) - (xs[b] - xs[a])
+    if (short > 0.001 && Math.abs(people[a].y - people[b].y) < 0.5) { xs[a] -= short / 2; xs[b] += short / 2 }
+  }
+  return xs
+}
+
 // What is over in a moment. Nobody stays at the end of it: then they are on guard again, if
 // they have a weapon out, or simply stand
 const ONCE = { slash: 1, strike: 1, heavy: 1, dash: 1, hit: 1, head: 1, shoot: 0, claw: 0, throw: 0, reach: 0, drink: 0 }
@@ -225,7 +238,7 @@ export async function tell(play, recording, write) {
         path.flat = (t) => { for (let n = acts.length - 1; n >= 0; n--) if (acts[n][0] + 0.35 <= t) return !!acts[n][2].flat; return false }
         const curve = (list) => (typeof list === 'function' ? (t) => list(t - from, t) : typeof list === 'number' ? () => list : Array.isArray(list) ? ramp(list, 0.9) : undefined)
         const stay = {
-          path, hangs: as === 'hang', from: a, to: c, enters: enter === 'ink' ? 1.1 : enter || false, leaves: leave === 'ink' ? 0.8 : leave || false, stand: 'Idle_Loop',
+          name, path, hangs: as === 'hang', from: a, to: c, enters: enter === 'ink' ? 1.1 : enter || false, leaves: leave === 'ink' ? 0.8 : leave || false, stand: 'Idle_Loop',
           armed: armed ? (armed === true ? [from - 1, to] : [T2(armed[0], from), T2(armed[1], to)]) : undefined,
           strikes: known(strikes).map(([when, long = 1.6]) => [T(when), T(when) + long]), bow: curve(bow), nod: curve(nod), limp: curve(limp),
           recede: back ? (typeof back === 'number' ? () => back : ramp(back, 1.4)) : undefined, alone, clean: more.clean ?? (!light && name !== 'hanged_king'),
@@ -244,11 +257,16 @@ export async function tell(play, recording, write) {
       // left, or -1 from the right, within so many seconds.
       party(at, { later = false, from: begin, walk, takes = 3.4, face = 1, ...all } = {}) {
         const there = Object.entries(at)
-        const lead = there.map(([, v]) => (typeof v === 'number' ? v : v.x))
+        const asked = there.map(([, v]) => (typeof v === 'number' ? v : v.x))
+        const lead = roomFor(there.map(([name, v], n) => ({ x: asked[n], y: Number(v.y ?? all.y) || 0, small: name === 'marigold' })))
+        const together = there.every(([, v]) => v.go)
+        // Whoever is in front leaves first and arrives first, so that nobody walks through anybody
+        const rank = lead.map((x) => lead.filter((o) => (walk < 0 ? o < x : o > x)).length)
         return Object.fromEntries(there.map(([name, own], n) => {
-          const set = typeof own === 'number' ? { x: own } : own
+          const set = { ...(typeof own === 'number' ? {} : own), x: lead[n] }
+          if (together) set.go = set.go.map(([at, x, ...how]) => [at, x + lead[n] - asked[n], ...how])
           const depth = { odd: 0.1, samuel: -0.25, marigold: 0.35, chamel: 0.05 }[name]
-          const coming = walk ? { x: set.x - walk * (Math.max(...lead) - Math.min(...lead) + 5.4), go: [[0.1 + n * 0.12, set.x, takes + n * 0.18, 'walk'], ...(set.go ?? [])], enter: false } : {}
+          const coming = walk ? { x: set.x - walk * (Math.max(...lead) - Math.min(...lead) + 5.4), go: [[0.1 + rank[n] * 0.12, set.x, takes + rank[n] * 0.18, 'walk'], ...(set.go ?? [])], enter: false } : {}
           return [name, b.who(name === 'odd' && later ? 'odd_later' : name, { z: depth, face, from: begin, late: [0, 0.24, 0.11, 0.36][n % 4], ...all, ...set, ...coming })]
         }))
       },

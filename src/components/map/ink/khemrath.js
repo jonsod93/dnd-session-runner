@@ -3,12 +3,17 @@ import { chain, huntersMap } from '../scenes/places'
 import { blossom, colossus, portal, tree } from './art'
 import { tattoos } from './beasts'
 import { hash } from './hash'
-import { cliffs, columns, shelves, spires, stands, woods } from './sets'
+import { cliffs, columns, minarets, shelves, spires, stands } from './sets'
 import { follows } from './story'
 
 const giants = (b, y = 0) => {
   b.set((c) => colossus(c, 230), -3.2, { hand: 0, y, w: 300, h: 250, below: 2, size: 1, dark: 1.3 })
   b.set((c) => colossus(c, 230), 3.4, { hand: 0, y, w: 300, h: 250, below: 2, size: 1, dark: 1.3, flip: true })
+}
+// The roofs and domes of the city, until it has a drawing of its own
+const city = (b) => {
+  minarets(b, [[-4.4, 40, 70, 11], [-2, 34, 58, 6], [0.5, 42, 74, 13], [2.7, 32, 52, 8], [4.8, 38, 72, 15]], { on: 'far', size: 1.3, dark: 1.2 })
+  minarets(b, [[-3.4, 48, 84, 1], [-1.1, 36, 50, 3], [1.7, 40, 62, 4], [3.9, 50, 88, 5]], { size: 1.2, dark: 1.1 })
 }
 // Vines, on the ordinary page, and what grows on them, in red
 const gardens = (b, open) => {
@@ -94,9 +99,10 @@ export const build = follows('20-khemrath', ({ beat }) => {
     b.shot(0.2, 1.4, 4).pan('«Then a great»-0.6', 0, 1.4, 3.2, 1.4).pan('«You remember the»', 0.8, 1.7, 4.4)
     b.mood({ dim: 0.26 })
     ;[[2.2, 1], [-2.2, -1]].forEach(([x, face], n) => { b.who(`guard_look#d${n}`, { x, face, do: [[-9, 'dead']], light: true, clean: false }); b.smoke(x + 0.2, 0.2, { size: 0.7, k: 0.8 }) })
-    const thorn = b.ramp([['«Then a great»+1.2', 1, 0.3]])
-    b.who('odd_later', { x: -4.6, enter: false, go: [[0, -0.3, 3], ['«Then a great»+1.4', -0.9, 0.6, 'walk']], face: 1, turns: [['«Then a great»+1.4', 1]], do: [[3.2, 'kneel'], ['«Then a great»-0.4', 'stand'], ['«Then a great»+1.35', 'blown'], ['«Then a great»+2.4', 'kneel']], bow: [['«Then a great»+1.4', -0.2, 0.3], ['«Then a great»+2.4', 0.2]] })
-    b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-40, 1); c.quadraticCurveTo(10, -5, 40, -9); c.lineTo(45, -18); c.lineTo(49, -9.6); c.quadraticCurveTo(66, -11, 100, -8); c.lineTo(100, -3); c.quadraticCurveTo(70, -3, 60, -1.6); c.lineTo(54, 6); c.lineTo(51, -1); c.quadraticCurveTo(16, 3, -40, 1); c.fill() }, 6, { y: 1.15, w: 210, h: 24, below: 12, size: 0.9, on: 'act', z: 0.7, in: '«Then a great»+1.1', takes: 0.1, move: (s, t) => [-6.6 * thorn(t), 0], out: '«You remember the»+2' })
+    const thorn = b.ramp([['«Then a great»+0.7', 1, 0.8]])
+    b.who('odd_later', { x: -4.6, enter: false, go: [[0, -0.3, 3], ['«Then a great»+1.5', -0.9, 0.6, 'walk']], face: 1, turns: [['«Then a great»+1.5', 1]], do: [[3.2, 'kneel'], ['«Then a great»-0.4', 'stand'], ['«Then a great»+1.45', 'blown'], ['«Then a great»+2.4', 'kneel']], bow: [['«Then a great»+1.4', -0.2, 0.3], ['«Then a great»+2.4', 0.2]] })
+    // No longer than a hand
+    b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-3.1, 0.35); c.quadraticCurveTo(0, -0.75, 2.9, -0.95); c.lineTo(3.1, 0.55); c.quadraticCurveTo(1.6, 0.4, 0.9, 0.55); c.lineTo(0.1, 1.5); c.lineTo(-0.1, 0.45); c.quadraticCurveTo(-1.6, 0.25, -3.1, 0.35); c.fill() }, 3.6, { y: 1.18, w: 9, h: 4, below: 4, hand: 0, res: 40, on: 'act', z: 0.7, in: '«Then a great»+0.7', takes: 0.1, move: (s, t) => [-3.75 * thorn(t), 0.05 * Math.sin(Math.PI * thorn(t))], out: '«Then a great»+1.5' })
     b.hit('«Then a great»+1.5', -0.5, 1.2, 13)
     b.who('anthracia', { x: 5, enter: false, from: '«You remember the»-0.6', go: [['«You remember the»-0.4', 2.1, 2.8]], face: -1, turns: [] })
   })
@@ -176,12 +182,14 @@ export const build = follows('20-khemrath', ({ beat }) => {
   })
   // Much to discuss
   beat('«rested a few»-0.8', (b) => {
-    woods(b, [[-4.2, 66, 170, 0.9], [4.4, 69, 180, 0.9]])
+    city(b)
+    // A bowl of fire on the roof they have to themselves
+    b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-13, -21); c.lineTo(13, -21); c.quadraticCurveTo(11, -13, 3, -11.6); c.lineTo(2.4, -4); c.lineTo(8, 0); c.lineTo(-8, 0); c.lineTo(-2.4, -4); c.lineTo(-3, -11.6); c.quadraticCurveTo(-11, -13, -13, -21); c.fill() }, 0, { w: 32, h: 26, res: 6, on: 'act', z: -0.6 })
     b.shot(0, 1.4, 4).pan('«wants the archspire»-0.6', 0.6, 1.5, 3.4).pan('«Marigold does not»-0.4', -0.5, 1.3, 3).pan('«The others»', 0, 1.5, 4.2).pan('«I wont tell»-0.4', 0, 1.8, 4.8)
     b.mood({ night: 0.55, dim: 0.1 }).moon(3.2, 3.5, 0.34)
-    b.fire(0, 0.05, 0.6, 0.9).light(0, 0.6, 1.4, 0.34)
+    b.fire(0, 0.62, 0.42, 0.7).light(0, 1, 1.4, 0.34)
     spires(b, 2, { xs: [0.4], size: 1.4, in: '«wants the archspire»-0.8', out: '«The others»' })
-    b.party({ odd: { x: 1.4, face: -1, do: [['«wants the archspire»-0.6', 'talk', { speed: 0.9 }], ['«Marigold does not»-0.4', 'fold']] }, samuel: { x: -2.1, as: 'kneel', nod: 0.3 }, marigold: { x: -1.2, do: [['«Marigold does not»-0.2', 'no']], gap: 0.7 }, chamel: { x: 2.4, face: -1, nod: 0.15 } }, { later: true })
+    b.party({ odd: { x: 1.4, face: -1, do: [['«wants the archspire»-0.6', 'talk', { speed: 0.9 }], ['«Marigold does not»-0.4', 'fold']] }, samuel: { x: -2.45, as: 'kneel', nod: 0.3 }, marigold: { x: -1.05, do: [['«Marigold does not»-0.2', 'no']], gap: 0.7 }, chamel: { x: 2.4, face: -1, nod: 0.15 } }, { later: true })
   })
   // Such a small sound
   beat('«wanting different things»-1.6', (b) => {

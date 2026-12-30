@@ -44,8 +44,8 @@ export const build = follows('17-the-desert-rose', ({ beat }) => {
     b.set(coop, 1.9, { y: Y, w: 70, h: 64, size: 1.05, on: 'act', z: 0.5 })
     b.who('samuel', { x: -1.9, y: Y, z: 0, go: [[0.4, -0.4, 2.2], ['«captain sorn locked»-0.2', 1.85, 2.2]], do: [['«whispered spells»-0.6', 'cast'], ['«captains wishes»', 'stand'], ['«captain sorn locked»+2.2', 'crouch'], ['«not gently»', 'hit'], ['«not gently»+1', 'dead', { blend: 1 }], ['«He woke without»+0.4', 'crouch']], turns: [['«captains wishes»+0.4', -1]], nod: [['«He woke without»+0.8', 0.5]] })
     b.light(-0.1, Y + 1.1, 0.34, 0.6, '«whispered spells»-0.4', '«captains wishes»')
-    b.who('captain', { x: -4.6, y: Y, enter: false, from: '«captains wishes»-1.6', go: [['«captains wishes»-1.4', -1.6, 2.2], ['«captain sorn locked»', 0.4, 2.2]], do: [['«captains wishes»+0.8', 'call'], ['«captain sorn locked»+2.4', 'fold']] })
-    b.crowd(['sailors.0', 'sailors.1'], [-3.4, -4], { y: Y, enter: false, from: '«captain sorn locked»-1', each: (n, x) => ({ go: [['«captain sorn locked»-0.8', -0.4 - n * 0.6, 2.6], ['«two of her crew»-0.6', 1.1 - n * 0.6, 1.4]], do: [['«not gently»-0.4', 'reach']] }), z: 0.8 })
+    b.who('captain', { x: -4.6, y: Y, enter: false, from: '«captains wishes»-1.6', go: [['«captains wishes»-1.4', -1.6, 2.2], ['«captain sorn locked»', -0.35, 2.2]], do: [['«captains wishes»+0.8', 'call'], ['«captain sorn locked»+2.4', 'fold']] })
+    b.crowd(['sailors.0', 'sailors.1'], [-3.4, -4], { y: Y, enter: false, from: '«captain sorn locked»-1', each: (n, x) => ({ go: [['«captain sorn locked»-0.8', -1.1 - n * 0.7, 2.6], ['«two of her crew»-0.6', 1.1 - n * 0.7, 1.6]], do: [['«not gently»-0.4', 'reach']] }), z: 0.8 })
   })
   beat('«Strangers are so»', (b) => {
     aboard(b, { lit: 1 })

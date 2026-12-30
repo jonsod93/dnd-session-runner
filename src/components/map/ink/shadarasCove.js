@@ -84,7 +84,7 @@ export const build = follows('08-shadaras-cove', ({ beat }) => {
     greens(b, 12)
     b.who('corben', { x: 1.4, face: -1, armed: true, do: [['«who explained his»', 'talk'], ['«you stop»-0.8', 'call'], ['«If he says run»', 'stand']], turns: [['«If he says run»-0.2', 1]], go: [['«into the green»-0.6', 6, 6.4]] })
     b.party({
-      odd: { x: -0.2, go: [['«into the green»+0.4', 4.6, 6.6]] }, samuel: { x: -1.2, go: [['«into the green»+0.7', 3.6, 6.6]] }, marigold: { x: -0.7, go: [['«into the green»+0.9', 3, 6.4]] }, chamel: { x: -2, go: [['«into the green»+1.2', 2.2, 6.4]] },
+      odd: { x: -0.2, go: [['«into the green»+0.4', 4.6, 6.6]] }, samuel: { x: -1.2, go: [['«into the green»+0.9', 3, 6.6]] }, marigold: { x: -0.7, go: [['«into the green»+0.7', 3.7, 6.6]] }, chamel: { x: -2, go: [['«into the green»+1.2', 2.2, 6.4]] },
     })
   })
 })

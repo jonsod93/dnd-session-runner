@@ -1,8 +1,8 @@
 import {
-  AMARA, ANTHRACIA, BLACKTHORN, BLADE, BLIGHTED, CHAMEL, CITIZENS, ELDRINA, FELLCREST, GUARD_LOOK, HANGED_KING, KEEPER, KESTRELL, MATRIARCH, ODD_LATER, QUEEN, QUENLIN, SCARRED, VAMPIRES, unarmed,
+  AMARA, ANTHRACIA, BLACKTHORN, BLADE, BLIGHTED, CITIZENS, ELDRINA, FELLCREST, GUARD_LOOK, HANGED_KING, KEEPER, KESTRELL, MATRIARCH, ODD_LATER, QUEEN, QUENLIN, SCARRED, VAMPIRES, unarmed,
 } from './cast'
 import { INK, LIGHT, ink } from './figures'
-import { CAST, FEAR, KNEEL, REACH, STAND, during, hash, lerp, playing, span } from './motion'
+import { CAST, FEAR, KNEEL, REACH, STAND, during, hash, lerp, span } from './motion'
 import { umbrial } from './beasts'
 import { BLOOD, DARK, EMBER, GOLD, banner, clash, glow, house, moth, ship, smoke, sparks, spire, stone, flames } from './props'
 import { bottle, cage, cave, chair, dragonThrone, holdfast, memorial, pillar, room, table } from './places'
@@ -55,7 +55,8 @@ export const darkhaven = {
     // Somebody with a great many connections
     const veil = [11.2, 19.4]
     s.prop(54, -10, veil, (c) => { c.fillStyle = 'rgba(232, 214, 171, 0.55)'; c.fillRect(-42, -118, 84, 118); c.strokeStyle = INK; c.lineWidth = 1.8; c.strokeRect(-42, -118, 84, 118) })
-    s.actor({ ...FELLCREST, tone: SHADOWY }, [[0, 54, -14]], { from: 11.4, to: 19.4, face: -1, size: 1.5, alpha: 0.72, shadow: 0, acts: [[12, 19, talking(4)]] })
+    // Nobody knows who that is: there is only a mask
+    s.prop(54, -5, veil, (c) => { c.fillStyle = INK; c.beginPath(); c.ellipse(0, -66, 15, 22, 0, 0, 7); c.fill(); c.fillStyle = 'rgb(232, 214, 171)'; for (const x of [-7, 7]) { c.beginPath(); c.ellipse(x, -70, 4.4, 1.9, x * 0.02, 0, 7); c.fill() } })
     for (let i = 0; i < 9; i++) s.prop(54, -6, veil, (c) => { c.strokeStyle = `rgba(${DARK}, 0.6)`; c.lineWidth = 0.6; c.beginPath(); c.moveTo(-6, -62); c.quadraticCurveTo(-80 - i * 9, -70 + i * 14, -190, -120 + i * 24); c.stroke() })
     party(s, [11.6, 19.4], { at, looks, face: 1 })
     // Just a diadem to be swapped
@@ -175,9 +176,9 @@ export const darkhaven = {
 
     // Some songs are only songs
     city(288.4, 302.6, 6)
-    crowd(s, CITIZENS, [[-120, 14], [-88, 36], [82, 12], [112, 34], [142, 10]], [288.6, 302.6], { face: 1, held: 'lantern' })
-    s.actor(CHAMEL, [[0, 0, 20]], { from: 289, to: 302.6, face: 1, acts: [[289.6, 302, playing]] })
-    party(s, [288.8, 302.6], { at: { odd: [-34, 14], samuel: [-62, 0], marigold: [36, 34] }, without: ['chamel'], looks, face: 1 })
+    crowd(s, CITIZENS, [[-120, 14], [-88, 36], [82, 12], [112, 34], [142, 10]], [288.6, 302.6], { face: 1 })
+    s.actor(CITIZENS[1], [[0, 0, 20]], { from: 289, to: 302.6, face: 1, acts: [[289.6, 302, talking(7)]] })
+    party(s, [288.8, 302.6], { at: { odd: [-34, 14], samuel: [-62, 0], marigold: [36, 34], chamel: [-90, 24] }, looks, face: 1 })
     const call = during(t, 293.4, 302.4, 2.4, 1.4)
     if (call > 0) s.actor({ ...HANGED_KING, tone: SHADOWY }, [[0, 6, -58]], { from: 293, to: 302.6, face: -1, size: 2.1, alpha: 0.85 * call, over: 2, shadow: 0, acts: [[293, 303, still({ ...STAND, head: 26 })]] })
 

@@ -77,15 +77,15 @@ export const build = follows('16-tiralkar', ({ beat }) => {
     b.who('children.0', { x: 0, face: 1, bow: [[0, 0.2], ['«Then they saw»', 0]], nod: [[0, 0.5], ['«The guards heard»', -0.1], ['«suddenly it was»+0.6', 0.4]], turns: [['«The guards heard»', -1]] })
     b.who('children.1', { x: 1.2, go: [['«Her friend eva»', 3.2, 3.4]], from: '«Her friend eva»-0.6', to: '«Her friend eva»+3.6', back: [['«Her friend eva»-0.6', 0.7, 0.01]], light: true })
     b.who('guard_look', { x: -1.6, face: 1, from: '«The guards heard»-1', turns: [['«suddenly it was»-0.2', -1]] })
-    b.who('citizens.1', { x: -5, enter: false, from: '«The guards heard»-0.6', go: [['«The guards heard»-0.4', -2.6, 2], ['«suddenly it was»', -6, 3]], light: true })
-    b.who('citizens.2', { x: -5.6, enter: false, from: '«The guards heard»-0.4', go: [['«The guards heard»-0.2', -3.3, 2], ['«suddenly it was»+0.3', -6.6, 3]], light: true })
+    b.who('citizens.1', { x: -5, enter: false, from: '«The guards heard»-0.6', go: [['«The guards heard»-0.4', -2.6, 2], ['«suddenly it was»+0.3', -6, 3]], light: true })
+    b.who('citizens.2', { x: -5.6, enter: false, from: '«The guards heard»-0.4', go: [['«The guards heard»-0.2', -3.3, 2], ['«suddenly it was»', -6.9, 3]], light: true })
   })
   beat('«Well it was»', (b) => {
     shore(b)
     b.shot(-0.4, 1.5, 4.4)
     b.who('children.0', { x: 0.2, face: 1, turns: [[0.4, -1], [1.8, 1]] })
     const run = (n, x) => ({ x: x - 5.4, go: [[0.1 + n * 0.12, x + 3, 3, 'run']] })
-    b.party({ odd: run(0, 0.6), samuel: run(1, -0.2), marigold: run(2, 0.2), chamel: run(3, -1) }, { later: true, enter: false, armed: true })
+    b.party({ odd: run(0, 0.6), samuel: run(2, -0.4), marigold: run(1, 0.1), chamel: run(3, -1) }, { later: true, enter: false, armed: true })
   }, { forms: 0.7 })
   // Old Bloodbones, and a rising sea
   beat('«Devils with barbs»', (b) => {

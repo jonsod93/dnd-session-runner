@@ -53,8 +53,8 @@ export const build = follows('01-uronas', ({ beat }) => {
     b.set((c) => home(c, 88, 52, 4), 2.9, { w: 150, h: 144, size: 1.2, hand: 0, in: '«a fine house»', takes: 2 })
     puppet('samuel', { up: '«Samuel who cannot»-1.6', free: '«Samuel who cannot»+2.6', then: [['«Samuel who cannot»+3.2', 4.05, 3.4]], turns: [['«Samuel who cannot»+7.4', -1]], z: -0.2 })
     puppet('marigold', { up: '«Marigold who hears»-1.4', free: '«Marigold who hears»+2', tall: 1.38, then: [['«Marigold who hears»+2.4', 3.2, 3.2]], turns: [['«Marigold who hears»+6.4', -1]], z: 0.3 })
-    puppet('odd', { up: '«who dreamt of being»-0.9', free: '«who dreamt of being»+6.6', then: [['«who dreamt of being»+7.4', 2.4, 2.4]], turns: [['«who dreamt of being»+10.4', -1]], armed: ['«who dreamt of being»+1.2', '«who dreamt of being»+7'], do: [['«who dreamt of being»+1.2', 'guard'], ['«who dreamt of being»+2.4', 'strike'], ['«who dreamt of being»+4.8', 'stand']], strikes: [['«who dreamt of being»+2.4', 2]], limp: [['«who dreamt of being»+5', 0.5], ['«who dreamt of being»+7', 0]], z: 0.1 })
-    puppet('chamel', { up: '«who always»-1.6', free: '«who always»+2.2', then: [['«who always»+2.6', 1.55, 1.4]], playing: [['«who always»+4.6']], z: 0.05 })
+    puppet('odd', { up: '«who dreamt of being»-0.9', free: '«who dreamt of being»+5.2', then: [['«who dreamt of being»+5.8', 2.4, 2.2]], turns: [['«who dreamt of being»+10.4', -1]], armed: ['«who dreamt of being»+1.2', '«who dreamt of being»+5.7'], do: [['«who dreamt of being»+1.2', 'guard'], ['«who dreamt of being»+2.4', 'strike'], ['«who dreamt of being»+4.8', 'stand']], strikes: [['«who dreamt of being»+2.4', 2]], limp: [['«who dreamt of being»+4.6', 0.4], ['«who dreamt of being»+5.6', 0]], z: 0.1 })
+    puppet('chamel', { up: '«who always»-1.2', free: '«who always»+2.2', then: [['«who always»+2.6', 1.55, 1.4]], playing: [['«who always»+4.6']], z: 0.05 })
 
     // Two threads of ink that wind around each other
     for (const from of [0, Math.PI]) {
@@ -122,7 +122,7 @@ export const build = follows('01-uronas', ({ beat }) => {
   beat('«Sound advice for the journey»', (b) => {
     b.shot(0.3, 1.8, 4.6)
     b.mood({ dim: 0.2 }).grass(9)
-    b.who('idris', { size: SIZE, x: -1.9, y: LOW, face: 1, z: -3.9, foot: [-0.4, 0.7], clean: false, bow: -0.2, nod: 0.34, hands: () => ({}), do: [[-9, 'stand', { speed: 0.03 }]] })
+    b.who('idris', { size: SIZE, x: -1.9, y: LOW, face: 1, z: -3.9, foot: [-0.4, 0.7], clean: false, bow: -0.2, nod: 0.34, hands: (t) => ({ l: [1.5 + 0.03 * Math.sin(t * 0.6), 2.9 + 0.04 * Math.sin(t * 0.8), -4.9, 1, 0.2] }), do: [[-9, 'stand', { speed: 0.03 }]] })
     b.party({ odd: { x: 1.9, go: [[0.2, 5.6, 4.4, 'walk']] }, samuel: { x: 1.1, go: [[0.3, 4.6, 4.4, 'walk']] }, marigold: { x: 0.5, go: [[0.4, 3.8, 4.4, 'walk']] }, chamel: { x: -0.2, go: [[0.5, 3, 4.4, 'walk']] } })
   })
 })

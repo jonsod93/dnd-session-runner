@@ -80,7 +80,7 @@ export const shadarasCove = {
       s.prop(x, z, [50.6 + i * 0.1, 59.4], (c) => tree(c, 160, 91 + i, { gnarl: 1.1 }))
       s.prop(x + 14, z + 6, [51.6 + i * 0.2, 59.4], (c) => rope(c, 34, t, i), { y: 128 })
     })
-    ;[[-104, 6], [-56, 26], [0, 4], [54, 26], [100, 6]].forEach(([x, z], i) => s.actor({ ...CULTIST, seed: 241 + i, held: i % 2 ? 'spear' : 'lantern' }, [[0, x, z]], { from: 51.4 + i * 0.3, to: 59.4, face: x < 0 ? 1 : -1 }))
+    ;[[-104, 6], [-56, 26], [0, 4], [54, 26], [100, 6]].forEach(([x, z], i) => s.actor({ ...CULTIST, seed: 241 + i, held: i % 2 ? 'spear' : undefined }, [[0, x, z]], { from: 51.4 + i * 0.3, to: 59.4, face: x < 0 ? 1 : -1 }))
 
     // She, of all people, would want to hear it
     s.actor(unarmed(SAMUEL), [[0, -78, 14]], { from: 59.4, to: 109.8, face: 1, acts: [[63, 72, still(CAST)], [73, 84, still({ ...REACH, aB: 60, fB: 80 })], [84, 91, still({ ...STAND, head: 34, lean: 10 })], [92, 98, still(CAST)], [98, 106, talking(1, 0.7)]] })

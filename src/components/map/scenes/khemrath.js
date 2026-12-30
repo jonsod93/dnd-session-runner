@@ -3,7 +3,7 @@ import { FAINT, INK, LIGHT, ink } from './figures'
 import { CAST, FEAR, GUARD, KNEEL, REACH, STAND, during, hash, lerp, span } from './motion'
 import { spiritDragon } from './beasts'
 import { DARK, EMBER, GOLD, campfire, flames, glow, smoke, spire } from './props'
-import { blossom, bookshelf, chain, holdfast, huntersMap, pages, pillar, rocks, rubble, table, tree } from './places'
+import { blossom, bookshelf, chain, domes, holdfast, huntersMap, pages, pillar, rocks, rubble, table } from './places'
 import { SITTING, by, mood, party, talking } from './stagecraft'
 import { DAY, DUSK, NIGHT, falling, still } from './theatre'
 
@@ -134,7 +134,7 @@ export const khemrath = {
     const pierced = 161.8
     s.actor(unarmed(ODD_LATER), [[153.6, -190, 20], [157, -20, 20], [161.6, -20, 20], [162.4, -56, 20]], { from: 153.6, to: 166.6, face: t > 157 ? 1 : 0, acts: [[158, 161, still({ ...KNEEL })], [pierced, 163, still({ ...FEAR, lean: -30 })], [163, 170, still({ ...KNEEL, lean: 26, head: 30 })]] })
     const thorn = by(t, pierced - 0.4, pierced)
-    if (t > pierced - 0.5 && t < 166.4) s.add(lerp(190, -30, thorn), 21, (c) => ink(c, (p) => p.curve((path) => { path.moveTo(-26, 1); path.quadraticCurveTo(16, -5, 40, -9); path.lineTo(44, -17); path.lineTo(48, -9.6); path.quadraticCurveTo(66, -11, 96, -8); path.lineTo(96, -3); path.quadraticCurveTo(70, -3, 60, -1.6); path.lineTo(55, 5); path.lineTo(52, -1); path.quadraticCurveTo(16, 3, -26, 1) })), { y: 40, over: 6, alpha: during(t, pierced - 0.5, 166.4, 0.1, 1) })
+    if (t > pierced - 0.5 && t < pierced) s.add(lerp(190, -22, thorn), 21, (c) => ink(c, (p) => p.curve((path) => { path.moveTo(-26, 1); path.quadraticCurveTo(16, -5, 40, -9); path.lineTo(44, -17); path.lineTo(48, -9.6); path.quadraticCurveTo(66, -11, 96, -8); path.lineTo(96, -3); path.quadraticCurveTo(70, -3, 60, -1.6); path.lineTo(55, 5); path.lineTo(52, -1); path.quadraticCurveTo(16, 3, -26, 1) })), { y: 40, over: 6, size: 0.06 })
 
     // The rest of the Black Iron Pact
     const beaten = 239.4
@@ -181,15 +181,15 @@ export const khemrath = {
     // They did not care to be left without a home
     ;[0, 1, 2].forEach((i) => {
       const k = by(t, 261 + i * 0.7, 263 + i * 0.7)
-      if (t > 258 && k < 1) s.add(lerp(124 + i * 22, 90, k), lerp(-12 + i * 14, 4, k), (c) => quadruped(c, t + i, { gait: 0, leap: Math.sin(k * Math.PI), ghost: true, tone: '#2a1c12' }), { flip: true, size: lerp(0.9, 0.22, k), y: Math.sin(k * Math.PI) * 44 + k * 30, alpha: 0.86 * by(t, 258, 260), over: 10 })
+      if (t > 258 && k < 1) s.add(lerp(124 + i * 22, 90, k), lerp(-12 + i * 14, 4, k), (c) => { c.strokeStyle = '#2a1c12'; c.lineCap = 'round'; for (let n = 0; n < 3; n++) { c.lineWidth = 2.2 - n * 0.6; c.beginPath(); for (let u = 0; u <= 12; u++) c.lineTo(-20 + u * 3.4, n * 5 - 5 + 5 * Math.sin(u * 0.7 + t * 4 + n * 2 + i)); c.stroke() } }, { flip: true, size: lerp(1, 0.4, k), y: Math.sin(k * Math.PI) * 44 + k * 30, alpha: 0.86 * by(t, 258, 260), over: 10 })
     })
     if (t > 263 && t < 271.4) s.add(86, 5, (c) => glow(c, 0, -34, 34, DARK, 0.6), { alpha: during(t, 263, 271.4), over: 5 })
 
     // Much to discuss
     const camp = [271.6, 296.4]
     s.prop(0, 8, camp, (c) => campfire(c, t, 1), { shadow: 20 })
-    s.prop(-130, -56, camp, (c) => tree(c, 130, 66, { gnarl: 0.9 }))
-    s.prop(140, -58, camp, (c) => tree(c, 140, 69, { gnarl: 0.9 }))
+    s.prop(-130, -56, camp, (c) => domes(c, 48, 92, 1))
+    s.prop(140, -58, camp, (c) => domes(c, 50, 84, 5))
     party(s, [271.8, 296.4], { at: { odd: [44, 20], samuel: [-34, 4], marigold: [-60, 32], chamel: [84, 4] }, looks, face: { odd: -1, samuel: 1, marigold: 1, chamel: -1 }, acts: { odd: [[278, 284, talking(1)], [0, 300, still(SITTING)]], marigold: [[282, 288, talking(4)], [0, 300, still(SITTING)]], all: [[0, 300, still(SITTING)]] } })
     const tower = during(t, 276, 288, 1.6, 1.6)
     if (tower > 0) s.add(0, -44, (c) => { glow(c, 0, -120, 70, '255, 246, 220', 0.6); spire(c, 38, 116, 2, 1) }, { alpha: tower * (1 - 0.6 * during(t, 278.6, 283, 0.5, 0.8)), size: 1.15 })

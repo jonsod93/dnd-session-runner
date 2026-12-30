@@ -248,11 +248,11 @@ export const QUEEN = { height: 60, build: 0.92, seed: 124, hat: 'long', hair: 38
 export const AMARA = { height: 58, build: 0.9, seed: 125, hat: 'long', hair: 30, ears: true, crown: horns(0.7), robe: 1, sleeves: true }
 export const BLACKTHORN = { height: 72, build: 1.5, seed: 126, crown: horns(1.25), hat: 'mane', beard: 7, stoop: 6, pads: true, leather: true, robe: 0.5, cape: 50 }
 export const FELLCREST = { height: 56, build: 0.88, seed: 127, hat: 'bun', robe: 1, collar: true, sash: true }
-export const KEEPER = { height: 56, seed: 128, hat: 'hood', robe: 1, sleeves: true, held: 'lantern' }
+export const KEEPER = { height: 56, seed: 128, hat: 'hood', robe: 1, sleeves: true }
 export const BLADE = { height: 63, build: 1.3, seed: 129, hat: 'greathelm', pads: true, robe: 0.6, cape: 54, held: 'sword' }
 export const ELDRINA = { height: 57, build: 1, seed: 130, hat: 'braids', ears: true, robe: 1, sleeves: true, collar: true, held: 'rod' }
 export const CITIZENS = [
-  { height: 54, seed: 131, hat: 'hood', robe: 1, held: 'lantern' },
+  { height: 54, seed: 131, hat: 'hood', robe: 1 },
   { height: 52, seed: 132, hat: 'bun', robe: 1 },
   { height: 56, seed: 133, hat: 'cap', robe: 0.6 },
   { height: 53, seed: 134, hat: 'long', robe: 0.95 },

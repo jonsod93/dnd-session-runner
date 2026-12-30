@@ -59,7 +59,7 @@ export const build = follows('09-the-ruins-of-zengar', ({ beat }) => {
     const mine = b.ramp([['«He took it»+0.2', 1, 1.4]])
     b.light((s, t) => [0.2 - 0.25 * mine(t), 1.42 + 0.35 * mine(t)], 0, 0.42, 0.85, 0.5)
     b.set((c) => helm(c), 0.2, { y: 1.17, w: 60, h: 52, size: 0.4, on: 'act', z: -1, hand: 0, res: 6, move: (s, t) => [-0.25 * mine(t), 0.35 * mine(t)] })
-    b.party({ odd: -1.6, samuel: { x: -2.2, go: [['«one might ask»-2', -0.45, 2.6]], do: [['«He took it»-0.4', 'hold'], ['«came down around»+0.4', 'stand']] }, marigold: { x: -1.1, nod: [['«Samuel did not»', 0.1]] }, chamel: -3 })
+    b.party({ odd: -1.8, samuel: { x: -1.2, go: [['«one might ask»-2', -0.45, 2.6]], do: [['«He took it»-0.4', 'hold'], ['«came down around»+0.4', 'stand']] }, marigold: { x: -2.4, nod: [['«Samuel did not»', 0.1]] }, chamel: -3 })
     falling(b, '«came down around»-0.2')
     b.hit('«came down around»', 0, 2, 12)
   })

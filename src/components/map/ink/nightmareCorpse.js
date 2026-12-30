@@ -16,8 +16,8 @@ export const build = follows('10-the-corpse-of-a-nightmare', ({ beat }) => {
     const creep = b.ramp([['«crept out from»', 1, 7]])
     b.set((c, t) => creeping(c, creep(t)), 1.9, { w: 420, h: 30, below: 20, on: 'act', z: 0.6, live: true, fps: 20, in: '«crept out from»-1' })
     b.party({
-      odd: { x: -0.3, do: [['«The hairs on»', 'guard'], ['«Naturally they»', 'stand']] }, samuel: { x: -1.3, go: [['«Naturally they»-0.4', 0.25, 2.2]], do: [['«Naturally they»+1.8', 'tend'], ['«crept out from»', 'stand']] },
-      marigold: -0.8, chamel: { x: -2.1, turns: [] },
+      odd: { x: -1, do: [['«The hairs on»', 'guard'], ['«Naturally they»', 'stand']] }, samuel: { x: -0.3, go: [['«Naturally they»-0.4', 0.25, 2.2]], do: [['«Naturally they»+1.8', 'tend'], ['«crept out from»', 'stand']] },
+      marigold: -1.6, chamel: { x: -2.3, turns: [] },
     }, { walk: 1, takes: 4 })
     dreamt(b, 0.2, { begin: '«He had seen its»-0.4', until: '«Naturally they»-0.2', size: 1.15, back: 0.75, y: 0.3 })
   })
@@ -73,7 +73,7 @@ export const build = follows('10-the-corpse-of-a-nightmare', ({ beat }) => {
     b.who('saretha', { x: 5.4, enter: false, go: [[0.2, 1.5, 3.4], ['«out of the vines»-0.6', 6, 5.4]], do: [['«counts every ration»', 'fold'], ['«did not leave them»', 'nod']], turns: [] })
     b.crowd(['sandstrider'], [6.4, 7.2, 8], { enter: false, face: -1, each: (n, x) => ({ go: [[0.3 + n * 0.2, x - 4, 3.4], [`«out of the vines»-${(0.4 - n * 0.1).toFixed(1)}`, x + 1, 5.4]] }) })
     const follow = (n, x) => ({ x, go: [[`«out of the vines»+${(0.4 + n * 0.25).toFixed(2)}`, x + 5, 5.4]], do: [[2.6 + n * 0.1, 'crouch'], ['«counts every ration»-1', 'stand']] })
-    b.party({ odd: follow(0, -0.4), samuel: follow(1, -1.2), marigold: { ...follow(2, -0.8), do: [] }, chamel: follow(3, -2) })
+    b.party({ odd: follow(0, -0.4), samuel: follow(2, -1.4), marigold: { ...follow(1, -0.9), do: [] }, chamel: follow(3, -2) })
   })
   beat('«A bustling place»', (b) => {
     b.shot(0, 2, 5.4)

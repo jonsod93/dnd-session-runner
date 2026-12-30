@@ -7,6 +7,18 @@ import { follows } from './story'
 
 const diadem = (c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-14, 2); [[-16, -8], [-8, -3], [-6, -13], [-1.6, -4.6], [0, -19], [1.6, -4.6], [6, -13], [8, -3], [16, -8], [14, 2]].forEach(([x, y]) => c.lineTo(x, y)); c.fill() }
 
+// A smooth face that gives nothing away: two eyes, the ridge of a nose and a closed mouth
+const mask = (c) => {
+  c.fillStyle = '#110905'
+  c.beginPath(); c.moveTo(0, -42); c.bezierCurveTo(20, -42, 29, -27, 27, -7); c.bezierCurveTo(26, 12, 15, 32, 0, 41); c.bezierCurveTo(-15, 32, -26, 12, -27, -7); c.bezierCurveTo(-29, -27, -20, -42, 0, -42); c.fill()
+  c.globalCompositeOperation = 'destination-out'
+  for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 5, -5); c.bezierCurveTo(s * 9, -12, s * 17, -13, s * 22, -9.4); c.bezierCurveTo(s * 18, -3.4, s * 10, -1.4, s * 5, -5); c.fill() }
+  c.lineCap = 'round'; c.lineWidth = 0.9
+  for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 4, -13); c.bezierCurveTo(s * 10, -19, s * 18, -19, s * 23, -15); c.stroke(); c.beginPath(); c.moveTo(s * 2.6, -8); c.quadraticCurveTo(s * 2.4, 4, s * 4.4, 10); c.stroke() }
+  c.beginPath(); c.moveTo(-8, 21); c.quadraticCurveTo(-3, 18.6, 0, 20); c.quadraticCurveTo(3, 18.6, 8, 21); c.stroke()
+  c.globalCompositeOperation = 'source-over'
+}
+
 const court = (b) => { columns(b, [-4.4, -3, 3.2, 4.6]); b.mood({ back: 1.3 }) }
 // In the jaws of a dragon
 const throne = (b, { queen = 'queen', face = -1, ...how } = {}) => {
@@ -29,8 +41,9 @@ export const build = follows('19-darkhaven', ({ beat }) => {
   beat('«And priscilla knew»', (b) => {
     b.shot(0.2, 1.7, 4.2)
     b.mood({ dim: 0.24 })
-    b.set((c) => { c.strokeStyle = '#110905'; c.lineWidth = 0.7; for (let i = 0; i < 11; i++) { c.beginPath(); c.moveTo(50, -58); c.quadraticCurveTo(-20 - i * 6, -70 + i * 14, -190, -150 + i * 26); c.stroke() } }, 0.4, { w: 390, h: 170, below: 130, on: 'mid', z: -4, dark: 2.4 })
-    b.who('fellcrest', { x: 2, face: -1, back: 0.55, size: 1.25, z: -1, clean: false, do: [[1.6, 'talk']] })
+    // Nobody knows who that is, or even whether it is a man or a woman: there is only a mask
+    b.set((c) => { c.strokeStyle = '#110905'; c.lineWidth = 0.7; for (let i = 0; i < 22; i++) { const [a, far] = [(i / 22) * Math.PI * 2 + 0.1, 230 + 60 * Math.sin(i * 2.4)]; c.beginPath(); c.moveTo(Math.cos(a) * 14, -Math.sin(a) * 18); c.quadraticCurveTo(Math.cos(a) * far * 0.5, -Math.sin(a) * far * 0.5 + 16, Math.cos(a + 0.05) * far, -Math.sin(a + 0.05) * far); c.stroke() } }, 1.7, { y: 1.95, w: 600, h: 300, below: 300, on: 'mid', z: -4, dark: 2 })
+    b.set(mask, 1.7, { y: 1.95, w: 60, h: 48, below: 48, size: 1.05, hand: 0, res: 8, on: 'act', z: -0.8, in: 0.4, takes: 1.6, move: (s) => [0.02 * Math.sin(s * 0.7), 0.05 * Math.sin(s * 0.9)], turn: (s) => 0.05 * Math.sin(s * 0.6) })
     b.party({ odd: -0.9, samuel: -1.8, marigold: -1.4, chamel: -2.6 }, { later: true })
   })
   // Just a diadem to be swapped
@@ -55,7 +68,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     b.who('scarred', { x: 2.35, face: -1, from: 1, nod: [['«arcane scar»', 0.12]] })
     b.light((s) => [2.27, 1.73 + 0.02 * Math.sin(s)], 0, 0.12, 0.8, '«arcane scar»-0.4', '«His brothers»+2')
     b.who('quenlin', { x: 1.2, face: -1, from: '«And quenlin»-1', playing: [['«crimson violin»-1']], z: 0.3 })
-    b.party({ odd: -1.4, samuel: { x: -0.7, go: [['«knew at once»-0.4', 0, 1.2]] }, marigold: { x: -0.9, gap: 0.8, go: [['«Marigold found his»', -0.2, 1.4]], nod: [['«almost familiar»-0.4', -0.15]] }, chamel: -2.3 }, { later: true })
+    b.party({ odd: -1.8, samuel: { x: -1.2, nod: [['«knew at once»-0.4', -0.14]] }, marigold: { x: -0.6, gap: 0.8, go: [['«Marigold found his»', 0.1, 1.6]], nod: [['«almost familiar»-0.4', -0.15]] }, chamel: -2.5 }, { later: true })
   })
   beat('«Red moths»', (b) => {
     court(b)
@@ -111,7 +124,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     b.shot(0.2, 1.5, 3.8)
     stands(b, 0.4, { w: 62, cloth: true })
     b.set((c) => { c.fillStyle = '#110905'; for (const x of [-18, 2, 18]) { c.beginPath(); c.moveTo(x - 4, -6); c.lineTo(x + 4, -6); c.lineTo(x + 3, 0); c.lineTo(x - 3, 0); c.fill() } }, 0.4, { y: 0.84, w: 60, h: 12, on: 'act', z: 0.6 })
-    b.party({ odd: -1.6, samuel: { x: -0.7, as: 'sit' }, marigold: -1.1, chamel: -2.4 }, { later: true })
+    b.party({ odd: -1.85, samuel: { x: -0.7, as: 'sit' }, marigold: -1.3, chamel: -2.5 }, { later: true })
     b.set((c) => chair(c), -0.85, { w: 60, h: 80, on: 'act', z: -0.6 })
     moths(b, 1.5, 1.4, { count: 14, wide: 44, size: 3.6, in: '«kestrells name»', gather: b.ramp([['«kestrells name»+0.6', 0.7, 2]]) })
     b.who('kestrell', { x: 1.5, face: -1, sheet: 'blaze', from: '«kestrells name»+1', enter: 1.6, z: 0.3 })
@@ -149,10 +162,10 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     b.light(0.72, 2.95, 0.4, 0.7, '«Yes that diadem»-0.6', BOOM)
     b.light(0.8, 2.4, 2.6, 1, BOOM, `${BOOM}+2.2`, 0.12).hit(BOOM, 0.8, 2.6, 10)
     b.fire(-0.6, 0.1, 0.6, 1.2, { in: `${BOOM}+0.2`, out: '«somebody had to»+3' }).fire(2.2, 0.1, 0.6, 1.3, { in: `${BOOM}+0.3`, out: '«somebody had to»+3' })
-    b.crowd(['e5', 'd1', 'citizens.3', 'e2'], [-1, -2.6, 2.6, 3.4], { centre: 0.8, do: [[`${BOOM}+0.2`, 'crouch']], to: '«somebody had to»' })
+    b.crowd(['e5', 'd1', 'citizens.3', 'e2'], [-3, -3.6, 2.6, 3.4], { centre: 0.8, do: [[`${BOOM}+0.2`, 'crouch']], to: '«somebody had to»' })
     b.party({ odd: { x: -0.4, do: [[`${BOOM}+0.1`, 'crouch'], ['«very difficult to»', 'stand']] }, samuel: { x: -1.7, do: [[`${BOOM}+0.1`, 'crouch'], ['«very difficult to»', 'stand']] }, marigold: -1.3, chamel: { x: -2.1, do: [[`${BOOM}+0.2`, 'crouch'], ['«very difficult to»', 'stand']] } }, { later: true, z: 0.4 })
-    b.crowd(['guard_look'], [-4.6, -5.4], { from: '«somebody had to»-0.4', enter: false, face: 1, each: (n, x) => ({ go: [['«somebody had to»', x + 1.9, 1.8, 'jog']] }) })
-    b.crowd(['guard_look'], [4.8], { from: '«somebody had to»-0.4', enter: false, face: -1, each: () => ({ go: [['«somebody had to»', 0.9, 2.2, 'jog']] }) })
+    b.crowd(['guard_look'], [-4.6, -5.4], { from: '«somebody had to»-0.4', enter: false, face: 1, each: (n, x) => ({ go: [['«somebody had to»', x + 1.6, 1.8, 'jog']] }) })
+    b.crowd(['guard_look'], [4.8], { from: '«somebody had to»-0.4', enter: false, face: -1, each: () => ({ go: [['«somebody had to»', 1.9, 1.8, 'jog']] }) })
   })
   beat('«to prison they»-0.6', (b) => {
     b.shot(0, 1.5, 3.8)
@@ -177,6 +190,9 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     const run = b.ramp([[0.1, 1, 2]])
     b.set((c, t) => { const k = run(t); c.strokeStyle = '#000'; c.lineCap = 'round'; c.lineWidth = 3; c.beginPath(); for (let i = 0; i <= 60 * k; i++) c.lineTo(-120 + i * 3.2, -6 + 5 * Math.sin(i * 0.3) * (1 - i / 62)); c.stroke() }, 0, { y: 0.1, w: 260, h: 24, below: 10, on: 'blaze', z: 0.5, live: true })
     b.who('fellcrest', { x: 2.1, face: 1, turns: [['«She was the»-0.8', -1]] })
+    // The mask she wore as the Weaver
+    const falls = b.ramp([['«She was the»+0.9', 1, 1.1]])
+    b.set(mask, 1.35, { y: 1.5, w: 60, h: 48, below: 48, size: 0.36, hand: 0, res: 12, on: 'act', z: 0.3, in: '«She was the»-0.4', takes: 0.8, move: (s, t) => [-0.1 * falls(t), -1.38 * falls(t) ** 2], turn: (s, t) => 1.2 * falls(t) })
     b.party({ odd: -0.8, samuel: -1.7, marigold: -1.2, chamel: -2.5 }, { later: true })
   })
   // Then someone filled the bottle
@@ -194,9 +210,9 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     capital(b, 0.6, { size: 0.9 })
     b.shot(0, 1.7, 4.6).pan('«a song was»-0.6', 0, 1.5, 3.6).pan('«The hanged kings»', 0, 2.3, 5.6)
     b.mood({ night: 0.3, dim: 0.14 }).mood({ dim: 0.34 }, '«The hanged kings»-0.4')
-    b.who('chamel', { x: 0, face: 1, playing: [['«a song was»-0.8']], z: 0.3 })
-    b.crowd(['citizens.0', 'e6', 'd4', 'citizens.0'], [-3.2, -2.4, 2.2, 3], {})
-    b.party({ odd: { x: -1.2 }, samuel: { x: 1.1, face: -1 }, marigold: { x: 1.6, face: -1 } }, { later: true, alone: true })
+    b.who('h4', { x: 0, face: 1, z: 0.3, do: [['«a song was»-0.8', 'talk', { speed: 0.4 }]], nod: [['«a song was»-0.8', -0.22, 1.4]] })
+    b.crowd(['citizens.0', 'e6', 'd4', 'citizens.0'], [-3.4, -2.7, 2.3, 3], {})
+    b.party({ odd: { x: -1.2 }, chamel: { x: -1.95 }, samuel: { x: 1.1, face: -1 }, marigold: { x: 1.6, face: -1 } }, { later: true, alone: true })
     b.who('hanged_king', { x: 0.2, face: -1, size: 1.6, y: -0.4, z: -3.6, back: 0.75, clean: false, from: '«The hanged kings»-0.4', enter: 3, nod: 0.2 })
   })
   // Every step resounds through time
