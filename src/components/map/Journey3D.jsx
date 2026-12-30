@@ -31,6 +31,7 @@ const FOCUS_Y = 0.68 // leaves room for the event text above the stop
 const PORTRAIT_TIME = 6.5 // seconds that somebody is shown in the corner of an ink scene
 const QUIET_AFTER = 2.6 // seconds without the mouse before the buttons over it fade
 const AUTO_DELAY = 4 // seconds spent at an event with Auto on
+const SEEN_AGAIN = 0.4 // between the end of a scene and the next trip
 const AUTO_DELAY_EACH = 0.5 // and a little more for each portrait
 const VOICE_PAUSE = 1.5 // seconds from the last word to moving on, with Auto on
 const READING_SPEED = 16 // letters per second, where listeners have only the text
@@ -192,11 +193,14 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
       ctx.globalAlpha = 1
     }
 
+    // How long a scene takes to go away
+    const fallTime = () => (act?.film ? 1.4 : 0.6)
+
     // Acts out the moment that the narrator has got to
     function drawScene(project, dt) {
       // A page of ink takes its time, and waits until it is ready
-      const [up, down] = act?.film ? [act.film.ready ? 2.4 : Infinity, 1.4] : [0.9, 0.6]
-      raised = Math.min(1, Math.max(0, raised + (raising ? dt / up : -dt / down)))
+      const up = act?.film ? (act.film.ready ? 2.4 : Infinity) : 0.9
+      raised = Math.min(1, Math.max(0, raised + (raising ? dt / up : -dt / fallTime())))
       if (!raising && raised === 0) leaveScene()
       if (!act) {
         shake = 0
@@ -484,6 +488,8 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
       setEvent(null)
       setLabel('')
       play((tl) => {
+        // Nothing moves on the map until it can be seen again
+        if (act && raised > 0) tl.to({}, { duration: raised * fallTime() + SEEN_AGAIN })
         let walkStart = from
         for (let i = from + 1; i <= to; i++) {
           if (!nodes[i].teleport) continue
