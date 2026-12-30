@@ -18,7 +18,7 @@ const BODIES = {
   NOTARY: { body: 'h1', k: 0.93 }, SURVIVOR: { body: 'h4', head: 'h5', k: 0.97 }, NONNA: { body: 'h6', head: 'h4', k: 0.84, stoop: 9 },
   KIRA: { body: 'e5', head: 'e4', k: 0.95 }, MERRICK: { body: 'h1', head: 'h3', cape: 40 }, BRECCA: { body: 'h3', head: 'h1', k: 1.02 },
   BARON: { body: 'h2', head: 'h3' }, SOLDIER: { body: 'h2', ...HOOD }, FLAY: { body: 'h1', ...HOOD, k: 0.97 },
-  BROTHER: { body: 'g1', k: 0.98 }, FAMOUS_BROTHER: { body: 'g1', k: 0.98 }, GALEHART: { body: 'e1', k: 1.03 }, BONESEEKER: { body: 'h6', head: 'h2', k: 1.02 },
+  BROTHER: { body: 'g1', k: 0.98 }, FAMOUS_BROTHER: { body: 'h1', k: 1.05, cape: 46 }, GALEHART: { body: 'e1', k: 1.03 }, BONESEEKER: { body: 'h6', head: 'h2', k: 1.02 },
   PIRATE_KING: { body: 'h3', ...HOOD, k: 1.08 }, VERADIS: { body: 'g1', ...HOOD, k: 1.02 }, TRAVELLER: { body: 'h2', head: 'h3' },
   CALITHA: { body: 'e6' }, WIDOW: { body: 'h6', head: 'h4' }, HIGH_MAGE: { body: 'e3', k: 1.02 }, CORBEN: { body: 't3', k: 1.08 }, VILLAGER: { body: 'h5' },
   CULTIST: { body: 'h2', ...HOOD }, OLD_WOMAN: { body: 'h6', ...HOOD, k: 0.88 }, DRYAD: { body: 'e6', ...HOOD }, SARETHA: { body: 'h5', head: 'h4', k: 1.05 }, SANDSTRIDER: { body: 'h2', ...HOOD },

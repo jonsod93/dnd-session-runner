@@ -1,5 +1,5 @@
 import { Group, Vector3 } from 'three'
-import { clamp, ease, lerp, loadFigures } from './figure'
+import { clamp, ease, lerp, loadFigures, settled, turning } from './figure'
 import { sweep } from './props'
 import { loadCutouts } from './cutout'
 import { setBreeze } from './soft'
@@ -41,15 +41,15 @@ export function route(keys, { z = 0, turns = [], y = null } = {}) {
     const [[a, x], [b, to]] = [keys[i - 1], keys[i]]
     if (Math.abs(to - x) / (b - a) > 0.12) ways.push([a, Math.sign(to - x)])
   }
-  const looks = [...ways, ...turns].sort((a, b) => a[0] - b[0])
-  const look = (t) => { let way = looks[0]?.[1] ?? 1; for (const [when, w] of looks) if (when <= t) way = w; return way }
+  // Nobody starts, stops or turns at once
+  const looks = settled([...ways, ...turns].sort((a, b) => a[0] - b[0])).map(([when, w]) => [when - 0.3, w])
   const path = (t) => {
-    // Nobody starts, stops or turns at once
-    let [x, way] = [0, 0]
-    for (let i = -2; i <= 2; i++) { x += at(t + i * 0.13) / 5; way += look(t + i * 0.1) / 5 }
-    return [x, y ? y(t) : 0, z, way * RIGHT]
+    let x = 0
+    for (let i = -2; i <= 2; i++) x += at(t + i * 0.13) / 5
+    return [x, y ? y(t) : 0, z, turning(looks, t).way * RIGHT]
   }
   path.keys = keys
+  path.looks = looks
   return path
 }
 
@@ -103,14 +103,25 @@ function resting(acts, t) {
 // Cosmos, a little behind Marigold, and in front of her when she stands for long
 function follow(one, t) {
   const at = (when) => one.figure.path(when)
+  const { looks = [] } = one.figure.path
   const [x, y, , turn] = at(t - 0.3)
-  const pace = Math.abs(at(t - 0.2)[0] - at(t - 0.4)[0]) / 0.2
-  const way = Math.sin(turn) < 0 ? -1 : 1
+  // When she turns around he trots past her to her other side, and only then turns himself.
+  // If she walks off he stays where he is, turns at once, and lets her pass.
+  let n = looks.length - 1
+  while (n > 0 && looks[n][0] > t) n--
+  const turned = n > 0 && looks[n - 1][1] !== looks[n][1]
+  const [when, way] = turned ? looks[n] : [-99, Math.sin(turn) < 0 ? -1 : 1]
+  const off = turned && Math.abs(at(when + 1.6)[0] - at(when)[0]) > 0.4
+  const side = (s) => way * (turned ? lerp(-1, 1, ease((s - when - 0.35) / 1.9)) : 1)
+  const place = (s) => at(s - 0.3)[0] - (one.gap ?? 0.72) * side(s)
+  const pace = Math.abs(place(t + 0.05) - place(t - 0.05)) / 0.1
   const { object } = one.cosmos
-  object.position.set(x - (one.gap ?? 0.72) * way, Math.min(0, y), 0.45)
-  object.rotation.y = way < 0 ? Math.PI : 0
+  object.position.set(place(t), Math.min(0, y), 0.45)
+  const k = clamp((t - when - (off ? 0.1 : 2)) / 0.6)
+  object.rotation.y = way * (k > 0 ? 1 : -1) < 0 ? Math.PI : 0
   // At rest he only breathes
   one.cosmos.step(pace > 0.05 ? t : t * 0.12, Math.min(1, pace))
+  one.cosmos.turn(k || 1)
 }
 
 // onStruggle: even the lightest picture is too much for this computer
@@ -307,7 +318,7 @@ export async function openPlay(canvas, build, { width, height, onStruggle, flow:
       const { matrixWorld } = one.figure.bones.Head
       face.setFromMatrixPosition(matrixWorld)
       const way = Math.sin(one.figure.root.rotation.y)
-      return [...seen(face.x + way * 0.2 * one.figure.size, face.y + 0.13 * one.figure.size), (0.34 / span) * one.figure.size, 0.9 * (one.solid ?? 1)]
+      return [...seen(face.x + way * 0.2 * one.figure.size, face.y + 0.13 * one.figure.size), (0.34 / span) * one.figure.size, 0.9 * (one.solid ?? 1) * (1 - (one.turns ?? 0))]
     })
     const formed = ease((t - here.from - 0.15) / here.forms) * (here.to < Infinity ? 1 - ease((t - here.to + here.melts) / here.melts) : 1)
     const lights = play.lights(t).slice(0, LIGHTS).map(([x, y, wide, strength]) => [...seen(x, y), wide / span, strength])

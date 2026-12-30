@@ -1,6 +1,6 @@
-import { BufferAttribute, BufferGeometry, CustomBlending, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter, MaxEquation, Mesh, OneFactor, Quaternion, RedFormat, ShaderMaterial, Texture, Vector2, Vector3 } from 'three'
+import { BufferAttribute, BufferGeometry, CustomBlending, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter, MaxEquation, Mesh, OneFactor, Quaternion, RedFormat, ShaderMaterial, Texture, Vector2, Vector3, Vector4 } from 'three'
 import CUTOUTS from './cutouts.json'
-import { buildFigure, clamp, ease, lerp } from './figure'
+import { buildFigure, clamp, ease, lerp, turning } from './figure'
 import { air } from './ink'
 import { grip, sword } from './props'
 import { breezeAt } from './soft'
@@ -12,6 +12,11 @@ import { breezeAt } from './soft'
 //
 // Everything here is thought of as looking to the right, in metres with the ground at 0,
 // and turned over when they look to the left.
+//
+// A flat puppet cannot turn around without looking like a card. So it does that inside the
+// ink: for a moment there are two of them, one looking each way, and a stroke of a brush
+// goes across them, from the head down, that wipes out the one and paints the other. In the
+// middle they are both there, so nobody ever vanishes. Cloth swings round after them.
 
 const FLOOR = 0.015
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1]]
@@ -70,11 +75,49 @@ function mapFor(img) {
   return sheets.get(img)
 }
 
+const NOISE = 'float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); } float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }'
+// uTurn: the middle of them, which way the brush goes, how far it is, and how large they
+// are. uSide: 1 for the one it paints, -1 for the one it wipes out, 0 when nobody turns.
+// uStiff: a blade or a staff, that is carried round. uCloth: hangs loose, and changes over all at once while it swings past the body.
 const material = (map) => new ShaderMaterial({
   side: DoubleSide, transparent: true, depthWrite: false, depthTest: false, blending: CustomBlending, blendEquation: MaxEquation, blendSrc: OneFactor, blendDst: OneFactor,
-  uniforms: { ...air, uFoot: { value: new Vector2(-99, 0.1) }, uDensity: { value: 1 }, uShown: { value: 1 }, tMap: { value: map } },
-  vertexShader: 'varying vec2 vUv; varying vec3 vV; void main() { vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }',
-  fragmentShader: 'uniform sampler2D tMap; uniform float uDensity, uShown, uNear, uHaze; uniform vec2 uFoot; varying vec2 vUv; varying vec3 vV; void main() { float d = texture2D(tMap, vUv).r * uDensity * uShown * exp(-max(0., length(vV) - uNear) * uHaze) * smoothstep(uFoot.x, uFoot.x + uFoot.y, cameraPosition.y - vV.y); gl_FragColor = vec4(vec3(d), 1.); }',
+  uniforms: { ...air, uFoot: { value: new Vector2(-99, 0.1) }, uDensity: { value: 1 }, uShown: { value: 1 }, tMap: { value: map }, uTurn: { value: new Vector4() }, uSide: { value: 0 }, uStiff: { value: 0 }, uCloth: { value: 0 }, uLow: { value: 0 } },
+  vertexShader: `
+    uniform vec4 uTurn; uniform float uSide, uStiff, uCloth, uLow, uTime; varying vec2 vUv; varying vec3 vV; varying float vFront, vSeed;
+    ${NOISE}
+    void main() {
+      vUv = uv; vec3 p = position; vFront = 0.; vSeed = 0.;
+      if (uSide != 0.) {
+        float across = (p.x - uTurn.x) * uTurn.y / uTurn.w, high = clamp((p.y - uLow) / (1.8 * uTurn.w), 0., 1.);
+        // The head first, the feet last
+        float k = clamp(uTurn.z * 1.5 - .5 * (1. - high), 0., 1.);
+        // Slowly over the body, quickly over whatever sticks out far beyond it
+        float u = k * k * (3. - 2. * k) * 2. - 1.;
+        vFront = across - .6 * u - .7 * u * u * u * u * u;
+        vSeed = high;
+        // Wet ink goes along with the brush
+        float wet = exp(-vFront * vFront / .035) * sin(3.1416 * k) * (1. - uCloth * .5) * (1. - uStiff) * smoothstep(.8, .35, abs(across));
+        vec2 q = vec2(p.y, p.x) / uTurn.w;
+        p.x += uTurn.y * uTurn.w * wet * (.16 * noise(q * vec2(9., 4.)) - .045);
+        p.y += uTurn.w * wet * .05 * (noise(q.yx * 7. + 3.) - .5);
+      }
+      vec4 mv = modelViewMatrix * vec4(p, 1.); vV = -mv.xyz; gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: `
+    uniform sampler2D tMap; uniform float uDensity, uShown, uNear, uHaze, uSide, uStiff, uCloth; uniform vec2 uFoot; uniform vec4 uTurn; varying vec2 vUv; varying vec3 vV; varying float vFront, vSeed;
+    ${NOISE}
+    void main() {
+      float d = texture2D(tMap, vUv).r * uDensity * uShown * exp(-max(0., length(vV) - uNear) * uHaze) * smoothstep(uFoot.x, uFoot.x + uFoot.y, cameraPosition.y - vV.y);
+      if (uSide != 0.) {
+        vec2 q = vec2(-vV.x, vSeed * 1.8) / uTurn.w;
+        float rough = noise(q * vec2(9., 15.)) * .65 + noise(q * vec2(26., 44.)) * .35 - .5;
+        float body = vFront + rough * .24;
+        float cloth = mix((.5 - smoothstep(.34, .8, uTurn.z)) * 1.1 + rough * .55, .5 - smoothstep(.38, .52, uTurn.z), uStiff);
+        // Both of them overlap a little, so that it stays dark in between
+        d *= smoothstep(-.09, .05, mix(body, cloth, uCloth) * -uSide + .05);
+      }
+      gl_FragColor = vec4(vec3(d), 1.);
+    }`,
 })
 
 // One part, that bends along its joints
@@ -122,6 +165,23 @@ class Part {
     this.mesh.frustumCulled = false
   }
 
+  // The one that looks the other way, while they turn
+  other() {
+    if (this.twin) return this.twin
+    const { geometry, material: own, layers, parent } = this.mesh
+    const mine = new BufferGeometry()
+    mine.setAttribute('position', new BufferAttribute(new Float32Array(this.at.length), 3))
+    mine.setAttribute('uv', geometry.attributes.uv)
+    mine.setIndex(geometry.index)
+    this.twin = new Mesh(mine, material(own.uniforms.tMap.value))
+    // Just as dark, always
+    for (const name of ['uDensity', 'uShown', 'uFoot', 'uTurn', 'uStiff', 'uCloth', 'uLow']) this.twin.material.uniforms[name] = own.uniforms[name]
+    this.twin.frustumCulled = false
+    this.twin.layers.mask = layers.mask
+    parent.add(this.twin)
+    return this.twin
+  }
+
   // Where a point of the drawing is, with the joints at `line`. wide: how much wider than
   // drawn it is at each of them
   place(list, line, wide) {
@@ -141,12 +201,30 @@ class Part {
   }
 
   // Lays it down: to the world with out(x, y)
-  lay(line, out, z, shown, wide, floor = -99) {
+  // turn: { at: the middle of them, f: how they look now, dir, k, low, size } while they turn
+  lay(line, out, z, shown, wide, floor = -99, cloth = false) {
     this.mesh.visible = shown > 0.01
+    const { turn } = this.set
+    const turns = this.mesh.visible && turn.k < 1
+    if (this.twin) this.twin.visible = turns
     if (!this.mesh.visible) return
-    this.mesh.material.uniforms.uShown.value = Math.min(1, shown)
-    this.points.forEach((list, i) => { const [x, y] = this.place(list, line, wide); const o = i * 3; this.at[o] = out(x); this.at[o + 1] = Math.max(floor, y); this.at[o + 2] = z })
+    const { uniforms } = this.mesh.material
+    uniforms.uShown.value = Math.min(1, shown)
+    const put = (at, joints, to) => this.points.forEach((list, i) => { const [x, y] = this.place(list, joints, wide); const o = i * 3; at[o] = to(x); at[o + 1] = Math.max(floor, y); at[o + 2] = z })
+    put(this.at, line, out)
     this.mesh.geometry.attributes.position.needsUpdate = true
+    uniforms.uSide.value = 0
+    if (!turns) return
+    const twin = this.other()
+    twin.visible = true
+    // Cloth is where it is, and only its outline turns over
+    put(twin.geometry.attributes.position.array, cloth ? line.map(([x, y]) => [turn.f * (turn.twin(0) - out(x)), y]) : line, turn.twin)
+    twin.geometry.attributes.position.needsUpdate = true
+    uniforms.uSide.value = turn.f === turn.dir ? 1 : -1
+    twin.material.uniforms.uSide.value = -uniforms.uSide.value
+    uniforms.uTurn.value.set(turn.at, turn.dir, turn.k, turn.size)
+    uniforms.uCloth.value = cloth ? 1 : 0
+    uniforms.uLow.value = turn.low
   }
 }
 
@@ -191,7 +269,8 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
   const { size = 1 } = spec
   const group = new Group()
   // own: how large the tailor's units are, for somebody who also has parts drawn by hand
-  const part = (name, scale = spec.sheet?.parts[name] ? spec.own ?? 1 : 1, turned) => { const p = new Part(name, ...sheetOf(name), m * scale, light ? 26 : 13, turned); group.add(p.mesh); return p }
+  const about = { turn: { k: 1 }, parts: [] } // whether they are turning around, for all their parts
+  const part = (name, scale = spec.sheet?.parts[name] ? spec.own ?? 1 : 1, turned) => { const p = new Part(name, ...sheetOf(name), m * scale, light ? 26 : 13, turned); p.set = about; about.parts.push(p); group.add(p.mesh); return p }
   const torso = part(spec.torso)
   const head = part(spec.head, spec.headScale)
   const arms = Object.fromEntries(['r', 'l'].map((side) => [side, { still: spec.arms[side].still && part(spec.arms[side].still, spec.arms[side].scale), other: spec.arms[side].other && part(spec.arms[side].other), moves: part(spec.arms[side].moves, spec.arms[side].reach, spec.arms[side].turned), rest: spec.arms[side].rest, hidden: spec.arms[side].hidden, bows: spec.arms[side].bows, tells: spec.arms[side].tells, led: spec.arms[side].led, at: spec.shoulders[side].map((v, i) => v * m * (i ? -1 : 1)) }]))
@@ -201,10 +280,11 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
   const fixed = (spec.fixed ?? []).map((set) => ({ ...set, part: part(set.part, set.scale), at: set.at?.map(([x, y]) => [x * m, -y * m]) }))
   const staff = spec.staff && part(spec.staff.part, spec.staff.scale)
   if (staff) staff.mesh.layers.set(1)
+  for (const one of [staff, ...fixed.map((set) => set.part)]) if (one) one.mesh.material.uniforms.uStiff.value = 1
   const staffScale = spec.staff && (spec.staff.scale ?? spec.own)
   const held = spec.held && part(spec.held.part, spec.held.scale)
   const worn = spec.held?.worn && part(spec.held.part, spec.held.scale)
-  for (const one of [held, worn]) if (one) one.mesh.layers.set(1)
+  for (const one of [held, worn]) if (one) { one.mesh.layers.set(1); one.mesh.material.uniforms.uStiff.value = 1 }
   scene.add(group)
 
   // A skeleton of the same proportions
@@ -253,14 +333,23 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
       if (!group.visible) return
       const { stay } = actor
       const turned = Math.sin(figure.root.rotation.y)
-      const f = (Math.sign(turned) || 1) * Math.max(0.14, Math.abs(turned))
+      const f = Math.sign(turned) || 1
       const z = figure.root.position.z
       const now = read(turned)
       const calm = stay.path.flat?.(t) ? 0 : stay.path.calm ? stay.path.calm(t) : showing(stay.acts, t, /^Idle_/)
       const idles = calm * showing(stay.acts, t, arms.r.tells ? /^Idle_/ : /^Idle_Loop/)
       const armed = held && actor.weapon?.visible ? 1 : 0
       const base = at('pelvis')
-      const out = (x) => base[0] + f * x
+      const out = (x) => base[0] + f * x + aside
+      const { k: gone = 1, dir = f } = stay.path.looks ? turning(stay.path.looks, t) : {}
+      actor.turns = Math.sin(Math.PI * gone)
+      // A step with one foot, and then the other
+      const steps = { r: Math.sin(Math.PI * clamp(gone / 0.6)) * calm, l: Math.sin(Math.PI * clamp((gone - 0.4) / 0.6)) * calm }
+      // Cloth hangs from where the body is, on its way round
+      const round = ease((gone - 0.12) / 0.66)
+      // Nobody stands right above their hips. While they turn, both of them move over to
+      // where the other stands, so that there is one body and not two.
+      let [middle, aside] = [0, 0]
 
       // Which way a bone of a part goes: as the skeleton does, or as in the drawing
       const way = (name, rest, k) => turnTo(now[name].angle, rest + now[name].angle - idle[name].angle, k)
@@ -298,9 +387,9 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
         const { leg, still, moves } = legs[s]
         const H = on(legs[s].at ?? leg.joints[0])
         const { stance } = legs[s]
-        const K = go(H, way(`thigh_${s}`, leg.angles[0] + stance, calm), reach(`thigh_${s}`, leg.lengths[0], calm))
-        const A = go(K, way(`calf_${s}`, leg.angles[1] + stance * 0.5, calm), reach(`calf_${s}`, leg.lengths[1], calm))
-        const toes = (foot, k) => go(A, way(`foot_${s}`, foot.angles[0], k), foot.lengths[0])
+        const K = go(H, way(`thigh_${s}`, leg.angles[0] + stance, calm) + 0.3 * steps[s], reach(`thigh_${s}`, leg.lengths[0], calm))
+        const A = go(K, way(`calf_${s}`, leg.angles[1] + stance * 0.5, calm) - 0.42 * steps[s], reach(`calf_${s}`, leg.lengths[1], calm))
+        const toes = (foot, k) => go(A, way(`foot_${s}`, foot.angles[0], k) - 0.3 * steps[s], foot.lengths[0])
         stand[s] = { line: [H, K, A], still: [A, toes(still, 1)], moves: [A, toes(moves, calm)] }
       }
       // Whatever the hips do, they stand on the ground
@@ -309,6 +398,21 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
       const should = Math.min(at('foot_l')[1], at('foot_r')[1]) - sole3
       const lift = (should - low) * steady
       const up = (line) => line.map(([x, y]) => [x, y + lift])
+
+      if (gone < 1) {
+        middle = mean(top[0], top[0], N[0], stand.r.line[2][0], stand.l.line[2][0], 0)
+        // From where they were put down, the hips lean over with the rest
+        const { x: put, y: low } = figure.root.position
+        const hips = (base[0] - put) * f
+        const over = 2 * dir * (hips + middle) * ease(gone)
+        const from = over - 2 * dir * (hips + middle)
+        aside = f === dir ? from : over
+        about.turn = { at: put - dir * (hips + middle) + over, f, dir, k: gone, low, size, twin: (x) => put - f * (hips + x) + (f === dir ? over : from) }
+      } else about.turn = { k: 1 }
+      // On its way round in front of them: where that is, and that place as `lay` wants it
+      const swung = (x) => about.turn.at + dir * lerp(-1, 1, round) * (x - middle)
+      const back = (x) => (x - base[0] - aside) * f
+      const carry = (one, line, much) => one.lay(gone < 1 ? line.map(([x, y]) => [back(swung(x)), y]) : line, out, z + 0.02, much, undefined, undefined, true)
 
       // Those who lie down lie on the ground, not half in it
       const bed = Math.min(figure.root.position.y - 0.01, at('foot_l')[1] - 0.12 * size, at('foot_r')[1] - 0.12 * size)
@@ -356,7 +460,7 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
           const stroke = set.bows && one === set.still && actor.playing?.(t) > 0.5 ? 0.07 * Math.sin(t * 2.3) + 0.02 * Math.sin(t * 5.1) : set.tells && one === set.still ? showing(stay.acts, t, /^Idle_Talk/) * (0.09 * Math.sin(t * 1.7) + 0.04 * Math.sin(t * 2.9)) : 0
           ;['upper', 'lower', 'hand'].slice(0, one.lengths.length).forEach((name, i) => line.push(go(line[i], way(`${name}_${s}`, one === set.moves && set.rest ? set.rest[i] : one.angles[i], k) + stroke * i, name === 'hand' ? one.lengths[i] : reach(`${name}_${s}`, one.lengths[i], k))))
           // Playing an instrument, the hands are where that is
-          const to = led[s] ?? actor.hands?.[s] ?? (s === 'r' && eased > 0.01 && !trail ? [S[0] + 0.16 * size, S[1] + lift - 0.56 * size, eased, 0.1] : s === 'r' && guard > 0.01 ? [S[0] + 0.36 * size, S[1] + lift - 0.4 * size, guard, 0.5] : null)
+          const to = led[s] ?? actor.hands?.[s] ?? (s === 'r' && eased > 0.01 && !trail ? [S[0] + (spec.held.low?.[0] ?? 0.16) * size, S[1] + lift + (spec.held.low?.[1] ?? -0.56) * size, eased, 0.1] : s === 'r' && guard > 0.01 ? [S[0] + (spec.held.low?.[0] ?? 0.36) * size, S[1] + lift + (spec.held.low ? spec.held.low[1] + 0.14 : -0.4) * size, guard, spec.held.low ? 0.1 : 0.5] : null)
           if (to && to[2] > 0) {
             const [a, b] = [one.lengths[0], one.lengths[1]]
             const goal = [to[0], to[1] - lift]
@@ -390,10 +494,10 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
           const e = actor.weapon.matrixWorld.elements
           const d = [(e[4] * Math.sign(f)) / Math.max(0.4, Math.abs(turned)), e[5]]
           const l = long(d)
-          const a = turnTo(turnTo(angle(d), 1.02, guard), trail ?? (held.lengths[0] > 0.95 * size ? -0.72 : -0.98), eased)
-          held.lay(up([hand, go(hand, a, held.lengths[0] * lerp(Math.max(0.5, Math.min(1, l)), 1, Math.max(guard, eased)))]), out, z + 0.02, 1)
+          const a = turnTo(turnTo(angle(d), spec.held.low ? 0.4 : 1.02, guard), trail ?? spec.held.slope ?? (held.lengths[0] > 0.95 * size ? -0.72 : -0.98), eased)
+          carry(held, up([hand, go(hand, a, held.lengths[0] * lerp(Math.max(0.5, Math.min(1, l)), 1, Math.max(guard, eased)))]), 1)
         } else held.mesh.visible = false
-        worn?.lay(clear(up(worn.joints.map(on))), out, z + 0.02, 1 - armed)
+        if (worn) carry(worn, clear(up(worn.joints.map(on))), 1 - armed)
       }
       if (staff) {
         const [, , W, F] = hands[spec.staff.side ?? 'r']
@@ -401,9 +505,10 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
         const k = actor.raised?.(t) ?? 0
         const a = spec.staff.hangs ? -Math.PI / 2 : (spec.staff.lean ? staff.angles[0] : Math.PI / 2 - 0.05) - 0.22 * k
         if (down || !actor.hands) staff.mesh.visible = false
-        else staff.lay(up([hand, go(hand, a, staff.lengths[0])]), out, z + 0.02, 1 - clamp((led[spec.staff.side ?? 'r']?.[2] ?? 0) * 2))
+        else carry(staff, up([hand, go(hand, a, staff.lengths[0])]), 1 - clamp((led[spec.staff.side ?? 'r']?.[2] ?? 0) * 2))
       }
-      for (const set of fixed) set.part.lay(set.on === 'lower' ? up((() => { const [, E, W] = hands[set.side]; const [x, y] = [lerp(E[0], W[0], 0.55), lerp(E[1], W[1], 0.55)]; const l = set.part.lengths[0] / 2; return [[x - 0.01, y + l], [x + 0.01, y - l]] })()) : (set.own ? clear : (x) => x)(up((set.at ?? set.part.joints).map(set.on === 'head' ? onHead : on))), out, z, set.when ? set.when({ idles, calm, armed, wants, actor, t }) : 1)
+      for (const set of fixed) if (set.own && set.on !== 'head' && set.on !== 'lower') carry(set.part, clear(up((set.at ?? set.part.joints).map(on))), set.when ? set.when({ idles, calm, armed, wants, actor, t }) : 1)
+      else set.part.lay(set.on === 'lower' ? up((() => { const [, E, W] = hands[set.side]; const [x, y] = [lerp(E[0], W[0], 0.55), lerp(E[1], W[1], 0.55)]; const l = set.part.lengths[0] / 2; return [[x - 0.01, y + l], [x + 0.01, y - l]] })()) : (set.own ? clear : (x) => x)(up((set.at ?? set.part.joints).map(set.on === 'head' ? onHead : on))), out, z, set.when ? set.when({ idles, calm, armed, wants, actor, t }) : 1)
 
       // Cloth comes last. Legs push it ahead of them, or behind.
       for (const { tail, side, from, free: loose, half, shift, behind } of tails) {
@@ -456,9 +561,12 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
           }
           return [lerp(x, push, (1 - calm) * 0.8), y]
         })
-        tail.step(t, up(goal).map(([x, y]) => [out(x), Math.max(FLOOR, y)]))
-        cloth.lay(tail.at.map(([x, y]) => [(x - base[0]) / f, y]), out, z - 0.01, 1, wide, bed)
+        // What flies out behind them falls while they turn, and flies out again after
+        const falls = gone < 1 ? 0.85 * Math.sqrt(1 - (2 * round - 1) ** 2) : 0
+        tail.step(t, up(goal).map(([x, y]) => [gone < 1 ? swung(x) : out(x), Math.max(FLOOR, y - falls * Math.abs(x - goal[0][0]))]))
+        cloth.lay(tail.at.map(([x, y]) => [back(x), y]), out, z - 0.01, 1, wide, bed, true)
       }
+      for (const { mesh, twin } of about.parts) if (twin && !mesh.visible) twin.visible = false
       actor.spot = { up, out, on, z, f, lift, neck: N, top }
     },
   }

@@ -7,6 +7,7 @@ import { air, inkMaterial } from './ink'
 import { glowing } from './stage'
 import { fur, limb, shape, soften, spline } from './art'
 import { drawn } from './drawn'
+import { ease } from './figure'
 import { hash } from './hash'
 
 const solid = (o = {}) => inkMaterial({ rim: 0, ...o })
@@ -153,8 +154,29 @@ export function raccoon() {
   // The rings of his tail, dark and light
   const N = 9
   const tail = Array.from({ length: N }, (_, i) => piece(30, 14, 14, (c) => { c.globalAlpha = i % 2 ? 0.5 : 1; const w = 7.6 + 2.6 * Math.sin((i / N) * Math.PI) - (i > 6 ? (i - 6) * 1.7 : 0); furry(c, [[-4.6, -w * 0.94], [4.4, -w], [4.4, w], [-4.6, w * 0.94]], 2.8) }))
+  // He turns around in the ink like everybody else: another one of him, looking the other way
+  const pieces = [...g.children]
+  const twin = new Group()
+  twin.scale.x = -1
+  twin.visible = false
+  const others = pieces.map((one) => {
+    const other = one.clone()
+    other.material = one.material.clone()
+    other.material.uniforms = { ...one.material.uniforms, uDark: { value: 0 } }
+    twin.add(other)
+    return other
+  })
+  const dark = pieces.map((one) => one.material.uniforms.uDark.value)
+  g.add(twin)
   return {
     object: g,
+    // k: how far he is, 0 to 1
+    turn(k) {
+      twin.visible = k < 1
+      const [now, was] = [ease(k * 1.7), 1 - ease(k * 1.7 - 0.7)]
+      pieces.forEach((one, i) => { one.material.uniforms.uDark.value = dark[i] * now; others[i].material.uniforms.uDark.value = dark[i] * was })
+      if (k < 1) pieces.forEach((one, i) => { others[i].position.copy(one.position); others[i].rotation.copy(one.rotation); others[i].scale.copy(one.scale) })
+    },
     step(t, pace) {
       legs.forEach((leg, i) => { leg.rotation.z = 0.5 * pace * Math.sin(t * 9 + [0, Math.PI, Math.PI * 0.9, Math.PI * 1.9][i]) })
       head.rotation.z = 0.06 * Math.sin(t * 1.7) - 0.05 * pace

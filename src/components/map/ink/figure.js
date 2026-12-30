@@ -37,6 +37,20 @@ const UP = new Vector3(0, 1, 0)
 const AHEAD = new Vector3(0, 0, 1)
 
 export const clamp = (k) => Math.min(1, Math.max(0, k))
+// Somebody who turns around. looks: [[when, 1 for right or -1 for left]], in order. Gives
+// where they are in it: { k: 0 to 1, dir: where they turn to, way: how they stand by then,
+// since: when it began, in seconds ago }
+export const TURN = 0.95 // seconds
+// Whoever would turn back at once does not turn at all: they walk backwards
+export const settled = (looks) => looks.filter(([when], n) => !looks[n + 1] || looks[n + 1][0] - when > 0.5)
+export function turning(looks, t) {
+  let n = 0
+  while (n < looks.length - 1 && looks[n + 1][0] <= t) n++
+  const [when, dir] = looks[n] ?? [0, 1]
+  if (!n || looks[n - 1][1] === dir) return { k: 1, dir, way: dir, since: Infinity }
+  const k = Math.min(1, (t - when) / Math.min(TURN, (looks[n + 1]?.[0] ?? Infinity) - when))
+  return { k, dir, way: k < 0.5 ? -dir : dir, since: t - when }
+}
 export const ease = (k) => { const c = clamp(k); return c * c * (3 - 2 * c) }
 export const lerp = (a, b, k) => a + (b - a) * k
 

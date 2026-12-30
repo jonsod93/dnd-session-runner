@@ -1,7 +1,7 @@
 import { arena, docks, dunes, pillar, room, rope, table } from '../scenes/places'
 import { ship, spire, waves } from '../scenes/props'
 import { bookshelf, cave, domes, house, island, jungle, palm, ridge, rocks, ruin, tent, tree, undergrowth, skull as drawSkull } from './art'
-import { ease } from './figure'
+import { ease, lerp, turning } from './figure'
 import { hash } from './hash'
 import { KING, floatingSpear } from './traced'
 
@@ -97,7 +97,9 @@ export const spears = (b, one, { strike, at, ...how } = {}) => {
   const when = strike === undefined ? Infinity : b.T(strike)
   const pose = (t, n) => {
     const [x, y, , turn] = path(t)
-    const way = Math.sin(turn)
+    // When he turns around they drift past behind him, one after the other
+    const { dir, since } = path.looks ? turning(path.looks, t) : { dir: Math.sin(turn), since: Infinity }
+    const way = dir * lerp(-1, 1, ease((since - 0.15 * n) / 1.5))
     const bob = Math.sin(t * 0.9 + n * 1.7)
     const waits = [x - way * (0.5 + 0.27 * n), y + 1.5 + 0.17 * n + 0.04 * bob, way * (0.1 + 0.13 * n) + 0.015 * bob]
     const s = t - when - n * 0.17

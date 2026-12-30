@@ -1,7 +1,7 @@
 import { Mesh, PlaneGeometry } from 'three'
 import * as cast from './cast'
 import { PER_UNIT, drawn } from './drawn'
-import { clamp, ease, lerp } from './figure'
+import { clamp, ease, lerp, settled, turning } from './figure'
 import { hash } from './hash'
 import { smoke } from '../scenes/props'
 import { inkMaterial } from './ink'
@@ -161,7 +161,7 @@ export async function tell(play, recording, write) {
       // they do nothing. from, to: when they are here. enter, leave: 'ink', or false when
       // they are out of the picture anyway. y: a number, [[when, y, takes]],
       // or a function of the seconds into the beat.
-      who(name, { x = 0, go = [], face, turns = [], do: does = [], as = 'stand', from: begin, to: until, enter = 'ink', leave = 'ink', y = 0, z = 0, back = 0, armed, strikes = [], bow, nod, limp, size = 1, playing, raised, tilt, light = false, alone = false, gait, make, shift, ...more } = {}) {
+      who(name, { x = 0, go = [], face, turns = [], late = 0, do: does = [], as = 'stand', from: begin, to: until, enter = 'ink', leave = 'ink', y = 0, z = 0, back = 0, armed, strikes = [], bow, nod, limp, size = 1, playing, raised, tilt, light = false, alone = false, gait, make, shift, ...more } = {}) {
         const [a, c] = [T2(begin, i ? from : from), T2(until, to)]
         if (Number.isNaN(a)) return null
         // The rope somebody hangs from, up out of the picture
@@ -177,12 +177,12 @@ export async function tell(play, recording, write) {
         })
         const where = (t) => { let p = x; for (const l of walks) { if (t <= l.when) break; p = lerp(l.x0, l.x1, glide(t - l.when, l.long)) } return p }
         const walked = (t) => walks.reduce((sum, l) => sum + l.far * glide(t - l.when, l.long), 0)
-        const looks = [[-1e9, face ?? (Math.sign((walks[0]?.x1 ?? 1) - x) || 1)], ...walks.filter((l) => l.far > 0.05).map((l) => [l.when - 0.1, Math.sign(l.x1 - l.x0)]), ...known(turns).map(([when, w]) => [T(when), w])].sort((p, q) => p[0] - q[0])
-        const facing = (t) => { let w = looks[0][1]; for (const [when, to2] of looks) if (t > when) w = lerp(w, to2, smooth((t - when) / 0.55)); return w }
+        const looks = settled([[-1e9, face ?? (Math.sign((walks[0]?.x1 ?? 1) - x) || 1)], ...walks.filter((l) => l.far > 0.05).map((l) => [l.when - 0.1, Math.sign(l.x1 - l.x0)]), ...known(turns).map(([when, w]) => [T(when) + late, w])].sort((p, q) => p[0] - q[0]))
         const high = typeof y === 'function' ? (t) => y(t - from) : Array.isArray(y) ? ramp(y, 1.2) : () => y
         const lean = tilt ? (Array.isArray(tilt) ? ramp(tilt, 0.8) : (t) => tilt(t - from, t)) : null
-        const path = (t) => [where(t) + (shift?.(t) ?? 0), high(t), z, facing(t) * RIGHT, lean ? lean(t) : 0]
+        const path = (t) => [where(t) + (shift?.(t) ?? 0), high(t), z, turning(looks, t).way * RIGHT, lean ? lean(t) : 0]
         path.keys = []
+        path.looks = looks
 
         // What they do, in order: poses, and steps whenever they move
         const seed = hash(name.length * 7 + x * 3.1 + i)
@@ -193,7 +193,9 @@ export async function tell(play, recording, write) {
             if (l.far < 0.05) continue
             const [clip, pace] = GAITS[l.how]
             const begun = walked(l.when)
-            acts.push([l.when, clip, { blend: 0.45, clock: (t) => 0.3 + (walked(t) - begun) / (pace * own), loop: true }], pose(l.when + l.long - 0.25, as, { blend: 0.55 }))
+            // Backwards, for those who keep looking the other way
+            const way = turning(looks, l.when + 0.9).way === Math.sign(l.x1 - l.x0) ? 1 : -1
+            acts.push([l.when, clip, { blend: 0.45, clock: (t) => 0.3 + (way * (walked(t) - begun)) / (pace * own), loop: true }], pose(l.when + l.long - 0.25, as, { blend: 0.55 }))
           }
           for (const [when, id, how] of known(does)) acts.push(pose(T(when), id, how))
           return acts.sort((p, q) => p[0] - q[0])
@@ -207,7 +209,7 @@ export async function tell(play, recording, write) {
           path, from: a, to: c, enters: enter === 'ink' ? 1.1 : enter || false, leaves: leave === 'ink' ? 0.8 : leave || false, stand: 'Idle_Loop',
           armed: armed ? (armed === true ? [from - 1, to] : [T2(armed[0], from), T2(armed[1], to)]) : undefined,
           strikes: known(strikes).map(([when, long = 1.6]) => [T(when), T(when) + long]), bow: curve(bow), nod: curve(nod), limp: curve(limp),
-          recede: back ? (typeof back === 'number' ? () => back : ramp(back, 1.4)) : undefined, alone, clean: more.clean ?? !light,
+          recede: back ? (typeof back === 'number' ? () => back : ramp(back, 1.4)) : undefined, alone, clean: more.clean ?? (!light && name !== 'hanged_king'),
           ...(playing ? { playing: (t) => (known(playing).some(([p, q]) => t >= T(p) && t < T2(q, to)) ? 1 : 0) } : {}), ...(raised ? { raised: ramp(raised, 0.8) } : {}), ...more,
         }
         if (!stay.strikes.length) delete stay.strikes
@@ -228,11 +230,11 @@ export async function tell(play, recording, write) {
           const set = typeof own === 'number' ? { x: own } : own
           const depth = { odd: 0.1, samuel: -0.25, marigold: 0.35, chamel: 0.05 }[name]
           const coming = walk ? { x: set.x - walk * (Math.max(...lead) - Math.min(...lead) + 5.4), go: [[0.1 + n * 0.12, set.x, takes + n * 0.18, 'walk'], ...(set.go ?? [])], enter: false } : {}
-          return [name, b.who(name === 'odd' && later ? 'odd_later' : name, { z: depth, face, from: begin, ...all, ...set, ...coming })]
+          return [name, b.who(name === 'odd' && later ? 'odd_later' : name, { z: depth, face, from: begin, late: [0, 0.24, 0.11, 0.36][n % 4], ...all, ...set, ...coming })]
         }))
       },
       // Many of them, one after the other: [x, ...] each like `who`
-      crowd(names, xs, how = {}) { return xs.map((x, n) => b.who(names[n % names.length], { x, light: true, z: -0.6 - 0.35 * (n % 3), face: how.face ?? (x < (how.centre ?? 0) ? 1 : -1), ...(typeof how.each === 'function' ? how.each(n, x) : {}), ...how, each: undefined, centre: undefined })) },
+      crowd(names, xs, how = {}) { return xs.map((x, n) => b.who(names[n % names.length], { x, light: true, late: 0.45 * hash(n * 7 + 2), z: -0.6 - 0.35 * (n % 3), face: how.face ?? (x < (how.centre ?? 0) ? 1 : -1), ...(typeof how.each === 'function' ? how.each(n, x) : {}), ...how, each: undefined, centre: undefined })) },
 
       light(x, y, wide, strength, begin, until, up = 1.4) { const [a, c] = [T2(begin, from + 0.2), T2(until, to)]; if (!Number.isNaN(a)) lights.push((t) => (t < a || t > c || t < from || t >= to ? null : [...(typeof x === 'function' ? x(t - from, t) : [x, y]), wide, strength * (Number.isFinite(c) ? during(t, a, c, up) : ease((t - a) / up))])); return b },
       fire(x, y = 0, w = 0.6, h = 1.1, { in: begin, out, strength = 1, tongues = 3, z = -4 } = {}) {
