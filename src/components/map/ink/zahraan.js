@@ -2,7 +2,7 @@ import { glassTomb } from '../scenes/places'
 import { gateway, stones } from './art'
 import { shard } from './props'
 import { columns, hollow, ring, sands, secondSun, stands } from './sets'
-import { soup } from './creatures'
+import { rhazimTurned, soup } from './creatures'
 import { follows } from './story'
 import { lightbender as beast, ygzereth } from './traced'
 
@@ -84,9 +84,12 @@ export const build = follows('12-zahraan', ({ beat }) => {
   })
   beat('«tunnels beneath the»-1', (b) => {
     deep(b)
-    b.shot(0.5, 1.9, 4.9).pan('«ended its agony»-1', 1, 2.1, 5.2).pan('«cleansed what»-0.4', 1.4, 2.1, 4.8)
+    b.shot(0.9, 2, 5.4).pan('«ended its agony»-1', 1, 2.1, 5.2).pan('«cleansed what»-0.4', 1.4, 2.1, 4.8)
     b.mood({ dim: 0.34 }).mood({ dim: 0 }, '«cleansed what»-0.4')
-    b.who('friend', { x: 0.5, do: [[-9, 'dead']], face: -1, clean: false })
+    b.who('friend', { x: 0.3, do: [[-9, 'dead']], face: -1, clean: false })
+    // What had been smiling upstairs
+    const claw = b.ramp([['«tunnels beneath the»+1.6', 1, 0.6], ['«tunnels beneath the»+2.6', 0, 1]])
+    b.set((c, t) => rhazimTurned(c, t, { claw: claw(t) }), 2.8, { w: 190, h: 112, below: 6, hand: 0, res: 4, on: 'act', z: -1, live: true, fps: 30, in: '«tunnels beneath the»-0.8', takes: 1, out: '«did not save»-1' })
     const heal = b.ramp([['«cleansed what»-0.3', 1, 2.2]])
     b.set((c, t) => ygzereth(c, t, { heal: heal(t) }), 2.9, { hand: 0, glows: true, w: 270, h: 200, size: 0.76, on: 'act', z: -3, dark: 0.86, live: true, res: 3.4, in: '«did not save»-0.8', takes: 2 })
     b.party({ odd: { x: -0.6, nod: [[0.6, 0.35]], do: [['«ended its agony»-0.4', 'strike'], ['«cleansed what»-0.6', 'stand']], armed: ['«ended its agony»-1', '«cleansed what»-0.6'] }, samuel: { x: -1.5, nod: 0.3 }, marigold: { x: -1, go: [['«cleansed what»-1', 1.2, 2.2]], nod: [['«cleansed what»+1', -0.2]] }, chamel: { x: -2.3, nod: 0.3 } })

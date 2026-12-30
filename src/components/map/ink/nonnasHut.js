@@ -1,7 +1,7 @@
 import { cage, cauldron, chair, hearth } from '../scenes/places'
 import { bookshelf, hut } from './art'
-import { cat, troll } from './beasts'
-import { chimera, nonna, nonnaRoused } from './creatures'
+import { cat } from './beasts'
+import { chimera, nonna, nonnaRoused, trollAsleep } from './creatures'
 import { woods } from './sets'
 import { follows } from './story'
 
@@ -29,13 +29,13 @@ export const build = follows('04-shtriga-nonnas-hut', ({ beat }) => {
   }, { forms: 0.8, melts: 0.7 })
   // Bigger on the inside
   beat('«There is a warm»', (b) => {
-    b.shot(0, 1.9, 4.8).pan('«a pot of stew»-0.6', 0.6, 1.4, 3.2).pan('«Past the kitchen smells»', -0.2, 1.7, 4.4).pan('«something with far too»', 0.1, 3, 5.9)
+    b.shot(0, 1.9, 4.8).pan('«a pot of stew»-0.6', 0.6, 1.4, 3.2).pan('«Past the kitchen smells»', 0.4, 1.8, 4.9).pan('«something with far too»', 0.1, 3, 5.9)
     b.mood({ back: 1.8, warm: 0.5, dim: 0.2 })
     b.set((c, t) => hearth(c, t, 0), -3.1, { w: 100, h: 130, size: 1.3 })
     b.fire(-3.1, 0.25, 0.5, 0.8).light(-3.1, 0.7, 1.2, 0.34)
     b.set((c) => bookshelf(c, 66, 96, 9), 3.4, { w: 80, h: 112, size: 1.3, hand: 0 })
     b.set((c, t) => cauldron(c, t * 0.6), 0.9, { w: 90, h: 90, size: 1.3, on: 'act', z: -1, live: true, fps: 15 })
-    b.set((c, t) => troll(c, t * 0.5), 2.9, { w: 160, h: 60, size: 1.15, on: 'act', z: 0.3, live: true, fps: 20, res: 3.4, hand: 0, in: '«sleeping trolls»-0.5' })
+    b.set((c, t) => trollAsleep(c, t), 3.6, { size: 0.88, w: 136, h: 72, below: 5, on: 'act', z: 0.3, live: true, fps: 20, res: 3.4, hand: 0, in: '«sleeping trolls»-0.5' })
     b.set((c, t) => cat(c, t * 0.3), -1.4, { w: 60, h: 40, size: 1.05, on: 'act', z: 0.6, live: true, fps: 24, res: 5, hand: 0, in: '«not entirely alive»-1' })
     b.set((c, t) => chimera(c, t), 0.2, { y: 3.25, w: 524, h: 84, below: 14, hand: 0, res: 4, on: 'act', z: -0.5, live: true, fps: 24, in: '«something with far too»', takes: 2.2 })
   })

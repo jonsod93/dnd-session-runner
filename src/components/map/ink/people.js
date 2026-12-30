@@ -10,7 +10,7 @@ const women = ['SURVIVOR', 'KIRA', 'FLAY', 'BONESEEKER', 'CALITHA', 'WIDOW', 'SA
 // Their stiff collars stick out like plates when they are seen this close
 const plain = (look) => ({ ...look, tone: undefined, collar: undefined })
 // Horns that curl, and tails that sway
-const MORE = { HIGH_PRIEST_TURNED: { behind: undefined, tendrils: 6 }, NONNA_ROUSED: { behind: undefined, hump: true }, AMARA: { crown: undefined, horns: 0.7 }, BLACKTHORN: { crown: undefined, horns: 1.2, furs: true }, DEVILS: { crown: undefined, horns: 0.9, ears: true, beard: 1, behind: undefined, lash: { long: 46, barb: true } }, SOUP: { behind: undefined, lash: { long: 24 } }, BONE_DEVIL: { crown: undefined, behind: undefined, wings: 0.8, lash: { long: 64, barb: true } } }
+const MORE = { NONNA_ROUSED: { behind: undefined, hump: true }, AMARA: { crown: undefined, horns: 0.7 }, BLACKTHORN: { crown: undefined, horns: 1.2, furs: true }, DEVILS: { crown: undefined, horns: 0.9, ears: true, beard: 1, behind: undefined, lash: { long: 46, barb: true } }, SOUP: { behind: undefined, lash: { long: 24 } }, BONE_DEVIL: { crown: undefined, behind: undefined, wings: 0.8, lash: { long: 64, barb: true } } }
 // Whose body they have (see bodies.js), whose head on it if not that one's, how large they
 // are, and a cape if it goes with that body. 'own': the head from their look, for hats, helmets, horns and hair that is only theirs.
 const HOOD = { head: 'own' }
@@ -23,7 +23,7 @@ const BODIES = {
   CALITHA: { body: 'e6' }, WIDOW: { body: 'h6', head: 'h4' }, HIGH_MAGE: { body: 'e3', k: 1.02 }, CORBEN: { body: 't3', k: 1.08 }, VILLAGER: { body: 'h5' },
   CULTIST: { body: 'h2', ...HOOD }, OLD_WOMAN: { body: 'h6', ...HOOD, k: 0.88 }, DRYAD: { body: 'e6', ...HOOD }, SARETHA: { body: 'h5', head: 'h4', k: 1.05 }, SANDSTRIDER: { body: 'h2', ...HOOD },
   PEDDLER_REVEALED: { body: 'h6', ...HOOD, k: 1.25 }, PRINCE: { body: 'akram', k: 1.1, held: undefined }, GUARD_LOOK: { body: 'h2', ...HOOD, k: 1.03 },
-  HIGH_PRIEST: { body: 'e3', ...HOOD, k: 1.04 }, HIGH_PRIEST_TURNED: { body: 'e3', ...HOOD, k: 1.28 }, PRIEST: { body: 'e2', ...HOOD }, FRIEND: { body: 'h1', head: 'h3' }, SPEAKER: { body: 'e2', ...HOOD },
+  HIGH_PRIEST: { body: 'rhazim', k: 1.04, held: undefined }, PRIEST: { body: 'e2', ...HOOD }, FRIEND: { body: 'h1', head: 'h3' }, SPEAKER: { body: 'e2', ...HOOD },
   ARCHMAGE: { body: 'aeron', k: 1.04, held: undefined }, QAR: { body: 'qar', k: 1.1, held: undefined }, ATHENODORUS: { body: 'athenodorus', k: 1.05, held: undefined, shield: undefined }, AVALLA: { body: 'avalla', held: undefined }, CLOAK: { body: 'cloak' },
   ERASMUS: { body: 'erasmus', k: 1.08, held: undefined }, ANTHRACIA: { body: 'anthracia', k: 1.02, held: undefined }, SOLAN: { body: 'solan', k: 1.1, held: undefined }, FORGOTTEN_KING: { body: 'e3', ...HOOD, k: 1.26 },
   MATRIARCH: { body: 'matriarch', k: 1.12, held: undefined }, SCARRED: { body: 'vaiel', k: 1.02 }, QUENLIN: { body: 'quenlin', violin: undefined, held: undefined }, QUEEN: { body: 'seraphine', k: 1.07 }, AMARA: { body: 'amara', k: 1.05, held: undefined },

@@ -87,6 +87,59 @@ export function scytha(c, t, { size = 0.0075, step = 0, stride = 0, roar = 0.5 }
   })
 }
 
+// ── Rhazim, when the shards had their way ────────────────────────────────────
+
+// It looks left. claw: it strikes, 0 to 1 and back
+export function rhazimTurned(c, t, { claw = 0 } = {}) {
+  const breath = wave(t, 1.3)
+  c.save()
+  c.scale(1 + 0.008 * breath, 1 - 0.012 * breath)
+  drawnAt(c, 0.0033, [700, 985], () => {
+    piece(c, 'rz.arm', [1055, 262], 0.05 * wave(t, 0.9, 1) + 0.42 * claw)
+    paste(c, ['rz.body'], INKED)
+  })
+  c.restore()
+}
+
+// ── A troll, asleep ──────────────────────────────────────────────────────────
+
+export function trollAsleep(c, t) {
+  const breath = wave(t, 1.1)
+  c.save()
+  c.scale(1 + 0.008 * breath, 1 + 0.022 * breath)
+  drawnAt(c, 0.0026, [750, 925], () => paste(c, ['troll'], INKED))
+  c.restore()
+}
+
+// ── The spirit dragon ────────────────────────────────────────────────────────
+
+// In the air, with its shoulders at 0,0. It looks right
+export function spiritDragon(c, t) {
+  const beat = wave(t, 1.5)
+  drawnAt(c, 0.0038, [900, 600], () => {
+    piece(c, 'sd.far', [1240, 580], 0.09 * beat)
+    paste(c, ['sd.body'], INKED)
+    piece(c, 'sd.wing', [880, 470], -0.1 * beat - 0.02)
+  })
+}
+
+// ── The First Beggar ─────────────────────────────────────────────────────────
+
+// The oldest of all skulls, with its chin at 0,0 and light behind its eyes. It looks right.
+// speaks: 0 to 1
+export function firstBeggar(c, t, { speaks = 0 } = {}) {
+  const word = Math.max(0, Math.sin(t * 8.3) * Math.sin(t * 2.9 + 1)) + 0.4 * Math.max(0, Math.sin(t * 5.1))
+  const says = speaks * (Math.sin(t * 0.83) > -0.75 ? 1 : 0.15)
+  drawnAt(c, 0.00125, [750, 905], () => {
+    piece(c, 'fb.jaw', [625, 570], -0.13 + 0.16 * Math.min(1, word * says) + 0.01 * wave(t, 0.7))
+    paste(c, ['fb.skull'], INKED)
+    c.globalCompositeOperation = 'destination-out'
+    c.fillStyle = 'rgba(0, 0, 0, .8)'
+    for (const [x, y, wide, high, turn] of [[776, 334, 96, 82, -0.35], [1030, 336, 44, 78, -0.1]]) { c.beginPath(); c.ellipse(x, y, wide, high, turn, 0, 7); c.fill() }
+    c.globalCompositeOperation = 'source-over'
+  })
+}
+
 // ── Devils ───────────────────────────────────────────────────────────────────
 
 // Of bone, larger than anybody. It looks left. claw: it strikes, 0 to 1 and back. hurt: how

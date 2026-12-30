@@ -566,42 +566,6 @@ export function rocks(c, w, h, seed, tone = WASH) {
   cut(c, () => { c.fillStyle = mist; c.fillRect(-w, -h * 0.35, w * 2, h * 0.35 + 6) })
 }
 
-// Under the ground: a hole in the dark, with teeth of stone above and below
-export function cave(c, w, h, seed) {
-  c.fillStyle = '#2a1c12'
-  const mouth = [[-w * 0.5, 6]]
-  for (let i = 1; i < 12; i++) { const a = Math.PI * (1 - i / 12); const r = 1 + (hash(seed + i) - 0.5) * 0.16; mouth.push([Math.cos(a) * w * 0.5 * r, -Math.sin(a) * h * r]) }
-  mouth.push([w * 0.5, 6])
-  const edge = crag(mouth, 0.3, seed)
-  c.beginPath()
-  c.rect(-w, -h * 1.5, w * 2, h * 1.5 + 6)
-  edge.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)))
-  c.closePath()
-  c.fill('evenodd')
-  for (let i = 0; i < 34; i++) {
-    const [x, y] = edge[Math.floor((0.12 + 0.76 * hash(seed * 7 + i)) * edge.length)]
-    const long = h * (0.05 + 0.2 * hash(seed + i * 3) ** 2)
-    limb(c, spline([[x, y - 3], [x + hash(i) * 2 - 1, y + long * 0.5], [x + hash(i * 5) * 2 - 1, y + long]], { fine: 6 }), (k) => (2.4 + 4 * hash(i * 9)) * (1 - k) ** 1.5 + 0.2 * Math.sin(k * 40) * (1 - k))
-  }
-  for (let i = 0; i < 12; i++) { const s = i % 2 ? 1 : -1; const x = s * w * (0.5 - 0.17 * hash(seed + i * 11)); const long = h * (0.05 + 0.13 * hash(i + seed)); limb(c, spline([[x, 7], [x + 1, 6 - long * 0.5], [x + hash(i) * 2, 6 - long]], { fine: 6 }), (k) => (3 + 4 * hash(i * 3)) * (1 - k) ** 1.4) }
-  c.strokeStyle = LIGHT
-  c.lineCap = 'round'
-  cut(c, () => { c.lineWidth = 0.7; for (let i = 0; i < 40; i++) { const [x, y] = edge[Math.floor(hash(seed + i * 13) * edge.length)]; const out = 1.04 + 0.26 * hash(i * 17); line(c, crag([[x * 1.02, y * 1.02 - 3], [x * out, y * out - 5]], 0.5, i + seed)) } }, 0.3)
-  // Out towards the dark the edge of the drawing must not show
-  cut(c, () => {
-    for (const side of [-1, 1]) {
-      const away = c.createLinearGradient(side * w * 0.62, 0, side * w, 0)
-      away.addColorStop(0, 'rgba(0, 0, 0, 0)'); away.addColorStop(1, 'rgba(0, 0, 0, 1)')
-      c.fillStyle = away
-      c.fillRect(side > 0 ? w * 0.62 : -w - 2, -h * 1.5 - 2, w * 0.38 + 4, h * 1.5 + 12)
-    }
-    const above = c.createLinearGradient(0, -h * 1.1, 0, -h * 1.5)
-    above.addColorStop(0, 'rgba(0, 0, 0, 0)'); above.addColorStop(1, 'rgba(0, 0, 0, 1)')
-    c.fillStyle = above
-    c.fillRect(-w - 2, -h * 1.5 - 2, w * 2 + 4, h * 0.4 + 2)
-  })
-}
-
 // Books, jars and skulls. Nobody has put them back in order.
 export function bookshelf(c, w, h, seed) {
   c.fillStyle = c.strokeStyle = WASH

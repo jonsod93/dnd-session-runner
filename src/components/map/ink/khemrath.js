@@ -1,4 +1,4 @@
-import { spiritDragon } from '../scenes/beasts'
+import { spiritDragon } from './creatures'
 import { chain, huntersMap } from '../scenes/places'
 import { blossom, colossus, portal, tree } from './art'
 import { jackal } from './beasts'
@@ -141,10 +141,10 @@ export const build = follows('20-khemrath', ({ beat }) => {
   // It answered to her
   beat('«came a dragon»-0.6', (b) => {
     ledge(b)
-    b.shot(-0.4, 2.1, 5.2).pan('«it answered»', -0.2, 2.2, 5.6).pan('«It killed»-0.4', 1.2, 2, 5, 1.6)
+    b.shot(-0.4, 2.4, 5.8).pan('«it answered»', -0.2, 2.6, 6.2).pan('«It killed»-0.4', 1, 2.4, 5.8, 1.6)
     b.dark(0, '«pact running»', -1.6, 1.4, 1.2)
     const strike = b.ramp([['«It killed»', 1, 1.2], ['«It killed»+2.4', 0, 1.8]])
-    b.set((c, t) => spiritDragon(c, t * 0.7), -0.9, { y: 1.9, w: 330, h: 200, below: 60, size: 0.95, on: 'act', z: -0.6, live: true, solid: true, dark: 0.95, in: 0.2, takes: 2.2, move: (s, t) => [2.2 * strike(t), -0.9 * strike(t) + 0.1 * Math.sin(s * 1.1)] })
+    b.set((c, t) => spiritDragon(c, t), -0.7, { y: 3.1, w: 280, h: 96, below: 66, hand: 0, on: 'act', z: -0.6, live: true, solid: true, dark: 0.95, in: 0.2, takes: 2.2, move: (s, t) => [2.2 * strike(t), -0.9 * strike(t) + 0.1 * Math.sin(s * 1.1)] })
     stone(b)
     b.party({ marigold: { x: -1.7, do: [[1, 'cast']], nod: -0.2 }, samuel: { x: -2.6, nod: -0.2 }, chamel: { x: -3.3, nod: -0.2 } }, { later: true, alone: true })
     const flee = (n) => ({ do: [[1 + n * 0.1, 'crouch'], ['«rest of the»-0.6', 'stand']], go: [[`«rest of the»+${(n * 0.15).toFixed(2)}`, 7, 2.4, 'run']] })

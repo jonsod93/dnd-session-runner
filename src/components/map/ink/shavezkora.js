@@ -1,5 +1,6 @@
 import { altar, skullWall } from '../scenes/places'
-import { bones, cliffs, hollow, kingsDoor, minarets, nooses } from './sets'
+import { firstBeggar } from './creatures'
+import { cliffs, hollow, kingsDoor, minarets, nooses } from './sets'
 import { follows } from './story'
 
 const wall = (b, x, seed, how = {}) => b.set((c) => skullWall(c, 130, 170, seed, 1, 0), x, { w: 150, h: 185, size: 1.05, dark: 1.5, ...how })
@@ -31,18 +32,19 @@ export const build = follows('13-shavezkora', ({ beat }) => {
     ;[[-3, 4.8], [-0.4, 3.7], [2.2, 2.6]].forEach(([x, y]) => b.light(x, y, 0.3, 0.6))
   })
   // The oldest of them all
-  const vault = (b, how = {}) => {
+  const vault = (b, how = {}, begins = -1) => {
+    const speaks = b.ramp([[begins, 1, 0.4]])
     hollow(b, 23, { w: 400, h: 180 })
     b.set((c) => altar(c, 60), 1.8, { w: 90, h: 60, size: 1.1, on: 'act', z: -1, dark: 0.85 })
-    b.set((c) => bones(c, 17), 1.8, { y: 1.75, w: 50, h: 24, below: 24, on: 'act', z: -0.6 })
-    ;[[-0.22, 0], [0.22, 1]].forEach(([x]) => b.light(1.8 + x, 1.8, 0.13, 0.7))
-    b.light(1.8, 1.8, 1, 0.24)
+    b.set((c, t) => firstBeggar(c, t, { speaks: speaks(t) }), 1.8, { y: 0.96, w: 40, h: 38, below: 8, hand: 0, res: 13, on: 'act', z: -0.6, live: true, fps: 40, flip: true })
+    ;[[1.77, 0.15], [1.45, 0.1]].forEach(([x, size]) => b.light(x, 1.67, size, 0.75))
+    b.light(1.7, 1.67, 1.1, 0.24)
     b.who('chamel', { x: -0.4, face: 1, z: 0.2, ...how })
   }
   // What it remembers is seen above, further away
   const seen = (b, name, x, how) => b.who(name, { x, y: 0.1, z: -1.4, back: 0.75, ...how })
   beat('«until eventually there»', (b) => {
-    vault(b, { x: -4.6, enter: false, go: [[0, -0.4, 4]], nod: [['«for you»', 0.1]], do: [] })
+    vault(b, { x: -4.6, enter: false, go: [[0, -0.4, 4]], nod: [['«for you»', 0.1]], do: [] }, '«The first time»')
     b.shot(0.6, 1.6, 4.2).pan('«The first time»-0.4', 1.2, 1.7, 2.9).pan('«I begged my»-0.6', -0.4, 1.7, 4.8)
     seen(b, 'steward#1', -2.4, { from: '«I begged my»-0.4', as: 'kneel', do: [['«I begged my»+0.4', 'kneel']], nod: [['«I begged my»+1', -0.3]] })
     ;[-3.4, -4.1].forEach((x, i) => seen(b, `steward#${i + 2}`, x, { from: '«I begged my»', face: 1 }))

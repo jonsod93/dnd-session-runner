@@ -1,6 +1,6 @@
 import { paste } from './cutout'
 import { INK } from '../scenes/figures'
-import { fern, fur, limb, shape, spline, tree } from './art'
+import { fur, limb, shape, spline, tree } from './art'
 import { hash } from './hash'
 
 // Animals and things, drawn for a whole screen. In the units of the flat scenes, with the
@@ -36,36 +36,6 @@ export function cat(c, t) {
   c.beginPath(); c.ellipse(9.9, -24, 0.2, 0.62, 0, 0, 7); c.fill()
   c.restore()
   cut(c, () => { c.lineWidth = 0.42; for (let i = 0; i < 4; i++) line(c, spline([[-1.6 - i * 1.5, -15 + i * 2.2], [1 - i * 1, -12.8 + i * 2.2], [1.6 - i * 0.7, -9.6 + i * 1.9]])); c.lineWidth = 0.3; line(c, spline([[-8, -1], [-6.6, -5], [-2.6, -7], [1, -5], [1.8, -1]])); line(c, [[8.4, -0.2], [8.7, -1.6]]); line(c, [[7.2, -0.2], [7.4, -1.6]]) }, 0.6)
-}
-
-// A troll asleep, more of a hill than anything
-export function troll(c, t) {
-  c.fillStyle = c.strokeStyle = '#1d130b'
-  c.lineCap = 'round'
-  const b = Math.sin(t * 1.1) * 1.5
-  // Legs and the far arm
-  limb(c, spline([[-34, -9], [-48, -13], [-58, -6], [-66, -3]]), (k) => 8 - 4 * k)
-  coat(c, [[-62, 1], [-70, 0], [-73, -4], [-70, -8.4], [-66, -7.6], [-60, -5]], { long: 1, every: 0.8 })
-  for (let i = 0; i < 4; i++) shape(c, spline([[-70 + i * 1.6, -7 + i * 0.4], [-73 + i, -9.4 + i], [-74.4 + i * 0.6, -7 + i * 1.7], [-70, -4 + i]]))
-  coat(c, [[-50, 2], [-55, -10], [-47, -25], [-32, -34 - b * 0.6], [-14, -38 - b], [4, -35 - b], [17, -27], [25, -16], [26, -4], [22, 2]], { long: (k, x, y) => (y > -3 ? 1 : 5.6), every: 0.7, lean: 0.9, droop: 0.45, seed: 11 })
-  // Things that have grown on its back
-  for (const [x, y, s] of [[-28, -36, 1], [-24, -38, 0.7], [-6, -38, 1.1], [-40, -31, 0.8]]) { const yy = y - b * 0.8; limb(c, [[x, yy + 3], [x + 0.4, yy - 4 * s]], () => 0.9 * s); shape(c, spline([[x - 4 * s, yy - 4 * s], [x - 3 * s, yy - 6.4 * s], [x + 0.4, yy - 7.8 * s], [x + 3.8 * s, yy - 6.4 * s], [x + 4.6 * s, yy - 4 * s], [x + 0.4, yy - 4.7 * s]], { closed: true })) }
-  for (const x of [-18, -33, 6]) fern(c, x, -35 - b * 0.8 + Math.abs(x + 12) * 0.12, x * 0.02, 8, { seed: x + 40 })
-  // Its head on its fist
-  coat(c, [[16, -2], [15, -14], [20, -23], [28, -27], [37, -26], [43, -21.4], [44, -17], [43, -12], [45, -6], [41, 0], [30, 2]], { long: (k, x, y) => (x < 30 && y < -4 ? 3.8 : x > 38 ? 0.3 : 1.6), every: 0.7, lean: 1, seed: 15 })
-  shape(c, spline([[42, -17.6], [48, -18], [54, -14.4], [56.4, -9.6], [53, -6.6], [49, -7.4], [45, -8], [42, -9]], { closed: true }))
-  shape(c, spline([[42.6, -7.6], [47.6, -6.6], [49, -4.6], [46, -2.6], [47.6, -0.4], [43, 1.6], [39, 0]], { closed: true }))
-  // Tusks, a long torn ear, horns
-  shape(c, spline([[46, -3.4], [48.6, -7], [48, -13.4], [50.4, -7.4], [48.6, -2.6]], { closed: true }))
-  shape(c, spline([[27, -20], [17, -27], [5, -34], [9, -27], [6.6, -26.4], [11, -22], [10, -20.6], [17, -16.6], [24, -14]], { closed: true, fine: 5 }))
-  for (const [x, s] of [[31, 1], [36, 0.8]]) limb(c, spline([[x, -24], [x - 2 * s, -32 * s - 1], [x - 9 * s, -38 * s], [x - 16 * s, -38 * s]]), (k) => 2.7 * s * (1 - k) + 0.2 + 0.25 * Math.sin(k * 30))
-  limb(c, spline([[14, -8], [24, -4], [34, -1.4], [44, 0.4]]), (k) => 5.6 - 1.8 * k)
-  for (let i = 0; i < 4; i++) limb(c, spline([[43, -0.6 + i * 0.5], [49 + i * 0.6, -2.6 + i * 1.4], [53 - i * 0.6, 0.4 + i * 0.6]]), (k) => 1.7 * (1 - k * 0.8))
-  cut(c, () => { c.lineWidth = 0.5; line(c, spline([[37, -16.6], [39.6, -15.2], [42, -15.8]])); line(c, spline([[36, -18.8], [39.6, -18.6], [42, -19.4]])); line(c, spline([[52.4, -8.6], [54, -10], [53.4, -11.4]])); for (let i = 0; i < 16; i++) { const x = -44 + i * 3.9; const y = -14 - 9 * Math.sin((i / 15) * Math.PI) - b * 0.6 - 6 * hash(i); line(c, spline([[x, y], [x - 2, y + 4], [x - 1.4, y + 8]])) } }, 0.4)
-  // It snores
-  const k = (t * 0.16) % 1
-  c.globalAlpha = 0.5 * Math.sin(Math.PI * k); c.lineWidth = 0.7
-  line(c, spline([[57, -10], [61, -13 - k * 5], [59.4, -17 - k * 8], [64, -20 - k * 12]])); c.globalAlpha = 1
 }
 
 // A raven, on the wing or not. flying: 1 to 0
