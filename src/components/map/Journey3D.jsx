@@ -179,7 +179,7 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
       }
       // In a scene they play their own parts
       const alpha = (1 - state.spark) * (phone ? 1 : 1 - raised)
-      const afloat = phone ? 0 : drawVoyage({ ctx: water.ctx, project, points, head: state.head, time, dt, alpha })
+      const afloat = phone ? 0 : drawVoyage({ ctx, ink: water.ctx, project, points, head: state.head, time, dt, alpha })
       if (!p || alpha * (1 - afloat) <= 0.01) return
       ctx.globalAlpha = alpha * (1 - afloat)
       ctx.fillStyle = '#d4a843'

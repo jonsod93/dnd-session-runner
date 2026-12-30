@@ -218,11 +218,50 @@ for (const [name, sheet] of Object.entries(SHEETS)) {
 writeFileSync(OUT, `${JSON.stringify(made)}\n`)
 
 // What sails over the map between the stops, small and black on nothing (see scenes/voyage.js)
-// bold: how much wider the light lines inside are than in the drawing
-for (const [name, wide, bold] of [['ship', 420, 0.6], ['leviathan', 760, 1.5]]) {
+// dense: mostly black, for the outline counts most at that size. Windows are filled in,
+// and the light in the lines that part the houses and decks is dimmed to `lines`.
+// What one can see through stays open. dim: what is no opening, although it is as light as one,
+// in the pixels of the drawing.
+const SMALL = {
+  ship: { wide: 420 },
+  leviathan: { wide: 1100, dense: { lines: 0.62, dim: [[[790, 600], [850, 540], [930, 585], [1000, 530], [1035, 490], [1080, 460], [1125, 465], [1075, 520], [1040, 560], [1012, 580], [1005, 635], [1215, 722], [1130, 735], [985, 662], [915, 672], [800, 625]]] } },
+}
+const small = ({ wide, dense }, src) => `<canvas id=c></canvas><pre id=o></pre><script>
+const dense=${JSON.stringify(dense ?? null)}
+const i=new Image();i.onload=()=>{
+  const W=i.naturalWidth,H=i.naturalHeight
+  const from=document.createElement('canvas');from.width=W;from.height=H
+  const f=from.getContext('2d');f.drawImage(i,0,0)
+  const d=f.getImageData(0,0,W,H)
+  let a=new Float32Array(W*H)
+  for(let n=0;n<a.length;n++){const l=(d.data[n*4]+d.data[n*4+1]+d.data[n*4+2])/3;a[n]=Math.min(1,Math.max(0,(215-l)/120))}
+  if(dense){
+    // Panes of glass and other small holes
+    const seen=new Uint8Array(W*H)
+    for(let n=0;n<a.length;n++){if(seen[n]||a[n]>.5)continue;const all=[n];seen[n]=1
+      for(let q=0;q<all.length;q++){const p=all[q],x=p%W,y=(p-x)/W
+        for(const [m,ok] of [[p-1,x>0],[p+1,x<W-1],[p-W,y>0],[p+W,y<H-1]])if(ok&&!seen[m]&&a[m]<=.5){seen[m]=1;all.push(m)}}
+      if(all.length<260)for(const p of all)a[p]=1}
+    // Grows (max) or shrinks (min) what is black by r pixels
+    const move=(k,r,best)=>{for(const step of [1,W]){const to=new Float32Array(k.length);for(let n=0;n<k.length;n++){let v=k[n];for(let m=1;m<=r;m++){const b=n-m*step,c=n+m*step;if(b>=0)v=best(v,k[b]);if(c<k.length)v=best(v,k[c])}to[n]=v}k=to}return k}
+    // Open: wider than a line, and what is right beside that
+    const open=move(move(move(a,4,Math.max),4,Math.min),4,Math.min)
+    const flat=document.createElement('canvas');flat.width=W;flat.height=H
+    const t=flat.getContext('2d');t.fillStyle='#fff'
+    for(const p of dense.dim){t.beginPath();p.forEach(([x,y],n)=>t[n?'lineTo':'moveTo'](x,y));t.fill()}
+    const inside=t.getImageData(0,0,W,H).data
+    a=a.map((v,n)=>inside[n*4+3]>128||open[n]>.5?1-(1-v)*dense.lines:v)
+  }
+  for(let n=0;n<a.length;n++){d.data[n*4]=17;d.data[n*4+1]=9;d.data[n*4+2]=5;d.data[n*4+3]=255*a[n]}
+  f.putImageData(d,0,0)
+  c.width=${wide};c.height=Math.round(${wide}*H/W)
+  const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(from,0,0,c.width,c.height)
+  o.textContent='START'+c.toDataURL('image/webp',.86).split(',')[1]+'END'
+};i.src=${JSON.stringify(src)}</script>`
+for (const [name, how] of Object.entries(SMALL)) {
   if (process.argv[2] && !process.argv.slice(2).includes(name)) continue
   const file = join(profile, `small-${name}.html`)
-  writeFileSync(file, `<canvas id=c></canvas><pre id=o></pre><script>const i=new Image();i.onload=()=>{const w=${wide},h=Math.round(w*i.naturalHeight/i.naturalWidth);c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,w,h);g.globalCompositeOperation='lighten';for(let a=0;a<8;a++)g.drawImage(i,Math.cos(a*.7854)*${bold},Math.sin(a*.7854)*${bold},w,h);const d=g.getImageData(0,0,w,h);for(let n=0;n<d.data.length;n+=4){const l=(d.data[n]+d.data[n+1]+d.data[n+2])/3;d.data[n]=17;d.data[n+1]=9;d.data[n+2]=5;d.data[n+3]=255*Math.min(1,Math.max(0,(215-l)/120))}g.putImageData(d,0,0);o.textContent='START'+c.toDataURL('image/webp',.86).split(',')[1]+'END'};i.src=${JSON.stringify(pathToFileURL(resolve('assets/silhouettes', `${name}.webp`)).href)}</script>`)
+  writeFileSync(file, small(how, pathToFileURL(resolve('assets/silhouettes', `${name}.webp`)).href))
   const { stdout } = spawnSync(CHROME, ['--headless=new', '--allow-file-access-from-files', `--user-data-dir=${join(profile, `small-${name}`)}`, '--virtual-time-budget=20000', '--dump-dom', pathToFileURL(file).href], { encoding: 'utf8', maxBuffer: 1e9 })
   const found = /START([^<]*)END/.exec(stdout.slice(stdout.indexOf('<pre')))
   if (!found) throw new Error(`${name}: nothing came out`)
