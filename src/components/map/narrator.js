@@ -62,6 +62,7 @@ export function createNarrator(onStatus, audio = new Audio()) {
 
   return {
     get status() { return status },
+    get time() { return audio.currentTime },
 
     // onFail: it cannot play now, so nobody should wait for it
     play(src, { onEnd, onFail }) {

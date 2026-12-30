@@ -15,3 +15,6 @@ src/data/*.dev.json
 # Map images tracked via Git LFS (.gitattributes)
 
 .vercel
+
+# Journey scenes exported for use elsewhere
+exports

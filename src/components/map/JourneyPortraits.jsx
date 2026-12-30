@@ -43,6 +43,64 @@ export function useWalls(portraits) {
   return { cardHeight, sides: sides.map((s) => s.rows) }
 }
 
+// In a scene people are shown when the narrator gets to them, and only the latest
+// two, one on each side
+export function onStage(portraits, cue) {
+  const met = portraits.filter((p) => p.at <= cue).sort((a, b) => a.at - b.at)
+  const sides = [null, null]
+  met.forEach((p, i) => { sides[i % 2] = p })
+  return sides
+}
+
+export function StagePortraits({ portraits, cue }) {
+  const height = Math.min(window.innerHeight * MAX_HEIGHT, window.innerWidth * 0.19)
+  return onStage(portraits, cue).map((portrait, side) => portrait && (
+    <div
+      key={side}
+      className="journey3d-wall"
+      style={{ '--portrait-h': `${height}px`, [side ? 'right' : 'left']: MARGIN }}
+    >
+      <InkPortrait
+        key={portrait.name}
+        portrait={portrait}
+        style={{ width: ratioOf(portrait) * height, '--lean': side ? '1.5deg' : '-2deg' }}
+      />
+    </div>
+  ))
+}
+
+// Over an ink scene: one at a time, at the top, for a little while
+export function FilmPortraits({ portraits, cue }) {
+  const height = Math.min(window.innerHeight * 0.3, 300)
+  return portraits.map((portrait) => (
+    <div
+      key={portrait.name}
+      className={`journey3d-met${cue > 0 && portrait.at === cue ? ' shown' : ''}`}
+      style={{ '--portrait-h': `${height}px` }}
+      aria-hidden={portrait.at !== cue}
+    >
+      <InkPortrait portrait={portrait} style={{ width: ratioOf(portrait) * height, '--lean': '-1.5deg' }} />
+    </div>
+  ))
+}
+
+// Everybody at the stop at once, for those who ask
+export function PortraitGallery({ portraits }) {
+  const { rows, cardHeight } = arrange(portraits, window.innerWidth - MARGIN * 4, window.innerHeight * 0.46)
+  const height = Math.min(cardHeight, 330)
+  return (
+    <div className="journey3d-gallery" style={{ '--portrait-h': `${height}px` }}>
+      {rows.map((row) => (
+        <div key={row[0].name}>
+          {row.map((portrait, i) => (
+            <InkPortrait key={portrait.name} portrait={portrait} style={{ width: ratioOf(portrait) * height, '--lean': `${i % 2 ? 1.3 : -1.6}deg` }} />
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export function PortraitWalls({ walls: { cardHeight, sides } }) {
   return sides.map((rows, side) => {
     let index = 0
@@ -81,6 +139,7 @@ export function PortraitWalls({ walls: { cardHeight, sides } }) {
 
 // For small screens: a row to swipe through, inside the event card
 export function PortraitStrip({ portraits }) {
+  if (!portraits.length) return null
   return (
     <div className="journey3d-strip" style={{ '--portrait-h': `${STRIP_HEIGHT}px` }}>
       {portraits.map((portrait) => (

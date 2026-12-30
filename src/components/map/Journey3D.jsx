@@ -10,15 +10,25 @@ import { narrationFor } from '../../data/narration'
 import { EFFECTS, soundsFor } from '../../data/soundscape'
 import { JourneyControls } from './JourneyControls'
 import { ListenerControls } from './ListenerControls'
-import { PortraitStrip, PortraitWalls, useWalls } from './JourneyPortraits'
+import { FilmPortraits, PortraitGallery, PortraitStrip, PortraitWalls, StagePortraits, onStage, useWalls } from './JourneyPortraits'
 import { createNarrator } from './narrator'
 import { createSoundscape, saveSounds, savedSounds } from './soundscape'
 import { arriveTimeline, departTimeline, prefersReducedMotion, sigilHtml } from './teleportEffects'
+import { filmFor, openFilm } from './ink'
+import { ashAt, carriedTo, sceneFor } from './scenes'
+import { ease } from './scenes/motion'
+import { createTravellers } from './scenes/party'
+import { drawAsh, openTheatre } from './scenes/theatre'
+import { createInkWater } from './scenes/inkWater'
 import './Journey3D.css'
 
 const WALK_SPEED = 170 // plane px per second, same pace as the flat journey
 const ZOOM = 1.6
+const SCENE_ZOOM = 1.36 // closer still, where there is a scene to look at
+const SCENE_ZOOM_NARROW = 1.12 // but not so close that it won't fit on a phone
 const FOCUS_Y = 0.68 // leaves room for the event text above the stop
+const PORTRAIT_TIME = 6.5 // seconds that somebody is shown in the corner of an ink scene
+const QUIET_AFTER = 2.6 // seconds without the mouse before the buttons over it fade
 const AUTO_DELAY = 4 // seconds spent at an event with Auto on
 const AUTO_DELAY_EACH = 0.5 // and a little more for each portrait
 const VOICE_PAUSE = 1.5 // seconds from the last word to moving on, with Auto on
@@ -27,20 +37,31 @@ const VOICE_KEY = 'mythranos-journey-voice'
 const SIGIL_SIZE = 0.85
 const GROUND_SQUASH = Math.cos((TILT * Math.PI) / 180)
 
-function describe(waypoints, index, pois) {
+// Phones get the narrator, the sounds and the portraits, but no scenes
+const PHONE = '(max-width: 767px), (pointer: coarse) and (max-height: 500px)'
+
+function describe(waypoints, index, pois, scene) {
   const wp = waypoints[index]
   const poi = wp.linkedPoiId ? pois?.find((p) => p.id === wp.linkedPoiId) : null
   return {
     label: wp.label || poi?.name || 'Event',
     text: wp.customText || (poi ? `Location: ${poi.name}` : ''),
     session: wp.session,
-    portraits: portraitsFor(waypoints, index),
+    // `at`: when in the scene they are shown
+    portraits: scene?.portraits === 'none' ? [] : portraitsFor(waypoints, index).map((p) => ({ ...p, at: scene?.portraits?.[p.name] ?? 0 })),
+    everyone: portraitsFor(waypoints, index),
     narration: narrationFor(waypoints, index),
+    scene: !!scene,
+    film: !!scene?.load,
   }
 }
 
 // The whole journey in order, played over the tilted map. Pauses at each event
 // until the user moves on, like the flat JourneyPlayback.
+//
+// Some events are acted out on the map while the voice tells about them (see
+// scenes/index.js). Their text is then only shown to those who ask for it, or who
+// cannot hear him.
 //
 // `listener` is for players, who only listen along: it always moves on by
 // itself, pausing pauses everything, and they get ListenerControls.
@@ -52,8 +73,11 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
   const rootRef = useRef(null)
   const planeRef = useRef(null)
   const canvasRef = useRef(null)
+  const inkRef = useRef(null)
+  const lightRef = useRef(null)
   const sigilsRef = useRef(null)
   const veilRef = useRef(null)
+  const filmRef = useRef(null)
   const actionsRef = useRef({})
   const autoRef = useRef(!!listener)
   const listenerRef = useRef(listener)
@@ -76,8 +100,14 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
   const [held, setHeld] = useState(false)
   const [muted, setMuted] = useState(() => listener?.sounds.muted ?? false)
   const [place, setPlace] = useState({ at: 0, of: 1 }) // which halt, of how many
+  const [textWanted, setTextWanted] = useState(null) // null until they choose
+  const [cue, setCue] = useState(0) // portraits up to this moment of the scene are shown
 
-  const walls = useWalls(event?.portraits)
+  const [gallery, setGallery] = useState(null) // the event whose portraits are all shown
+  const showAll = !!event && gallery === event
+  // On the map everybody has a place beside the text. Over an ink scene they come from the top.
+  const everybody = showAll && !event.film
+  const walls = useWalls(event?.scene && !everybody ? event.portraits.slice(0, 2) : event?.[everybody ? 'everyone' : 'portraits'])
 
   const route = useMemo(() => buildRoute(waypoints), [waypoints])
 
@@ -90,8 +120,10 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
     const halts = nodes.map((_, i) => i).filter((i) => i === 0 || i === last || waypoints[i].type === 'event')
 
     const stage = createStage({ root: rootRef.current, plane: planeRef.current, canvas: canvasRef.current })
+    const water = createInkWater(inkRef.current)
     const motes = createMotes()
     const reduced = prefersReducedMotion()
+    const phone = window.matchMedia(PHONE).matches
     const listening = !!listenerRef.current
     const first = Math.max(0, halts.indexOf(listenerRef.current?.startAt))
     const state = { head: nodes[halts[first]].dist, zoom: ZOOM, veil: 1, spark: 0 }
@@ -103,6 +135,17 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
     let phase = 'intro' // intro | moving | halted | ending
     let timeline = null
     let holding = false // paused by a listener
+    let nextFilm = null // the ink scene that is getting ready for the next stop
+    const drawTravellers = createTravellers()
+    let carriedBy = carriedTo(waypoints, halts[first])
+    let act = null // the scene here: { draw, node, ... }, also as it folds away
+    let raising = false
+    let raised = 0 // 0 to 1
+    let sceneTime = 0
+    let sceneCue = 0
+    let shake = 0
+    let ash = 0
+    let hidden = false // the map, under a page of ink
     const sounds = listenerRef.current?.sounds
       ?? createSoundscape({ enabled: soundsOnRef.current, effects: Object.values(EFFECTS) })
     const narrator = createNarrator((status) => {
@@ -118,11 +161,10 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
       setTiles(keys)
     }
 
-    function drawParty(project) {
-      const p = project(pointAt(points, state.head))
-      if (!p) return
+    function drawParty(project, dt) {
       const { ctx } = stage
-      if (state.spark > 0) {
+      const p = project(pointAt(points, state.head))
+      if (p && state.spark > 0) {
         // Ember halo: dark enough at the rim to stand out on the parchment
         const r = 34 * p.scale * state.spark
         const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r)
@@ -135,21 +177,105 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
         ctx.arc(p.x, p.y, r, 0, Math.PI * 2)
         ctx.fill()
       }
-      ctx.globalAlpha = 1 - state.spark
-      ctx.fillStyle = '#d4a843'
-      ctx.strokeStyle = INK
-      ctx.lineWidth = 1.4 * p.scale
-      ctx.beginPath()
-      ctx.ellipse(p.x, p.y, 5.5 * p.scale, 4.2 * p.scale, 0, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.stroke()
-      ctx.globalAlpha = 1
+      // In a scene they play their own parts
+      if (phone) {
+        if (!p) return
+        ctx.globalAlpha = 1 - state.spark
+        ctx.fillStyle = '#d4a843'
+        ctx.strokeStyle = INK
+        ctx.lineWidth = 1.4 * p.scale
+        ctx.beginPath()
+        ctx.ellipse(p.x, p.y, 5.5 * p.scale, 4.2 * p.scale, 0, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.stroke()
+        ctx.globalAlpha = 1
+        return
+      }
+      drawTravellers({
+        ctx: water.ctx, project, points, head: state.head, time, dt, carriedBy, alpha: (1 - state.spark) * (1 - raised),
+      })
     }
 
-    function render() {
+    // Acts out the moment that the narrator has got to
+    function drawScene(project, dt) {
+      // A page of ink takes its time, and waits until it is ready
+      const [up, down] = act?.film ? [act.film.ready ? 2.4 : Infinity, 1.4] : [0.9, 0.6]
+      raised = Math.min(1, Math.max(0, raised + (raising ? dt / up : -dt / down)))
+      if (!raising && raised === 0) leaveScene()
+      if (!act) {
+        shake = 0
+        return 0
+      }
+      if (!holding && narrator.status !== 'paused') sceneTime += dt
+      if (raising && narrator.status === 'playing') {
+        const behind = narrator.time - sceneTime
+        sceneTime += Math.abs(behind) > 0.4 ? behind : behind * 0.1
+      }
+      if (act.film) {
+        const p = project(act.node)
+        const { width, height } = stage.view
+        act.film.show(sceneTime, raised, p ? [p.x / width, 1 - p.y / height] : undefined)
+        // Each person for a while, when he gets to them
+        const met = Object.values(act.portraits).filter((at) => at <= sceneTime && sceneTime < at + PORTRAIT_TIME)
+        const now = raising ? Math.max(0, ...met) : 0
+        if (now !== sceneCue) setCue(sceneCue = now)
+        return 0
+      }
+      const theatre = openTheatre({
+        under: stage.ctx, ink: water.ctx, project, centre: act.node, view: stage.view, t: sceneTime, presence: ease(raised),
+      })
+      const view = act.draw(theatre, sceneTime)
+      theatre.play()
+      shake = view?.shake ?? 0
+
+      const reached = Math.max(0, ...Object.values(act.portraits ?? {}).filter((at) => at <= sceneTime))
+      if (raising && reached !== sceneCue) setCue(sceneCue = reached)
+      return (view?.ash ?? 0) * raised
+    }
+
+    // Gets the ink scene of a stop ready before anybody is there
+    function prepareFilm(i) {
+      const wanted = reduced || phone ? null : filmFor(waypoints, i)
+      if (wanted && nextFilm?.film === wanted && !nextFilm.closed) return
+      nextFilm?.close()
+      const opened = wanted && openFilm(wanted, filmRef.current, () => {
+        // Then he is listened to with the text instead
+        if (act?.film !== opened) return
+        act = null
+        raised = 0
+        setEvent(describe(waypoints, i, poisRef.current, null))
+      })
+      nextFilm = opened
+    }
+
+    function leaveScene() {
+      act?.film?.close()
+      act = null
+    }
+
+    // How far the map has moved under the party since the last frame
+    let anchor = null
+    function mapShift(project) {
+      const was = anchor && project(anchor.at)
+      const shift = was ? { x: was.x - anchor.x, y: was.y - anchor.y } : { x: 0, y: 0 }
+      const at = { x: camera.x, y: camera.y }
+      anchor = { at, ...project(at) }
+      return Math.hypot(shift.x, shift.y) < 200 ? shift : { x: 0, y: 0 }
+    }
+
+    function render(dt) {
+      // Nobody sees the map under a whole page of ink
+      const covered = !!act?.film?.ready && raising && raised === 1
+      if (covered !== hidden) rootRef.current.style.visibility = (hidden = covered) ? 'hidden' : ''
+      if (covered) {
+        drawScene(() => null, dt)
+        return
+      }
+      water.clear()
       const project = stage.begin({
-        ...camera,
-        zoom: state.zoom,
+        x: camera.x + Math.sin(time * 53) * shake,
+        y: camera.y + Math.cos(time * 47) * shake,
+        zoom: state.zoom * (1 + ((stage.view.width < 700 ? SCENE_ZOOM_NARROW : SCENE_ZOOM) - 1) * ease(raised)),
         spin: -8 + (reduced ? 0 : Math.sin(time * 0.06) * 6),
       })
       drawRoad(stage.ctx, points, state.head, project)
@@ -157,14 +283,23 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
         if (nodes[i].dist > state.head + 0.5) break
         drawStop(stage.ctx, nodes[i], project)
       }
-      drawParty(project)
-      if (!reduced) drawMotes(stage.ctx, motes, time, stage.view.width, stage.view.height)
+      const falling = drawScene(project, dt)
+      drawParty(project, dt)
+      water.render(time, dt, mapShift(project))
+      if (!reduced) {
+        drawMotes(stage.ctx, motes, time, stage.view.width, stage.view.height)
+        ash += (ashAt(waypoints, halts[haltIdx]) - ash) * Math.min(1, dt * 0.5)
+        drawAsh(stage.ctx, stage.view, time, Math.max(ash, falling))
+      }
       for (const { el, node } of sigils) {
         const p = project(node)
         // Lay the sigil flat on the ground
         if (p) el.style.transform = `translate(${p.x}px, ${p.y}px) scale(${p.scale * SIGIL_SIZE}, ${p.scale * SIGIL_SIZE * GROUND_SQUASH})`
       }
       veilRef.current.style.opacity = state.veil
+      // A scene brings its own light
+      canvasRef.current.style.opacity = 0.88 + 0.12 * raised // 0.88 in .tilted-canvas
+      lightRef.current.style.opacity = 1 - 0.75 * raised
     }
 
     function tick(_time, deltaMs) {
@@ -175,7 +310,7 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
       camera.x += (target.x - camera.x) * follow
       camera.y += (target.y - camera.y) * follow
       streamTiles()
-      render()
+      render(dt)
     }
 
     function clearSigils() {
@@ -218,7 +353,16 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
         play((tl) => tl.call(advance, null, 0.8))
         return
       }
-      const info = describe(waypoints, i, poisRef.current)
+      leaveScene()
+      const film = nextFilm?.closed ? null : nextFilm
+      nextFilm = null
+      const found = reduced || phone ? null : film?.film ?? sceneFor(waypoints, i)
+      act = found && { ...found, film, node: nodes[i] }
+      raising = !!act
+      raised = 0
+      sceneTime = 0
+      setCue(sceneCue = 0)
+      const info = describe(waypoints, i, poisRef.current, found)
       setLabel(wp.label || (i === last ? 'Journey complete' : info.label))
       if (wp.type === 'event') setEvent(info)
       if (wp.type !== 'event') play((tl) => tl.call(advance, null, AUTO_DELAY))
@@ -272,6 +416,9 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
     // On the way to a halt: silence the last one and fetch what the next needs
     function prepareHalt() {
       const i = halts[haltIdx]
+      raising = false
+      carriedBy = carriedTo(waypoints, i)
+      prepareFilm(i)
       preloadImages(portraitsFor(waypoints, i).map((p) => p.image))
       narrator.stop(voiceOnRef.current ? narrationFor(waypoints, i) : null)
       const { scene, music } = soundsFor(waypoints, i)
@@ -293,6 +440,10 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
         tl.call(() => {
           Object.assign(state, { head: dist, zoom: ZOOM, spark: 0 })
           Object.assign(camera, pointAt(points, dist))
+          raised = 0
+          leaveScene()
+          water.settle()
+          ash = ashAt(waypoints, halts[idx])
         })
         tl.to(state, { veil: 0, duration: 0.5, ease: 'sine.out' })
         tl.call(arrive)
@@ -354,6 +505,7 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
     function finish() {
       if (phase === 'ending') return
       phase = 'ending'
+      raising = false
       narrator.stop()
       sounds.setScene(null, 3)
       sounds.setMusic(null, 3.8)
@@ -422,13 +574,17 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
 
     const resize = () => {
       stage.measure()
+      water.measure(stage.view.width, stage.view.height)
       stage.setFocus(0.5, FOCUS_Y)
+      act?.film?.resize()
+      nextFilm?.resize()
     }
     resize()
     const observer = new ResizeObserver(resize)
     observer.observe(rootRef.current)
 
     let disposed = false
+    prepareFilm(halts[first])
     setLabel(waypoints[halts[first]].label || 'Journey begins')
     setPlace({ at: first, of: halts.length })
     preloadTiles(tilesAround(camera)).then(() => {
@@ -447,8 +603,11 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
       gsap.ticker.remove(tick)
       timeline?.kill()
       narrator.dispose()
+      nextFilm?.close()
+      act?.film?.close()
       if (!listening) sounds.dispose()
       clearSigils()
+      water.dispose()
       observer.disconnect()
     }
   }, [baseLoaded, route, waypoints, onStop])
@@ -504,38 +663,79 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
   }
 
   const canListen = voiceOn && event?.narration && voiceStatus !== 'failed'
+  const heard = canListen && !muted && ['playing', 'paused', 'ended'].includes(voiceStatus)
+  // Over an ink scene the buttons stay out of the way until the mouse moves
+  const [awake, setAwake] = useState(true)
+  const filming = !!event?.film
+  useEffect(() => {
+    if (!filming) return
+    let timer
+    const wake = (seconds) => {
+      setAwake(true)
+      clearTimeout(timer)
+      timer = setTimeout(() => setAwake(false), seconds * 1000)
+    }
+    const stir = () => wake(QUIET_AFTER)
+    wake(6) // long enough to read where they are
+    const events = ['pointermove', 'pointerdown', 'keydown', 'focusin']
+    events.forEach((name) => window.addEventListener(name, stir))
+    return () => {
+      clearTimeout(timer)
+      events.forEach((name) => window.removeEventListener(name, stir))
+    }
+  }, [filming, event])
+
+  const showText = !event?.scene || (textWanted ?? !heard)
 
   return createPortal(
-    <div className="fixed inset-0 z-[2000]">
+    <div className={`fixed inset-0 z-[2000]${filming && !awake && !held && !showText && !showAll ? ' journey3d-quiet' : ''}`}>
       <div ref={rootRef} className="tilted-map">
         <TiltedPlane ref={planeRef} tiles={tiles} onReady={() => setBaseLoaded(true)} />
         <canvas ref={canvasRef} className="tilted-canvas" />
+        <canvas ref={inkRef} className="journey3d-ink" />
         <div ref={sigilsRef} />
         <div className="tilted-clouds" />
-        <div className="tilted-light" />
+        <div ref={lightRef} className="tilted-light" />
         <div ref={veilRef} className="tilted-veil" />
       </div>
+      <div ref={filmRef} className="journey3d-film" />
+      {event?.film && <FilmPortraits portraits={event.portraits} cue={showAll ? 0 : cue} />}
 
-      {event && walls && <PortraitWalls walls={walls} />}
+      {event && !event.film && walls && (event.scene && !everybody
+        ? <StagePortraits portraits={event.portraits} cue={cue} />
+        : <PortraitWalls walls={walls} />)}
       {event && (
-        <div className="journey3d-event" style={{ '--focus-y': `${FOCUS_Y * 100}%` }}>
+        <div className={`journey3d-event${event.scene ? ' staged' : ''}${event.film ? ' filmed' : ''}`} style={{ '--focus-y': `${FOCUS_Y * 100}%` }}>
           <div className="journey3d-card" key={event.label}>
             <h3>{event.label}</h3>
             {event.session && <p className="journey3d-session">Session {event.session}</p>}
-            {!walls && event.portraits.length > 0 && <PortraitStrip portraits={event.portraits} />}
-            {event.text && <p className="journey3d-text">{event.text}</p>}
-            {!listener && <div className="journey3d-nav">
-              {canGoBack && <button type="button" onClick={() => run('back')}>&larr; Prev</button>}
-              {canListen && (
+            {!walls && !event.film && <PortraitStrip portraits={everybody ? event.everyone : event.scene ? onStage(event.portraits, cue).filter(Boolean) : event.portraits} />}
+            {event.text && showText && <p className="journey3d-text">{event.text}</p>}
+            {(!listener || event.scene) && <div className="journey3d-nav">
+              {!listener && canGoBack && <button type="button" onClick={() => run('back')}>&larr; Prev</button>}
+              {!listener && canListen && (
                 <button type="button" onClick={() => run('listen')}>
                   {{ playing: 'Pause', paused: 'Resume', ended: 'Listen again' }[voiceStatus] || 'Listen'}
                 </button>
               )}
-              <button type="button" onClick={() => run('advance')}>
-                {autoContinue ? 'Continuing...' : <>Next &rarr; <span>(Space)</span></>}
-              </button>
+              {event.scene && event.text && (
+                <button type="button" aria-expanded={showText} onClick={() => setTextWanted(!showText)}>
+                  {showText ? 'Hide text' : 'Read the text'}
+                </button>
+              )}
+              {event.scene && event.everyone.length > 0 && (
+                <button type="button" aria-expanded={showAll} onClick={() => setGallery(showAll ? null : event)}>
+                  {showAll ? 'Hide portraits' : 'Show character portraits'}
+                </button>
+              )}
+              {!listener && (
+                <button type="button" onClick={() => run('advance')}>
+                  {autoContinue ? 'Continuing...' : <>Next &rarr; <span>(Space)</span></>}
+                </button>
+              )}
             </div>}
           </div>
+          {showAll && event.film && <PortraitGallery portraits={event.everyone} />}
         </div>
       )}
 

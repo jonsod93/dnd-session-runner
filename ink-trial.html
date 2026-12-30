@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ink scenes, development only</title>
+<style>html,body{margin:0;height:100%;background:#120b05;overflow:hidden}canvas{width:100vw;height:100vh;display:block}</style></head>
+<body><div id="hint"></div><canvas id="stage"></canvas><script type="module">
+import { openPlay } from '/src/components/map/ink/play.js'
+const { build } = await import(`/src/components/map/ink/${new URLSearchParams(location.search).get('scene') ?? 'bramlow'}.js`)
+const canvas = document.getElementById('stage')
+const begun = performance.now()
+const play = await openPlay(canvas, build, { width: innerWidth, height: innerHeight })
+const built = performance.now()
+play.show(0)
+play.stage.renderer.getContext().finish()
+const { FLOWS } = await import('/src/components/map/ink/play.js')
+Object.assign(window, { FLOWS, play, stage: play.stage, show: play.show, times: [built - begun, performance.now() - built], ready: true })
+</script></body></html>

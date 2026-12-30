@@ -5,7 +5,7 @@ export function JourneyControls({
   voiceOn, onToggleVoice, soundsOn, onToggleSounds,
 }) {
   return (
-    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[2000] w-[260px]">
+    <div className="journey-controls fixed bottom-4 left-1/2 -translate-x-1/2 z-[2000] w-[260px]">
       <div className="bg-slate-900/90 border border-white/[0.12] rounded-lg px-3 py-2 backdrop-blur-sm shadow-xl">
         {/* Row 1: Label + progress */}
         <div className="flex items-center gap-2 mb-1.5">

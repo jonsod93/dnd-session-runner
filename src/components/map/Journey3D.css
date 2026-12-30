@@ -1,3 +1,10 @@
+.journey3d-ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 .journey3d-sigil {
   position: absolute;
   top: 0;
@@ -30,11 +37,11 @@
 }
 .journey3d-sigil .tp-mote { background: #ffcf80; box-shadow: 0 0 6px 3px rgba(200, 80, 15, 0.9); }
 
-/* Event text on a parchment card, standing on the current stop */
+/* Event text on a parchment card, above the party at the current stop */
 .journey3d-event {
   position: absolute;
   left: 50%;
-  bottom: calc(100% - var(--focus-y) + 40px);
+  bottom: calc(100% - var(--focus-y) + 78px);
   width: min(440px, calc(100vw - 32px));
   transform: translateX(-50%);
 }
@@ -44,7 +51,7 @@
   left: calc(50% - 1px);
   top: 100%;
   width: 2px;
-  height: 30px;
+  height: 14px;
   background: #4a2612;
 }
 .journey3d-card {
@@ -95,6 +102,19 @@
 .journey3d-nav button:focus-visible { outline: 2px solid #4a2612; }
 .journey3d-nav span { opacity: 0.75; }
 
+/* Where there is a scene to watch, the card is a sign above the stage */
+.journey3d-event.staged {
+  top: max(14px, env(safe-area-inset-top));
+  bottom: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.journey3d-event.staged::after { content: none; }
+.staged .journey3d-card { padding: 12px 24px 9px; }
+.staged .journey3d-nav { margin-top: 4px; }
+.staged .journey3d-text { max-height: 24vh; }
+
 /* The people met there, on both sides of the text */
 .journey3d-wall {
   position: absolute;
@@ -136,6 +156,54 @@
 .journey3d-strip .ink-portrait:first-child { margin-left: auto; }
 .journey3d-strip .ink-portrait:last-child { margin-right: auto; }
 .journey3d-strip ~ .journey3d-text { max-height: 20vh; }
+
+.staged .journey3d-strip ~ .journey3d-text { max-height: 15vh; }
+
+/* An ink scene covers everything */
+.journey3d-film,
+.journey3d-film canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.journey3d-met {
+  position: absolute;
+  left: 34px;
+  top: 34px;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 1.4s ease, transform 1.8s ease;
+  pointer-events: none;
+}
+.journey3d-met.shown { opacity: 1; transform: none; }
+
+/* Everybody at once, under the title */
+.journey3d-gallery {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: max-content;
+  margin-top: 22px;
+  pointer-events: none;
+}
+.journey3d-gallery > div {
+  display: flex;
+  justify-content: center;
+  gap: 26px;
+}
+
+/* What lies over it comes up when somebody moves the mouse */
+.journey3d-event.filmed,
+.listener-controls,
+.journey-controls { transition: opacity 0.7s ease; }
+.journey3d-quiet { cursor: none; }
+.journey3d-quiet .journey3d-event.filmed,
+.journey3d-quiet .listener-controls,
+.journey3d-quiet .journey-controls { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .journey3d-card,
