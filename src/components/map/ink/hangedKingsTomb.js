@@ -123,7 +123,7 @@ export const build = follows('07-the-hanged-kings-tomb', ({ beat }) => {
     wood(b)
     nooses(b, [[1, 4.4, 40, 5], [-2.6, 4.8, 36, 3]], { dark: 2 })
     b.who('chamel', { x: 0.2, face: 1, do: [[0.8, 'hold'], ['«happened to be»+1', 'stand'], ['«Lovely fellow»', 'kneel']], nod: [[0.8, 0.45], ['«Lovely fellow»', 0.5]], limp: [[1.2, 0.25], ['«happened to be»+1', 0]] })
-    b.who('idris', { x: -5, enter: false, from: '«kind traveller»-1.4', go: [['«kind traveller»-1.4', -0.7, 2.8], ['«Lovely fellow»+0.6', -5, 4.4]], do: [['«happened to be»+0.6', 'hold'], ['«Lovely fellow»', 'stand']], hands: () => ({}), z: 0.4 })
+    b.who('idris', { x: -3.7, enter: false, from: '«kind traveller»-1.4', go: [['«kind traveller»-1.4', -0.75, 3], ['«Lovely fellow»+0.6', -5, 4.4]], do: [['«happened to be»+0.6', 'hold'], ['«Lovely fellow»', 'stand']], hands: () => ({}), z: 0.4 })
   })
   // Out into a world that had forgotten him
   beat('«walked out into»-1', (b) => {

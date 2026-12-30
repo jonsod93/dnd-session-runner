@@ -77,7 +77,7 @@ export const build = follows('01-uronas', ({ beat }) => {
     }))
     b.who('idris', {
       x: -1.95, shift, y: (s) => LOW - 2 * (1 - low(s + b.from)), hands, size: SIZE, face: 1, z: -3.9, foot: [-0.4, 0.7], clean: false, from: 0.2, enter: 1.6,
-      do: [[-9, 'stand', { speed: 0.03 }]], bow: -0.2, nod: [[1, 0.1], ['«died»', 0.2, 1.6], ['«a fine house»', 0.1]],
+      do: [[-9, 'stand', { speed: 0.03 }]], bow: -0.2, nod: [[1, 0.36], ['«died»', 0.44, 1.6], ['«a fine house»', 0.34]],
     })
   }, { forms: 2.4, melts: 1.4 })
 
@@ -121,7 +121,7 @@ export const build = follows('01-uronas', ({ beat }) => {
   beat('«Sound advice for the journey»', (b) => {
     b.shot(0.3, 1.8, 4.6)
     b.mood({ dim: 0.2 }).grass(9)
-    b.who('idris', { size: SIZE, x: -1.9, y: LOW, face: 1, z: -3.9, foot: [-0.4, 0.7], clean: false, bow: -0.2, nod: 0.12, hands: () => ({}), do: [[-9, 'stand', { speed: 0.03 }]] })
+    b.who('idris', { size: SIZE, x: -1.9, y: LOW, face: 1, z: -3.9, foot: [-0.4, 0.7], clean: false, bow: -0.2, nod: 0.34, hands: () => ({}), do: [[-9, 'stand', { speed: 0.03 }]] })
     b.party({ odd: { x: 1.9, go: [[0.2, 5.6, 4.4, 'walk']] }, samuel: { x: 1.1, go: [[0.3, 4.6, 4.4, 'walk']] }, marigold: { x: 0.5, go: [[0.4, 3.8, 4.4, 'walk']] }, chamel: { x: -0.2, go: [[0.5, 3, 4.4, 'walk']] } })
   })
 })

@@ -1,6 +1,4 @@
-import { Bone, BufferAttribute, BufferGeometry, Group, Matrix4, Object3D, Quaternion, QuaternionKeyframeTrack, Skeleton, SkinnedMesh, Vector3, VectorKeyframeTrack } from 'three'
-import { finer } from './finer'
-import { inkMaterial } from './ink'
+import { Bone, Group, Object3D, Quaternion, QuaternionKeyframeTrack, Vector3, VectorKeyframeTrack } from 'three'
 
 // Figures on one shared skeleton, from public/ink/figures.bin (made by
 // scripts/build-ink-figures.mjs). Where they are and what they do follows from the time
@@ -18,19 +16,9 @@ export function loadFigures() {
 
 function unpack(buffer) {
   const size = new DataView(buffer).getUint32(0, true)
-  const { parts, bodies, moves } = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, size)))
+  const { bodies, moves } = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, size)))
   const read = (Kind, [at, count]) => new Kind(buffer, 4 + size + at, count)
-  const pack = { bodies, parts: {}, moves: {} }
-  for (const [name, part] of Object.entries(parts)) {
-    const geometry = new BufferGeometry()
-    geometry.setAttribute('position', new BufferAttribute(Float32Array.from(read(Uint16Array, part.position), (v, i) => (v / 65535) * part.span + part.low[i % 3]), 3))
-    geometry.setAttribute('normal', new BufferAttribute(Float32Array.from(read(Int8Array, part.normal), (v) => v / 127), 3))
-    geometry.setAttribute('skinIndex', new BufferAttribute(read(Uint8Array, part.bone), 4))
-    geometry.setAttribute('skinWeight', new BufferAttribute(read(Uint8Array, part.weight), 4, true))
-    geometry.setIndex(new BufferAttribute(read(Uint16Array, part.index), 1))
-    const inverse = read(Float32Array, part.inverse)
-    pack.parts[name] = { geometry, joints: part.joints, inverses: part.joints.map((_, i) => new Matrix4().fromArray(inverse, i * 16)) }
-  }
+  const pack = { bodies, moves: {} }
   for (const [name, { duration, tracks }] of Object.entries(moves)) {
     pack.moves[name] = {
       duration,
@@ -52,12 +40,10 @@ export const clamp = (k) => Math.min(1, Math.max(0, k))
 export const ease = (k) => { const c = clamp(k); return c * c * (3 - 2 * c) }
 export const lerp = (a, b, k) => a + (b - a) * k
 
-// parts: names in the pack, the body first. swell: how much fuller (or thinner, below 0)
-// the body is. stretch: { bone name: how much longer }.
-// fine: with rounder outlines, for those who are looked at. bare: only the skeleton.
-export function buildFigure(pack, { parts, swell = 0, stretch = {}, size = 1, fine = true, bare = false }) {
+// The skeleton that nobody sees. body: 'man' or 'woman'. stretch: { bone name: how much longer }.
+export function buildFigure(pack, { body: kind = 'man', stretch = {}, size = 1 }) {
   const bones = {}
-  const list = pack.bodies[parts[0]].map(([name, , x, y, z, a, b, c, d]) => {
+  const list = pack.bodies[kind].map(([name, , x, y, z, a, b, c, d]) => {
     const bone = new Bone()
     bone.name = name
     bone.position.set(x, y, z)
@@ -66,16 +52,7 @@ export function buildFigure(pack, { parts, swell = 0, stretch = {}, size = 1, fi
     return bone
   })
   const root = new Group()
-  pack.bodies[parts[0]].forEach(([, parent], i) => (parent < 0 ? root : list[parent]).add(list[i]))
-  const ink = inkMaterial({ swell })
-  if (!bare) for (const name of parts) {
-    const part = pack.parts[name]
-    if (!part) throw new Error(`No such part: ${name}`)
-    const mesh = new SkinnedMesh(fine ? (part.finer ??= finer(part.geometry)) : part.geometry, ink)
-    mesh.bind(new Skeleton(part.joints.map((b) => bones[b]), part.inverses), new Matrix4())
-    mesh.frustumCulled = false
-    root.add(mesh)
-  }
+  pack.bodies[kind].forEach(([, parent], i) => (parent < 0 ? root : list[parent]).add(list[i]))
   root.scale.setScalar(size)
   root.rotation.order = 'ZYX' // tilts in the picture, whichever way they look
 
@@ -118,7 +95,7 @@ export function buildFigure(pack, { parts, swell = 0, stretch = {}, size = 1, fi
   }
 
   const figure = {
-    root, bones, ink, size,
+    root, bones, size,
     // acts: [from, move, { speed, start, loop, blend, clock }], in order. Each lasts until
     // the next. clock(t): where in the movement they are, for steps that follow the ground.
     acts: [[-99, 'Idle_Loop']], path: () => [0, 0, 0, 0], tweak: null,

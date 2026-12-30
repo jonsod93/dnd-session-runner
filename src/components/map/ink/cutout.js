@@ -79,7 +79,9 @@ const material = (map) => new ShaderMaterial({
 
 // One part, that bends along its joints
 class Part {
-  constructor(name, sheet, map, metres, cell = 13) {
+  constructor(name, sheet, map, metres, cell = 13, turned = false) {
+    // Turned over, with what was above it underneath
+    this.over = turned ? -1 : 1
     const { at, box: [bx, by, w, h], joints } = sheet.parts[name]
     this.metres = metres
     this.joints = joints.map(([x, y]) => [x * metres, -y * metres])
@@ -131,7 +133,7 @@ class Part {
       const { l: was } = this.ways[i]
       // Only the bone itself is stretched, not what sticks out beyond it
       const u = along < 0 ? along : along > was ? l + along - was : (along * l) / was
-      const off = wide ? across * lerp(wide[i], wide[i + 1], clamp(u / l)) : across
+      const off = (wide ? across * lerp(wide[i], wide[i + 1], clamp(u / l)) : across) * this.over
       x += w * (a[0] + dx * u - dy * off)
       y += w * (a[1] + dy * u + dx * off)
     }
@@ -189,10 +191,10 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
   const { size = 1 } = spec
   const group = new Group()
   // own: how large the tailor's units are, for somebody who also has parts drawn by hand
-  const part = (name, scale = spec.sheet?.parts[name] ? spec.own ?? 1 : 1) => { const p = new Part(name, ...sheetOf(name), m * scale, light ? 26 : 13); group.add(p.mesh); return p }
+  const part = (name, scale = spec.sheet?.parts[name] ? spec.own ?? 1 : 1, turned) => { const p = new Part(name, ...sheetOf(name), m * scale, light ? 26 : 13, turned); group.add(p.mesh); return p }
   const torso = part(spec.torso)
   const head = part(spec.head, spec.headScale)
-  const arms = Object.fromEntries(['r', 'l'].map((side) => [side, { still: spec.arms[side].still && part(spec.arms[side].still, spec.arms[side].scale), other: spec.arms[side].other && part(spec.arms[side].other), moves: part(spec.arms[side].moves, spec.arms[side].reach), rest: spec.arms[side].rest, hidden: spec.arms[side].hidden, bows: spec.arms[side].bows, at: spec.shoulders[side].map((v, i) => v * m * (i ? -1 : 1)) }]))
+  const arms = Object.fromEntries(['r', 'l'].map((side) => [side, { still: spec.arms[side].still && part(spec.arms[side].still, spec.arms[side].scale), other: spec.arms[side].other && part(spec.arms[side].other), moves: part(spec.arms[side].moves, spec.arms[side].reach, spec.arms[side].turned), rest: spec.arms[side].rest, hidden: spec.arms[side].hidden, bows: spec.arms[side].bows, tells: spec.arms[side].tells, led: spec.arms[side].led, at: spec.shoulders[side].map((v, i) => v * m * (i ? -1 : 1)) }]))
   const legs = Object.fromEntries(['r', 'l'].map((side) => [side, { leg: part(spec.legs[side].leg, spec.legs[side].scale), still: part(spec.legs[side].still, spec.legs[side].scale), moves: part(spec.legs[side].moves, spec.legs[side].scale), at: spec.hips?.[side].map((v, i) => v * m * (i ? -1 : 1)), stance: spec.legs[side].stance ?? 0 }]))
   const tails = (spec.tails ?? []).map((set) => ({ ...set, shift: set.shift && [set.shift[0] * m, -set.shift[1] * m], tail: new Tail(part(set.part, set.scale), set.stiff), half: set.half?.map((v) => v * m) }))
   for (const { tail, thin } of tails) if (thin) tail.part.mesh.material.userData.thin = thin
@@ -206,7 +208,7 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
   scene.add(group)
 
   // A skeleton of the same proportions
-  const bare = buildFigure(pack, { parts: [spec.body ?? 'man'], bare: true, size: spec.size })
+  const bare = buildFigure(pack, { body: spec.body, size: spec.size })
   const has = (name) => bare.bones[name].position.length() * spec.size
   const share = (want, ...names) => { const k = want / names.reduce((sum, n) => sum + has(n), 0); return Object.fromEntries(names.map((n) => [n, k])) }
   const mean = (...list) => list.reduce((a, b) => a + b, 0) / list.length
@@ -217,7 +219,7 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
     Object.assign(stretch, { [`calf_${side}`]: thigh / has(`calf_${side}`), [`foot_${side}`]: calf / has(`foot_${side}`), [`lowerarm_${side}`]: moves.lengths[0] / has(`lowerarm_${side}`), [`hand_${side}`]: moves.lengths[1] / has(`hand_${side}`) })
   }
   Object.assign(stretch, share(torso.lengths[0] + torso.lengths[1], 'spine_01', 'spine_02', 'spine_03', 'neck_01'))
-  const figure = buildFigure(pack, { parts: [spec.body ?? 'man'], bare: true, size: spec.size, stretch })
+  const figure = buildFigure(pack, { body: spec.body, size: spec.size, stretch })
 
   const p = new Vector3()
   const at = (name) => { p.setFromMatrixPosition(figure.bones[name].matrixWorld); return [p.x, p.y] }
@@ -244,7 +246,7 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
   const ankle = Object.fromEntries(['r', 'l'].map((s) => [s, Object.fromEntries(['still', 'moves'].map((k) => { const foot = legs[s][k]; return [k, foot.joints[0][1] - Math.min(...foot.rest.map((v) => v[1])) - 3 * m] }))]))
 
   const actor = {
-    figure, soft: [], things: [group], cut: true, staff: staff ? staff.mesh : undefined, stoop: spec.stoop ?? 0,
+    figure, things: [group], cut: true, staff: staff ? staff.mesh : undefined, stoop: spec.stoop ?? 0,
     armed: () => { const w = grip(figure, 'r', sword(spec.held?.long ?? 0.9)); w.traverse((x) => { if (x.isMesh) x.visible = false }); return w },
     // Laid out anew for every picture, once the skeleton has taken its pose
     after(t) {
@@ -255,7 +257,7 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
       const z = figure.root.position.z
       const now = read(turned)
       const calm = stay.path.flat?.(t) ? 0 : stay.path.calm ? stay.path.calm(t) : showing(stay.acts, t, /^Idle_/)
-      const idles = calm * showing(stay.acts, t, /^Idle_Loop/)
+      const idles = calm * showing(stay.acts, t, arms.r.tells ? /^Idle_/ : /^Idle_Loop/)
       const armed = held && actor.weapon?.visible ? 1 : 0
       const base = at('pelvis')
       const out = (x) => base[0] + f * x
@@ -319,6 +321,18 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
         legs[s].moves.lay(up(stand[s].moves), out, z, (1 - calm) * 2)
       }
 
+      // Somebody who conducts, larger than life: where the tips of the fingers are led. They are
+      // meant to be nearer to us than the flat puppet is, so that is taken into account
+      if (typeof actor.hands === 'function') { actor.conducts = [stay, actor.hands]; actor.hands = null }
+      const led = {}
+      if (actor.conducts?.[0] === stay && actor.eye) for (const [side, [x, y, depth, k, open = 0, , down = 8]] of Object.entries(actor.conducts[1](t))) {
+        if (k <= 0 || (staff && side === spec.staff.side && size < 2)) continue
+        const { x: ex, y: ey, z: ez } = actor.eye
+        const near = (ez - z) / (ez - depth)
+        const aim = 0.1 + 0.3 * open - (down * Math.PI) / 180
+        const l = arms[side].moves.lengths[2]
+        led[side] = [(ex + (x - ex) * near - base[0]) / f - Math.cos(aim) * l, ey + (y - ey) * near - Math.sin(aim) * l, k, 0, 1, aim]
+      }
       // Arms, and whatever they are up to
       const wants = actor.wants?.(t) ?? {}
       // A staff is leant on, or raised
@@ -339,10 +353,10 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
           if (!one) return null
           const line = [S]
           // The bow, over the strings
-          const stroke = set.bows && one === set.still && actor.playing?.(t) > 0.5 ? 0.07 * Math.sin(t * 2.3) + 0.02 * Math.sin(t * 5.1) : 0
+          const stroke = set.bows && one === set.still && actor.playing?.(t) > 0.5 ? 0.07 * Math.sin(t * 2.3) + 0.02 * Math.sin(t * 5.1) : set.tells && one === set.still ? showing(stay.acts, t, /^Idle_Talk/) * (0.09 * Math.sin(t * 1.7) + 0.04 * Math.sin(t * 2.9)) : 0
           ;['upper', 'lower', 'hand'].slice(0, one.lengths.length).forEach((name, i) => line.push(go(line[i], way(`${name}_${s}`, one === set.moves && set.rest ? set.rest[i] : one.angles[i], k) + stroke * i, name === 'hand' ? one.lengths[i] : reach(`${name}_${s}`, one.lengths[i], k))))
           // Playing an instrument, the hands are where that is
-          const to = actor.hands?.[s] ?? (s === 'r' && eased > 0.01 && !trail ? [S[0] + 0.16 * size, S[1] + lift - 0.56 * size, eased, 0.1] : s === 'r' && guard > 0.01 ? [S[0] + 0.36 * size, S[1] + lift - 0.4 * size, guard, 0.5] : null)
+          const to = led[s] ?? actor.hands?.[s] ?? (s === 'r' && eased > 0.01 && !trail ? [S[0] + 0.16 * size, S[1] + lift - 0.56 * size, eased, 0.1] : s === 'r' && guard > 0.01 ? [S[0] + 0.36 * size, S[1] + lift - 0.4 * size, guard, 0.5] : null)
           if (to && to[2] > 0) {
             const [a, b] = [one.lengths[0], one.lengths[1]]
             const goal = [to[0], to[1] - lift]
@@ -352,13 +366,15 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
             const E = go(S, w - bend * (to[4] ?? 1), a)
             const W = go(E, angle(sub(goal, E)), b)
             for (const [i, v] of [[1, E], [2, W]]) line[i] = line[i].map((c, n) => lerp(c, v[n], to[2]))
-            if (line[3]) line[3] = go(line[2], angle(sub(line[2], line[1])) + (to[3] ?? 0), one.lengths[2])
+            if (line[3]) line[3] = go(line[2], to[5] ?? angle(sub(line[2], line[1])) + (to[3] ?? 0), one.lengths[2])
           }
-          one.lay(up(line), out, z + 0.01, set.hidden ? 0 : shown)
+          one.lay(up(line), out, z + 0.01, set.hidden ? 0 : set.led ? shown * clamp((led[s]?.[2] ?? 0) * 1.4) : shown)
           return line
         }
-        const still = set.still ? rest * (1 - read2) : 0
-        if (set.still) lay(set.still, Math.max(rest, 0.001), still * 2)
+        // The hand on a staff stays there, until it is needed for something else
+        const leads = led[s]?.[2] ?? 0
+        const still = set.still ? (staff && actor.hands && s === spec.staff.side && !leads ? 1 : rest * (1 - read2)) * (1 - clamp(leads * 1.4)) : 0
+        if (set.still) { const mine = led[s]; if (mine) delete led[s]; lay(set.still, Math.max(rest, 0.001), still * 2); if (mine) led[s] = mine }
         if (set.other) lay(set.other, Math.max(rest, read2), read2 * 2)
         hands[s] = lay(set.moves, set.still ? rest : Math.max(rest, 0), set.still ? (1 - still) * 2 * (1 - read2) : (1 - read2) * 2)
       }
@@ -385,7 +401,7 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
         const k = actor.raised?.(t) ?? 0
         const a = spec.staff.hangs ? -Math.PI / 2 : (spec.staff.lean ? staff.angles[0] : Math.PI / 2 - 0.05) - 0.22 * k
         if (down || !actor.hands) staff.mesh.visible = false
-        else staff.lay(up([hand, go(hand, a, staff.lengths[0])]), out, z + 0.02, 1)
+        else staff.lay(up([hand, go(hand, a, staff.lengths[0])]), out, z + 0.02, 1 - clamp((led[spec.staff.side ?? 'r']?.[2] ?? 0) * 2))
       }
       for (const set of fixed) set.part.lay(set.on === 'lower' ? up((() => { const [, E, W] = hands[set.side]; const [x, y] = [lerp(E[0], W[0], 0.55), lerp(E[1], W[1], 0.55)]; const l = set.part.lengths[0] / 2; return [[x - 0.01, y + l], [x + 0.01, y - l]] })()) : (set.own ? clear : (x) => x)(up((set.at ?? set.part.joints).map(set.on === 'head' ? onHead : on))), out, z, set.when ? set.when({ idles, calm, armed, wants, actor, t }) : 1)
 

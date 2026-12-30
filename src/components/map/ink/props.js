@@ -1,5 +1,5 @@
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, ConeGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, Matrix4, Mesh, OctahedronGeometry, Path, PlaneGeometry, Quaternion, ShaderMaterial, Shape, ShapeGeometry, SphereGeometry, Vector3,
+  BoxGeometry, BufferAttribute, BufferGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, Matrix4, Mesh, OctahedronGeometry, Path, PlaneGeometry, Quaternion, ShaderMaterial, Shape, ShapeGeometry, SphereGeometry, Vector3,
 } from 'three'
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js'
 import { NIGHTMARE } from '../scenes/traced'
@@ -9,7 +9,7 @@ import { fur, limb, shape, soften, spline } from './art'
 import { drawn } from './drawn'
 import { hash } from './hash'
 
-const solid = (o = {}) => inkMaterial({ skinned: false, rim: 0, ...o })
+const solid = (o = {}) => inkMaterial({ rim: 0, ...o })
 const extrude = (shape, depth) => new ExtrudeGeometry(shape, { depth, bevelEnabled: false })
 const outline = (points) => { const s = new Shape(); points.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); return s }
 
@@ -121,25 +121,6 @@ export function sword(length = 0.95) {
   g.add(new Mesh(new CylinderGeometry(0.014, 0.017, 0.24, 6).translate(0, -0.05, 0), ink))
   g.add(new Mesh(new CylinderGeometry(0.03, 0.03, 0.03, 8).rotateX(Math.PI / 2).translate(0, -0.18, 0), ink))
   return g
-}
-
-// Tufts, thorns and ears: cones pointing outwards from a bone
-export function spikes(figure, bone, list) {
-  const ink = solid({ rim: 0 })
-  figure.root.updateMatrixWorld(true)
-  const inverse = new Matrix4().copy(figure.bones[bone].matrixWorld).invert()
-  const holder = new Group()
-  for (const [x, y, z, dx, dy, dz, length, thick] of list) {
-    const m = new Mesh(new ConeGeometry(thick, length, 5).translate(0, length * 0.42, 0), ink)
-    m.position.set(x, y, z)
-    m.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), new Vector3(dx, dy, dz).normalize())
-    holder.add(m)
-  }
-  const placed = new Group()
-  placed.applyMatrix4(inverse.multiply(figure.root.matrixWorld))
-  placed.add(holder)
-  figure.bones[bone].add(placed)
-  return placed
 }
 
 // Cosmos, on all fours, walking towards +x. step(t, pace): pace 0 for standing still.

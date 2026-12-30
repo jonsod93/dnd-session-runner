@@ -1,31 +1,23 @@
-// Packs the figures and movements of the ink scenes into public/ink/figures.bin.
+// Packs the skeletons and movements of the ink scenes into public/ink/figures.bin.
 //
 //   node scripts/build-ink-figures.mjs <folder>
 //
 // The folder holds these free packs by Quaternius (CC0, https://quaternius.itch.io), of
-// which only shapes, bones and movements are kept, as shadows need no colours:
+// which only bones and movements are kept, since the shadow puppets are drawn:
 //   ual1.glb, ual2.glb   Universal Animation Library 1 and 2, the Unreal-Godot files
 //   base/                Universal Base Characters: Superhero_*_FullBody
-//   hair/                the same pack: the hairstyles rigged to the head bone
-//   wear/                Modular Character Outfits - Fantasy: the modular parts
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const from = process.argv[2]
 if (!from || !existsSync(join(from, 'ual1.glb'))) { console.error('Usage: node scripts/build-ink-figures.mjs <folder with the packs>'); process.exit(1) }
 
-const PARTS = {
-  man: 'base/Superhero_Male_FullBody', woman: 'base/Superhero_Female_FullBody',
-  ...Object.fromEntries(['Ranger_Body', 'Ranger_Arms', 'Ranger_Legs', 'Ranger_Feet_Boots', 'Ranger_Body_Belts', 'Ranger_Arms_Bracer', 'Ranger_Acc_Pauldron', 'Ranger_Head_Hood', 'Peasant_Body', 'Peasant_Arms', 'Peasant_Legs', 'Peasant_Feet'].map((n) => [`man ${n}`, `wear/Male_${n}`])),
-  ...Object.fromEntries(['Peasant_Body', 'Peasant_Arms', 'Peasant_Legs', 'Peasant_Feet'].map((n) => [`woman ${n}`, `wear/Female_${n}`])),
-  ...Object.fromEntries(['SimpleParted', 'Buzzed', 'Buns', 'Long', 'Beard'].map((n) => [`hair ${n}`, `hair/Hair_${n}`])),
-}
+const BODIES = { man: 'base/Superhero_Male_FullBody', woman: 'base/Superhero_Female_FullBody' }
 const MOVES = [
   'Walk_Loop', 'Walk_Formal_Loop', 'Jog_Fwd_Loop', 'Sprint_Loop', 'Idle_Loop', 'Idle_Talking_Loop', 'Idle_No_Loop', 'Idle_FoldArms_Loop', 'Sword_Idle', 'Sword_Block', 'Sword_Attack', 'Sword_Regular_A', 'Sword_Regular_A_Rec',
   'Sword_Regular_C', 'Hit_Chest', 'Hit_Head', 'Hit_Knockback', 'Death01', 'LayToIdle', 'Fixing_Kneeling', 'Crouch_Idle_Loop', 'Spell_Simple_Idle_Loop', 'Spell_Simple_Shoot', 'Interact', 'Push_Loop', 'Sitting_Idle_Loop', 'Yes',
   'Sitting_Talking_Loop', 'Idle_Lantern_Loop', 'Idle_Rail_Call', 'Consume', 'OverhandThrow', 'PickUp_Table', 'TreeChopping_Loop', 'Walk_Carry_Loop', 'Zombie_Idle_Loop', 'Zombie_Scratch', 'Zombie_Walk_Fwd_Loop', 'Swim_Idle_Loop', 'Dance_Loop', 'Sword_Dash',
 ]
-const SKIP = /^(eye|brow|face)/i
 
 function open(file) {
   const path = [`${file}`, `${file}.gltf`].map((f) => join(from, f)).find(existsSync)
@@ -59,56 +51,15 @@ const store = (array) => {
   length += bytes.length + padding
   return [at, array.length]
 }
-const pack = { parts: {}, bodies: {}, moves: {} }
+const pack = { bodies: {}, moves: {} }
 
-for (const [name, file] of Object.entries(PARTS)) {
-  const source = open(file)
-  const { json } = source
-  const joints = json.skins[0].joints
-  if (name === 'man' || name === 'woman') {
-    pack.bodies[name] = joints.map((node) => {
-      const { name: bone, translation: t = [0, 0, 0], rotation: q = [0, 0, 0, 1] } = json.nodes[node]
-      return [bone, joints.findIndex((j) => json.nodes[j].children?.includes(node)), ...t.map((v) => +v.toFixed(5)), ...q.map((v) => +v.toFixed(5))]
-    })
-  }
-  // One mesh, with everything that sits in the same place joined together
-  const spots = new Map()
-  const [position, normal, bone, weight, index] = [[], [], [], [], []]
-  for (const node of json.nodes) {
-    if (node.mesh === undefined || SKIP.test(node.name)) continue
-    for (const { attributes, indices } of json.meshes[node.mesh].primitives) {
-      const [p, n, j, w] = ['POSITION', 'NORMAL', 'JOINTS_0', 'WEIGHTS_0'].map((k) => values(source, attributes[k]))
-      const to = []
-      for (let i = 0; i < p.length / 3; i++) {
-        const key = [...p.slice(i * 3, i * 3 + 3).map((v) => v.toFixed(4)), ...j.slice(i * 4, i * 4 + 4)].join()
-        if (!spots.has(key)) {
-          spots.set(key, position.length / 3)
-          position.push(...p.slice(i * 3, i * 3 + 3))
-          normal.push(0, 0, 0)
-          bone.push(...j.slice(i * 4, i * 4 + 4))
-          weight.push(...w.slice(i * 4, i * 4 + 4))
-        }
-        const at = spots.get(key)
-        to.push(at)
-        for (let k = 0; k < 3; k++) normal[at * 3 + k] += n[i * 3 + k]
-      }
-      const list = values(source, indices)
-      for (let i = 0; i < list.length; i += 3) { const [a, b, c] = [0, 1, 2].map((k) => to[list[i + k]]); if (a !== b && b !== c && a !== c) index.push(a, b, c) }
-    }
-  }
-  const low = [0, 1, 2].map((k) => Math.min(...position.filter((_, i) => i % 3 === k)))
-  const high = [0, 1, 2].map((k) => Math.max(...position.filter((_, i) => i % 3 === k)))
-  const span = Math.max(...high.map((v, k) => v - low[k]))
-  for (let i = 0; i < normal.length; i += 3) { const d = Math.hypot(normal[i], normal[i + 1], normal[i + 2]) || 1; for (let k = 0; k < 3; k++) normal[i + k] /= d }
-  pack.parts[name] = {
-    low, span,
-    position: store(Uint16Array.from(position, (v, i) => Math.round(((v - low[i % 3]) / span) * 65535))),
-    normal: store(Int8Array.from(normal, (v) => Math.round(v * 127))),
-    bone: store(Uint8Array.from(bone)), weight: store(Uint8Array.from(weight, (v) => Math.round(v * 255))), index: store(Uint16Array.from(index)),
-    inverse: store(Float32Array.from(values(source, json.skins[0].inverseBindMatrices))),
-    joints: joints.map((n) => json.nodes[n].name),
-  }
-  console.log(name, position.length / 3, 'points', index.length / 3, 'triangles')
+for (const [name, file] of Object.entries(BODIES)) {
+  const { json } = open(file)
+  const { joints } = json.skins[0]
+  pack.bodies[name] = joints.map((node) => {
+    const { name: bone, translation: t = [0, 0, 0], rotation: q = [0, 0, 0, 1] } = json.nodes[node]
+    return [bone, joints.findIndex((j) => json.nodes[j].children?.includes(node)), ...t.map((v) => +v.toFixed(5)), ...q.map((v) => +v.toFixed(5))]
+  })
 }
 
 for (const library of ['ual1.glb', 'ual2.glb']) {

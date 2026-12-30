@@ -115,10 +115,10 @@ const LARGE = { orcs: [1, 34], hobgoblins: [0.75, 25], goblins: [0.8, 26] }
 for (const [name, people] of Object.entries(RACES)) SHEETS[name] = { picture: `${name}.webp`, scale: 1.2, quality: 0.8, parts: partsOf(people, ...LARGE[name]) }
 // ink: what is filled in, where something they carry, or a hand, has left its outline on
 // them. bare: the parts that are cut from the picture as it was
-for (const [name, { ink, flip, bare = [], ...people }] of Object.entries(LEADERS)) {
+for (const [name, { ink, flip, bare = [], scale = 0.9, faint, ...people }] of Object.entries(LEADERS)) {
   const parts = partsOf(people, 1.4, 44)
   for (const who of Object.keys(people)) for (const part of bare) { const cut = parts[`${who}.${part}`]; cut[2] = { ...cut[2], bare: true } }
-  SHEETS[name] = { picture: `${name}.webp`, scale: 0.9, quality: 0.8, ink, flip, parts }
+  SHEETS[name] = { picture: `${name}.webp`, scale, quality: 0.8, ink, flip, faint, parts }
 }
 for (const [name, parts] of Object.entries(BEASTS)) SHEETS[name] = { picture: `${name}.webp`, scale: 0.9, quality: 0.8, parts }
 // It looks to the left, and is drawn on a canvas instead (see traced.js). The joint is what a
@@ -190,7 +190,8 @@ const i=new Image();i.onload=()=>{
       const l=(d.data[n]+d.data[n+1]+d.data[n+2])/3
       let v=Math.min(1,Math.max(0,(218-l)/92))
       // The faint lines inside let a little light through
-      if(l>34&&l<118)v=Math.min(v,1-Math.min(.42,(l-34)/110))
+      const low=S.faint??34
+      if(l>low&&l<118)v=Math.min(v,1-Math.min(.42,(l-low)/110))
       v*=e.data[n+3]/255
       d.data[n]=d.data[n+1]=d.data[n+2]=v*255;d.data[n+3]=255
     }

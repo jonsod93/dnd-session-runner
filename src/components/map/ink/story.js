@@ -147,7 +147,7 @@ export async function tell(play, recording, write) {
         for (let k = 0; k < n; k++) {
           const at = T(when) + k * 0.55
           if (Number.isNaN(at)) return b
-          const sheet = new Mesh(new PlaneGeometry(0.21, 0.29), inkMaterial({ skinned: false, density: 0.7 }))
+          const sheet = new Mesh(new PlaneGeometry(0.21, 0.29), inkMaterial({ density: 0.7 }))
           sheet.material.userData.thin = 0.7
           const [px, wide] = [x + (hash(k * 5 + x) - 0.5) * spread, 0.25 + 0.2 * hash(k)]
           play.thing(sheet, (t) => { const s = t - at; if (s < 0 || t >= to || t < from) return 0; const fall = Math.min(s * 0.62, y - 0.05); sheet.position.set(px + Math.sin(s * 1.9 + k) * wide * (fall < y - 0.06 ? 1 : 0.6), y - fall, 0.5); sheet.rotation.set(0.5, 0, Math.sin(s * 1.9 + k + 1) * 0.6); return 0.7 * ease(s / 0.5) * (1 - ease((fall - y + 0.6) / 0.5)) }, { sharp: false, own: false })

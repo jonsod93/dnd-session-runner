@@ -2,7 +2,7 @@ import { Group, Vector3 } from 'three'
 import { clamp, ease, lerp, loadFigures } from './figure'
 import { sweep } from './props'
 import { loadCutouts } from './cutout'
-import { easeSoft, flow, setBreeze } from './soft'
+import { setBreeze } from './soft'
 import { ARMS, LIGHTS, openStage } from './stage'
 import { DROPS } from './fluid'
 
@@ -116,7 +116,6 @@ function follow(one, t) {
 // onStruggle: even the lightest picture is too much for this computer
 export async function openPlay(canvas, build, { width, height, onStruggle, flow: current = FLOWS.held }) {
   const [pack] = await Promise.all([loadFigures(), loadCutouts()])
-  easeSoft(0)
   const stage = openStage(canvas, { width, height, ratio: Math.min(window.devicePixelRatio || 1, 1.5) })
   const people = []
   const places = []
@@ -158,13 +157,14 @@ export async function openPlay(canvas, build, { width, height, onStruggle, flow:
     person(make, { set, sheet = 'act', ...first } = {}) {
       const scene = stage.sheets[sheet]
       const one = make(pack, scene, set)
+      one.eye = stage.camera.position
       const { figure } = one
       scene.add(figure.root)
       const own = figure.tweak
       const inks = new Set()
       const gather = () => {
         for (const thing of [one.weapon, one.resting, one.staff, ...(one.instrument ?? [])]) if (sheet === 'act') thing?.traverse((x) => x.layers.set(ARMS))
-        for (const part of [figure.root, one.staff, one.cosmos?.object, ...(one.instrument ?? []), ...(one.things ?? []), ...one.soft.map((x) => x.mesh)]) part?.traverse((x) => { if (x.material?.uniforms?.uDensity) inks.add(x.material) })
+        for (const part of [figure.root, one.staff, one.cosmos?.object, ...(one.instrument ?? []), ...(one.things ?? [])]) part?.traverse((x) => { if (x.material?.uniforms?.uDensity) inks.add(x.material) })
       }
       one.stays = []
       one.fade = (k) => { for (const ink of inks) ink.uniforms.uDensity.value = k * (ink.userData.thin ?? 1) }
@@ -191,14 +191,13 @@ export async function openPlay(canvas, build, { width, height, onStruggle, flow:
       }
       // Moves on to the next place they are at
       one.take = (stay, t) => {
-        const near = one.now !== undefined && t !== undefined && Math.abs(t - one.now) < 0.3
         one.stay = stay
         const { path, acts, ...rest } = stay
         delete one.playing
         Object.assign(one, { playing: one.instrument ? () => 0 : undefined, recede: undefined, foot: undefined, strikes: undefined }, rest)
         for (const ink of inks) ink.uniforms.uFoot?.value.set(...(stay.foot ?? [-99, 0.1]))
-        if (near && one.soft.length) one.taken = { path, acts }
-        else { one.now = undefined; one.taken = null; figure.path = path; figure.acts = acts }
+        figure.path = path
+        figure.acts = acts
       }
       people.push(one)
       return one.again(first)
@@ -261,7 +260,11 @@ export async function openPlay(canvas, build, { width, height, onStruggle, flow:
       const { figure } = one
       const stay = one.stays.find((x) => t < x.to) ?? one.stays.at(-1)
       if (stay !== one.stay) one.take(stay, t)
-      flow(one, t)
+      const { from = -Infinity, to = Infinity } = one
+      const seen = t >= from && t < to
+      figure.root.visible = seen
+      for (const thing of one.things ?? []) thing.visible = seen
+      if (seen) figure.pose(t)
       if (one.cut && t >= one.from && t < one.to) one.after(t)
       const here = t >= one.from && t < one.to
       if (one.cosmos) one.cosmos.object.visible = here && !one.alone
@@ -324,7 +327,7 @@ export async function openPlay(canvas, build, { width, height, onStruggle, flow:
     const gap = clock - last
     if (last && gap < 4000 && !document.hidden && ++shown > 3) {
       slow = Math.max(0, slow + (gap > SLOW ? gap : -gap * 0.5))
-      if (slow > 1400 && stage.level < 2) { stage.setLevel(stage.level + 1, ...size); easeSoft(stage.level); slow = 0; shown = 0 }
+      if (slow > 1400 && stage.level < 2) { stage.setLevel(stage.level + 1, ...size); slow = 0; shown = 0 }
       struggling = stage.level === 2 && gap > 95 ? struggling + gap : 0
       if (struggling > 3000) { struggling = -Infinity; onStruggle?.() }
     }
