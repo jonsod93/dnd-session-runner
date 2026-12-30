@@ -35,7 +35,7 @@ export const build = follows('14-zahraan-once-more', ({ beat }) => {
     b.mood({ dim: 0.2 }, '«Confess»-0.6')
     b.who('prince', { x: -0.1, face: 1, do: [['«The prince said»', 'no'], ['«honored guests»+1', 'stand'], ['«honoured guests»+1', 'stand']] })
     b.party({ samuel: { x: -1.3, nod: [['«The people they»', -0.35]] }, marigold: { x: -0.8, nod: [['«The people they»', -0.4]] }, chamel: { x: -2.1, nod: [['«The people they»', -0.35]] } })
-    b.who('archmage', { x: 1.9, face: -1, size: 1.25, back: 0.3, from: '«had a visitor»+1', enter: 2, do: [['«He asked for»', 'talk'], ['«The prince said»-0.6', 'stand'], ['«offered them a»', 'talk'], ['«And if not»', 'stand']], raised: [['«And if not»', 0.7]] })
+    b.who('archmage', { x: 1.9, face: -1, from: '«had a visitor»+1', enter: 2, do: [['«He asked for»', 'talk'], ['«The prince said»-0.6', 'stand'], ['«offered them a»', 'talk'], ['«And if not»', 'stand']], raised: [['«And if not»', 0.7]] })
     b.light(1.9, 1.1, 1.1, 0.35, '«had a visitor»+1')
     ;[[2.9, 0], [3.6, 1], [4.2, 2]].forEach(([x, n]) => b.set((c, t) => umbral(c, t * 0.6, n * 2), x, { y: 0.1, w: 90, h: 124, below: 26, size: 0.95, on: 'act', z: -1, live: true, dark: 0.62, in: `«new friends»+${(n * 0.4).toFixed(1)}`, takes: 1.6 }))
     // Shining in the air, one by one

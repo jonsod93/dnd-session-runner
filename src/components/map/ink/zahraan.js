@@ -130,12 +130,12 @@ export const build = follows('12-zahraan', ({ beat }) => {
   // Off to ask the dead some questions
   beat('«very generous after»-1', (b) => {
     columns(b, [-4.2, -2.8, 4.4])
-    b.shot(0, 1.8, 4.6).pan('«Four heroes and»-0.6', -0.4, 1.4, 3.4)
+    b.shot(0, 1.8, 4.6).pan('«Four heroes and»-0.6', -0.8, 1.4, 3.4)
     b.set((c) => gateway(c, 72, 112, { thick: 11, seed: 3, pointed: true }), 1.5, { hand: 0, w: 100, h: 136, on: 'act', z: -1.5 })
     b.light(1.5, 1.4, 1, 0.9, '«swung open»-0.4')
     b.who('prince', { x: 3.4, face: -1, do: [['«small condition»', 'talk'], ['«So off they»-0.6', 'stand']] })
-    const off = (n, x) => ({ x, go: [[`«So off they»+${(n * 0.3).toFixed(1)}`, x + 0.6, 1.4]], nod: [['«Four heroes and»', 0]] })
-    b.party({ odd: { ...off(0, -0.2), nod: [['«Four heroes and»-0.2', 0.45]] }, samuel: off(1, -1.1), marigold: off(2, -0.7), chamel: off(3, -1.9) }, { later: true })
+    const off = (n, x) => ({ x, go: [[`«So off they»+${(n * 0.3).toFixed(1)}`, x + 0.35, 1.2]], nod: [['«Four heroes and»', 0]] })
+    b.party({ odd: { ...off(0, -0.85), nod: [['«Four heroes and»-0.2', 0.45]] }, samuel: off(1, -1.75), marigold: off(2, -1.35), chamel: off(3, -2.55) }, { later: true })
     b.light(0.4, 1.4, 3, 0.9, '«a flash of»-0.2', '«a flash of»+1.6', 0.5)
   })
 })
