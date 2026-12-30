@@ -1,7 +1,8 @@
 import { altar, crystal, rubble, sandstorm, wagon } from '../scenes/places'
 import { camel, stones } from './art'
-import { crates, ship } from '../scenes/props'
-import { cliffs, columns, hollow, minarets, sands, tents } from './sets'
+import { crates } from '../scenes/props'
+import { cliffs, columns, hollow, minarets, sands, tents, vessel } from './sets'
+import { vesselDrawn } from './creatures'
 import { follows } from './story'
 
 export const build = follows('15-solans-caravan', ({ beat }) => {
@@ -77,8 +78,8 @@ export const build = follows('15-solans-caravan', ({ beat }) => {
     b.light(-3.2, 5, 1.2, 0.5)
     b.wind(0.7)
     const rock = (s) => 0.016 * Math.sin(s * 0.8)
-    b.set((c, t) => { ship(c, t * 0.5, { furled: 1 - Math.min(1, Math.max(0.1, (t - b.from) / 6)) }); c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-86, 12); c.quadraticCurveTo(0, 22, 98, 10); c.quadraticCurveTo(0, 30, -86, 12); c.fill() }, 0.2, { size: 1.4, w: 260, h: 230, below: 40, on: 'act', z: -1.2, live: true, fps: 20, res: 2, y: 0.5, turn: rock })
-    b.set((c) => ship(c, 1, {}), 4.2, { size: 0.55, w: 260, h: 230, below: 40, on: 'mid', y: 0.2, move: (s) => [-s * 0.05, 0], dark: 1.5 })
+    vessel(b, 0.2, { aboard: true, y: 0, sail: (t) => Math.min(1, Math.max(0.1, (t - b.from) / 6)), turn: rock, move: () => [0, 0.5] })
+    b.set((c) => vesselDrawn(c, 1), 4.2, { size: 0.5, w: 420, h: 256, below: 16, hand: 0, on: 'mid', y: 0.2, move: (s) => [-s * 0.05, 0], dark: 1.5 })
     const y = 1.58
     b.party({ odd: { x: -1.9, do: [['«lay back as»-1', 'sit']], face: 1 }, samuel: { x: -0.7, nod: [['«lay back as»', -0.15]] }, marigold: { x: -0.2 }, chamel: { x: 0.9, playing: [['«silk catching»']] } }, { later: true, y, z: -0.4, alone: true })
     b.who('solan', { x: 2.7, y, z: -0.4, face: 1, nod: -0.05 })

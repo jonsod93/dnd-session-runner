@@ -46,6 +46,14 @@ const POSES = {
   hit: ['Hit_Chest', { speed: 0.25, blend: 0.15 }], head: ['Hit_Head', { speed: 0.25, blend: 0.15 }], blown: ['Hit_Knockback', { speed: 0.42, blend: 0.15 }], work: ['TreeChopping_Loop', { speed: 0.7, blend: 0.6 }], dance: ['Dance_Loop', { speed: 0.6, blend: 0.8 }],
   slump: ['Zombie_Idle_Loop', { speed: STILL, blend: 0.8 }], claw: ['Zombie_Scratch', { speed: 0.6, blend: 0.4 }], hang: ['Swim_Idle_Loop', { speed: 0, start: 0.4, blend: 0.1 }], float: ['Swim_Idle_Loop', { speed: 0.35, blend: 0.8 }],
 }
+// The rope that somebody hangs from, twisted, with the noose around their neck
+function hanging(c) {
+  c.strokeStyle = c.fillStyle = '#110905'; c.lineCap = 'round'
+  c.lineWidth = 1.1; c.beginPath(); c.moveTo(0, -170); c.lineTo(0, -1); c.stroke()
+  c.lineWidth = 0.8; c.beginPath(); for (let y = -168; y < -2; y += 1.7) { c.moveTo(-0.45, y + 0.9); c.lineTo(0.45, y - 0.5) } c.stroke()
+  // The knot, wound a few times
+  c.beginPath(); for (let i = 0; i < 4; i++) c.ellipse(0, -1.5 - i * 1.7, 1.75, 1.05, -0.2, 0, 7); c.fill()
+}
 const GAITS = { walk: ['Walk_Loop', 1.19], formal: ['Walk_Formal_Loop', 1.19], jog: ['Jog_Fwd_Loop', 2.9], run: ['Sprint_Loop', 5], carry: ['Walk_Carry_Loop', 1.1], shamble: ['Zombie_Walk_Fwd_Loop', 0.8] }
 const FORMAL = new Set(['samuel', 'queen', 'prince', 'matriarch', 'galehart', 'hanged_king', 'ruler', 'quenlin', 'chamel'])
 
@@ -165,7 +173,7 @@ export async function tell(play, recording, write) {
         const [a, c] = [T2(begin, i ? from : from), T2(until, to)]
         if (Number.isNaN(a)) return null
         // The rope somebody hangs from, up out of the picture
-        if (as === 'hang') b.set((c) => { c.fillStyle = '#110905'; c.fillRect(-0.7, -170, 1.4, 170) }, x + (face ?? 1) * 0.16, { y: y + 0.24 * size, z: z - 0.05, w: 6, h: 172, on: 'act', dark: light ? 0.8 : 1, in: begin, out: until, takes: 0.8 })
+        if (as === 'hang') b.set(hanging, x - (face ?? 1) * 0.04 * size, { y: y + 0.1 * size, z: z - 0.05, w: 24, h: 172, below: 10, hand: 0, res: 8, on: 'act', dark: light ? 0.8 : 1, in: begin, out: until, takes: 0.8 })
         const legs = known(go).map(([when, tx, takes, how]) => [T(when), tx, takes, how]).sort((p, q) => p[0] - q[0])
         let at = x
         const walks = legs.map(([when, tx, takes, how]) => {
@@ -206,7 +214,7 @@ export async function tell(play, recording, write) {
         path.flat = (t) => { for (let n = acts.length - 1; n >= 0; n--) if (acts[n][0] + 0.35 <= t) return !!acts[n][2].flat; return false }
         const curve = (list) => (typeof list === 'function' ? (t) => list(t - from, t) : typeof list === 'number' ? () => list : Array.isArray(list) ? ramp(list, 0.9) : undefined)
         const stay = {
-          path, from: a, to: c, enters: enter === 'ink' ? 1.1 : enter || false, leaves: leave === 'ink' ? 0.8 : leave || false, stand: 'Idle_Loop',
+          path, hangs: as === 'hang', from: a, to: c, enters: enter === 'ink' ? 1.1 : enter || false, leaves: leave === 'ink' ? 0.8 : leave || false, stand: 'Idle_Loop',
           armed: armed ? (armed === true ? [from - 1, to] : [T2(armed[0], from), T2(armed[1], to)]) : undefined,
           strikes: known(strikes).map(([when, long = 1.6]) => [T(when), T(when) + long]), bow: curve(bow), nod: curve(nod), limp: curve(limp),
           recede: back ? (typeof back === 'number' ? () => back : ramp(back, 1.4)) : undefined, alone, clean: more.clean ?? (!light && name !== 'hanged_king'),

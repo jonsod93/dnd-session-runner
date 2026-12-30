@@ -12,7 +12,7 @@ export const build = follows('17-the-desert-rose', ({ beat }) => {
   // The ship is always there, and everything happens on board
   const aboard = (b, { sail = 1, lit = 0 } = {}) => {
     sea(b, { y: 0 })
-    vessel(b, 0, { sail, lit })
+    vessel(b, 0, { sail, aboard: true })
     // The closer, the less there is to see of the hull
     const { shot, pan } = b
     const up = (y, span) => y + (span < 5.2 ? 0.34 : 0.1)
@@ -105,7 +105,7 @@ export const build = follows('17-the-desert-rose', ({ beat }) => {
     b.shot(0, 2.8, 7)
     b.mood({ dim: 0.2, back: 1.3 })
     sea(b, { y: 0 })
-    vessel(b, -3.4, { size: 1.1, sail: (t) => Math.max(0.2, 1 - (t - b.from) / 7), lit: 1, move: (s) => [s * 0.2, 0] })
+    vessel(b, -3.4, { size: 1.1, sail: (t) => Math.max(0.2, 1 - (t - b.from) / 7), move: (s) => [s * 0.2, 0] })
     ash(b)
   })
 })

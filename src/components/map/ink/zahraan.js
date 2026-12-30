@@ -1,12 +1,11 @@
 import { glassTomb } from '../scenes/places'
 import { gateway, stones } from './art'
 import { shard } from './props'
-import { columns, hollow, minarets, ring, sands, stands } from './sets'
+import { columns, hollow, ring, sands, secondSun, stands } from './sets'
 import { soup } from './creatures'
 import { follows } from './story'
 import { lightbender as beast, ygzereth } from './traced'
 
-const CITY = [[-4.8, 44, 76, 1], [-3.6, 36, 104, 2], [-2.3, 46, 84, 4], [2.2, 48, 96, 7], [3.6, 38, 118, 8], [4.9, 46, 80, 10]]
 const lightbender = (b, x, how = {}, pose = () => ({})) => b.set((c, t) => beast(c, t, pose(t)), x, { w: 170, h: 142, hand: 0, glows: true, res: 4, size: 0.88, on: 'act', z: -0.5, live: true, flip: true, ...how })
 const hand = (c) => {
   c.fillStyle = c.strokeStyle = '#110905'
@@ -22,10 +21,10 @@ export const build = follows('12-zahraan', ({ beat }) => {
   // Armies, still trapped inside the glass
   beat('«Past fields of»', (b) => {
     sands(b, 4, { h: 40 })
-    minarets(b, CITY.map(([x, w, h, s]) => [x, w, h * 0.8, s]), { in: '«the city beneath»-1', takes: 2.6 })
-    b.shot(-0.4, 1.5, 4.4).pan('«the city beneath»-1', 0, 2.3, 5.8).pan('«she collapsed at»-1', 0.6, 1.2, 3.2, 3)
+    secondSun(b, 0.4, { in: '«the city beneath»-1.4', takes: 2.6, size: 0.86 })
+    b.shot(-0.4, 1.5, 4.4).pan('«the city beneath»-1', 0.4, 3.75, 8.6, 2.4).pan('«she collapsed at»-1', 0.6, 1.2, 3.2, 3)
     b.mood({ warm: 0.6 })
-    b.light(-2.4, 4.2, 0.9, 0.7, 0.4).light(-1.2, 3.6, 0.5, 0.5, '«second sun»-0.8')
+    b.light(-2.4, 4.2, 0.9, 0.7, 0.4).light(0.4, 5.83, 1.7, 0.62, '«second sun»-0.8')
     ;[[-3.4, 84, 0], [-2.1, 70, 1], [3.3, 92, 2], [4.6, 76, 3]].forEach(([x, h, n]) => {
       b.who(`soldier#g${n}`, { x, light: true, face: n % 2 ? 1 : -1, armed: true, as: n % 2 ? 'guard' : 'block', back: 0.55, z: -1, from: 0 })
       b.set((c) => glassTomb(c, h, n + 1), x, { w: 100, h: 130, size: 1, on: 'act', z: -0.6, dark: 0.55 })
@@ -56,7 +55,7 @@ export const build = follows('12-zahraan', ({ beat }) => {
   })
   // Yes. Soup.
   beat('«the old friend talador»-0.4', (b) => {
-    minarets(b, CITY)
+    secondSun(b, 0.6)
     b.shot(0, 1.6, 4.4).pan('«new friend of»', 0.6, 1.1, 3).pan('«Yes soup»-0.3', 0.7, 0.8, 1.9, 1.6)
     b.who('friend', { x: 2.2, face: -1, back: 0.9, z: -1, to: '«still missing»+2.4', leave: 2 })
     b.party({ odd: -0.7, samuel: -1.6, marigold: { x: -0.1, gap: 0.8 }, chamel: -2.4 })
@@ -95,7 +94,7 @@ export const build = follows('12-zahraan', ({ beat }) => {
   })
   // I do admire a beautiful story
   beat('«The city was»', (b) => {
-    minarets(b, CITY)
+    secondSun(b, 0.6)
     b.shot(0, 1.9, 4.6)
     b.set((c) => stones(c, [[-26, 1], [-22, -26], [22, -26], [26, 1]], { row: 6.4, seed: 9, tone: '#5d482f' }), 1, { hand: 0, w: 70, h: 40, size: 1.1, on: 'act', z: -1.5 })
     b.who('high_priest', { x: 1, y: 0.92, z: -1.5, face: -1, back: 0.3, raised: [[-1, 1]] })

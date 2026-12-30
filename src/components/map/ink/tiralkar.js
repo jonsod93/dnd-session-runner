@@ -128,7 +128,7 @@ export const build = follows('16-tiralkar', ({ beat }) => {
     b.shot(0, 2.3, 5.8)
     sea(b, { y: -0.3 })
     pier(b, -3, 220)
-    vessel(b, 2.8, { y: -0.3, sail: (t) => Math.min(0.8, Math.max(0, (t - b.from - 2) / 6)) })
+    vessel(b, 2.8, { y: -0.3, dark: 0.6, sail: (t) => Math.min(0.8, Math.max(0, (t - b.from - 2) / 6)) })
     b.party({ odd: -1, samuel: -2, marigold: -1.5, chamel: -2.8 }, { later: true, walk: 1, takes: 4, alone: true })
   })
 })

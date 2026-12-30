@@ -146,7 +146,7 @@ export const build = follows('07-the-hanged-kings-tomb', ({ beat }) => {
     b.set((c, t) => khraff(c, t), 1.98, { y: 0.87, w: 52, h: 38, below: 5, hand: 0, res: 14, on: 'act', z: 0.2, live: true, fps: 30, flip: true, k: (s, t) => sits(t) })
     // What it was all about
     b.set((c) => { c.fillStyle = '#110905'; c.rotate(-0.15); c.fillRect(-9, -13, 18, 22) }, 1.02, { y: 0.3, w: 40, h: 24, below: 20, size: 0.75, on: 'act', z: 0.7, in: '«stolen a library»-0.6' })
-    vessel(b, 5.2, { size: 0.8, y: -0.1, lit: 1, in: '«Stranded on an»-0.4', takes: 2.4, dark: 0.7, move: (s, t) => [-Math.max(0, t - b.T('«Stranded on an»')) * 0.14, 0] })
+    vessel(b, 5.2, { size: 0.8, y: -0.1, in: '«Stranded on an»-0.4', takes: 2.4, dark: 0.7, move: (s, t) => [-Math.max(0, t - b.T('«Stranded on an»')) * 0.14, 0] })
     sea(b, { x: 6.6, half: 90, y: 0, in: '«Stranded on an»-0.6' })
   })
 })

@@ -2,7 +2,7 @@ import { huntersMap, tapestry, wagon } from '../scenes/places'
 import { bookshelf, letter } from './art'
 import { jackal } from './beasts'
 import { sword } from './props'
-import { columns, minarets, palms, sands, stands, stool, umbral } from './sets'
+import { columns, palms, sands, secondSun, stands, stool, umbral } from './sets'
 import { skullThrone } from './creatures'
 import { follows } from './story'
 
@@ -20,7 +20,7 @@ export const build = follows('14-zahraan-once-more', ({ beat }) => {
   beat('«one of his own»-0.6', (b) => {
     b.shot(0.4, 1.4, 3.8)
     b.mood({ night: 0.25, dim: 0.24 })
-    minarets(b, [[-4, 44, 60, 1], [4.2, 40, 70, 4]])
+    secondSun(b, -1.6)
     stands(b, 0.6, { w: 56 })
     b.set((c) => { c.fillStyle = '#110905'; for (const [x, r] of [[-11, 0.2], [2, 0.6], [12, -0.3]]) { c.save(); c.translate(x, -3.4); c.rotate(r); c.fillRect(-3.4, -3.4, 6.8, 6.8); c.restore() } }, 0.6, { y: 0.84, w: 50, h: 12, on: 'act', z: 0.6 })
     b.light(0.6, 1.4, 0.9, 0.4)
@@ -48,7 +48,7 @@ export const build = follows('14-zahraan-once-more', ({ beat }) => {
     })
   })
   beat('«They declined»', (b) => {
-    minarets(b, [[-4.4, 44, 76, 1], [-2.9, 38, 100, 2], [2.4, 46, 86, 7], [4, 40, 108, 8]])
+    secondSun(b, 1)
     b.shot(0, 1.6, 4.2)
     b.party({ odd: -0.9, samuel: -1.8, marigold: -1.3, chamel: { x: -0.1, go: [['«So chamel»-0.3', 5.4, 5]] } }, { later: true })
   })

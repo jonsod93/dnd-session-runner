@@ -192,6 +192,91 @@ export function deadTree(c, high, n, { flip = false } = {}) {
   c.restore()
 }
 
+// Buildings of a village, `high` units high with the roof. There are fifteen: 1 is an inn, 3
+// has a stall, 5 is a watermill, 9 stands in a tree, 10 is a market tent, 14 a stable
+const HOMES = [[195, 345, 265], [515, 343, 318], [820, 343, 285], [1130, 343, 260], [1405, 343, 290], [165, 655, 257], [475, 650, 258], [785, 648, 215], [1100, 650, 255], [1390, 650, 252], [145, 955, 195], [400, 957, 205], [665, 957, 285], [985, 957, 170], [1340, 957, 220]]
+export function building(c, high, n, { flip = false } = {}) {
+  const [x, y, tall] = HOMES[n]
+  c.save()
+  if (flip) c.scale(-1, 1)
+  drawnAt(c, high / tall / 31, [x, y], () => paste(c, [`home.${n}`], INKED))
+  c.restore()
+}
+
+// Leviathan, the city that sails, with its keel at 0,0
+export const floatingCity = (c, size = 0.0075) => drawnAt(c, size, [800, 930], () => paste(c, ['city'], INKED))
+
+// The net that it fishes with, hanging from above, its lowest point at 0,0
+export function cityNet(c, size = 0.0036) {
+  drawnAt(c, size, [768, 950], () => {
+    paste(c, ['net'], INKED)
+    c.strokeStyle = INKED; c.lineWidth = 11
+    c.beginPath(); for (const [x, y, w] of [[2, 4, -1], [44, 2, -1], [1500, 2, 1], [1533, 4, 1]]) { c.moveTo(x, y); c.lineTo(x + w * 420, -640) } c.stroke()
+  })
+}
+
+// Zah'raan, with the sand before its gates at 0,0
+export const zahraanDrawn = (c, size = 0.0085) => drawnAt(c, size, [820, 880], () => {
+  paste(c, ['z.city'], INKED)
+  // Lost in the haze to both sides
+  c.globalCompositeOperation = 'destination-out'
+  for (const [from, to] of [[0, 330], [1536, 1290]]) { const haze = c.createLinearGradient(from, 0, to, 0); haze.addColorStop(0, 'rgba(0,0,0,1)'); haze.addColorStop(0.15, 'rgba(0,0,0,.9)'); haze.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = haze; c.fillRect(Math.min(from, to) - 10, 200, Math.abs(to - from) + 20, 900) }
+  c.globalCompositeOperation = 'source-over'
+})
+
+// Sundrel, the second sun, that hovers over it, with its middle at 0,0. falls: how far down
+// its lines reach, in metres
+export function sundrel(c, falls, size = 0.0085) {
+  drawnAt(c, size, [820, 194], () => {
+    c.strokeStyle = INKED; c.lineWidth = 2.4
+    c.beginPath()
+    for (const [x, late] of [[633, 0.1], [657, 0.02], [711, 0], [905, 0], [967, 0.03], [1003, 0.09]]) { const y = 194 + Math.sqrt(Math.max(0, 190 ** 2 - (x - 820) ** 2)); c.moveTo(x, y - 4); c.lineTo(x, 194 + falls / size + late * 300) }
+    c.stroke()
+    paste(c, ['z.sundrel'], INKED)
+  })
+}
+
+// ── The ship ─────────────────────────────────────────────────────────────────
+
+// Its sails, each from the yard it hangs from
+const SAILS = [
+  [[[437, 452], [172, 668]], [[437, 452], [395, 520], [372, 600], [380, 690], [330, 665], [250, 650], [172, 668]]],
+  [[[490, 376], [692, 328]], [[490, 376], [692, 328], [660, 370], [650, 430], [655, 480], [682, 527], [620, 502], [560, 497], [500, 515], [455, 557], [437, 520], [433, 470], [450, 420]]],
+  [[[440, 572], [692, 541]], [[440, 572], [692, 541], [655, 590], [637, 640], [640, 700], [659, 753], [600, 710], [540, 690], [480, 700], [448, 725], [444, 746], [415, 690], [406, 640], [415, 600]]],
+  [[[785, 240], [1000, 187]], [[785, 240], [1000, 187], [972, 240], [970, 300], [985, 355], [1030, 407], [940, 378], [850, 372], [780, 395], [735, 430], [722, 449], [711, 400], [714, 340], [740, 285]]],
+  [[[712, 467], [1047, 417]], [[712, 467], [1047, 417], [1000, 490], [975, 570], [973, 650], [1001, 753], [930, 705], [840, 682], [770, 688], [725, 715], [712, 746], [680, 690], [664, 620], [667, 560], [690, 500]]],
+  [[[1268, 392], [1120, 505]], [[1268, 392], [1250, 440], [1250, 520], [1280, 600], [1322, 650], [1200, 645], [1110, 665], [1060, 702], [1053, 690], [1090, 600], [1120, 505]]],
+]
+const MASTS = [[[588, 330], [587, 780], 12], [[878, 190], [871, 860], 14], [[1130, 400], [1131, 760], 12], [[1333, 585], [1322, 685], 4]]
+
+// It sails to the right, and lies in the water at 0,0. Its deck amidships is DECK_AT pixels
+// higher. sail: 0 for all of them furled, to 1
+export const DECK_AT = 77
+export function vesselDrawn(c, t, { size = 0.0087, sail = 1 } = {}) {
+  c.save()
+  c.scale(-1, 1)
+  c.rotate(0.006 * wave(t, 0.8))
+  drawnAt(c, size, [800, 945], () => {
+    paste(c, ['ship'], INKED)
+    if (sail < 0.99) {
+      const s = 0.4 + 0.6 * sail
+      const outline = (points) => { c.beginPath(); points.forEach(([x, y], i) => { const [px, py] = points[(i + points.length - 1) % points.length]; i ? c.quadraticCurveTo((px + x) / 2, (py + y) / 2, x, y) : c.moveTo(x, y) }); c.closePath() }
+      c.globalCompositeOperation = 'destination-out'
+      for (const [, sheet] of SAILS) { outline(sheet); c.lineWidth = 13; c.fill(); c.stroke() }
+      c.globalCompositeOperation = 'source-over'
+      c.fillStyle = c.strokeStyle = INKED; c.lineCap = 'round'
+      for (const [[ax, ay], [bx, by], w] of MASTS) { c.lineWidth = w * 2; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke() }
+      // Drawn up towards their yard
+      for (const [[a, b], sheet] of SAILS) {
+        const [dx, dy] = [b[0] - a[0], b[1] - a[1]]
+        outline(sheet.map(([x, y]) => { const k = ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy); const [px, py] = [a[0] + dx * k, a[1] + dy * k]; return [px + (x - px) * s, py + (y - py) * s] }))
+        c.fill(); c.lineWidth = 9; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke()
+      }
+    }
+  })
+  c.restore()
+}
+
 // ── Cosmos ───────────────────────────────────────────────────────────────────
 
 // Follows Marigold (see play.js), and walks towards +x: in his drawing he looks left.

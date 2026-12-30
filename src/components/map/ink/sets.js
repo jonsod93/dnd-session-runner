@@ -1,7 +1,7 @@
 import { arena, docks, dunes, pillar, room, rope, table } from '../scenes/places'
-import { ship, spire, waves } from '../scenes/props'
-import { bookshelf, cave, domes, house, island, jungle, palm, ridge, rocks, ruin, tent, tree, undergrowth, skull as drawSkull } from './art'
-import { deadTree } from './creatures'
+import { spire, waves } from '../scenes/props'
+import { bookshelf, cave, domes, island, jungle, palm, ridge, rocks, ruin, tent, tree, undergrowth, skull as drawSkull } from './art'
+import { building, deadTree, sundrel, vesselDrawn, zahraanDrawn } from './creatures'
 import { ease, lerp, turning } from './figure'
 import { hash } from './hash'
 import { KING, floatingSpear } from './traced'
@@ -13,10 +13,11 @@ import { KING, floatingSpear } from './traced'
 export const homes = (b, list, { burn, ...how } = {}) => list.forEach(([x, seed, size = 1.3, w = 54, h = 46], i) => {
   // Every other one stands further back
   const [z, scale] = i % 2 ? [-14, size * 0.92] : [-9, size]
-  b.set((c) => house(c, w, h, seed), x, { w: w * 1.7, h: ridge(h, seed) * 1.36, size: scale, on: 'mid', z, dark: i % 2 ? 0.66 : 1.1, hand: 0, ...how })
+  // From the inn to the watermill, but no tents or stables
+  const high = ridge(h, seed) * 1.12
+  b.set((c) => building(c, high, [0, 1, 11, 6, 12, 2, 8, 3, 4, 5][seed % 10], { flip: seed % 2 === 1 }), x, { w: high * 1.9, h: high * 1.1, size: scale, on: 'mid', z, dark: i % 2 ? 0.66 : 1.1, hand: 0, ...how })
   if (!burn) return
   const [when, more] = burn === true ? [undefined, 0] : burn
-  const high = ridge(h, seed)
   const at = (side, up, wide, tall, n) => { const late = more + i * 0.35 + n * 0.5; b.fire(x + (side * w * scale) / 31, -0.1 + (up * scale) / 31, wide, tall, { in: when && `${when}${late < 0 ? '-' : '+'}${Math.abs(late).toFixed(2)}`, tongues: 2, z }) }
   at((hash(seed + 5) - 0.5) * 0.2, h + (high - h) * 0.5, 0.62, 1.45, 0)
   at(seed % 2 ? -0.26 : 0.26, h * 1.04, 0.42, 0.85, 1)
@@ -33,6 +34,11 @@ export const chamber = (b, seed, { x = 0, size = 1.15, w = 280, h = 130, shelves
 export const columns = (b, xs, how = {}) => xs.forEach((x, i) => b.set((c) => pillar(c, 150, { broken: how.broken?.includes(i) ? 1 : 0, snake: how.snake }), x, { w: 60, h: 190, size: how.size ?? 1.1, y: -0.1, in: how.in, k: how.k }))
 export const sands = (b, seed, { x = 0, h = 62, size = 1.2 } = {}) => b.set((c) => dunes(c, 520, h, seed, 1), x, { w: 760, h: h * 1.6, size })
 export const minarets = (b, list, how = {}) => list.forEach(([x, w, h, seed]) => b.set((c) => domes(c, w, h, seed), x, { w: w * 2.4, h: h + w * 1.6, size: 1.35, hand: 0, ...how }))
+// Zah'raan, and Sundrel high above it. above: how high its middle hovers, in metres
+export const secondSun = (b, x = 0, { size = 1, above = 6.9, y = -0.1, ...how } = {}) => {
+  b.set((c) => zahraanDrawn(c), x, { w: 420, h: 150, below: 6, hand: 0, size, y, ...how })
+  b.set((c) => sundrel(c, above - 3.9), x, { w: 110, h: 54, below: 160, hand: 0, size, y: y + above * size, dark: 1.15, move: (s) => [0, 0.05 * Math.sin(s * 0.5)], ...how })
+}
 export const spires = (b, seed, { xs = [-4.6, -3.5, -2.6, -1.5, -0.4, 0.8, 1.9, 2.9, 4, 5], lit = 1, size = 1.1, ...how } = {}) => xs.forEach((x, i) => b.set((c) => spire(c, 28 + 8 * hash(seed + i), 66 + 56 * hash(seed * 3 + i), i + seed, lit), x, { w: 80, h: 230, size, on: i % 2 ? 'mid' : 'far', ...how }))
 export const palms = (b, list) => list.forEach(([x, h, seed]) => b.set((c) => palm(c, h, seed), x, { w: h * 1.7, h: h * 1.5, hand: 0 }))
 export const cliffs = (b, list, how = {}) => list.forEach(([x, w, h, seed]) => b.set((c) => rocks(c, w, h, seed), x, { w: w * 1.25, h: h * 1.5, hand: 0, ...how }))
@@ -170,6 +176,8 @@ export const ash = (b, k = 0.5) => b.set((c, t) => { c.fillStyle = '#110905'; fo
 export const sea = (b, { y = 0, rows = 3, body = 0.5, front = 1, x = 0, half = 260, still = 0.6, ...how } = {}) => {
   for (let i = 0; i < rows; i++) b.set((c, t) => waves(c, half, t * still, i, body + 0.06 * i), x + (i % 2) * 0.4, { y: (typeof y === 'number' ? y : 0) - 0.05 - i * 0.16, on: i < rows - front ? 'mid' : 'act', z: i < rows - front ? undefined : 0.9 + i * 0.1, w: half * 2 + 40, h: 40, below: 60, live: true, fps: 20, res: 2, ...how })
 }
-// A ship, 9 metres long. Its deck is at DECK. how.sail: 0 for no sails, 1 for all of them
+// A ship under sail, 12 metres long, bound to the right. sail: 0 for no sails, 1 for
+// all of them. With people on board it has to be larger, `aboard`: then its deck is at DECK,
+// and it is painted in thinner ink, or nobody would be seen in front of it.
 export const DECK = 1.08
-export const vessel = (b, x, { size = 1.4, sail = 1, lit = 0, ...how } = {}) => b.set((c, t) => ship(c, t * 0.5, { furled: 1 - (typeof sail === 'function' ? sail(t) : sail), lit }), x, { size, w: 260, h: 230, below: 30, on: 'act', z: -1.2, live: true, fps: 15, res: 2, ...how })
+export const vessel = (b, x, { size = 1.4, sail = 1, aboard = false, y = 0, ...how } = {}) => b.set((c, t) => vesselDrawn(c, t, { sail: typeof sail === 'function' ? sail(t) : sail }), x, { size: aboard ? 2.07 : size * 0.8, y: aboard ? -0.31 : y, w: 420, h: 256, below: 16, hand: 0, on: 'act', z: -1.2, dark: aboard ? 0.56 : 1, live: true, fps: 20, res: 4, ...how })

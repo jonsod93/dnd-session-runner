@@ -337,6 +337,17 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
       const f = Math.sign(turned) || 1
       const z = figure.root.position.z
       const now = read(turned)
+      // Whoever hangs, hangs straight down from the neck: hands tied behind their back, feet
+      // together, and the head down over the chest
+      const { hangs } = stay
+      if (hangs) {
+        const sway = figure.path(t)[4] ?? 0
+        const down = -Math.PI / 2 - sway * f
+        const set = (name, a) => { now[name] = { angle: a, whole: true } }
+        set('back', down + Math.PI + 0.02); set('chest', down + Math.PI - 0.06)
+        for (const s of ['r', 'l']) { const k = s === 'r' ? 1 : -1; set(`thigh_${s}`, down + 0.05 * k); set(`calf_${s}`, down - 0.07 + 0.03 * k); set(`foot_${s}`, down + 0.5); set(`upper_${s}`, down - 0.42); set(`lower_${s}`, down + 0.16); set(`hand_${s}`, down + 0.3) }
+        now.head = { angle: idle.head.angle - 0.82, long: 0 }
+      }
       const calm = stay.path.flat?.(t) ? 0 : stay.path.calm ? stay.path.calm(t) : showing(stay.acts, t, /^Idle_/)
       const idles = calm * showing(stay.acts, t, arms.r.tells ? /^Idle_/ : /^Idle_Loop/)
       const armed = held && actor.weapon?.visible ? 1 : 0
@@ -354,10 +365,10 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
 
       // Which way a bone of a part goes: as the skeleton does, or as in the drawing
       const way = (name, rest, k) => turnTo(now[name].angle, rest + now[name].angle - idle[name].angle, k)
-      const reach = (name, rest, k) => lerp(Math.max(rest * 0.42, Math.min(rest * 1.12, now[name].long)), rest, k)
+      const reach = (name, rest, k) => now[name].whole ? rest : lerp(Math.max(rest * 0.42, Math.min(rest * 1.12, now[name].long)), rest, k)
       const go = ([x, y], a, l) => [x + Math.cos(a) * l, y + Math.sin(a) * l]
 
-      const P = [0, base[1]]
+      const P = [0, hangs ? figure.root.position.y - 0.3 * size : base[1]]
       const C = go(P, way('back', torso.angles[0], calm), torso.lengths[0])
       const N = go(C, way('chest', torso.angles[1], calm), torso.lengths[1])
       const spine = [P, C, N]
@@ -397,10 +408,11 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
       const steady = clamp((Math.sin(now.back.angle) - 0.35) / 0.4)
       const low = Math.min(...['r', 'l'].map((s) => stand[s].line[2][1] - lerp(ankle[s].moves, ankle[s].still, ease(calm))))
       const should = Math.min(at('foot_l')[1], at('foot_r')[1]) - sole3
-      const lift = (should - low) * steady
+      const lift = hangs ? 0 : (should - low) * steady
       const up = (line) => line.map(([x, y]) => [x, y + lift])
 
-      if (gone < 1) {
+      if (hangs) aside = figure.root.position.x - base[0] - f * N[0]
+      else if (gone < 1) {
         middle = mean(top[0], top[0], N[0], stand.r.line[2][0], stand.l.line[2][0], 0)
         // From where they were put down, the hips lean over with the rest
         const { x: put, y: low } = figure.root.position
@@ -565,7 +577,7 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
         // What flies out behind them falls while they turn, and flies out again after
         const falls = gone < 1 ? 0.85 * Math.sqrt(1 - (2 * round - 1) ** 2) : 0
         tail.step(t, up(goal).map(([x, y]) => [gone < 1 ? swung(x) : out(x), Math.max(FLOOR, y - falls * Math.abs(x - goal[0][0]))]))
-        cloth.lay(tail.at.map(([x, y]) => [back(x), y]), out, z - 0.01, 1, wide, steady < 0.3 ? bed : figure.root.position.y - 0.03, true)
+        cloth.lay(tail.at.map(([x, y]) => [back(x), y]), out, z - 0.01, 1, wide, hangs ? -99 : steady < 0.3 ? bed : figure.root.position.y - 0.03, true)
       }
       for (const { mesh, twin } of about.parts) if (twin && !mesh.visible) twin.visible = false
       actor.spot = { up, out, on, z, f, lift, neck: N, top }

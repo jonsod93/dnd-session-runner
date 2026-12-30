@@ -1,29 +1,22 @@
-import { shipCity } from '../scenes/places'
-import { crates, ship } from '../scenes/props'
+import { crates } from '../scenes/props'
 import { captainsChair, compass, poster } from './beasts'
 import { sword } from './props'
 import { bones, cliffs, chamber, homes, land, sea, stands, vessel, woods } from './sets'
+import { cityNet, floatingCity, vesselDrawn } from './creatures'
 import { follows } from './story'
 
-const decks = (b, seed, { x = 0, size = 1.15, ...how } = {}) => b.set((c) => shipCity(c, 330, seed, 1), x, { w: 400, h: 220, size, ...how })
-const net = (c) => {
-  c.strokeStyle = '#110905'
-  c.lineWidth = 1.2
-  c.beginPath()
-  for (let i = 0; i <= 8; i++) { const k = i / 8 - 0.5; c.moveTo(k * 16 + 30, -190); c.quadraticCurveTo(k * 100, -110, k * 100, -14 + 26 * Math.cos(k * 3)) }
-  for (let i = 1; i < 7; i++) { c.moveTo(-50, -15 * i + 6); c.quadraticCurveTo(0, -15 * i + 28, 50, -15 * i + 6) }
-  c.stroke()
-}
-
+// The city itself: whole, or some part of it close by behind them
+const PARTS = { 14: [1.5, -3.6, false], 22: [-2.4, -2.9, true], 33: [-3.4, -3.8, false] }
+const decks = (b, seed, { x = 0, ...how } = {}) => { const [px, py, flip] = PARTS[seed]; b.set((c) => floatingCity(c, 0.0125), px + x, { y: py, w: 640, h: 366, below: 20, hand: 0, res: 3, flip, dark: 0.9, ...how }) }
 export const build = follows('06-leviathan', ({ beat }) => {
   // Ships lashed to ships
   beat('«Leviathan»', (b) => {
     b.shot(0, 2.6, 6.4).pan('«a net that scoops»-0.4', -0.8, 2.2, 5.2).pan('«Welcome to the city»', 0, 3, 7, 5)
-    decks(b, 4, { size: 1.5, on: 'far', y: 0.5 })
-    decks(b, 9, { x: 0.8, size: 1.3 })
+    // As large as it is, with the sea around it
+    b.set((c) => floatingCity(c, 0.0068), 1.9, { y: 0.25, w: 350, h: 200, below: 14, hand: 0, res: 5, move: (t) => [0, 0.03 * Math.sin(t * 0.7)] })
     const lift = b.ramp([['«a net that scoops»+0.6', 1.1, 4.5]])
     vessel(b, -3, { size: 0.55, y: 0, move: (s, t) => [Math.min(1.4, s * 0.16), lift(t)] })
-    b.set(net, -1.6, { w: 130, h: 200, size: 1.15, on: 'act', z: 0.2, in: '«a net that scoops»-0.4', move: (s, t) => [0, lift(t) * 0.9] })
+    b.set((c) => cityNet(c), -1.75, { y: -0.35, w: 260, h: 180, below: 8, hand: 0, res: 6, on: 'act', z: 0.2, in: '«a net that scoops»-0.4', move: (s, t) => [0, lift(t) * 0.9] })
     sea(b, { y: 0.1 })
   })
   // Only what you are good for
@@ -113,7 +106,7 @@ export const build = follows('06-leviathan', ({ beat }) => {
     for (let i = 0; i < 4; i++) b.set((c) => poster(c, i), (i - 1.5) * 1.7, { y: 1.95, w: 60, h: 60, below: 10, size: 1.35, on: 'act', z: -0.8, dark: 1.2, hand: 0, glows: true, in: `«Then came the posters»+${(0.5 + i * 0.6).toFixed(1)}`, takes: 0.6 })
     b.party({ odd: { x: 1.4, nod: -0.2 }, samuel: { x: -0.75, do: [['«name fontaine»', 'hold']], nod: [[0, -0.2]] }, marigold: { x: 0.3, nod: -0.3 }, chamel: { x: 2.3, face: -1 } })
     // Not a word about the ship
-    b.set((c) => ship(c, 1, {}), 0.6, { y: 2.9, w: 230, h: 180, below: 30, size: 0.42, on: 'mid', z: -4, in: '«A curious detail»+1', out: '«name fontaine»-1.4', dark: 1.6 })
+    b.set((c) => vesselDrawn(c, 1), 0.6, { y: 2.6, w: 420, h: 256, below: 16, hand: 0, size: 0.3, on: 'mid', z: -4, in: '«A curious detail»+1', out: '«name fontaine»-1.4', dark: 1.6 })
     b.light(-0.85, 2.5, 0.8, 0.4, '«name fontaine»')
   })
   beat('«admiral flay»', (b) => {
@@ -181,7 +174,7 @@ export const build = follows('06-leviathan', ({ beat }) => {
   beat('«the job and set sail»', (b) => {
     b.shot(0, 2.6, 6.4)
     b.mood({ night: 0.35 }).mood({ dim: 0.24, back: 1.5 }, '«Nothing more»')
-    vessel(b, -3.4, { size: 1, y: -0.1, lit: 1, move: (s) => [s * 0.36, 0] })
+    vessel(b, -3.4, { size: 1, y: -0.1, move: (s) => [s * 0.36, 0] })
     woods(b, [[3.3, 61, 150, 1.2], [4.7, 62, 180, 1.2], [6, 63, 160, 1.2]], { y: 0.45 })
     land(b, 4.9, 170, 21, 6, { y: 0 })
     sea(b, { y: 0.1 })

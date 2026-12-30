@@ -1,8 +1,8 @@
 import { cage, chair, memorial } from '../scenes/places'
-import { banner, ship, spire } from '../scenes/props'
-import { colossus, house, portal } from './art'
+import { banner, spire } from '../scenes/props'
+import { colossus, portal } from './art'
 import { ash, chamber, columns, hollow, moths, spires, stands, umbral } from './sets'
-import { skullThrone } from './creatures'
+import { building, skullThrone, vesselDrawn } from './creatures'
 import { follows } from './story'
 
 const diadem = (c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-14, 2); [[-16, -8], [-8, -3], [-6, -13], [-1.6, -4.6], [0, -19], [1.6, -4.6], [6, -13], [8, -3], [16, -8], [14, 2]].forEach(([x, y]) => c.lineTo(x, y)); c.fill() }
@@ -73,7 +73,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     b.party({ odd: { x: -1.2, do: [['«on the throne seraphine»+0.6', 'kneel'], ['«They told her»-0.4', 'stand']] }, samuel: { x: -2.1, do: [['«on the throne seraphine»+0.8', 'kneel'], ['«They told her»-0.4', 'talk'], ['«She did not kill»-0.6', 'stand']] }, marigold: { x: -1.7 }, chamel: { x: -2.9, do: [['«on the throne seraphine»+1', 'kneel'], ['«They told her»-0.4', 'stand']] } }, { later: true, walk: 1, takes: 4 })
     // What they told her about
     ;[0, 1].forEach((n) => b.set((c, t) => umbral(c, t * 0.6, n * 2), -2.6 + n * 0.8, { y: 2.6, w: 90, h: 124, below: 26, size: 0.42, on: 'act', z: -1, live: true, dark: 0.7, in: '«living spells were»-0.6', out: '«lit the first»-0.6' }))
-    b.set((c) => house(c, 46, 40, 2), -2.1, { y: 2.6, w: 90, h: 106, hand: 0, size: 0.7, on: 'act', z: -1, dark: 0.9, in: '«lit the first»-0.4', out: '«She did not kill»-0.6' })
+    b.set((c) => building(c, 80, 0), -2.1, { y: 2.6, w: 130, h: 90, hand: 0, size: 0.6, on: 'act', z: -1, dark: 0.9, in: '«lit the first»-0.4', out: '«She did not kill»-0.6' })
     b.fire(-2.1, 3.3, 0.4, 0.8, { in: '«lit the first»-0.2', out: '«She did not kill»-0.4', tongues: 2 })
     b.who('quenlin', { x: 2.7, face: -1, z: 0.2, from: '«She did not kill»', do: [['«Her wit had»', 'talk'], ['«Sensible man»', 'stand']] })
   })
@@ -94,7 +94,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
   lesson('«Amara mistress of»', 'amara', (b) => b.who('calai', { x: 2.7, face: -1, from: 0.8, z: -0.3 }))
   lesson('«Aemon blackthorn»', 'blackthorn', (b) => {
     b.shot(0.4, 1.9, 4.4)
-    b.set((c) => ship(c, 1, {}), -1.6, { y: 2.9, w: 230, h: 180, below: 30, size: 0.4, on: 'act', z: -2, dark: 0.7, in: '«Ebonhold»-0.4', move: (s, t) => [Math.max(0, t - b.T('«Ebonhold»')) * 0.22, 0] })
+    b.set((c) => vesselDrawn(c, 1), -1.6, { y: 2.6, w: 420, h: 256, below: 16, hand: 0, size: 0.3, on: 'act', z: -2, dark: 0.7, in: '«Ebonhold»-0.4', move: (s, t) => [Math.max(0, t - b.T('«Ebonhold»')) * 0.22, 0] })
     b.set((c) => spire(c, 28, 60, 3, 0), 2.7, { y: 2.3, w: 70, h: 120, size: 0.7, on: 'act', z: -2, dark: 0.7, in: '«Ebonhold»-0.4' })
     b.fire(2.7, 3.7, 0.3, 0.7, { in: '«Ebonhold»+1', tongues: 2 })
   })

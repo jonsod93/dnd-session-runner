@@ -1,10 +1,10 @@
-import { SCYTHA_EYE, SCYTHA_FEET, deadTree, phoenix, scytha } from './creatures'
+import { SCYTHA_EYE, SCYTHA_FEET, building, deadTree, phoenix, scytha } from './creatures'
 import { aldric, chamel, chief, girl, marigold, mayor, odd, orc, overseer, samuel, villager } from './cast'
 import { ease, lerp } from './figure'
 import { hash } from './hash'
 import { during, route } from './play'
 import { retold } from './story'
-import { house, ridge } from './art'
+import { ridge } from './art'
 import { PER_UNIT, drawn } from './drawn'
 import { column, cutOut, eyes, flame, grass, logs, palisade, pebble, pediment, shard, tent } from './props'
 
@@ -36,7 +36,7 @@ function town(play) {
         const [w, h] = [(built.w ?? 3.6) * 15.5, 46]
         const full = ((built.h ?? 2.5) + (built.roof ?? 2.6)) * size * 1.06
         const fits = full / (ridge(h, seed) * PER_UNIT)
-        put(mid, drawn((c) => house(c, w, h, seed), { w: w * 1.7, h: ridge(h, seed) * 1.36, hand: 0, res: 1.6 + 1.6 * fits }).object, x, -0.1, -9, fits)
+        put(mid, drawn((c) => building(c, ridge(h, seed) * 1.14, [0, 1, 11, 6, 12, 2, 8, 3, 4, 5][seed % 10], { flip: seed % 2 === 1 }), { w: ridge(h, seed) * 2, h: ridge(h, seed) * 1.2, hand: 0, res: 2.2 + 1.6 * fits }).object, x, -0.1, -9, fits)
         const top = -0.1 + full * 0.74
         for (let i = 0; i < 2; i++) put(fires, flame(seed * 3 + i, 0.5 + hash(i + seed) * 0.35, 0.75 + hash(seed * 2 + i) * 0.7, 0.9), x + (i ? 0.02 : (seed % 2 ? -0.24 : 0.24) * w * PER_UNIT) * fits, i ? top : -0.1 + full * 0.55, -9)
       }

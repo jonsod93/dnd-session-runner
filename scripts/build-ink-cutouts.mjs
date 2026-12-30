@@ -216,4 +216,17 @@ for (const [name, sheet] of Object.entries(SHEETS)) {
   console.log(name, data.size.join(' x '), `${Object.keys(data.parts).length} parts`, `${Math.round((image.length * 0.75) / 1024)} KB`)
 }
 writeFileSync(OUT, `${JSON.stringify(made)}\n`)
+
+// What sails over the map between the stops, small and black on nothing (see scenes/voyage.js)
+// bold: how much wider the light lines inside are than in the drawing
+for (const [name, wide, bold] of [['ship', 420, 0.6], ['leviathan', 760, 1.5]]) {
+  if (process.argv[2] && !process.argv.slice(2).includes(name)) continue
+  const file = join(profile, `small-${name}.html`)
+  writeFileSync(file, `<canvas id=c></canvas><pre id=o></pre><script>const i=new Image();i.onload=()=>{const w=${wide},h=Math.round(w*i.naturalHeight/i.naturalWidth);c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,w,h);g.globalCompositeOperation='lighten';for(let a=0;a<8;a++)g.drawImage(i,Math.cos(a*.7854)*${bold},Math.sin(a*.7854)*${bold},w,h);const d=g.getImageData(0,0,w,h);for(let n=0;n<d.data.length;n+=4){const l=(d.data[n]+d.data[n+1]+d.data[n+2])/3;d.data[n]=17;d.data[n+1]=9;d.data[n+2]=5;d.data[n+3]=255*Math.min(1,Math.max(0,(215-l)/120))}g.putImageData(d,0,0);o.textContent='START'+c.toDataURL('image/webp',.86).split(',')[1]+'END'};i.src=${JSON.stringify(pathToFileURL(resolve('assets/silhouettes', `${name}.webp`)).href)}</script>`)
+  const { stdout } = spawnSync(CHROME, ['--headless=new', '--allow-file-access-from-files', `--user-data-dir=${join(profile, `small-${name}`)}`, '--virtual-time-budget=20000', '--dump-dom', pathToFileURL(file).href], { encoding: 'utf8', maxBuffer: 1e9 })
+  const found = /START([^<]*)END/.exec(stdout.slice(stdout.indexOf('<pre')))
+  if (!found) throw new Error(`${name}: nothing came out`)
+  writeFileSync(`public/ink/${name}.webp`, Buffer.from(found[1], 'base64'))
+  console.log(`${name}, small`, `${Math.round((found[1].length * 0.75) / 1024)} KB`)
+}
 try { rmSync(profile, { recursive: true, force: true }) } catch { /* Chrome may hold on to it a little longer */ }

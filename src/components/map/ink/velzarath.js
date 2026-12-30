@@ -109,7 +109,7 @@ export const build = follows('18-velzarath', ({ beat }) => {
     b.shot(0, 2.5, 6.2).pan('«to darkhaven»-0.6', 0.8, 2.6, 6.6, 5)
     b.mood({ dim: 0.18, back: 1.2 })
     ash(b)
-    vessel(b, 3.4, { y: -0.2, sail: (t) => Math.min(1, Math.max(0, (t - b.from - 3) / 5)), lit: 1 })
+    vessel(b, 3.4, { y: -0.2, dark: 0.6, sail: (t) => Math.min(1, Math.max(0, (t - b.from - 3) / 5)) })
     sea(b, { y: -0.15, x: 4.6, half: 110 })
     b.party({ odd: -0.6, samuel: -1.5, marigold: -1, chamel: -2.3 }, { later: true })
   })
