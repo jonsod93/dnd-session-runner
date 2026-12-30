@@ -1,4 +1,4 @@
-import { BONESEEKER, CHAMEL, CITIZENS, HANGED_KING, unarmed } from './cast'
+import { BONESEEKER, CHAMEL, CITIZENS, HANGED_KING, ODD_LATER, unarmed } from './cast'
 import { ink } from './figures'
 import { BOWED, FEAR, KNEEL, REACH, STAND, during, hash, lerp } from './motion'
 import { GOLD, glow } from './props'
@@ -8,6 +8,7 @@ import { DAY, DUSK, NIGHT, falling, still } from './theatre'
 
 // Times are seconds into the recording 13-shavezkora
 
+const looks = { odd: ODD_LATER }
 const STEWARD = { height: 66, build: 0.86, hat: 'hood', robe: 1, sleeves: true }
 const RULER = { ...HANGED_KING, crown: (p, q) => p.poly([[6, -7], [9, -15], [4, -11], [1, -18], [-3, -11.4], [-9, -15], [-8, -6]].map(q)) }
 
@@ -24,7 +25,7 @@ export const shavezkora = {
     const hall = [8, 45.4]
     ;[-134, 0, 134].forEach((x, i) => s.prop(x, -58 + (i % 2) * -10, [8 + i * 0.3, 45.4], (c) => skullWall(c, 124, 150, i + 1, t, by(t, 13, 17) * (1 - by(t, 25, 28)))))
     party(s, [1, 45.2], {
-      at: { odd: [-40, 18], samuel: [-84, 4], marigold: [-62, 36], chamel: [-14, 32] }, enter: -1, takes: 5, face: 1,
+      at: { odd: [-40, 18], samuel: [-84, 4], marigold: [-62, 36], chamel: [-14, 32] }, looks, enter: -1, takes: 5, face: 1,
       moves: { chamel: [[33, -14, 32], [36, 58, 10], [38.4, 92, -20]] }, acts: { samuel: [[34, 36, still({ ...REACH })], [36.4, 45, still({ ...STAND, head: 26 })]] },
       options: { chamel: { alpha: 1 - by(t, 37.4, 38.6) } },
     })
@@ -91,6 +92,6 @@ export const shavezkora = {
     if (t > 157.6 && t < 164) { hung(0, 146, RULER, 0); hung(-66, 104, CITIZENS[1], 1); hung(66, 104, CITIZENS[2], 2) }
     // Until four helpful people came along
     s.prop(20, -30, [163.4, 176], (c) => ironDoor(c, 100, 118, 0, 0))
-    party(s, [166.6, 176], { at: { odd: [-34, 18], samuel: [-76, 4], marigold: [-56, 36], chamel: [-104, 22] }, enter: -1, takes: 2.4, face: 1 })
+    party(s, [166.6, 176], { at: { odd: [-34, 18], samuel: [-76, 4], marigold: [-56, 36], chamel: [-104, 22] }, looks, enter: -1, takes: 2.4, face: 1 })
   },
 }

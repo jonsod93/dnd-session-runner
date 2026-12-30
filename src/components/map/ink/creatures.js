@@ -141,6 +141,18 @@ export function firstBeggar(c, t, { speaks = 0 } = {}) {
   })
 }
 
+// ── What was on the silver plate ─────────────────────────────────────────────
+
+// Odd's right hand, on its side with the fingers to the right, lying on 0,0
+export function oddsHand(c) {
+  c.save()
+  c.scale(0.078, 0.078)
+  c.rotate(-Math.PI / 2)
+  c.translate(-90, -545)
+  paste(c, ['o.hand'], INKED)
+  c.restore()
+}
+
 // ── Devils ───────────────────────────────────────────────────────────────────
 
 // Of bone, larger than anybody. It looks left. claw: it strikes, 0 to 1 and back. hurt: how

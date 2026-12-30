@@ -2,19 +2,11 @@ import { glassTomb } from '../scenes/places'
 import { gateway, stones } from './art'
 import { shard } from './props'
 import { columns, hollow, ring, sands, secondSun, stands } from './sets'
-import { rhazimTurned, soup } from './creatures'
+import { oddsHand, rhazimTurned, soup } from './creatures'
 import { follows } from './story'
 import { lightbender as beast, ygzereth } from './traced'
 
 const lightbender = (b, x, how = {}, pose = () => ({})) => b.set((c, t) => beast(c, t, pose(t)), x, { w: 170, h: 142, hand: 0, glows: true, res: 4, size: 0.88, on: 'act', z: -0.5, live: true, flip: true, ...how })
-const hand = (c) => {
-  c.fillStyle = c.strokeStyle = '#110905'
-  c.lineCap = 'round'
-  c.beginPath(); c.moveTo(-15, 0); c.lineTo(-14, -6.4); c.quadraticCurveTo(-7, -9.6, 1, -8.6); c.quadraticCurveTo(5, -6, 4, -1); c.lineTo(-2, 0.6); c.fill()
-  // Fingers half open, as they came to rest
-  for (const [x, y, a, b, u, v, w] of [[0, -7.4, 7, -13, 13, -12.4, 2.7], [1.6, -5.4, 10, -10, 16.4, -7.6, 2.8], [2, -3.2, 10, -5.6, 16, -3, 2.7], [1, -1.2, 7, -1.8, 12.6, 0.4, 2.4], [-6, -7.6, -4, -14, 1.4, -17, 2.8]]) { c.lineWidth = w; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(a, b, u, v); c.stroke() }
-}
-
 // Soup, with everything he owns
 const SOUP = { w: 42, h: 46, below: 3, hand: 0, res: 16, on: 'act', z: 0.2, live: true, fps: 40 }
 export const build = follows('12-zahraan', ({ beat }) => {
@@ -124,11 +116,11 @@ export const build = follows('12-zahraan', ({ beat }) => {
   beat('«a silver plate»-0.6', (b) => {
     hall(b)
     b.mood({ dim: 0.34 })
-    b.shot(0.75, 1.15, 1.9).pan('«Odd had told»-0.5', 0.6, 1.5, 3).pan('«he tossed the»-0.5', 1.6, 1.5, 3.8, 1.6).pan('«close the wound»-1', 0.4, 1.6, 4.2)
-    b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.ellipse(0, 0, 17, 3.2, 0, 0, 7); c.fill() }, 0.75, { y: 0.94, w: 50, h: 8, below: 8, on: 'act', z: 0.9 })
+    b.shot(0.72, 1.2, 1.5).pan('«Odd had told»-0.5', 0.6, 1.5, 3).pan('«he tossed the»-0.5', 1.6, 1.5, 3.8, 1.6).pan('«close the wound»-1', 0.4, 1.6, 4.2)
+    b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.ellipse(0, 0, 11, 1.5, 0, 0, 7); c.fill(); c.fillRect(-3.5, 0, 7, 3) }, 0.75, { y: 0.95, w: 50, h: 8, below: 8, on: 'act', z: 0.9 })
     b.light(0.75, 1.2, 0.6, 0.4)
     const toss = b.ramp([['«he tossed the»', 1, 1.2]])
-    b.set(hand, 0.75, { y: 1.02, w: 44, h: 22, below: 8, size: 0.62, on: 'act', z: 1, out: '«he tossed the»+1.1', takes: 0.2, move: (s, t) => [3.2 * toss(t), 1.5 * Math.sin(Math.PI * toss(t))], turn: (s, t) => -7 * toss(t) })
+    b.set(oddsHand, 0.75, { y: 0.985, w: 18, h: 10, below: 6, hand: 0, res: 34, on: 'act', z: 1, out: '«he tossed the»+1.1', takes: 0.2, move: (s, t) => [3.2 * toss(t), 1.5 * Math.sin(Math.PI * toss(t))], turn: (s, t) => -7 * toss(t) })
     const sees = b.ramp([['«he tossed the»-0.1', 1, 0.5], ['«he tossed the»+1.2', 0, 1.2]])
     lightbender(b, 4.6, {}, (t) => ({ perched: true, nod: sees(t) }))
     b.who('prince', { x: 1.6, face: -1, do: [['«Odd had told»+0.4', 'talk'], ['«he tossed the»-0.6', 'throw'], ['«he tossed the»+1.4', 'stand']], turns: [['«he tossed the»-0.3', 1], ['«close the wound»-1', -1]] })
