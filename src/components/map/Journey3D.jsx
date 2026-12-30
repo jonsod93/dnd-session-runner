@@ -15,9 +15,9 @@ import { createNarrator } from './narrator'
 import { createSoundscape, saveSounds, savedSounds } from './soundscape'
 import { arriveTimeline, departTimeline, prefersReducedMotion, sigilHtml } from './teleportEffects'
 import { filmFor, openFilm } from './ink'
-import { ashAt, carriedTo, sceneFor } from './scenes'
+import { ashAt, sceneFor } from './scenes'
 import { ease } from './scenes/motion'
-import { createTravellers } from './scenes/party'
+import { createVoyage } from './scenes/voyage'
 import { drawAsh, openTheatre } from './scenes/theatre'
 import { createInkWater } from './scenes/inkWater'
 import './Journey3D.css'
@@ -136,8 +136,7 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
     let timeline = null
     let holding = false // paused by a listener
     let nextFilm = null // the ink scene that is getting ready for the next stop
-    const drawTravellers = createTravellers()
-    let carriedBy = carriedTo(waypoints, halts[first])
+    const drawVoyage = createVoyage()
     let act = null // the scene here: { draw, node, ... }, also as it folds away
     let raising = false
     let raised = 0 // 0 to 1
@@ -178,22 +177,18 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
         ctx.fill()
       }
       // In a scene they play their own parts
-      if (phone) {
-        if (!p) return
-        ctx.globalAlpha = 1 - state.spark
-        ctx.fillStyle = '#d4a843'
-        ctx.strokeStyle = INK
-        ctx.lineWidth = 1.4 * p.scale
-        ctx.beginPath()
-        ctx.ellipse(p.x, p.y, 5.5 * p.scale, 4.2 * p.scale, 0, 0, Math.PI * 2)
-        ctx.fill()
-        ctx.stroke()
-        ctx.globalAlpha = 1
-        return
-      }
-      drawTravellers({
-        ctx: water.ctx, project, points, head: state.head, time, dt, carriedBy, alpha: (1 - state.spark) * (1 - raised),
-      })
+      const alpha = (1 - state.spark) * (phone ? 1 : 1 - raised)
+      const afloat = phone ? 0 : drawVoyage({ ctx: water.ctx, project, points, head: state.head, time, dt, alpha })
+      if (!p || alpha * (1 - afloat) <= 0.01) return
+      ctx.globalAlpha = alpha * (1 - afloat)
+      ctx.fillStyle = '#d4a843'
+      ctx.strokeStyle = INK
+      ctx.lineWidth = 1.4 * p.scale
+      ctx.beginPath()
+      ctx.ellipse(p.x, p.y, 5.5 * p.scale, 4.2 * p.scale, 0, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.stroke()
+      ctx.globalAlpha = 1
     }
 
     // Acts out the moment that the narrator has got to
@@ -417,7 +412,6 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
     function prepareHalt() {
       const i = halts[haltIdx]
       raising = false
-      carriedBy = carriedTo(waypoints, i)
       prepareFilm(i)
       preloadImages(portraitsFor(waypoints, i).map((p) => p.image))
       narrator.stop(voiceOnRef.current ? narrationFor(waypoints, i) : null)

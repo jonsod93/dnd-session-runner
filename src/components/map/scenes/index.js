@@ -62,19 +62,6 @@ export function sceneFor(waypoints, index) {
   return SCENES[label]?.[earlierVisits(waypoints, index)] ?? null
 }
 
-// What carries the party to a stop, when not their own feet. One entry per visit.
-const TRAVEL = {
-  'Leviathan, the city of blades and bargains': ['ship'],
-  "The Hanged King's Tomb": ['ship'],
-  "Shadara's Cove": ['ship'],
-  "Tir'al'kar": ['sand-ship'],
-  'The Desert Rose': ['ship'],
-  "Vel'zarath": ['ship'],
-  'Darkhaven': ['ship'],
-}
-
-export const carriedTo = (waypoints, index) => TRAVEL[waypoints[index].label]?.[earlierVisits(waypoints, index)] ?? null
-
 // Where ash is falling, one entry per visit
 const ASH = { "Vel'zarath": [1] }
 

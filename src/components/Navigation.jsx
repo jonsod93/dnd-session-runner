@@ -8,6 +8,10 @@ const tabs = [
   { label: 'Toolbox',        to: '/generators' },
 ]
 
+// The page shared with the players. It is an entry of its own, so not a NavLink, and
+// opens beside whatever is going on here.
+const JOURNEY = { href: '/journey', target: '_blank', rel: 'noopener' }
+
 export default function Navigation() {
   const { logout } = useAuth()
   const navigate = useNavigate()
@@ -59,6 +63,9 @@ export default function Navigation() {
             {label}
           </NavLink>
         ))}
+        <a {...JOURNEY} className="flex items-center px-3 text-sm border-b-2 border-transparent text-[#9a9894] hover:text-[#e6e6e6] transition-colors duration-150">
+          Journey
+        </a>
       </div>
 
       <div className="flex-1" />
@@ -104,6 +111,13 @@ export default function Navigation() {
                 {label}
               </NavLink>
             ))}
+            <a
+              {...JOURNEY}
+              onClick={() => setMenuOpen(false)}
+              className="block px-4 py-3 text-sm transition-colors border-l-2 border-transparent text-[#9a9894] hover:text-[#e6e6e6] hover:bg-white/[0.04]"
+            >
+              Journey
+            </a>
             <div className="border-t border-white/[0.06]" />
             <button
               onClick={() => { setMenuOpen(false); logout() }}
