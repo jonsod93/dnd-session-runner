@@ -215,6 +215,24 @@ export function cityNet(c, size = 0.0036) {
   })
 }
 
+// The mouth of a cave, with the ground in the middle of it at 0,0. On both sides it goes on
+// as in a mirror, so that no edge shows
+export function caveMouth(c, size = 0.0105) {
+  drawnAt(c, size, [755, 762], () => {
+    paste(c, ['cave.rocks'], '#2a1c12')
+    for (const x of [0, 1536]) { c.save(); c.beginPath(); c.rect(x ? 1535 : -601, 0, 602, 870); c.clip(); c.translate(x * 2, 0); c.scale(-1, 1); paste(c, ['cave.rocks'], '#2a1c12'); c.restore() }
+  })
+}
+
+// Lord Erasmus and Cloak as they sit in their drawings, with the ground at 0,0. nod: how far
+// they turn their head
+const seated = (who, size, at) => (c, t, { nod = 0 } = {}) => drawnAt(c, size, at, () => {
+  paste(c, [`${who}.whole`], INKED)
+  piece(c, `${who}.head`, who === 'cloak' ? [610, 470] : [615, 405], nod + 0.018 * wave(t, 0.9))
+})
+export const erasmusSits = seated('erasmus', 0.00112, [545, 1470])
+export const cloakSits = seated('cloak', 0.001, [420, 1400])
+
 // Zah'raan, with the sand before its gates at 0,0
 export const zahraanDrawn = (c, size = 0.0085) => drawnAt(c, size, [820, 880], () => {
   paste(c, ['z.city'], INKED)

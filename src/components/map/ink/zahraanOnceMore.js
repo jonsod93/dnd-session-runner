@@ -2,8 +2,8 @@ import { huntersMap, tapestry, wagon } from '../scenes/places'
 import { bookshelf, letter } from './art'
 import { jackal } from './beasts'
 import { sword } from './props'
-import { columns, palms, sands, secondSun, stands, stool, umbral } from './sets'
-import { skullThrone } from './creatures'
+import { columns, palms, sands, secondSun, stands, umbral } from './sets'
+import { cloakSits, erasmusSits, skullThrone } from './creatures'
 import { follows } from './story'
 
 const jackals = (b, list, how = {}) => list.forEach(([x, n, flip = true]) => b.set((c, t) => jackal(c, t * 0.3 + n), x, { w: 130, h: 90, size: 1.05, on: 'act', z: -0.8 - n * 0.2, dark: 0.7, live: true, fps: 20, flip, ...how }))
@@ -24,8 +24,7 @@ export const build = follows('14-zahraan-once-more', ({ beat }) => {
     stands(b, 0.6, { w: 56 })
     b.set((c) => { c.fillStyle = '#110905'; for (const [x, r] of [[-11, 0.2], [2, 0.6], [12, -0.3]]) { c.save(); c.translate(x, -3.4); c.rotate(r); c.fillRect(-3.4, -3.4, 6.8, 6.8); c.restore() } }, 0.6, { y: 0.84, w: 50, h: 12, on: 'act', z: 0.6 })
     b.light(0.6, 1.4, 0.9, 0.4)
-    b.who('cloak', { x: 1.7, face: -1, as: 'sit', do: [[2.4, 'sittalk']] })
-    b.set(stool, 1.85, { w: 40, h: 24, on: 'act', z: -0.4 })
+    b.set((c, t) => cloakSits(c, t, { nod: 0.05 * Math.sin(t * 1.7) * Math.sin(t * 0.6) }), 1.85, { w: 60, h: 48, below: 4, hand: 0, res: 9, on: 'act', z: 0.1, live: true, fps: 30, flip: true })
     b.crowd(['blighted.0', 'blighted.1', 'blighted.2'], [-0.3, 0.3, 2.7], { nod: 0.4, bow: 0.15, centre: 0.6 })
     b.who('odd_later', { x: -4.4, enter: false, go: [[0, -1.5, 3.4]] })
   })
@@ -77,7 +76,9 @@ export const build = follows('14-zahraan-once-more', ({ beat }) => {
     b.shot(0.4, 1.7, 4.8).pan('«they carried maps»-0.4', 0, 2, 4.2)
     b.mood({ night: 0.25, dim: 0.24 })
     columns(b, [-4.2, 4.6], { broken: [0, 1] })
-    ;[['anthracia', -2.4], ['athenodorus', -1.4], ['qar', -0.3], ['erasmus', 0.8], ['avalla', 1.8], ['cloak', 2.8]].forEach(([name, x], n) => b.who(name, { x, face: 1, from: 0.3 + n * 0.25, z: -0.3 * (n % 2), armed: true }))
+    ;[['anthracia', -2.7], ['athenodorus', -1.7], ['qar', -0.35], ['avalla', 2.15]].forEach(([name, x], n) => b.who(name, { x, face: 1, from: 0.3 + n * 0.25, z: -0.3 * (n % 2), armed: true }))
+    b.set((c, t) => erasmusSits(c, t), 0.95, { w: 60, h: 56, below: 4, hand: 0, res: 9, on: 'act', z: -0.3, live: true, fps: 24, in: 1.1 })
+    b.set((c, t) => cloakSits(c, t), 3.35, { w: 60, h: 48, below: 4, hand: 0, res: 9, on: 'act', z: 0.1, live: true, fps: 24, in: 1.5 })
     for (let i = 0; i < 4; i++) b.set((c, t) => huntersMap(c, 1, -0.6 + 2.2 * Math.exp(-Math.max(0, t - b.T('«they carried maps»')) * 0.5) * Math.cos(t * 2 + i)), (i - 1.5) * 1.55, { y: 2.75, w: 90, h: 50, below: 50, size: 0.62, on: 'act', z: 0.4, live: true, in: `«they carried maps»+${(i * 0.25).toFixed(2)}` })
   })
   // The Pact had their bard

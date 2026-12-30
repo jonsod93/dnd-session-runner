@@ -102,23 +102,23 @@ export const build = follows('20-khemrath', ({ beat }) => {
   })
   // The rest of the Pact
   const ledge = (b) => { cliffs(b, [[-4.8, 230, 200, 15], [4.8, 240, 190, 23]], { on: 'far' }); b.mood({ dim: 0.24 }) }
-  const PACT = { anthracia: 1.6, erasmus: 2.4, qar: 3.1, avalla: 3.8, cloak: 1 }
+  const PACT = { anthracia: 2.5, erasmus: 1.55, qar: 3.35, avalla: 4.3, cloak: 0.55 }
   const pact = (b, own = {}, all = {}) => Object.entries(PACT).forEach(([name, x], n) => b.who(name, { x, face: -1, z: -0.25 * (n % 3), armed: true, ...all, ...own[name] }))
   beat('«Anthracia had found»', (b) => {
     ledge(b)
-    b.shot(0.8, 1.7, 4.8).pan('«two maps»-1', 1.2, 2.2, 4.4).pan('«carried maps»-1', 1.2, 2.2, 4.4).pan('«Things looked»', 0.2, 1.8, 5)
+    b.shot(1.1, 1.8, 5).pan('«two maps»-1', 1.8, 2.2, 4.6).pan('«carried maps»-1', 1.8, 2.2, 4.6).pan('«Things looked»', 0.7, 1.9, 5.3)
     pact(b)
     ;[0, 1].forEach((i) => b.set((c) => huntersMap(c, 1, Math.PI + 0.2 * i), 0.8 + i * 1.8, { y: 3.1, w: 90, h: 50, below: 50, size: 0.66, on: 'act', z: 0.4, in: '«exactly how her»+2.4', out: '«Things looked»' }))
     b.party({ odd: { x: -0.8, as: 'kneel', do: [['«Things looked»', 'guard']] }, samuel: -1.7, marigold: -1.3, chamel: -2.5 }, { later: true, armed: ['«Things looked»'] })
   })
   beat('«stole the voices»-1.4', (b) => {
     ledge(b)
-    b.shot(-0.4, 1.7, 4.8).pan('«made every spell»-1', 0.4, 1.8, 5).pan('«drank deep from»-0.8', 1.2, 1.6, 3.6).pan('«poured out poison»', 0, 1.7, 5).pan('«it was not enough»-0.4', 0, 1.6, 3.8)
+    b.shot(-0.4, 1.7, 4.8).pan('«made every spell»-1', 0.7, 1.9, 5.3).pan('«drank deep from»-0.8', 1.7, 1.6, 3.6).pan('«poured out poison»', 0, 1.7, 5).pan('«it was not enough»-0.4', 0, 1.6, 3.8)
     b.mood({ dim: 0.4 }, '«poured out poison»')
     const run = b.ramp([[0.2, 1, 2]])
     ;[[-1.6, 0], [-3.1, 1]].forEach(([x, n]) => b.set((c, t) => jackal(c, t * 0.4, { gait: run(t) > 0.02 && run(t) < 0.98 ? t * 9 : 0 }), x, { w: 130, h: 90, size: 0.9, on: 'act', z: -0.7 - n * 0.2, dark: 0.7, live: true, flip: true, move: (s, t) => [(1 - run(t)) * 6, 0] }))
     pact(b, {
-      avalla: { do: [['«made every spell»-0.6', 'cast']] }, erasmus: { go: [['«went after»-0.4', 0.4, 1.6]], do: [['«went after»+1.2', 'heavy'], ['«drank deep from»', 'guard']] }, cloak: { go: [['«went after»-0.6', -0.1, 1]], do: [['«went after»+0.6', 'slash'], ['«drank deep from»', 'guard']] },
+      avalla: { do: [['«made every spell»-0.6', 'cast']] }, erasmus: { go: [['«went after»-0.4', 0.95, 1]], do: [['«went after»+1.2', 'heavy'], ['«drank deep from»', 'guard']] }, cloak: { go: [['«went after»-0.6', -0.1, 1]], do: [['«went after»+0.6', 'slash'], ['«drank deep from»', 'guard']] },
       anthracia: { do: [['«drank deep from»-0.4', 'drink'], ['«poured out poison»-0.4', 'cast']], nod: [['«drank deep from»', -0.3], ['«poured out poison»-0.4', 0]] },
     })
     b.party({

@@ -1,7 +1,7 @@
 import { arena, docks, dunes, pillar, room, rope, table } from '../scenes/places'
 import { spire, waves } from '../scenes/props'
-import { bookshelf, cave, domes, island, jungle, palm, ridge, rocks, ruin, tent, tree, undergrowth, skull as drawSkull } from './art'
-import { building, deadTree, sundrel, vesselDrawn, zahraanDrawn } from './creatures'
+import { bookshelf, domes, island, jungle, palm, ridge, rocks, ruin, tent, tree, undergrowth, skull as drawSkull } from './art'
+import { building, caveMouth, deadTree, sundrel, vesselDrawn, zahraanDrawn } from './creatures'
 import { ease, lerp, turning } from './figure'
 import { hash } from './hash'
 import { KING, floatingSpear } from './traced'
@@ -29,7 +29,7 @@ export const greens = (b, seed, { x = 0, ...how } = {}) => {
   // Leaves close by, in the corners
   for (const [side, n] of [[-1, 2], [1, 5]]) b.set((c) => undergrowth(c, 70, 62, seed + n), side * 3.5, { on: 'near', y: -1, w: 260, h: 130, size: 0.95, dark: 1.1, hand: 0, res: 2 })
 }
-export const hollow = (b, seed, { x = 0, size = 1.05, back = 2.8, w = 380, h = 170, ...how } = {}) => { b.set((c) => cave(c, w, h, seed), x, { w: w * 2, h: h * 1.55, size, hand: 0, ...how }); b.mood({ back, dim: 0.22 }) }
+export const hollow = (b, seed, { x = 0, size = 1.05, back = 2.8, w = 380, h = 170, ...how } = {}) => { b.set((c) => { if (seed % 2) c.scale(-1, 1); caveMouth(c, 0.0105 * (h / 170)) }, x, { w: w * 2, h: h * 1.55, size, hand: 0, dark: 0.72, ...how }); b.mood({ back, dim: 0.22 }) }
 export const chamber = (b, seed, { x = 0, size = 1.15, w = 280, h = 130, shelves = true, window = true, back = 1.5 } = {}) => { b.set((c) => room(c, w, h, { seed, shelves: false, window }), x, { w: w + 20, h: h + 16, size }); if (shelves) for (const side of [-1, 1]) b.set((c) => bookshelf(c, w * 0.24, h * 0.84, seed + side), x + (side * w * 0.34 * size) / 31, { w: w * 0.3, h: h * 0.96, size, z: -8.6, hand: 0, dark: 1.25 }); b.mood({ back }) }
 export const columns = (b, xs, how = {}) => xs.forEach((x, i) => b.set((c) => pillar(c, 150, { broken: how.broken?.includes(i) ? 1 : 0, snake: how.snake }), x, { w: 60, h: 190, size: how.size ?? 1.1, y: -0.1, in: how.in, k: how.k }))
 export const sands = (b, seed, { x = 0, h = 62, size = 1.2 } = {}) => b.set((c) => dunes(c, 520, h, seed, 1), x, { w: 760, h: h * 1.6, size })
