@@ -286,6 +286,16 @@ const seated = (who, size, at) => (c, t, { nod = 0 } = {}) => drawnAt(c, size, a
 export const erasmusSits = seated('erasmus', 0.00112, [545, 1470])
 export const cloakSits = seated('cloak', 0.001, [420, 1400])
 
+// Darkhaven on its rock, with the foot of it at 0,0. To both sides its hills go on as in a
+// mirror, and are lost in the haze
+export const darkhavenDrawn = (c, size = 0.0075) => drawnAt(c, size, [830, 985], () => {
+  paste(c, ['dh.city'], INKED)
+  for (const x of [0, 1536]) { c.save(); c.beginPath(); c.rect(x ? 1535 : -419, 0, 420, 1024); c.clip(); c.translate(x * 2, 0); c.scale(-1, 1); paste(c, ['dh.city'], INKED); c.restore() }
+  c.globalCompositeOperation = 'destination-out'
+  for (const [from, to] of [[-420, 60], [1956, 1476]]) { const haze = c.createLinearGradient(from, 0, to, 0); haze.addColorStop(0, 'rgba(0,0,0,1)'); haze.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = haze; c.fillRect(Math.min(from, to) - 10, -10, Math.abs(to - from) + 10, 1044) }
+  c.globalCompositeOperation = 'source-over'
+})
+
 // Zah'raan, with the sand before its gates at 0,0
 export const zahraanDrawn = (c, size = 0.0085) => drawnAt(c, size, [820, 880], () => {
   paste(c, ['z.city'], INKED)

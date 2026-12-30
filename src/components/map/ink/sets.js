@@ -1,7 +1,7 @@
 import { arena, docks, dunes, pillar, room, rope, table } from '../scenes/places'
 import { spire, waves } from '../scenes/props'
 import { bookshelf, domes, island, jungle, palm, ridge, rocks, ruin, tent, tree, undergrowth, skull as drawSkull } from './art'
-import { building, caveMouth, deadTree, sundrel, vesselDrawn, zahraanDrawn } from './creatures'
+import { building, caveMouth, darkhavenDrawn, deadTree, sundrel, vesselDrawn, zahraanDrawn } from './creatures'
 import { ease, lerp, turning } from './figure'
 import { hash } from './hash'
 import { KING, floatingSpear } from './traced'
@@ -40,6 +40,8 @@ export const secondSun = (b, x = 0, { size = 1, above = 6.9, y = -0.1, ...how } 
   b.set((c) => sundrel(c, above - 3.9), x, { w: 110, h: 54, below: 160, hand: 0, size, y: y + above * size, dark: 1.15, move: (s) => [0, 0.05 * Math.sin(s * 0.5)], ...how })
 }
 export const spires = (b, seed, { xs = [-4.6, -3.5, -2.6, -1.5, -0.4, 0.8, 1.9, 2.9, 4, 5], lit = 1, size = 1.1, ...how } = {}) => xs.forEach((x, i) => b.set((c) => spire(c, 28 + 8 * hash(seed + i), 66 + 56 * hash(seed * 3 + i), i + seed, lit), x, { w: 80, h: 230, size, on: i % 2 ? 'mid' : 'far', ...how }))
+// Darkhaven, the capital of Mírgorûn, down to the ground they stand on
+export const capital = (b, x = 0, { size = 1, y = -0.9, ...how } = {}) => b.set((c) => { c.beginPath(); c.rect(-330, -250, 660, 264 + (y * 31) / size); c.clip(); darkhavenDrawn(c) }, x, { w: 620, h: 232, below: 12, hand: 0, size, y, ...how })
 export const palms = (b, list) => list.forEach(([x, h, seed]) => b.set((c) => palm(c, h, seed), x, { w: h * 1.7, h: h * 1.5, hand: 0 }))
 export const cliffs = (b, list, how = {}) => list.forEach(([x, w, h, seed]) => b.set((c) => rocks(c, w, h, seed), x, { w: w * 1.25, h: h * 1.5, hand: 0, ...how }))
 export const shelves = (b, xs) => xs.forEach((x, i) => b.set((c) => bookshelf(c, 62, 126, i + 3), x, { w: 76, h: 140, size: 1.1, hand: 0 }))

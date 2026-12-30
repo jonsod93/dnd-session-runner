@@ -1,11 +1,11 @@
 import { banner } from '../scenes/props'
-import { ash, spires } from './sets'
+import { ash, capital } from './sets'
 import { follows } from './story'
 
 export const build = follows('21-darkhaven-once-more', ({ beat }) => {
   // The same gates, the same ash on the wind
   beat('«They came back to»', (b) => {
-    spires(b, 0)
+    capital(b, 0.4)
     ash(b)
     b.shot(0, 2.9, 7).pan('«the same ash»', 0, 2, 5.2, 4)
     b.mood({ dim: 0.2, back: 1.3 })
@@ -14,7 +14,7 @@ export const build = follows('21-darkhaven-once-more', ({ beat }) => {
   })
   // Hours earlier
   beat('«However death had»', (b) => {
-    spires(b, 3)
+    capital(b, -0.6)
     ash(b)
     b.shot(-0.4, 1.9, 5).pan('«many of their»-0.6', 0.2, 2.7, 5.8).pan('«his court was here»-1.6', 0.8, 1.9, 5).pan('«looking for quenlin»-0.4', 1.2, 1.7, 4.4)
     b.mood({ dim: 0.28 }).mood({ dim: 0.42 }, '«his court was here»-1.6', undefined, 3)
