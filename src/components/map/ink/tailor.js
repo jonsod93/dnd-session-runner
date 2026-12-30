@@ -386,7 +386,7 @@ function drawCape(c, look, m) {
   const { b, N } = m
   const y = Math.min(-6, N + 44 + look.cape * 14.4 * m.trunk)
   c.fillStyle = c.strokeStyle = INKED
-  shape(c, [...folded([[-20, N + 2], [-62 * b, N + 24], [-84 * b, N + 70], [-108 * b, lerp(N, y, 0.45)], [-142 * b, lerp(N, y, 0.75)], [-176 * b, y - 8]], 2.6, m.seed), ...hem([-178 * b, y - 6], [-22 * b, y - 26], look.shabby ? 40 : 15, m.seed, 14), ...folded([[-18 * b, y - 50], [2 * b, lerp(N, y, 0.5)], [26, N + 60], [16, N + 4]], 2, m.seed + 3)])
+  shape(c, [...folded([[-20, N + 2], [-62 * b, N + 24], [-84 * b, N + 70], [-108 * b, lerp(N, y, 0.45)], [-142 * b, lerp(N, y, 0.75)], [-176 * b, y - 8]], 2.6, m.seed), ...hem([-178 * b, y - 6], [-22 * b, y - 26], 15, m.seed, 14), ...folded([[-18 * b, y - 50], [2 * b, lerp(N, y, 0.5)], [26, N + 60], [16, N + 4]], 2, m.seed + 3)])
   cut(c, () => { for (let i = 0; i < 6; i++) { const k = i / 5; curve(c, [[lerp(-70, 10, k) * b, N + 80 + 30 * hash(i)], [lerp(-104, -10, k) * b, lerp(N, y, 0.6)], [lerp(-154, -34, k) * b, y - 50]], 2) } }, 0.34)
 }
 // Hair that hangs free, from the crown of the head down the back
@@ -445,6 +445,20 @@ function drawShield(c, m) {
   cut(c, () => { c.lineWidth = 3; c.beginPath(); c.ellipse(0, 0, 88, 124, 0, 0, 7); c.stroke(); c.beginPath(); c.ellipse(0, 0, 26, 36, 0, 0, 7); c.stroke(); for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; c.beginPath(); c.arc(Math.cos(a) * 94, Math.sin(a) * 131, 2.6, 0, 7); c.fill() } for (const x of [-52, -18, 18, 52]) line(c, [[x, -Math.sqrt(1 - (x / 88) ** 2) * 118], [x, -44]], 1.6) }, 0.45)
 }
 
+// Only a weapon, for somebody whose own drawing has none. 520 of its units are a metre.
+export function weaponSheet(kind, fine = 1.2) {
+  const { long, box: [x0, y0, x1, y1], draw } = THINGS[kind]
+  const picture = document.createElement('canvas')
+  picture.width = Math.ceil((x1 - x0) * fine)
+  picture.height = Math.ceil((y1 - y0) * fine)
+  const c = picture.getContext('2d')
+  c.scale(fine, fine); c.translate(-x0, -y0)
+  c.fillStyle = c.strokeStyle = INKED
+  c.lineCap = c.lineJoin = 'round'
+  draw(c, { seed: 1 })
+  return { size: [picture.width, picture.height], scale: fine, picture, parts: { weapon: { at: [0, 0], box: [x0, y0, x1 - x0, y1 - y0], joints: [[0, 0], [0, -long]] } } }
+}
+
 // All parts of somebody, on one canvas. fine: pixels to a unit.
 const made = new WeakMap()
 export function tailor(look, stage, { fine = 1.2 } = {}) {
@@ -464,7 +478,6 @@ export function tailor(look, stage, { fine = 1.2 } = {}) {
   const bulk = look.hump ? 260 : look.pack ? 190 : 110
   add('torso', [[0, P], [2, C], [0, N]], [-bulk * b, N - 60, 105 * b, P + 120], (c) => drawTorso(c, look, m))
   add('arm', [[0, 0], E, W, F], [-75 * b, -84, 75 * b, F[1] + 60], (c) => drawArm(c, look, m, { E, W, F }))
-  if (look.stump) add('stump', [[0, 0], E, [lerp(E[0], W[0], 0.8), lerp(E[1], W[1], 0.8)], [lerp(E[0], W[0], 0.95), lerp(E[1], W[1], 0.95)]], [-75 * b, -84, 75 * b, F[1] + 60], (c) => { drawArm(c, { ...look, stump: false }, m, { E, W, F }); c.save(); c.globalCompositeOperation = 'destination-out'; c.fillRect(-200, lerp(E[1], W[1], 0.86), 400, 400); c.restore(); c.beginPath(); c.ellipse(lerp(E[0], W[0], 0.86), lerp(E[1], W[1], 0.86), 17 * b, 12, 0, 0, 7); c.fill() })
   add('leg', [[0, 0], [5, 222 * legs], [0, 434 * legs]], [-56 * b, -58, 56 * b, 434 * legs + 26], (c) => drawLeg(c, look, m))
   add('shoe', [[0, 0], [62, 36]], [-34, -30, 120, 54], (c) => drawShoe(c, look, m))
   const tails = []
@@ -539,7 +552,7 @@ export function tailor(look, stage, { fine = 1.2 } = {}) {
     const w = THINGS[look.sheath]
     const own = look.sheath === look.held ? 'weapon' : 'worn'
     if (own === 'worn') add('worn', [[0, 0], [0, -w.long]], w.box, (c) => { c.fillStyle = c.strokeStyle = INKED; c.lineCap = c.lineJoin = 'round'; w.draw(c, m) })
-    const [x, y, a] = look.slung ? [-74 * b, N - 4, 1.23] : [44 * b, P - 30, 2.05]
+    const [x, y, a] = [44 * b, P - 30, 2.05]
     fixed.push({ part: own, at: [[x, y], [x + Math.cos(a) * w.long, y + Math.sin(a) * w.long]], when: own === 'weapon' ? ({ armed }) => 1 - armed : undefined, own: true })
   }
   if (look.shield) { add('shield', [[-9, -40], [9, 40]], [-150, -150, 150, 150], (c) => drawShield(c, m)); fixed.push({ part: 'shield', on: 'lower', side: 'l' }) }
@@ -568,12 +581,12 @@ export function tailor(look, stage, { fine = 1.2 } = {}) {
   // Nobody stands quite like the next one: at ease, a hand on the hip, hands folded, a hand on
   // the belt. From the shoulder to the elbow, to the wrist, to the fingers.
   const EASE = { ease: [[-1.72, -1.44, -1.36], [-1.5, -1.24, -1.2]], hip: [[-2.42, -0.62, -0.95], [-1.5, -1.24, -1.2]], folded: [[-2.08, -0.44, -0.5], [-1.98, -0.32, -0.42]], belt: [[-1.75, -1.46, -1.4], [-1.95, -0.72, -1.3]] }
-  const ease = EASE[look.ease ?? (look.child || look.stump ? 'ease' : look.robe >= 0.75 ? ['folded', 'ease', 'folded'][Math.floor(hash(m.seed * 7) * 3)] : ['ease', 'hip', 'belt', 'ease'][Math.floor(hash(m.seed * 7) * 4)])]
+  const ease = EASE[look.ease ?? (look.child ? 'ease' : look.robe >= 0.75 ? ['folded', 'ease', 'folded'][Math.floor(hash(m.seed * 7) * 3)] : ['ease', 'hip', 'belt', 'ease'][Math.floor(hash(m.seed * 7) * 4)])]
   const grown = (look.height / 57) * (look.gnome || look.child ? 0.98 : 1)
   const spec = {
     sheet, metres: m.metres, size: grown, body: look.woman ? 'woman' : 'man', torso: 'torso', head: 'head',
     shoulders: { r: [-43 * b, N + 57], l: [39 * b, N + 60] }, hips: { r: [-spread * b, hip], l: [(spread - 4) * b, hip] },
-    arms: { r: { moves: 'arm', rest: ease[0] }, l: { moves: look.stump ? 'stump' : 'arm', rest: ease[1] } }, legs: { r: { leg: 'leg', still: 'shoe', moves: 'shoe', stance: -stance }, l: { leg: 'leg', still: 'shoe', moves: 'shoe', stance: stance * 1.2 } },
+    arms: { r: { moves: 'arm', rest: ease[0] }, l: { moves: 'arm', rest: ease[1] } }, legs: { r: { leg: 'leg', still: 'shoe', moves: 'shoe', stance: -stance }, l: { leg: 'leg', still: 'shoe', moves: 'shoe', stance: stance * 1.2 } },
     tails, fixed, held: thing && !thing.upright && { part: 'weapon', long: thing.long / 520 }, staff: thing?.upright && { part: 'weapon', hangs: thing.hangs, below: 545, scale: thing.hangs ? 1 : (-P * m.metres + 0.1 * grown) / (545 * m.metres) }, stoop: ((look.stoop ?? 0) + (look.hunch ?? 0) * 0.6) / 57,
   }
   known.set(key, spec)

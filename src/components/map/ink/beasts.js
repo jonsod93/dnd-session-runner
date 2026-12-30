@@ -1,6 +1,6 @@
-import { INK, drawHead } from '../scenes/figures'
-import { PARTY } from '../scenes/cast'
-import { fern, fur, limb, shape, soften, spline, tree } from './art'
+import { paste } from './cutout'
+import { INK } from '../scenes/figures'
+import { fern, fur, limb, shape, spline, tree } from './art'
 import { hash } from './hash'
 
 // Animals and things, drawn for a whole screen. In the units of the flat scenes, with the
@@ -369,16 +369,12 @@ export function compass(c, turn) {
   c.beginPath(); c.arc(0, 0, 1.3, 0, 7); c.fill()
 }
 
-// Wanted: one of the four, as whoever drew it saw them
+// Which parts of their drawing, what is in the middle and at the top, and how large
 const SEEN = [
-  // Odd: fur on his shoulders and a sword on his back
-  (c) => { c.save(); c.translate(-7, -15); c.rotate(-0.62); limb(c, [[0, 8], [0, -11]], () => 0.7); c.fillRect(-3, -6.6, 6, 1.1); c.beginPath(); c.arc(0, -12, 1.1, 0, 7); c.fill(); c.restore(); coat(c, [[-10, -7], [-9.4, -13], [-4, -16.4], [2, -16], [7, -13], [9, -7]], { long: 2.8, every: 0.6, lean: 0.4, droop: 0.4 }) },
-  // Samuel: a wide collar and a buttoned coat
-  (c) => { shape(c, spline([[-10, -7], [-9, -13], [-4, -15.6], [2, -15.4], [7, -12.8], [8.6, -7]])); shape(c, [[-6.4, -13], [-7.6, -21], [-3, -18], [-1, -13]]); shape(c, [[1, -13], [4.8, -18.6], [6.6, -13]]); cut(c, () => { c.lineWidth = 0.5; line(c, [[2.4, -14], [3, -7]]); for (const y of [-12, -10, -8]) { c.beginPath(); c.arc(1.2, y, 0.4, 0, 7); c.fill() } }) },
-  // Marigold: small, with her crook
-  (c) => { shape(c, spline([[-8, -7], [-7, -11], [-3, -13.4], [3, -13], [6, -10.6], [7, -7]])); limb(c, spline([[10.6, -7], [10.4, -20], [10.2, -30], [12.4, -34], [14.4, -31.6], [12.6, -29.8]], { fine: 8 }), () => 0.62) },
-  // Chámel: his violin
-  (c) => { shape(c, spline([[-9, -7], [-8, -12.6], [-3, -15.4], [2, -15], [6.4, -12.4], [8, -7]])); shape(c, [[-5, -13], [-6.4, -18.6], [-1.6, -15.6]]); c.save(); c.translate(7.6, -12); c.rotate(0.9); shape(c, spline([[0, -4.6], [2.5, -3.6], [1.7, -0.6], [3, 2.4], [0, 4.4], [-3, 2.4], [-1.7, -0.6], [-2.5, -3.6]], { closed: true })); limb(c, [[0, -4], [0, -11.4]], () => 0.5); c.beginPath(); c.arc(0.6, -11.8, 0.9, 0, 7); c.fill(); cut(c, () => { c.lineWidth = 0.3; line(c, [[-1, -1.4], [-1, 1.4]]); line(c, [[1, -1.4], [1, 1.4]]) }); c.restore() },
+  [['o.arm', 'o.other', 'o.torso', 'o.head'], 240, 26, 0.112],
+  [['s.pocket', 's.torso', 's.head'], 893, 6, 0.113],
+  [['m.torso', 'm.arm', 'm.potion', 'm.head'], 180, 14, 0.165],
+  [['c.scroll', 'c.pocket', 'c.torso', 'c.head'], 392, 8, 0.118],
 ]
 export function poster(c, who) {
   c.fillStyle = '#d8c08e'
@@ -387,14 +383,12 @@ export function poster(c, who) {
   c.stroke()
   c.fillStyle = INK
   for (const x of [-14, 13.6]) { c.beginPath(); c.arc(x, -39.4, 0.7, 0, 7); c.fill() }
-  SEEN[who](c)
-  const look = { ...PARTY[who], collar: undefined, eyes: undefined }
+  // As they are everywhere else, from the chest up
+  const [names, x, y, size] = SEEN[who]
   c.save()
-  c.translate(who === 2 ? -0.6 : 0, [-23.6, -23.6, -20, -23.6][who])
-  c.scale(who === 2 ? 0.72 : 0.92, who === 2 ? 0.72 : 0.92)
-  const brush = { use() {}, cut() {}, carve() {}, shape() {}, soft: (points) => shape(c, spline(points, { closed: true })), poly: (points) => shape(c, points.length > 3 ? soften(points) : points), dot: ([x, y], rx, ry = rx) => { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fill() }, curve: (make) => { c.beginPath(); make(c); c.fill() }, limb: (a, b, from, to) => limb(c, [a, b], (k) => lerp(from, to, k)) }
-  drawHead(brush, look, [0, 0], 0, 0, 0.3)
-  limb(c, [[-1, 6], [-1.6, 12]], (k) => 3 + 0.6 * k)
+  c.beginPath(); c.rect(-15.2, -41.2, 30.6, 33.4); c.clip()
+  c.translate(0, -40.6); c.scale(size, size); c.translate(-x, -y)
+  paste(c, names, INK)
   c.restore()
   // What it says, and what they are worth
   c.fillStyle = '#d8c08e'; c.fillRect(-15, -8.2, 30, 8)

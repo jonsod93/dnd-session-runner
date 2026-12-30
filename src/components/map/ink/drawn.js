@@ -8,7 +8,7 @@ export const PER_UNIT = 1 / 31 // metres to a unit of the flat scenes, where a p
 
 // draw(ctx, t), with the ground at 0,0. w, h: the space it needs, in units. below: under the
 // ground. live: redrawn as it moves. fps: how often. glows: with the soft spots they paint
-// smoke, fog and light with. solid: as dark all over, whatever its colours.
+// smoke, fog and light with, or any other picture. solid: as dark all over, whatever its colours.
 // hand: how unsteady the hand is that draws it, 0 for a drawing that has its own details.
 export function drawn(draw, { w = 300, h = 200, below = 8, res = 2.6, live = false, fps = 60, dark = 1, glows = false, solid = false, hand = 1 } = {}) {
   // As sharp as the screen, for what stands still. What moves is painted again and again.

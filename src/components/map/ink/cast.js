@@ -6,6 +6,7 @@ import { buildFigure } from './figure'
 import { hash } from './hash'
 import { raccoon, spikes } from './props'
 import { around, wear } from './soft'
+import { weaponSheet } from './tailor'
 
 const wearing = (who, ...parts) => parts.map((p) => `${who} ${p}`)
 // Longer and thinner than life, as puppets are
@@ -18,14 +19,25 @@ const across = (bone, y, columns, { width = 0.2, depth = 0.13, from = 0.6 } = {}
   return [bone, Math.sin(a) * width, y, -0.05 + Math.cos(a) * depth]
 })
 
-// Rough hair to the collar, swept back, a pelt and a cloak, and his sword on his back until
-// he needs it. left: later on he is without his right hand, and fights with the left. Seen
-// from the side that is all the same: what matters is that one of them is gone.
-const ODD = { ...LOOKS.ODD, beard: 1, cape: 40, shabby: true, slung: true, seed: 4 }
-export const odd = (pack, scene, { left = false } = {}) => dressed(left ? { ...ODD, stump: true } : ODD)(pack, scene)
-
 // Drawn by those who play them, or for them, and cut out for the shadow stage. Pixels are
 // those of the drawing. arms: still is how they hold them when nothing is going on.
+const BLADE = 1 / 520 / 0.00197 // the sword is drawn in units of its own
+const ODD = {
+  metres: 0.00197, size: 1, torso: 'o.torso', head: 'o.head',
+  shoulders: { r: [150, 240], l: [343, 246] },
+  arms: { r: { moves: 'o.arm' }, l: { moves: 'o.other' } },
+  legs: { r: { leg: 'o.near', still: 'o.toe', moves: 'o.shoe' }, l: { leg: 'o.far', still: 'o.shoe', moves: 'o.shoe' } },
+  tails: [{ part: 'o.back', side: -1 }, { part: 'o.mid' }, { part: 'o.front', side: 1 }],
+  held: { part: 'weapon', scale: BLADE, long: 0.96, trail: -2.2 },
+  // On his back, where the strap across his chest holds it, until he needs it
+  fixed: [{ part: 'weapon', scale: BLADE, at: [[172, 158], [334, 618]], own: true, when: ({ armed }) => 1 - armed }],
+}
+// Later on he is without his right hand, the one nearest to us in the drawing, and
+// fights with the other. The arm that swings the sword is then the one on that side.
+const ODD_LATER = { ...ODD, shoulders: { r: ODD.shoulders.l, l: ODD.shoulders.r }, arms: { r: { moves: 'o.other' }, l: { moves: 'o.stump' } }, held: { ...ODD.held, trail: -0.95 } }
+export const odd = (pack, scene) => cutout(pack, scene, { ...ODD, sheet: weaponSheet('sword') })
+export const odd_later = (pack, scene) => cutout(pack, scene, { ...ODD_LATER, sheet: weaponSheet('sword') })
+
 const SAMUEL = {
   metres: 0.00172, size: 1.04, torso: 's.torso', head: 's.head',
   shoulders: { r: [808, 228], l: [1000, 243] },

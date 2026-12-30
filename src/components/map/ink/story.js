@@ -49,10 +49,9 @@ const POSES = {
 const GAITS = { walk: ['Walk_Loop', 1.19], formal: ['Walk_Formal_Loop', 1.19], jog: ['Jog_Fwd_Loop', 2.9], run: ['Sprint_Loop', 5], carry: ['Walk_Carry_Loop', 1.1], shamble: ['Zombie_Walk_Fwd_Loop', 0.8] }
 const FORMAL = new Set(['samuel', 'queen', 'prince', 'matriarch', 'galehart', 'hanged_king', 'ruler', 'quenlin', 'chamel'])
 
-// Four heroes, and Cosmos who follows Marigold. Later on Odd has one hand: he fights with
-// the other, mirrored from side to side.
-const oneHand = (pack, scene, set) => cast.odd(pack, scene, { ...set, left: true })
-const maker = (name) => (name === 'odd_later' ? oneHand : cast[name] ?? called(name.replace(/#.*$/, '')))
+// Four heroes, and Cosmos who follows Marigold. Later on Odd has one hand, and fights
+// with the other (odd_later).
+const maker = (name) => cast[name] ?? called(name.replace(/#.*$/, ''))
 
 export async function tell(play, recording, write) {
   const cues = TIMING[recording] ?? { length: 0 }

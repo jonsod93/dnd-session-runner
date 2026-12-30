@@ -32,6 +32,26 @@ function picture(name) {
 const drawn = {}
 export const loadCutouts = async () => { for (const name of Object.keys(CUTOUTS)) drawn[name] = await picture(name) }
 
+// Parts of a silhouette on a canvas, where they are in its drawing, for a picture of somebody
+export function paste(c, names, tone) {
+  for (const name of names) {
+    const sheet = Object.keys(CUTOUTS).find((k) => CUTOUTS[k].parts[name])
+    const { size, scale, parts: { [name]: { at, box: [x, y, w, h] } } } = CUTOUTS[sheet]
+    const [across, down] = [Math.min(size[0] - at[0], Math.round(w * scale)), Math.min(size[1] - at[1], Math.round(h * scale))]
+    const aside = document.createElement('canvas')
+    aside.width = across
+    aside.height = down
+    const g = aside.getContext('2d', { willReadFrequently: true })
+    g.fillStyle = tone; g.fillRect(0, 0, 1, 1)
+    const [red, green, blue] = g.getImageData(0, 0, 1, 1).data
+    g.drawImage(drawn[sheet], ...at, across, down, 0, 0, across, down)
+    const picture = g.getImageData(0, 0, across, down)
+    for (let i = 0; i < picture.data.length; i += 4) { const a = picture.data[i]; picture.data.set([red, green, blue, a], i) }
+    g.putImageData(picture, 0, 0)
+    c.drawImage(aside, x, y, w, h)
+  }
+}
+
 // Only how dark it is counts, so one channel will do
 const sheets = new WeakMap()
 function mapFor(img) {
@@ -159,7 +179,7 @@ const showing = (acts, t, kind) => {
 // spec: metres to a pixel, its size, and which part is what. See PUPPETS.
 export function cutout(pack, scene, spec, { light = false } = {}) {
   // Drawn by hand, or by the tailor (see tailor.js)
-  const sheetOf = (name) => { if (spec.sheet) return [spec.sheet, mapFor(spec.sheet.picture)]; const s = Object.keys(CUTOUTS).find((k) => CUTOUTS[k].parts[name]); return [CUTOUTS[s], mapFor(drawn[s])] }
+  const sheetOf = (name) => { if (spec.sheet?.parts[name]) return [spec.sheet, mapFor(spec.sheet.picture)]; const s = Object.keys(CUTOUTS).find((k) => CUTOUTS[k].parts[name]); return [CUTOUTS[s], mapFor(drawn[s])] }
   const m = spec.metres
   const { size = 1 } = spec
   const group = new Group()
@@ -170,7 +190,7 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
   const legs = Object.fromEntries(['r', 'l'].map((side) => [side, { leg: part(spec.legs[side].leg), still: part(spec.legs[side].still), moves: part(spec.legs[side].moves), at: spec.hips?.[side].map((v, i) => v * m * (i ? -1 : 1)), stance: spec.legs[side].stance ?? 0 }]))
   const tails = (spec.tails ?? []).map((set) => ({ ...set, tail: new Tail(part(set.part), set.stiff), half: set.half?.map((v) => v * m) }))
   for (const { tail, thin } of tails) if (thin) tail.part.mesh.material.userData.thin = thin
-  const fixed = (spec.fixed ?? []).map((set) => ({ ...set, part: part(set.part), at: set.at?.map(([x, y]) => [x * m, -y * m]) }))
+  const fixed = (spec.fixed ?? []).map((set) => ({ ...set, part: part(set.part, set.scale), at: set.at?.map(([x, y]) => [x * m, -y * m]) }))
   const staff = spec.staff && part(spec.staff.part, spec.staff.scale)
   if (staff) staff.mesh.layers.set(1)
   const held = spec.held && part(spec.held.part, spec.held.scale)
@@ -298,18 +318,19 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
       const guard = armed && !actor.hands ? showing(stay.acts, t, /^Sword_Idle/) : 0
       // Simply standing there it points at the ground
       const eased = armed && !actor.hands ? idles : 0
+      const trail = spec.held?.trail // the way the blade points when the arm hangs as in the drawing
       const hands = {}
       for (const s of ['r', 'l']) {
         const set = arms[s]
         const S = on(set.at)
         const read2 = clamp(wants[s] ?? 0)
-        const rest = s === 'r' && armed ? 0 : idles
+        const rest = s === 'r' && armed && !trail ? 0 : idles
         const lay = (one, k, shown) => {
           if (!one) return null
           const line = [S]
           ;['upper', 'lower', 'hand'].slice(0, one.lengths.length).forEach((name, i) => line.push(go(line[i], way(`${name}_${s}`, one === set.moves && set.rest ? set.rest[i] : one.angles[i], k), name === 'hand' ? one.lengths[i] : reach(`${name}_${s}`, one.lengths[i], k))))
           // Playing an instrument, the hands are where that is
-          const to = actor.hands?.[s] ?? (s === 'r' && eased > 0.01 ? [S[0] + 0.16 * size, S[1] + lift - 0.56 * size, eased, 0.1] : s === 'r' && guard > 0.01 ? [S[0] + 0.36 * size, S[1] + lift - 0.4 * size, guard, 0.5] : null)
+          const to = actor.hands?.[s] ?? (s === 'r' && eased > 0.01 && !trail ? [S[0] + 0.16 * size, S[1] + lift - 0.56 * size, eased, 0.1] : s === 'r' && guard > 0.01 ? [S[0] + 0.36 * size, S[1] + lift - 0.4 * size, guard, 0.5] : null)
           if (to && to[2] > 0) {
             const [a, b] = [one.lengths[0], one.lengths[1]]
             const goal = [to[0], to[1] - lift]
@@ -341,7 +362,7 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
           const e = actor.weapon.matrixWorld.elements
           const d = [(e[4] * Math.sign(f)) / Math.max(0.4, Math.abs(turned)), e[5]]
           const l = long(d)
-          const a = turnTo(turnTo(angle(d), 1.02, guard), held.lengths[0] > 0.95 * size ? -0.72 : -0.98, eased)
+          const a = turnTo(turnTo(angle(d), 1.02, guard), trail ?? (held.lengths[0] > 0.95 * size ? -0.72 : -0.98), eased)
           held.lay(up([hand, go(hand, a, held.lengths[0] * lerp(Math.max(0.5, Math.min(1, l)), 1, Math.max(guard, eased)))]), out, z + 0.02, 1)
         } else held.mesh.visible = false
         worn?.lay(clear(up(worn.joints.map(on))), out, z + 0.02, 1 - armed)

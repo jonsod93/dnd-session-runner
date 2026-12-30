@@ -110,7 +110,7 @@ export const build = follows('06-leviathan', ({ beat }) => {
   beat('«Then came the posters»', (b) => {
     b.shot(0, 1.9, 4.6).pan('«A curious detail»', 0.2, 2, 4).pan('«name fontaine»-1', -0.4, 1.8, 3)
     decks(b, 22)
-    for (let i = 0; i < 4; i++) b.set((c) => poster(c, i), (i - 1.5) * 1.7, { y: 1.95, w: 60, h: 60, below: 10, size: 1.35, on: 'act', z: -0.8, dark: 1.2, hand: 0, in: `«Then came the posters»+${(0.5 + i * 0.6).toFixed(1)}`, takes: 0.6 })
+    for (let i = 0; i < 4; i++) b.set((c) => poster(c, i), (i - 1.5) * 1.7, { y: 1.95, w: 60, h: 60, below: 10, size: 1.35, on: 'act', z: -0.8, dark: 1.2, hand: 0, glows: true, in: `«Then came the posters»+${(0.5 + i * 0.6).toFixed(1)}`, takes: 0.6 })
     b.party({ odd: { x: 1.4, nod: -0.2 }, samuel: { x: -0.75, do: [['«name fontaine»', 'hold']], nod: [[0, -0.2]] }, marigold: { x: 0.3, nod: -0.3 }, chamel: { x: 2.3, face: -1 } })
     // Not a word about the ship
     b.set((c) => ship(c, 1, {}), 0.6, { y: 2.9, w: 230, h: 180, below: 30, size: 0.42, on: 'mid', z: -4, in: '«A curious detail»+1', out: '«name fontaine»-1.4', dark: 1.6 })
