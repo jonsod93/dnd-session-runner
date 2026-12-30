@@ -64,12 +64,12 @@ const SPECIAL = {
   corben: () => ({ ...look('CORBEN'), height: 60, held: 'greataxe', behind: undefined }),
   calai: () => ({ body: 'calai', k: 0.97 }),
   // The princess of the Emerald Jungle
-  kalila: () => ({ body: 't6', diadem: 0.55 }),
+  kalila: () => ({ body: 't6' }),
   // They all shave their heads, and most of them are women
   voice: (i) => ({ body: ['h6', 'e5', 'h2', 'e6'][i % 4], head: ['h2', 'e5', 'h2', 'e5'][i % 4], k: [1.02, 1, 1, 0.98][i % 4] }),
   boneseeker: () => ({ ...look('BONESEEKER'), hat: undefined }),
   old_woman: () => ({ ...look('OLD_WOMAN'), held: null }),
-  varrox: () => ({ ...look('VARROX'), held: 'falchion' }),
+  varrox: () => ({ ...look('VARROX'), held: null }),
   striker: () => ({ body: 'h1', head: 'h3', height: 56, build: 1.02, seed: 34, hat: 'short', robe: 0.3, held: 'sword' }),
   goblin: (i) => [{ body: 'n1', held: 'knife' }, { body: 'n3', held: 'axe', k: 1.04 }, { body: 'n6', k: 0.98 }][i % 3],
   goblin_queen: () => ({ body: 'n4', head: 'n5', k: 1.28, diadem: 0.8 }),

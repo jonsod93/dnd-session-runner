@@ -460,7 +460,7 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
           const stroke = set.bows && one === set.still && actor.playing?.(t) > 0.5 ? 0.07 * Math.sin(t * 2.3) + 0.02 * Math.sin(t * 5.1) : set.tells && one === set.still ? showing(stay.acts, t, /^Idle_Talk/) * (0.09 * Math.sin(t * 1.7) + 0.04 * Math.sin(t * 2.9)) : 0
           ;['upper', 'lower', 'hand'].slice(0, one.lengths.length).forEach((name, i) => line.push(go(line[i], way(`${name}_${s}`, one === set.moves && set.rest ? set.rest[i] : one.angles[i], k) + stroke * i, name === 'hand' ? one.lengths[i] : reach(`${name}_${s}`, one.lengths[i], k))))
           // Playing an instrument, the hands are where that is
-          const to = led[s] ?? actor.hands?.[s] ?? (s === 'r' && eased > 0.01 && !trail ? [S[0] + (spec.held.low?.[0] ?? 0.16) * size, S[1] + lift + (spec.held.low?.[1] ?? -0.56) * size, eased, 0.1] : s === 'r' && guard > 0.01 ? [S[0] + (spec.held.low?.[0] ?? 0.36) * size, S[1] + lift + (spec.held.low ? spec.held.low[1] + 0.14 : -0.4) * size, guard, spec.held.low ? 0.1 : 0.5] : null)
+          const to = led[s] ?? actor.hands?.[s] ?? (s === 'r' && eased > 0.01 && !trail ? [S[0] + 0.16 * size, S[1] + lift - 0.56 * size, eased, 0.1] : s === 'r' && guard > 0.01 ? [S[0] + 0.36 * size, S[1] + lift - 0.4 * size, guard, 0.5] : null)
           if (to && to[2] > 0) {
             const [a, b] = [one.lengths[0], one.lengths[1]]
             const goal = [to[0], to[1] - lift]
@@ -494,7 +494,7 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
           const e = actor.weapon.matrixWorld.elements
           const d = [(e[4] * Math.sign(f)) / Math.max(0.4, Math.abs(turned)), e[5]]
           const l = long(d)
-          const a = turnTo(turnTo(angle(d), spec.held.low ? 0.4 : 1.02, guard), trail ?? spec.held.slope ?? (held.lengths[0] > 0.95 * size ? -0.72 : -0.98), eased)
+          const a = turnTo(turnTo(angle(d), 1.02, guard), trail ?? (held.lengths[0] > 0.95 * size ? -0.72 : -0.98), eased)
           carry(held, up([hand, go(hand, a, held.lengths[0] * lerp(Math.max(0.5, Math.min(1, l)), 1, Math.max(guard, eased)))]), 1)
         } else held.mesh.visible = false
         if (worn) carry(worn, clear(up(worn.joints.map(on))), 1 - armed)

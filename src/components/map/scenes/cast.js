@@ -154,7 +154,7 @@ export const HOBGOBLINS = [
   { height: 60, build: 1.25, seed: 73, hat: 'helm', face: 'orc', pads: true, robe: 0.15, held: 'sword', shield: true },
 ]
 export const VARROX = {
-  height: 72, build: 1.4, seed: 74, face: 'orc', pads: true, robe: 0.4, cape: 52, held: 'greataxe',
+  height: 72, build: 1.4, seed: 74, face: 'orc', pads: true, robe: 0.4, cape: 52, held: null,
   crown: (p, q) => {
     for (let i = 0; i < 7; i++) {
       const a = -2.7 + i * 0.36

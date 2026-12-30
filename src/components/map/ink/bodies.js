@@ -98,4 +98,4 @@ export function bodied(look, scene, fine) {
 const SWORDS = { u1: -1.11, u6: 1.4, blade: -0.44 }
 const STAFFS = { g6: { below: 320, side: 'l' }, u4: { below: 455, side: 'l' }, n4: { ground: 780 }, akram: { ground: 1258 }, amara: { ground: 1503 }, blackthorn: { ground: 1440 }, matriarch: { ground: 1512 }, idris: { ground: 1508 } }
 // Where a crown sits: from the back of the head to the forehead
-const BROWS = { h6: [[1562, 118], [1652, 126]], h4: [[1040, 118], [1106, 124]], e6: [[1566, 108], [1648, 112]], t6: [[1606, 128], [1690, 138]], king: [[580, 148], [686, 158]], n5: [[1262, 348], [1336, 356]], seraphine: [[446, 92], [592, 76]] }
+const BROWS = { h6: [[1562, 118], [1652, 126]], h4: [[1040, 118], [1106, 124]], e6: [[1566, 108], [1648, 112]], king: [[580, 148], [686, 158]], n5: [[1262, 348], [1336, 356]], seraphine: [[446, 92], [592, 76]] }

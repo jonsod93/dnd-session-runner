@@ -67,15 +67,13 @@ export function marigold(pack, scene) {
   return actor
 }
 
-// Blood Lord Varrox, in all he wears
+// Blood Lord Varrox, in all he wears. He needs no sword.
 const VARROX = {
   metres: 0.00272, size: 1.28, torso: 'v.torso', head: 'v.head',
   shoulders: { r: [222, 306], l: [398, 336] },
   arms: { r: { moves: 'v.high', rest: [-1.85, -1.5, -1.45] }, l: { moves: 'v.open', rest: [-1.25, -0.62, -0.2] } },
   legs: { r: { leg: 'v.near', still: 'v.toe', moves: 'v.shoe' }, l: { leg: 'v.far', still: 'v.shoe', moves: 'v.shoe' } },
   tails: [{ part: 'v.left', from: 'back', side: -1 }, { part: 'v.right', from: 'back', side: 1 }, { part: 'v.drape', from: 'back' }, { part: 'v.fauld', stiff: 3 }],
-  // Low and out in front of his cape, also while he walks and speaks
-  held: { part: 'v.sword', long: 1.1, steady: true, low: [0.66, -0.3], slope: -0.62 },
 }
 export const varrox = (pack, scene) => cutout(pack, scene, VARROX)
 

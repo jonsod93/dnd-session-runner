@@ -32,7 +32,7 @@ export const build = follows('07-the-hanged-kings-tomb', ({ beat }) => {
     door(b, still, never)
     b.shot(0.4, 2.3, 5.2).pan('«the missing crew»-0.4', 0.2, 1.4, 3.6).pan('«was polite about it»-2.4', 1.4, 1.6, 3.9).pan('«It would only open»', 0.9, 2, 4.6)
     b.crowd(['sailors.0', 'sailors.1'], [-1, -0.2, 0.7, 1.5], { from: '«the missing crew»-0.8', as: 'kneel', nod: 0.5, bow: 0.2, z: 0.1, face: 1 })
-    b.who('varrox', { x: 5, enter: false, from: '«was polite about it»-2.8', go: [['«was polite about it»-2.6', 2.7, 2.6]], turns: [], armed: true, do: [['«was polite about it»+0.6', 'talk'], ['«It would only open»', 'stand']] })
+    b.who('varrox', { x: 5, enter: false, from: '«was polite about it»-2.8', go: [['«was polite about it»-2.6', 2.7, 2.6]], turns: [], do: [['«was polite about it»+0.6', 'talk'], ['«It would only open»', 'stand']] })
     b.party({ odd: -2, samuel: -2.9, marigold: -2.4, chamel: -3.6 }, { from: '«the missing crew»+3' })
   })
   // So our heroes did what heroes do
@@ -43,8 +43,8 @@ export const build = follows('07-the-hanged-kings-tomb', ({ beat }) => {
     b.mood({ red: 0 })
     b.shot(0, 1.7, 4.4).pan('«ran into the»-0.8', 0.7, 2, 4).pan('«odd was run through»-1.2', 0.1, 1.35, 3.4, 2).pan('«thrown upon the»-0.5', 0.6, 1.7, 4, 1.4).pan('«turned the key»-0.6', 0.8, 2, 4.8)
     b.who('hobgoblins.1', { x: 1.2, face: -1, armed: true, as: 'guard', do: [['«They fought»+1', 'slash'], ['«They fought»+2.6', 'fall']] })
-    // It is Varrox himself who does it, and who throws the other one at the door
-    b.who('varrox', { x: 3, face: -1, armed: true, turns: [], go: [['«odd was run through»-1.7', 0.85, 1.6, 'jog']], as: 'stand', do: [['«Hobgoblin blood»', 'guard'], ['«odd was run through»-0.22', 'shoot', { speed: 0, start: 0.25, blend: 0.2 }], ['«odd was run through»+1.2', 'stand'], ['«thrown upon the»-0.45', 'throw', { speed: 0.9 }], ['«thrown upon the»+1.4', 'stand']] })
+    // It is Varrox himself who does it, with his bare hand, and who throws the other one at the door
+    b.who('varrox', { x: 3, face: -1, turns: [], go: [['«odd was run through»-1.7', 0.42, 1.6, 'jog']], as: 'stand', do: [['«odd was run through»-0.22', 'shoot', { speed: 0, start: 0.25, blend: 0.2 }], ['«odd was run through»+1.2', 'stand'], ['«thrown upon the»-0.45', 'throw', { speed: 0.9 }], ['«thrown upon the»+1.4', 'stand']] })
     b.party({
       odd: { x: -0.4, do: [['«They fought»+1.6', 'strike'], ['«odd was run through»', 'hit', { speed: 0.5 }], ['«odd was run through»+0.75', 'fall', { speed: 0.55, blend: 0.5 }]], strikes: [['«They fought»+1.6', 2]] },
       samuel: { x: -1.5, do: [['«They fought»', 'cast'], ['«odd was run through»+0.9', 'guard'], ['«thrown upon the»-0.1', 'blown', { speed: 0.5 }], ['«thrown upon the»+0.75', 'fall', { start: 0.9, speed: 0.7, blend: 0.3 }]], go: [['«odd was run through»+0.8', -0.5, 1, 'jog'], ['«thrown upon the»-0.1', 1.05, 0.62, 'jog']], turns: [['«thrown upon the»-0.12', -1]], y: (s) => { const u = s + b.from - b.T('«thrown upon the»') + 0.1; return u < 0 ? 0 : u < 0.62 ? 1.25 * Math.sin((u / 0.62) * 1.75) : 1.23 * (1 - Math.min(1, (u - 0.62) / 0.42) ** 2) } },
