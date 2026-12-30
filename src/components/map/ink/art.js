@@ -566,33 +566,35 @@ export function rocks(c, w, h, seed, tone = WASH) {
   cut(c, () => { c.fillStyle = mist; c.fillRect(-w, -h * 0.35, w * 2, h * 0.35 + 6) })
 }
 
-// A mountain that fills the sky, with its summit at 0,-h. Light lies on one side of its
-// ridges, and its foot is lost in the haze
-export function mountain(c, h, seed = 1) {
-  const at = ([x, y]) => [x * h * 0.86, -y * h]
-  let n = seed * 31
-  const rnd = () => hash(n++ * 1.61)
-  const mass = (points, rough, deep) => { const edge = crag(points.map(at), rough, seed + points.length); c.globalAlpha = deep; c.fillStyle = WASH; shape(c, edge); c.globalAlpha = 1 }
-  // The rest of the range, further away
-  mass([[-1.9, 0], [-1.62, 0.3], [-1.4, 0.36], [-1.18, 0.55], [-1.05, 0.49], [-0.82, 0.64], [-0.5, 0.45], [0.5, 0.42], [0.86, 0.66], [1.02, 0.55], [1.24, 0.61], [1.5, 0.38], [1.72, 0.33], [1.95, 0]], 0.2, 0.42)
-  mass([[-1.5, 0], [-1.16, 0.24], [-0.95, 0.31], [-0.74, 0.49], [-0.6, 0.53], [-0.45, 0.71], [-0.36, 0.7], [-0.17, 0.9], [-0.11, 0.89], [0, 1], [0.07, 0.94], [0.13, 0.83], [0.24, 0.79], [0.37, 0.6], [0.48, 0.61], [0.66, 0.44], [0.88, 0.37], [1.15, 0.2], [1.5, 0]], 0.16, 0.8)
-  // Ridges down from the top, each with its bright side
-  const ridges = [[[0, 1], [-0.04, 0.86], [0.03, 0.72], [-0.06, 0.55], [0.02, 0.38], [-0.05, 0.2]], [[-0.17, 0.9], [-0.2, 0.76], [-0.3, 0.62], [-0.31, 0.46], [-0.44, 0.28]], [[-0.45, 0.71], [-0.5, 0.58], [-0.62, 0.45], [-0.66, 0.3]], [[0.13, 0.83], [0.17, 0.68], [0.28, 0.52], [0.3, 0.36], [0.42, 0.2]], [[0.48, 0.61], [0.52, 0.48], [0.64, 0.34], [0.7, 0.2]], [[-0.74, 0.49], [-0.82, 0.36], [-0.94, 0.22]]]
-  c.lineCap = 'round'
-  ridges.forEach((ridge, i) => {
-    const down = crag(ridge.map(at), 0.3, seed * 7 + i)
-    cut(c, () => { c.lineWidth = 1.1; line(c, down) }, 0.5)
-    // Snow, in tongues that reach down between the rocks
-    const top = Math.round(down.length * 0.62)
-    const side = i === 3 || i === 4 ? 1 : -1
-    const back = []
-    for (let k = top; k >= 0; k--) { const u = k / top; const tongue = 0.35 + 0.65 * Math.abs(Math.sin(k * 0.21 + i * 2)); back.push([down[k][0] + side * h * 0.085 * Math.sin(Math.PI * Math.min(1, u * 1.1 + 0.04)) ** 0.8 * tongue, down[k][1] + h * 0.05 * tongue * u]) }
-    cut(c, () => shape(c, [...down.slice(0, top + 1), ...back]), 0.36)
-    for (let k = 0; k < 5; k++) { const p = down[Math.floor((0.15 + 0.75 * rnd()) * down.length)]; cut(c, () => { c.lineWidth = 0.6; line(c, crag([p, [p[0] - side * h * (0.03 + 0.06 * rnd()), p[1] + h * (0.06 + 0.1 * rnd())]], 0.4, n)) }, 0.34) }
-  })
-  const haze = c.createLinearGradient(0, -h * 0.55, 0, 0)
-  haze.addColorStop(0, 'rgba(0,0,0,0)'); haze.addColorStop(1, 'rgba(0,0,0,.85)')
-  cut(c, () => { c.fillStyle = haze; c.fillRect(-h * 2, -h * 0.55, h * 4, h * 0.55 + 10) })
+// The side of a mountain, so large that its summit is never seen: it goes on past the top of
+// the picture. 0,0 is at its foot, below the summit. In flat units, 31 to a metre. rock: draws
+// what it is made of
+export function mountainside(c, rock, seed = 1) {
+  const outline = (points) => crag(points.map(([x, y]) => [x, -y]), 0.15, seed + points.length)
+  c.fillStyle = WASH
+  // Its shoulders, further away
+  c.globalAlpha = 0.24
+  shape(c, outline([[-430, 0], [-388, 60], [-352, 92], [-318, 142], [-276, 178], [-236, 246], [-204, 330], [206, 330], [246, 240], [286, 192], [322, 130], [368, 92], [430, 0]]))
+  c.save()
+  c.beginPath()
+  outline([[-366, 0], [-322, 56], [-300, 74], [-262, 134], [-238, 150], [-204, 208], [-182, 222], [-150, 290], [-138, 330], [142, 330], [160, 282], [186, 236], [208, 218], [240, 156], [268, 134], [300, 82], [326, 58], [366, 0]]).forEach(([x, y], n) => c[n ? 'lineTo' : 'moveTo'](x, y))
+  c.clip()
+  c.globalAlpha = 0.52
+  rock()
+  c.restore()
+  c.globalAlpha = 1
+  const haze = c.createLinearGradient(0, -80, 0, 0)
+  haze.addColorStop(0, 'rgba(0,0,0,0)'); haze.addColorStop(1, 'rgba(0,0,0,.3)')
+  cut(c, () => { c.fillStyle = haze; c.fillRect(-440, -80, 880, 90) })
+}
+
+// Rock that carries something high up, as wide as w at the top, 0,0. It spreads, and becomes
+// one with the mountain further down
+export function buttress(c, w, deep, seed, tone = INK) {
+  const fade = c.createLinearGradient(0, 0, 0, deep)
+  fade.addColorStop(0, tone); fade.addColorStop(0.25, `${tone}cc`); fade.addColorStop(1, `${tone}00`)
+  c.fillStyle = fade
+  shape(c, crag([[-w * 0.52, 2], [-w * 0.3, -1], [w * 0.34, 0], [w * 0.52, 3], [w * 0.62, deep * 0.3], [w * 0.86, deep * 0.62], [w * 0.96, deep], [-w * 0.9, deep], [-w * 0.74, deep * 0.55], [-w * 0.62, deep * 0.24]], 0.16, seed))
 }
 
 // Books, jars and skulls. Nobody has put them back in order.

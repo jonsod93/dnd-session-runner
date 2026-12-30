@@ -1,4 +1,5 @@
 import { Group } from 'three'
+import { buttress, mountainside } from './art'
 import { paste } from './cutout'
 import { drawn } from './drawn'
 import { ease } from './figure'
@@ -295,6 +296,47 @@ export const darkhavenDrawn = (c, size = 0.0075) => drawnAt(c, size, [830, 985],
   for (const [from, to] of [[-420, 60], [1956, 1476]]) { const haze = c.createLinearGradient(from, 0, to, 0); haze.addColorStop(0, 'rgba(0,0,0,1)'); haze.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = haze; c.fillRect(Math.min(from, to) - 10, -10, Math.abs(to - from) + 10, 1044) }
   c.globalCompositeOperation = 'source-over'
 })
+
+// The mountain that Darkhaven is built on and into. Some of its towers are built into it high
+// above the rest: [what of the drawing, its foot there, x and y on the mountain, how large]
+const HIGH_UP = [
+  [[[42, 652], [42, 390], [215, 245], [350, 480], [345, 520], [282, 560], [282, 652]], [160, 650], -118, -158, 0.13],
+  [[[735, 566], [735, 330], [766, 205], [802, 330], [818, 360], [962, 440], [978, 566]], [856, 564], -46, -212, 0.12],
+  [[[1282, 480], [1282, 250], [1370, 345], [1408, 300], [1452, 420], [1442, 530]], [1364, 505], 142, -170, 0.15],
+]
+// The rock on both sides of the cave, in four pieces that meet along ridges: [where, what of
+// the drawing is there, mirrored or not]. All its cracks lead up towards the summit
+const ROCK = [[-372, 140, 1], [-151, 1420, -1], [0, 490, -1], [150, 1085, 1]]
+const RIDGES = [[-600, -600], [-92, -218], [10, -16], [96, 214], [600, 600]].map(([top, foot], n) => Array.from({ length: 25 }, (_, k) => {
+  const u = k / 24
+  return [top + (foot - top) * u ** 1.2 + (n % 4 ? 5 * Math.sin(k * 2.3 + n * 2) + 7 * Math.sin(k * 0.9 + n) : 0), -340 + 350 * u]
+}))
+export function mountainDrawn(c) {
+  const along = (points, first) => points.forEach(([x, y], n) => c[first && !n ? 'moveTo' : 'lineTo'](x, y))
+  mountainside(c, () => {
+    ROCK.forEach(([at, x, way], i) => {
+      c.save()
+      c.beginPath(); along(RIDGES[i], true); along([...RIDGES[i + 1]].reverse()); c.clip()
+      c.translate(at, 0); c.scale(0.62 * way, 0.62); c.translate(-x, -550)
+      paste(c, ['cave.face'], '#2a1c12')
+      c.restore()
+    })
+    c.globalCompositeOperation = 'destination-out'
+    c.lineJoin = c.lineCap = 'round'
+    for (const ridge of RIDGES.slice(1, 4)) for (let k = 0; k < ridge.length - 1; k++) { c.lineWidth = 1.7 + 1.1 * Math.sin(k * 0.7); c.beginPath(); along(ridge.slice(k, k + 2), true); c.stroke() }
+    c.globalCompositeOperation = 'source-over'
+  }, 3)
+  HIGH_UP.forEach(([shape, [x, y], left, up, k], i) => {
+    const wide = (Math.max(...shape.map((p) => p[0])) - Math.min(...shape.map((p) => p[0]))) * k
+    c.save()
+    c.translate(left, up)
+    c.save(); c.translate(0, -1.5); buttress(c, wide * 1.08, 62, i + 4, INKED); c.restore()
+    c.scale(k, k); c.translate(-x, -y)
+    c.beginPath(); shape.forEach(([a, b], n) => c[n ? 'lineTo' : 'moveTo'](a, b)); c.clip()
+    paste(c, ['dh.city'], INKED)
+    c.restore()
+  })
+}
 
 // Zah'raan, with the sand before its gates at 0,0
 export const zahraanDrawn = (c, size = 0.0085) => drawnAt(c, size, [820, 880], () => {
