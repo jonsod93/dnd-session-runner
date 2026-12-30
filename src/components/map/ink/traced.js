@@ -1,6 +1,4 @@
 import { paste } from './cutout'
-import { INK } from '../scenes/figures'
-import { limb, shape, spline } from './art'
 
 // Beasts that are not made up here, but taken from the pictures of them.
 
@@ -49,58 +47,72 @@ export function glaiveTail(c, k) {
 
 // ── Zengar ───────────────────────────────────────────────────────────────────
 
-const HOOD = [[166, 226], [160, 210], [150, 203], [135, 195], [118, 188], [100, 178], [85, 168], [72, 155], [66, 143], [61, 130], [59, 118], [62, 105], [66, 94], [72, 84], [78, 76], [85, 71], [90, 74], [92, 77], [92, 71], [95, 64], [102, 56], [112, 51], [122, 47], [130, 43], [135, 47], [136, 54], [139, 60], [143, 55], [148, 50], [155, 48], [162, 46], [163, 41], [167, 44], [172, 41], [178, 42], [184, 43], [189, 39], [191, 46], [189, 53], [193, 59], [200, 60], [206, 64], [210, 61], [212, 55], [214, 49], [216, 44], [219, 50], [228, 49], [236, 52], [244, 58], [251, 66], [255, 74], [257, 77], [259, 73], [264, 71], [270, 74], [277, 81], [284, 88], [290, 98], [294, 110], [295, 122], [293, 135], [288, 148], [280, 160], [268, 172], [255, 182], [240, 190], [228, 197], [218, 205], [211, 216], [208, 230]]
-// Open mouths, with their fangs
-const MOUTHS = [
-  [[[93, 82], [98, 91], [102, 102], [109, 111], [118, 122], [110, 118], [102, 114], [92, 114], [79, 115], [81, 107], [85, 98], [89, 90]], [[86, 93, 90, 107], [96, 87, 99, 101]]],
-  [[[133, 55], [136, 65], [141, 76], [147, 88], [153, 101], [143, 93], [132, 87], [121, 83], [112, 74], [116, 67], [124, 61]], [[121, 64, 125, 76], [132, 57, 137, 71]]],
-  [[[165, 58], [174, 55], [183, 53], [188, 54], [187, 63], [187, 72], [187, 80], [180, 77], [173, 70]], [[173, 56, 174, 66], [186, 54, 189, 66]]],
-  [[[216, 55], [213, 65], [208, 76], [203, 88], [197, 101], [207, 93], [218, 87], [229, 83], [238, 74], [234, 67], [226, 61]], [[228, 64, 225, 76], [217, 57, 213, 71]]],
-  [[[257, 82], [252, 91], [248, 102], [241, 111], [232, 122], [241, 118], [250, 114], [260, 114], [273, 115], [271, 107], [266, 98], [262, 90]], [[265, 93, 261, 107], [254, 87, 251, 101]]],
-]
-const COILS = [
-  [[[96, 272], [62, 268], [30, 256], [9, 238], [11, 212], [28, 190], [46, 168], [55, 146], [47, 124], [36, 108]], (k) => 13 * (1 - k) + 1.2],
-  [[[92, 262], [112, 236], [132, 216], [158, 204]], () => 7.4],
-  [[[218, 206], [242, 196], [268, 190], [292, 206], [307, 236], [304, 272], [282, 304], [250, 330], [214, 346]], (k) => 9.5 + 3 * Math.sin(k * 3)],
-  [[[140, 262], [168, 240], [205, 236], [236, 256], [252, 288], [238, 320], [208, 338], [178, 350]], () => 16.5],
-  [[[44, 362], [37, 330], [38, 300], [54, 270], [92, 252], [128, 264], [146, 294], [132, 322], [104, 344], [64, 350]], (k) => 17.5 - 3 * k],
-  [[[188, 206], [189, 236], [188, 268], [176, 300], [156, 326], [134, 350]], (k) => 20 + 13 * k ** 2],
-]
+// Its six heads, from left to right in the picture, those furthest back first. Each sways
+// around the foot of its neck, and throws itself forwards a little after the one before.
+const HEADS = [['z.1', 0], ['z.6', 5], ['z.2', 1], ['z.5', 4], ['z.4', 3], ['z.3', 2]]
 
-// Five heads on one neck. rise: 0 down among its coils to 1 reared up. strike: how far
-// it has thrown itself forwards (to the left), 0 to 1
+// It faces left here. rise: 0 down among its coils to 1 reared up. strike: how far it has
+// thrown itself forwards, 0 to 1
 export function zengar(c, t, { rise = 1, strike = 0 } = {}) {
   c.save()
-  c.scale(0.36, 0.36)
-  c.translate(-180, -352)
-  c.fillStyle = INK
-  c.lineCap = 'round'
-  // The rest of it lies on the ground, and moves a little
-  for (const [x, wide, w] of [[150, 128, 13], [196, 96, 11], [96, 70, 11]]) limb(c, spline(Array.from({ length: 9 }, (_, i) => [x + (i / 4 - 1) * wide, 345 + 7 * Math.sin(i * 1.3 + t * 0.4 + x)]), { fine: 6 }), (k) => w * Math.sin(Math.PI * (0.06 + 0.88 * k)) ** 0.4 + 0.5 * Math.sin(k * 80))
-  COILS.slice(0, 5).forEach(([way, wide], n) => {
-    const line = spline(way.map(([x, y], i) => [x + 1.6 * Math.sin(t * 0.7 + i + n), y]), { fine: 10 })
-    limb(c, line, (k) => wide(k) + 0.5 * Math.sin(k * 90))
-    // Scales along its belly
-    cut(c, () => { c.lineWidth = 1.2; for (let i = 3; i < line.length - 3; i += 2) { const [[x, y], [u, v]] = [line[i], line[i + 1]]; const d = Math.hypot(u - x, v - y) || 1; const w = wide(i / line.length); c.beginPath(); c.moveTo(x - ((v - y) / d) * w * 0.3, y + ((u - x) / d) * w * 0.3); c.lineTo(x - ((v - y) / d) * w * 0.82, y + ((u - x) / d) * w * 0.82); c.stroke() } }, 0.35)
-  })
-  // Everything above turns around the foot of its neck
-  c.translate(140, 340)
-  c.rotate(-0.62 * strike - 0.7 * (1 - rise) + 0.018 * Math.sin(t * 0.8))
+  c.scale(-0.112, 0.112)
+  c.translate(-655, -1168)
+  paste(c, ['z.coils'], INKED)
+  // Everything above turns around where its neck leaves the coils
+  c.translate(640, 1010)
+  c.rotate(0.42 * strike + 0.75 * (1 - rise) + 0.014 * Math.sin(t * 0.8))
   c.scale(1, 0.25 + 0.75 * rise)
-  c.translate(-140, -340)
-  const neck = spline(COILS[5][0], { fine: 10 })
-  limb(c, neck, COILS[5][1])
-  shape(c, HOOD)
-  cut(c, () => {
-    for (const [mouth, fangs] of MOUTHS) { shape(c, mouth); c.globalCompositeOperation = 'source-over'; for (const [x, y, u, v] of fangs) shape(c, [[x - 2.2, y - 2], [x + 2.2, y - 2], [(x + u) / 2 + 1.4, (y + v) / 2], [u, v], [(x + u) / 2 - 0.8, (y + v) / 2]]); c.globalCompositeOperation = 'destination-out' }
-    // Bands down every neck, and the marks on its hoods
-    c.globalAlpha = 0.42
-    c.lineWidth = 1.5
-    for (const [x, y] of [[92, 142], [130, 112], [184, 96], [232, 112], [270, 142]]) for (let i = 0; i < 15; i++) { const k = i / 15; const [px, py] = [x + (188 - x) * k, y + (222 - y) * k]; const w = 12 * (1 - 0.55 * k); const a = Math.atan2(222 - y, 188 - x) + Math.PI / 2; c.beginPath(); c.moveTo(px - Math.cos(a) * w, py - Math.sin(a) * w); c.quadraticCurveTo(px + Math.cos(a - Math.PI / 2) * 2.4, py + Math.sin(a - Math.PI / 2) * 2.4, px + Math.cos(a) * w, py + Math.sin(a) * w); c.stroke() }
-    c.lineWidth = 1.8
-    for (let i = 4; i < neck.length - 4; i += 3) { const [x, y] = neck[i]; const w = COILS[5][1](i / neck.length) * 0.72; c.beginPath(); c.moveTo(x - w, y - 1); c.quadraticCurveTo(x, y + 5, x + w, y - 1); c.stroke() }
+  c.translate(-640, -1010)
+  paste(c, ['z.neck'], INKED)
+  for (const [name, n] of HEADS) {
+    const lunge = strike * (0.1 + 0.05 * Math.sin(n * 2.4 + t * 5))
+    piece(c, name, [700, 684], 0.02 * Math.sin(t * (0.9 + 0.13 * n) + n * 1.9) + lunge)
+  }
+  c.restore()
+}
+
+// ── Glint ────────────────────────────────────────────────────────────────────
+
+// The prince's lightbender. It faces right here. perched: up on its rock, as in the picture.
+// Otherwise it is on level ground, and gait is where it is in its run. leap: how far into a
+// leap it is, 0 to 1 and back. nod: how far it follows something with its head
+export function lightbender(c, t, { perched = false, gait = 0, leap = 0, nod = 0 } = {}) {
+  const breath = Math.sin(t * 1.2)
+  const run = gait ? 1 : 0
+  c.save()
+  c.scale(0.104, 0.104)
+  c.translate(-640, -1176)
+  if (perched) paste(c, ['g.rock'], INKED)
+  // Down in front where there is no rock to stand on, and up again as it leaps
+  c.translate(370, 1150); c.rotate((perched ? 0 : 0.16) - 0.34 * leap); c.translate(-370, -1150)
+  const level = perched ? 0 : -0.16
+  const swing = (k) => run * 0.5 * Math.sin(gait + k) + level * 0.6
+  const front = (k, x, y) => { c.save(); c.translate(790 + x, 740 + y); c.rotate(swing(k)); if (!perched) c.scale(1.12, 1.36); c.translate(-790, -740); paste(c, ['g.front'], INKED); c.restore() }
+  piece(c, 'g.tail', [430, 870], 0.045 * Math.sin(t * 0.9) + 0.1 * leap)
+  if (!perched) front(1.2, 70, -12)
+  piece(c, 'g.far', [640, 820], swing(3.4))
+  piece(c, 'g.hind', [530, 780], swing(2.6))
+  paste(c, ['g.body'], INKED)
+  front(0.4, 0, 0)
+  // What hangs around its head follows, more slowly
+  piece(c, 'g.mane', [850, 620], 0.012 * breath + level * 0.7 + nod * 0.3 + 0.12 * leap, () => {
+    for (const [name, k] of [['g.star', 0], ['g.other', 2]]) { c.save(); c.translate(0, 9 * Math.sin(t * 0.8 + k)); paste(c, [name], INKED); c.restore() }
   })
-  for (const [x, y] of [[84, 82], [116, 56], [177, 48], [233, 57], [268, 82]]) cut(c, () => { c.beginPath(); c.ellipse(x, y, 2.6, 1.7, 0.4, 0, 7); c.fill() })
+  c.restore()
+}
+
+// ── The spears of the Hanged King ────────────────────────────────────────────
+
+// One of three that no hand holds. Its middle at 0,0, its point upwards
+export function floatingSpear(c) {
+  c.save()
+  c.translate(0, 38)
+  c.rotate(-Math.PI / 2)
+  c.scale(0.162, 0.162)
+  // Laid along the x axis, from the end of its shaft
+  c.rotate(Math.atan2(255 - 11, 1112 - 695))
+  c.translate(-695, -255)
+  paste(c, ['king.spear'], INKED)
   c.restore()
 }
 

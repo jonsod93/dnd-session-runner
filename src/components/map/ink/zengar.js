@@ -37,17 +37,17 @@ export const build = follows('09-the-ruins-of-zengar', ({ beat }) => {
   // The spirit in the flesh
   beat('«wish to disturb anyone»-1.2', (b) => {
     temple(b, { altar: false })
-    b.shot(-0.8, 1.6, 4.2).pan('«waited a great»-2', 0.8, 2.2, 5.2)
+    b.shot(-0.8, 1.6, 4.2).pan('«waited a great»-2', 1.1, 2.2, 5.2)
     b.party({ odd: { x: -0.6, go: [['«led deeper»', 0.2, 2]] }, samuel: { x: -1.7, go: [['«led deeper»+0.2', -0.9, 2]] }, marigold: { x: -1.2, go: [['«led deeper»+0.3', -0.4, 2]] }, chamel: { x: -2.5, go: [['«led deeper»+0.4', -1.8, 2]] } }, { walk: 1, takes: 3.2 })
     const rears = b.ramp([['«waited a great»-0.4', 1, 3]])
-    b.set((c, t) => zengar(c, t, { rise: rears(t) }), 2.9, { w: 200, h: 132, size: 1.12, on: 'act', z: -0.6, live: true, fps: 40, hand: 0, res: 3, in: '«waited a great»-0.9', takes: 1.4 })
+    b.set((c, t) => zengar(c, t, { rise: rears(t) }), 3.4, { w: 210, h: 140, size: 1.02, on: 'act', z: -0.6, live: true, fps: 40, hand: 0, glows: true, res: 4, in: '«waited a great»-0.9', takes: 1.4 })
   })
   beat('«So they killed it»', (b) => {
     temple(b, { altar: false })
     b.mood({ dim: 0.34 })
-    b.shot(0.8, 2, 4.9).pan('«Spirits have a way»', 1.4, 2.2, 4.6)
+    b.shot(1.1, 2.1, 5).pan('«Spirits have a way»', 1.4, 2.2, 4.6)
     const dies = b.ramp([[1.2, 1, 1.8]])
-    b.set((c, t) => zengar(c, t, { rise: 1 - 0.85 * dies(t), strike: Math.max(0, Math.sin(Math.min(1, (t - b.from) / 1.1) * Math.PI)) * (1 - dies(t)) }), 2.9, { w: 230, h: 134, size: 1.12, on: 'act', z: -0.6, live: true, hand: 0, res: 2.8, out: '«Spirits have a way»', takes: 2.4 })
+    b.set((c, t) => zengar(c, t, { rise: 1 - 0.85 * dies(t), strike: Math.max(0, Math.sin(Math.min(1, (t - b.from) / 1.1) * Math.PI)) * (1 - dies(t)) }), 3.4, { w: 250, h: 142, size: 1.02, on: 'act', z: -0.6, live: true, hand: 0, glows: true, res: 4, out: '«Spirits have a way»', takes: 2.4 })
     b.party({ odd: { x: 0.4, go: [[0.2, 1.3, 0.8]], do: [[0.8, 'strike'], [3, 'stand']], strikes: [[0.8, 1.8]] }, samuel: { x: -0.7, do: [[0.4, 'shoot'], [2.6, 'stand']] }, marigold: -0.2, chamel: { x: -1.6, do: [[2.6, 'stand']] } }, { as: 'guard', armed: [0, 3.4] })
     b.hit(1.9, 2.2, 1.6, 12)
     b.smoke(2.6, 0.3, { size: 1.5, begin: '«Spirits have a way»-0.6', k: 0.9 })

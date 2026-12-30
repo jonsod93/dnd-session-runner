@@ -96,7 +96,7 @@ export const build = follows('01-uronas', ({ beat }) => {
     b.mood({ back: 2.6, dim: 0.24, warm: 0.4 })
     b.set((c) => cave(c, 330, 146, 4), 0.2, { w: 660, h: 225, size: 1.1, hand: 0 })
     b.who('goblin_queen', { x: 2.9, face: -1, from: 0.5, do: [[1.6, 'talk'], [5, 'stand']] })
-    b.crowd(['goblin'], [1.8, 2.3, 3.6], { from: 1, face: -1, as: 'guard', armed: true })
+    b.crowd(['goblin.0', 'goblin.1', 'goblin.2'], [1.35, 2, 3.95], { from: 1, face: -1, as: 'guard', armed: true })
     b.party({ odd: { x: 0.2, do: [[3.6, 'guard']] }, samuel: -0.9, marigold: -1.6, chamel: -2.4 }, { walk: 1, takes: 3, armed: true })
   })
   // He was desperate, and saw no other way

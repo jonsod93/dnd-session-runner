@@ -12,6 +12,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { BEASTS, LEADERS, RACES } from './ink-more-people.mjs'
 import { LEFT, PEOPLE, partsOf } from './ink-people.mjs'
 
 const CHROME = process.env.CHROME ?? ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find(existsSync)
@@ -110,6 +111,11 @@ const SHEETS = {
 
 for (const [name, people] of Object.entries(PEOPLE)) SHEETS[name] = { picture: `${name}.webp`, scale: 1.2, quality: 0.8, parts: partsOf(people) }
 SHEETS.left = { picture: 'gnomes.webp', scale: 1.2, quality: 0.8, flip: true, parts: partsOf(LEFT) }
+const LARGE = { orcs: [1, 34], hobgoblins: [0.75, 25], goblins: [0.8, 26] }
+for (const [name, people] of Object.entries(RACES)) SHEETS[name] = { picture: `${name}.webp`, scale: 1.2, quality: 0.8, parts: partsOf(people, ...LARGE[name]) }
+// ink: what is filled in, where something they carry has left its outline on them
+for (const [name, { ink, ...people }] of Object.entries(LEADERS)) SHEETS[name] = { picture: `${name}.webp`, scale: 0.9, quality: 0.8, ink, parts: partsOf(people, 1.4, 44) }
+for (const [name, parts] of Object.entries(BEASTS)) SHEETS[name] = { picture: `${name}.webp`, scale: 0.9, quality: 0.8, parts }
 // It looks to the left, and is drawn on a canvas instead (see traced.js). The joint is what a
 // piece turns around.
 SHEETS.beast = {
@@ -136,10 +142,11 @@ const i=new Image();i.onload=()=>{
     // Of an arm only what lies before the joint, for the chest
     const caps=(more.shoulders??[]).map(({polygon,from,to,round})=>({poly:polygon.map(f),from:f(from),to:f(to),round}))
     const before=(c,p)=>(p[0]-c.from[0])*(c.to[0]-c.from[0])+(p[1]-c.from[1])*(c.to[1]-c.from[1])
-    const every=[...poly,...caps.flatMap(c=>c.poly.filter(p=>before(c,p)<Math.hypot(c.to[0]-c.from[0],c.to[1]-c.from[1])*40))]
+    const disc=more.disc&&{at:f(more.disc[0]),r:more.disc[1]}
+    const every=[...poly,...(disc?[[-1,-1],[1,1]].map(([x,y])=>[disc.at[0]+x*disc.r,disc.at[1]+y*disc.r]):[]),...caps.flatMap(c=>c.poly.filter(p=>before(c,p)<Math.hypot(c.to[0]-c.from[0],c.to[1]-c.from[1])*40))]
     const xs=every.map(p=>p[0]),ys=every.map(p=>p[1])
     const x=Math.floor(Math.min(...xs))-3,y=Math.floor(Math.min(...ys))-3
-    return {name,poly,joints,caps,round:more.round,x,y,w:Math.ceil(Math.max(...xs))+3-x,h:Math.ceil(Math.max(...ys))+3-y}
+    return {name,poly,joints,caps,round:more.round,bare:more.bare,disc,x,y,w:Math.ceil(Math.max(...xs))+3-x,h:Math.ceil(Math.max(...ys))+3-y}
   }).sort((a,b)=>b.h-a.h)
   // On shelves, the tallest first
   let [px,py,row,wide]=[0,0,0,2048]
@@ -154,6 +161,7 @@ const i=new Image();i.onload=()=>{
     a.fillStyle='#fff';a.fillRect(0,0,w,h);a.imageSmoothingQuality='high'
     if(S.flip){a.setTransform(-k,0,0,k,(W-p.x)*k,-p.y*k)}else a.setTransform(k,0,0,k,-p.x*k,-p.y*k)
     a.drawImage(i,0,0)
+    if(!p.bare)for(const q of S.ink??[]){a.fillStyle='#0d0d0d';a.beginPath();q.forEach(([x,y],n)=>a[n?'lineTo':'moveTo'](x,y));a.closePath();a.fill()}
     b.fillStyle='#fff';b.lineJoin='round';b.beginPath();p.poly.forEach(([x,y],n)=>b[n?'lineTo':'moveTo']((x-p.x)*k,(y-p.y)*k));b.closePath();b.fill()
     // Round where it meets the next one
     const e=b.getImageData(0,0,w,h)
@@ -167,6 +175,7 @@ const i=new Image();i.onload=()=>{
     for(const c of p.caps){
       b.clearRect(0,0,w,h);b.beginPath();c.poly.forEach(([x,y],n)=>b[n?'lineTo':'moveTo']((x-p.x)*k,(y-p.y)*k));b.closePath();b.fill()
       const q=within(c.from,c.to,0,false);for(let n=3;n<q.data.length;n+=4)e.data[n]=Math.max(e.data[n],q.data[n])}
+    if(p.disc)for(let y=0;y<h;y++)for(let x=0;x<w;x++){const n=(y*w+x)*4+3;e.data[n]=Math.max(e.data[n],255*Math.min(1,Math.max(0,(p.disc.r-Math.hypot(x/k+p.x-p.disc.at[0],y/k+p.y-p.disc.at[1]))/3)))}
     const d=a.getImageData(0,0,w,h)
     for(let n=0;n<d.data.length;n+=4){
       const l=(d.data[n]+d.data[n+1]+d.data[n+2])/3

@@ -162,7 +162,7 @@ export const build = follows('06-leviathan', ({ beat }) => {
     homes(b, [[-3.9, 0, 1.35], [-2.2, 4], [-0.5, 2, 1.35], [1.2, 3], [2.9, 1], [4.5, 5]], { burn: true })
     // What they looked like, and who they were
     ;[-1.8, -0.5, 0.8, 2.1].forEach((x, i) => {
-      b.who(`raider#${i}`, { x, light: true, face: -1, armed: true, to: `«It was mercenaries»+${(0.9 + i * 0.25).toFixed(2)}`, leave: 1 })
+      b.who(`raider.${i % 3}#${i}`, { x, light: true, face: -1, armed: true, to: `«It was mercenaries»+${(0.9 + i * 0.25).toFixed(2)}`, leave: 1 })
       b.who(`soldier#${i}`, { x, light: true, face: -1, armed: true, from: `«It was mercenaries»+${(0.4 + i * 0.25).toFixed(2)}`, enter: 1 })
     })
   })

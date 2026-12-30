@@ -10,7 +10,7 @@ export const build = follows('03-graymire', ({ beat }) => {
     b.shot(0, 2, 5).pan('«came in the night»-1', 0.6, 1.8, 4.5, 3).pan('«everyone knows the story»-1', 0, 2.1, 5.2, 5)
     b.mood({ night: 0.45, dim: 0.1 }, 0, '«left nothing»', 2).mood({ warm: 0.7 }, '«left nothing»-1.4').grass(4)
     homes(b, TOWN, { burn: ['«left nothing»', -1.4] })
-    b.crowd(['raider'], [6, 7, 8.1], { face: -1, from: '«came in the night»-0.8', enter: false, armed: true, each: (n, x) => ({ go: [[`«came in the night»-${(0.6 - n * 0.2).toFixed(1)}`, x - 5.2, 4.2, 'walk']], do: [['«left nothing»', 'guard']] }) })
+    b.crowd(['raider.0', 'raider.1', 'raider.2'], [6, 7, 8.1], { face: -1, from: '«came in the night»-0.8', enter: false, armed: true, each: (n, x) => ({ go: [[`«came in the night»-${(0.6 - n * 0.2).toFixed(1)}`, x - 5.2, 4.2, 'walk']], do: [['«left nothing»', 'guard']] }) })
     b.crowd(['citizens.1', 'citizens.2', 'citizens.3'], [-0.6, 0.3, -1.5], { from: 1.4, face: 1, each: (n, x) => ({ go: [[`«monsters that»+${0.2 + n * 0.3}`, x - 6, 3, 'run']], leave: false, to: '«monsters that»+4.4' }) })
   })
 

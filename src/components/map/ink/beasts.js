@@ -268,17 +268,6 @@ export function blade(c, long, kind = 0) {
   c.beginPath(); c.arc(-9.8, 0, 1.6, 0, 7); c.fill()
   cut(c, () => { c.lineWidth = 0.32; line(c, [[2, 0], [long * 0.72, 0]]) }, 0.5)
 }
-// One of three that no hand holds. Its middle at 0,0, its point upwards
-export function floatingSpear(c) {
-  c.fillStyle = INK
-  limb(c, [[0, 34], [0, -24]], () => 0.72)
-  shape(c, spline([[-0.8, -23], [-2.2, -27], [-1.6, -33], [0, -41], [1.6, -33], [2.2, -27], [0.8, -23]], { closed: true, fine: 5 }))
-  for (const s of [-1, 1]) shape(c, spline([[s * 0.6, -21.4], [s * 3, -22.4], [s * 4.2, -26], [s * 3.2, -20.8], [s * 0.8, -19.4]], { closed: true, fine: 4 }))
-  shape(c, [[-0.8, 33], [0, 39], [0.8, 33]])
-  // Torn cloth below the point
-  for (const [s, l] of [[-1, 11], [1, 15], [-0.4, 18]]) limb(c, spline([[0, -18], [s * 2.6, -13], [s * 1.6, -18 + l * 0.7], [s * 3.6, -18 + l]]), (k) => 0.7 * (1 - k * 0.8))
-  cut(c, () => { c.lineWidth = 0.4; line(c, [[0, -24], [0, -38]]) }, 0.6)
-}
 const spear = (c, long) => { limb(c, [[0, 0], [long, 0]], () => 0.62); shape(c, [[long - 1, -1], [long + 3, -2.2], [long + 13, 0], [long + 3, 2.2], [long - 1, 1]]) }
 const axe = (c, long) => { limb(c, [[0, 0], [long, 0]], () => 0.8); shape(c, spline([[long - 9, -0.6], [long - 13, -6], [long - 14, -11], [long - 5, -13], [long + 3, -10], [long, -5.4], [long - 1.6, -0.6]], { closed: true, fine: 5 })) }
 const shield = (c, r) => { shape(c, spline([[-r, -r * 0.8], [0, -r], [r, -r * 0.8], [r * 0.86, r * 0.3], [0, r * 1.3], [-r * 0.86, r * 0.3]], { closed: true, fine: 6 })); cut(c, () => { c.lineWidth = 0.6; line(c, [[0, -r * 0.8], [0, r]]); line(c, spline([[-r * 0.8, -r * 0.2], [0, -r * 0.05], [r * 0.8, -r * 0.2]])) }, 0.6) }
@@ -440,34 +429,3 @@ export function jackal(c, t, { gait = 0, leap = 0 } = {}) {
   c.restore()
 }
 
-// A great cat with something like a sun between its horns, and blades at the end of its tail
-export function lightbender(c, t, { gait = 0, lying = 0, leap = 0 } = {}) {
-  c.save()
-  c.rotate(-leap * 0.35)
-  c.fillStyle = c.strokeStyle = INK
-  c.lineCap = 'round'
-  const bob = (gait ? Math.sin(gait * 2) * 1.5 : Math.sin(t * 1.2) * 0.5) + 16 * lying
-  if (!lying) { const leg = hunting(c, -27, gait, { front: 7, back: 9.4, thick: 1.4 }); leg(-19, Math.PI, true); leg(19, 0, false) }
-  // Its tail
-  const lash = Math.sin(t * 1.7) * 5
-  const tail = spline([[-26, -36 + bob], [-42, -31 + bob], [-55, -38 + bob * 0.5], [-60, -52 + lash]], { fine: 9 })
-  limb(c, tail, (k) => 2.9 - 1.2 * k)
-  const [tx, ty] = tail.at(-1)
-  for (const a of [-1.1, -0.55, 0, 0.5, 1]) shape(c, spline([[tx - 1.4, ty + 1], [tx + Math.sin(a) * 9 - 2, ty - Math.cos(a) * 9], [tx + Math.sin(a) * 19, ty - Math.cos(a) * 18], [tx + Math.sin(a) * 9 + 2, ty - Math.cos(a) * 8], [tx + 1.4, ty + 1]], { fine: 4 }))
-  coat(c, [[-32, -34], [-29, -45], [-16, -48], [0, -45], [14, -50], [27, -48], [33, -38], [31, -25], [20, -18], [4, -22], [-12, -24], [-26, -21]].map(([x, y]) => [x, y + bob]), { long: (k, x, y) => (y > -26 ? 2.2 : 0.9), every: 0.7, lean: 1, droop: 0.4, seed: 91 })
-  if (lying) for (const [x, l] of [[-22, 24], [22, 28]]) { limb(c, spline([[x, -10], [x + l * 0.5, -6], [x + l, -2.6]]), (k) => 7 - 3 * k); shape(c, spline([[x + l - 4, 0.6], [x + l - 3, -5.4], [x + l + 4, -4.6], [x + l + 6, 0.8]], { closed: true, fine: 4 })) }
-  else { const leg = hunting(c, -27, gait, { front: 7, back: 9.4, thick: 1.4 }); leg(-13, 0, true); leg(25, Math.PI, false) }
-  // A mane like rays
-  const [hx, hy] = [41, -50 + bob + Math.sin(t * 1.3) * 0.8]
-  limb(c, [[24, -38 + bob], [hx - 2, hy + 3]], (k) => 13 - 3 * k)
-  const ring = spline(Array.from({ length: 14 }, (_, i) => { const a = 1.1 + i * 0.32; return [hx - 1 + Math.cos(a) * 12, hy + 1 + Math.sin(a) * 13] }), { closed: true, fine: 5 })
-  shape(c, ring)
-  fur(c, ring, { long: (k, x) => (x > hx + 6 ? 0.4 : 9.4), every: 0.75, lean: 0.3, droop: 0.25, seed: 93 })
-  shape(c, spline([[-8, 7], [-8, -7], [-2, -10.6], [4.6, -9.4], [8, -5.6], [12.4, -3.4], [14.4, -0.8], [13.6, 1.8], [9.4, 3], [12, 5], [10.4, 8.4], [4, 10.4], [-3, 10]].map(([x, y]) => [hx + x, hy + y]), { closed: true, fine: 6 }))
-  shape(c, spline([[-4, -8], [-6, -13], [-2.4, -14.6], [1, -9.6]].map(([x, y]) => [hx + x, hy + y]), { closed: true, fine: 5 }))
-  for (const s of [-1, 1]) limb(c, spline([[s * 2.4 - 0.4, -9], [s * 12 - 2, -20], [s * 12 - 1, -32], [s * 6 + 1, -39]].map(([x, y]) => [hx + x, hy + y]), { fine: 9 }), (k) => 2.7 * (1 - k) + 0.25 + 0.3 * Math.sin(k * 46) * (1 - k))
-  eye(c, hx + 5.4, hy - 4, 1.5)
-  c.lineWidth = 0.18
-  for (const d of [0.6, 2, 3.6]) line(c, spline([[hx + 11.4, hy + 1.4], [hx + 16, hy + 1.6 + d * 0.6], [hx + 20, hy + 2 + d]]))
-  c.restore()
-}

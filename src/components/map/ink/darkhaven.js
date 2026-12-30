@@ -123,7 +123,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     b.shot(0, 1.7, 4.2).pan('«With the blade»-0.8', 1, 1.8, 4.4).pan('«Now imagine what»', 0.4, 2, 5).pan('«The blade could»-0.6', 0.8, 1.6, 4)
     b.stones(3, -0.2, { in: '«little stones that»-0.4', when: '«slip away and»+0.6', gone: [1.6, 1.25], y: 2.85 })
     b.who('keeper', { x: 0.7, face: -1, do: [['«ever charming»+1.4', 'nod'], ['«With the blade»', 'stand']] })
-    b.who('blade', { x: 2.9, face: -1, from: '«With the blade»-0.8', go: [['«The blade could»', 1.9, 1.4], ['«One more stone»', 5.6, 4.4]], do: [['«slip away and»+0.4', 'hold'], ['«One more stone»-0.6', 'stand']] })
+    b.who('blade', { x: 2.9, face: -1, armed: true, from: '«With the blade»-0.8', go: [['«The blade could»', 1.9, 1.4], ['«One more stone»', 5.6, 4.4]], do: [['«slip away and»+0.4', 'hold'], ['«One more stone»-0.6', 'stand']] })
     b.party({ odd: -1.6, samuel: -2.4, marigold: -2, chamel: { x: -0.5, z: 0.3, do: [['«ever charming»', 'talk'], ['«With the blade»-0.4', 'stand'], ['«One more stone»+1', 'no']] } }, { later: true })
     // If the fallen could simply get up again
     ;[-2.8, -1.9, 2.2, 3.1].forEach((x, i) => b.who(`guard_look#r${i}`, { x, z: -1.5, back: 0.65, light: true, face: 1, from: '«Now imagine what»', to: '«The blade could»-0.4', clean: false, do: [[-9, 'dead'], [`«could simply get»+${(i * 0.3).toFixed(1)}`, 'rise', { speed: 0.7 }]] }))
@@ -198,7 +198,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     b.who('chamel', { x: 0, face: 1, playing: [['«a song was»-0.8']], z: 0.3 })
     b.crowd(['citizens.0', 'e6', 'd4', 'citizens.0'], [-3.2, -2.4, 2.2, 3], {})
     b.party({ odd: { x: -1.2 }, samuel: { x: 1.1, face: -1 }, marigold: { x: 1.6, face: -1 } }, { later: true, alone: true })
-    b.who('hanged_king', { x: 0.2, face: -1, size: 2, y: -0.4, z: -3.6, back: 0.75, clean: false, from: '«The hanged kings»-0.4', enter: 3, nod: 0.2 })
+    b.who('hanged_king', { x: 0.2, face: -1, size: 1.6, y: -0.4, z: -3.6, back: 0.75, clean: false, from: '«The hanged kings»-0.4', enter: 3, nod: 0.2 })
   })
   // Every step resounds through time
   beat('«They walked the»', (b) => {

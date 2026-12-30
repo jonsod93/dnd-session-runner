@@ -1,10 +1,9 @@
 import { arena, docks, dunes, pillar, room, rope, table } from '../scenes/places'
 import { ship, spire, waves } from '../scenes/props'
 import { bookshelf, cave, domes, house, island, jungle, palm, ridge, rocks, ruin, tent, tree, undergrowth, skull as drawSkull } from './art'
-import { floatingSpear } from './beasts'
 import { ease } from './figure'
 import { hash } from './hash'
-import { KING } from './traced'
+import { KING, floatingSpear } from './traced'
 
 // Places that come back in many stories, put together from the drawings of the flat scenes.
 // b: the beat they belong to.
@@ -111,7 +110,7 @@ export const spears = (b, one, { strike, at, ...how } = {}) => {
     const hit = [at[0] - side * 0.35, at[1] - 0.16 * n, aimed[2] + side * 0.05 * (1 - n)]
     return waits.map((v, i) => { const lying = v + (aimed[i] - v) * k; return lying + (hit[i] - lying) * f })
   }
-  for (let n = 0; n < 3; n++) b.set(floatingSpear, 0, { w: 26, h: 46, below: 42, size: 0.86, on: 'act', z: 0.55 + 0.05 * n, hand: 0, res: 5, move: (s, t) => pose(t, n).slice(0, 2), turn: (s, t) => pose(t, n)[2], ...how })
+  for (let n = 0; n < 3; n++) b.set(floatingSpear, 0, { w: 26, h: 48, below: 42, size: 0.95, on: 'act', z: 0.55 + 0.05 * n, hand: 0, glows: true, res: 6, move: (s, t) => pose(t, n).slice(0, 2), turn: (s, t) => pose(t, n)[2], ...how })
 }
 // A skull, black against the light
 export const bones = (c, size) => drawSkull(c, size)

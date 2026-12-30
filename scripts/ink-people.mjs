@@ -368,17 +368,20 @@ const hang = (polygon) => {
 }
 // Where two pieces meet they go on underneath each other, so that nothing opens up when
 // somebody bends: the coat up under the chest, the chest down under the belt.
-const under = 38
-const raised = ([a, b, ...rest]) => [a, [a[0] + 8, a[1] - under], [b[0] - 8, b[1] - under], b, ...rest]
-const lowered = (polygon) => { const low = Math.max(...polygon.map((p) => p[1])); return polygon.map(([x, y]) => [x, y > low - 24 ? y + under : y]) }
+const raised = ([a, b, ...rest], under) => [a, [a[0] + 8, a[1] - under], [b[0] - 8, b[1] - under], b, ...rest]
+const lowered = (polygon, under) => { const low = Math.max(...polygon.map((p) => p[1])); return polygon.map(([x, y]) => [x, y > low - under * 0.63 ? y + under : y]) }
 // The shoulder itself belongs to the chest. The arm begins with a round joint underneath.
 const ROUND = { d: 50, g: 38 }
-export const partsOf = (people) => Object.fromEntries(Object.entries(people).flatMap(([who, parts]) => {
-  const arms = ['r', 'l'].filter((side) => parts[side]).map((side) => { const [polygon, [from, to]] = parts[side]; return { polygon, from, to, round: ROUND[who[0]] ?? 35 } })
+// scale: how large they are in their picture, compared to the humans in theirs. neck: how much
+// around the foot of the neck belongs to both the head and the chest
+export const partsOf = (people, scale = 1, neck = 0) => Object.fromEntries(Object.entries(people).flatMap(([who, parts]) => {
+  const arms = ['r', 'l'].filter((side) => parts[side]).map((side) => { const [polygon, [from, to]] = parts[side]; return { polygon, from, to, round: (ROUND[who[0]] ?? 35) * scale } })
   return Object.entries(parts).map(([name, cut]) => {
-    if (name === 'skirt') return [`${who}.${name}`, [raised(cut), hang(cut)]]
-    if (name === 'torso') return [`${who}.${name}`, [lowered(cut[0]), cut[1], { shoulders: arms }]]
-    if (name === 'r' || name === 'l') return [`${who}.${name}`, [...cut, { round: ROUND[who[0]] ?? 35 }]]
+    if (name === 'skirt') return [`${who}.${name}`, [raised(cut, 38 * scale), hang(cut)]]
+    if (name === 'torso') return [`${who}.${name}`, [lowered(cut[0], 38 * scale), cut[1], { shoulders: arms, disc: neck && [cut[1][2], neck] }]]
+    if (name === 'head' && neck) return [`${who}.${name}`, [...cut, { disc: [cut[1][0], neck] }]]
+    if (name === 'r' || name === 'l') return [`${who}.${name}`, [...cut, { round: (ROUND[who[0]] ?? 35) * scale }]]
+    if (name === 'sword' || name === 'staff') return [`${who}.${name}`, [...cut, { bare: true }]]
     return [`${who}.${name}`, cut]
   })
 }))

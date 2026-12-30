@@ -1,12 +1,12 @@
 import { glassTomb } from '../scenes/places'
 import { gateway, rootMother, stones } from './art'
-import { lightbender as beast } from './beasts'
 import { shard } from './props'
 import { columns, hollow, minarets, ring, sands, stands } from './sets'
 import { follows } from './story'
+import { lightbender as beast } from './traced'
 
 const CITY = [[-4.8, 44, 76, 1], [-3.6, 36, 104, 2], [-2.3, 46, 84, 4], [2.2, 48, 96, 7], [3.6, 38, 118, 8], [4.9, 46, 80, 10]]
-const lightbender = (b, x, how = {}, pose = () => ({})) => b.set((c, t) => beast(c, t * 0.4, pose(t)), x, { w: 180, h: 118, hand: 0, res: 3, size: 1.2, on: 'act', z: -0.5, live: true, flip: true, ...how })
+const lightbender = (b, x, how = {}, pose = () => ({})) => b.set((c, t) => beast(c, t, pose(t)), x, { w: 170, h: 142, hand: 0, glows: true, res: 4, size: 0.88, on: 'act', z: -0.5, live: true, flip: true, ...how })
 const hand = (c) => {
   c.fillStyle = c.strokeStyle = '#110905'
   c.lineCap = 'round'
@@ -39,7 +39,7 @@ export const build = follows('12-zahraan', ({ beat }) => {
     b.who('prince', { x: 1.8, face: -1, turns: [[0.8, 1], ['«so he played with»-1', -1]], go: [['«great beast»-0.4', 0.8, 1.2]], do: [['«so he played with»', 'guard'], ['«A lovely way»-2.2', 'strike'], ['«A lovely way»+0.6', 'guard']], strikes: [['«A lovely way»-2.2', 2]], armed: ['«so he played with»-0.6'] })
     b.party({ odd: { x: -0.4, go: [['«great beast»+1', -0.7, 1]], do: [['«so he played with»+0.4', 'guard'], ['«A lovely way»-1.6', 'block']] }, samuel: { x: -1.8, do: [['«so he played with»+0.8', 'guard']] }, chamel: { x: -2.7 }, marigold: { x: -2.2, y: 0 } }, { walk: 1, takes: 3, armed: ['«so he played with»+0.4'] })
     const leap = b.ramp([['«great beast»+1.4', 1, 1.6]])
-    lightbender(b, 3.6, { in: '«great beast»-0.6', move: (s, t) => [-1.5 * leap(t), 0.7 * Math.sin(Math.PI * leap(t))] }, (t) => ({ gait: leap(t) * 6, leap: Math.sin(Math.PI * leap(t)) }))
+    lightbender(b, 3.6, { in: '«great beast»-0.6', move: (s, t) => [-1.1 * leap(t), 0.7 * Math.sin(Math.PI * leap(t))] }, (t) => ({ gait: leap(t) * 6, leap: Math.sin(Math.PI * leap(t)) }))
     // Sand that would not stay put
     for (let i = 0; i < 3; i++) b.set((c, t) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-90, 8); c.quadraticCurveTo(0, -16 - 6 * Math.sin(t * 0.9 + i), 90, 8); c.fill() }, -2.4 + i * 2.4, { w: 190, h: 30, below: 12, on: 'act', z: 0.8 + i * 0.1, live: true, in: '«on sand that»-0.4', y: -0.1 })
   })
@@ -48,7 +48,7 @@ export const build = follows('12-zahraan', ({ beat }) => {
     b.shot(0.2, 1.6, 4.2).pan('«appearances are»-0.6', 0.9, 1.5, 3).pan('«a few words for»-0.8', 0.6, 1.5, 3.1).pan('«He certainly did»-0.4', 1, 1.6, 2.4)
     b.mood({ warm: 0.4 }).mood({ dim: 0.24 }, '«He certainly did»-0.6')
     b.who('prince', { x: 1.2, face: -1, do: [['«appearances are»-0.2', 'talk'], ['«a few words for»-0.6', 'stand']], nod: [['«He certainly did»', 0.14]] })
-    lightbender(b, 2.9, {}, () => ({ lying: 1 }))
+    lightbender(b, 3.3, {}, () => ({ perched: true }))
     b.party({ odd: { x: -0.7, go: [['«a few words for»-0.6', 0.35, 1.4]], do: [['«a few words for»+0.9', 'talk', { speed: 0.9 }], ['«Remember those»', 'stand']] }, samuel: { x: -1.4, do: [[0.6, 'talk'], ['«appearances are»-0.8', 'stand']] }, marigold: -1, chamel: -2.4 })
   })
   // Yes. Soup.
@@ -121,8 +121,9 @@ export const build = follows('12-zahraan', ({ beat }) => {
     b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.ellipse(0, 0, 17, 3.2, 0, 0, 7); c.fill() }, 0.75, { y: 0.94, w: 50, h: 8, below: 8, on: 'act', z: 0.9 })
     b.light(0.75, 1.2, 0.6, 0.4)
     const toss = b.ramp([['«he tossed the»', 1, 1.2]])
-    b.set(hand, 0.75, { y: 1.02, w: 44, h: 22, below: 8, size: 0.62, on: 'act', z: 1, out: '«he tossed the»+1.1', takes: 0.2, move: (s, t) => [2.2 * toss(t), 1.1 * Math.sin(Math.PI * toss(t))], turn: (s, t) => -7 * toss(t) })
-    lightbender(b, 3.4, {}, (t) => ({ lying: t > b.T('«he tossed the»') - 0.3 && t < b.T('«he tossed the»') + 2 ? 0.2 : 1 }))
+    b.set(hand, 0.75, { y: 1.02, w: 44, h: 22, below: 8, size: 0.62, on: 'act', z: 1, out: '«he tossed the»+1.1', takes: 0.2, move: (s, t) => [3.2 * toss(t), 1.5 * Math.sin(Math.PI * toss(t))], turn: (s, t) => -7 * toss(t) })
+    const sees = b.ramp([['«he tossed the»-0.1', 1, 0.5], ['«he tossed the»+1.2', 0, 1.2]])
+    lightbender(b, 4.6, {}, (t) => ({ perched: true, nod: sees(t) }))
     b.who('prince', { x: 1.6, face: -1, do: [['«Odd had told»+0.4', 'talk'], ['«he tossed the»-0.6', 'throw'], ['«he tossed the»+1.4', 'stand']], turns: [['«he tossed the»-0.3', 1], ['«close the wound»-1', -1]] })
     b.who('odd_later', { x: -0.1, face: 1, z: 0.1, bow: [[-1, 0.8], ['«close the wound»', 0.35, 2]], nod: 0.2, do: [[-9, 'stand']], alone: true })
     b.party({ samuel: { x: -1.2, nod: -0.1 }, chamel: { x: -2.1, nod: 0.3 }, marigold: { x: 2.55, face: -1, nod: 0.3 } }, { alone: true })

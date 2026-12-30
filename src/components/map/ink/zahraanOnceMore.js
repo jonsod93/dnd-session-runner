@@ -135,7 +135,7 @@ export const build = follows('14-zahraan-once-more', ({ beat }) => {
     palace(b)
     b.shot(0.4, 1.7, 3.8).pan('«Delivered to the»', 0.4, 2, 3.2).pan('«Im sure it says»', 1, 1.6, 2.8)
     b.mood({ dim: 0.2 }, '«Might»')
-    b.who('prince', { x: 1.7, face: -1, do: [[0.8, 'hold'], ['«Delivered to the»', 'stand']], nod: [['«Im sure it says»', 0.12]] })
+    b.who('prince', { x: 1.7, face: -1, do: [[0.8, 'talk'], ['«Delivered to the»', 'stand']], nod: [['«Im sure it says»', 0.12]] })
     b.party({ odd: { x: -1.8 }, samuel: { x: -0.3, do: [['«Delivered to the»-0.6', 'hold'], ['«Might»+0.6', 'stand']] }, marigold: -1, chamel: -2.5 }, { later: true })
     b.set((c) => letter(c, 64, 42), 0.7, { hand: 0, y: 2.5, w: 80, h: 30, below: 30, size: 0.62, on: 'act', z: 0.5, in: '«Delivered to the»-0.6', dark: 0.85 })
     b.light(0.7, 2.5, 0.8, 0.4, '«Delivered to the»-0.4')
