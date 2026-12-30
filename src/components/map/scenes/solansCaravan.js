@@ -1,9 +1,9 @@
 import { BOY, FORGOTTEN_KING, ODD_LATER, SOLAN, VILLAGER } from './cast'
 import { INK, LIGHT, ink } from './figures'
 import { CAST, FEAR, GUARD, KNEEL, LIE, REACH, STAND, during, lerp } from './motion'
-import { camel } from './beasts'
-import { GOLD, crates, glow, heavenly, ship, smoke, tent } from './props'
-import { altar, cave, crystal, domes, dunes, pillar, rocks, rubble, sandstorm, wagon } from './places'
+import { sandLizard, skimmer } from '../ink/skimmers'
+import { GOLD, crates, glow, heavenly, smoke, tent } from './props'
+import { altar, cave, crystal, domes, dunes, pillar, rocks, rubble, sandstorm } from './places'
 import { SITTING, by, crowd, mood, party, talking } from './stagecraft'
 import { DAY, DUSK, NIGHT, still } from './theatre'
 
@@ -28,9 +28,9 @@ export const solansCaravan = {
     s.prop(44, 14, [9, 21.4], (c) => { c.rotate(-0.12); crates(c, 2); ink(c, (p) => { p.cut([[6, -7], [19, -20]], 1.6, LIGHT, 0.9); p.cut([[19, -7], [6, -20]], 1.6, LIGHT, 0.9) }) }, { size: 1.6 })
     // It was also missing one son
     const camp = [21.2, 45]
-    s.prop(96, -34, camp, (c) => wagon(c, t), { size: 1.4, shadow: 34 })
+    s.prop(150, -34, camp, (c) => skimmer(c, t, { sail: 0 }), { size: 0.9, shadow: 34 })
     s.prop(-126, -46, camp, (c) => tent(c, 110, 78))
-    s.prop(166, -14, camp, (c) => camel(c, t, 0), { size: 1.2, flip: true, shadow: 20 })
+    s.prop(118, -14, camp, (c) => sandLizard(c, t), { size: 0.6, flip: true, shadow: 20 })
     s.actor(SOLAN, [[0, 36, 12]], { from: 21.4, to: 33.6, face: -1, size: 1.05, acts: [[23, 28, still({ ...REACH, aB: 80, fB: 96 })], [28, 33, talking(4)]] })
     party(s, [21.2, 33.6], { at: { odd: [-26, 16], samuel: [-68, 2], marigold: [-46, 34], chamel: [-96, 22] }, looks, face: 1 })
     // An old tomb, laid bare
@@ -61,7 +61,7 @@ export const solansCaravan = {
     const thanks = [74.6, 88.6]
     s.prop(0, -62, thanks, (c) => dunes(c, 500, 60, 6, t))
     s.prop(-120, -46, thanks, (c) => tent(c, 110, 78))
-    s.prop(126, -36, thanks, (c) => wagon(c, t), { size: 1.3 })
+    s.prop(170, -36, thanks, (c) => skimmer(c, t, { sail: 0 }), { size: 0.9 })
     s.actor(SOLAN, [[0, 48, 10]], { from: 74.8, to: 88.6, face: -1, size: 1.05, acts: [[75.4, 79, still({ ...KNEEL, aF: 80, fF: 100 })], [81, 88, still(REACH)]] })
     s.actor(BOY, [[0, 76, 20]], { from: 74.8, to: 88.6, face: -1, acts: [[75, 80, still({ ...REACH, aF: 104, fF: 120 })]] })
     party(s, [74.8, 88.6], { at: { odd: [-34, 16], samuel: [-76, 2], marigold: [-54, 34], chamel: [-104, 22] }, looks, face: 1 })
@@ -73,7 +73,7 @@ export const solansCaravan = {
     s.prop(-120, -72, sailing, (c) => heavenly(c, 164, 'sun', t))
     const skim = (x, z, size, i) => {
       const bob = Math.sin(t * 1.1 + i * 2) * 3
-      s.prop(x, z, [88.8 + i * 0.4, 124], (c) => { smoke(c, -92, 8, t, i, { rise: 26, size: 24, alpha: 0.4, color: '150, 118, 74' }); c.rotate(Math.sin(t * 0.9 + i) * 0.02); ship(c, t + i, { furled: 1 - by(t, 90, 94) }); c.fillStyle = INK; c.beginPath(); c.moveTo(-84, 12); c.quadraticCurveTo(0, 21, 98, 10); c.quadraticCurveTo(0, 28, -84, 12); c.fill() }, { size, y: bob })
+      s.prop(x, z, [88.8 + i * 0.4, 124], (c) => { smoke(c, -92, 8, t, i, { rise: 26, size: 24, alpha: 0.4, color: '150, 118, 74' }); c.rotate(Math.sin(t * 0.9 + i) * 0.02); c.scale(0.8, 0.8); skimmer(c, t + i, { sail: by(t, 90, 94) }); c.translate(196, 0); c.scale(0.6, 0.6); sandLizard(c, t, { gait: t * 5 + i }) }, { size, y: bob })
       return bob
     }
     skim(-150 + (t - 88) * 0.9, -40, 0.62, 1)

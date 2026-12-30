@@ -1,5 +1,8 @@
 import { FAINT, INK, LIGHT, WASH } from '../scenes/figures'
 import { hash } from './hash'
+import { limb, shape, spline } from './shapes'
+
+export { limb, shape, spline }
 
 // Drawings made for a whole screen, in the units of the flat scenes (a person is 54 high)
 // with the ground at 0,0 and facing right. What tells a cat from a lump is its outline, so
@@ -11,21 +14,6 @@ const TAU = Math.PI * 2
 
 // ── Brushes ──────────────────────────────────────────────────────────────────
 
-// A smooth line through all the points
-export function spline(points, { closed = false, fine = 7 } = {}) {
-  const n = points.length
-  const at = (i) => (closed ? points[(i + n) % n] : points[Math.max(0, Math.min(n - 1, i))])
-  const out = []
-  for (let i = 0; i < (closed ? n : n - 1); i++) {
-    const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)]
-    for (let k = 0; k < fine; k++) {
-      const t = k / fine
-      out.push([0, 1].map((j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t)))
-    }
-  }
-  if (!closed) out.push(points.at(-1))
-  return out
-}
 // Rounds what was drawn with a ruler, except where it ends in a point
 export function soften(points, times = 3) {
   for (let n = 0; n < times; n++) points = points.flatMap((q, i) => {
@@ -37,24 +25,9 @@ export function soften(points, times = 3) {
   })
   return points
 }
-export const shape = (c, points) => { c.beginPath(); points.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill() }
 const line = (c, points) => { c.beginPath(); points.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke() }
 // Light through the shape: lines cut out of it, or whole holes
 const cut = (c, make, alpha = 1) => { const before = c.globalAlpha; c.globalCompositeOperation = 'destination-out'; c.globalAlpha = alpha; make(); c.globalAlpha = before; c.globalCompositeOperation = 'source-over' }
-
-// From thick to thin along a line. widths(k): half of it, k from 0 to 1
-export function limb(c, points, widths) {
-  const [left, right] = [[], []]
-  points.forEach(([x, y], i) => {
-    const [ax, ay] = points[Math.max(0, i - 1)]
-    const [bx, by] = points[Math.min(points.length - 1, i + 1)]
-    const d = Math.hypot(bx - ax, by - ay) || 1
-    const w = widths(i / (points.length - 1))
-    left.push([x - ((by - ay) / d) * w, y + ((bx - ax) / d) * w])
-    right.push([x + ((by - ay) / d) * w, y - ((bx - ax) / d) * w])
-  })
-  shape(c, [...left, ...right.reverse()])
-}
 
 // Hairs along an outline. long: how long they are (a number, or by k along it and x, y).
 // lean: how much they lie down, along the outline. droop: how much they hang.

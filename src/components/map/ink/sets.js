@@ -1,8 +1,9 @@
-import { arena, docks, dunes, pillar, room, rope, table } from '../scenes/places'
+import { arena, docks, dunes as sandhills, pillar, room, rope, table } from '../scenes/places'
 import { spire, waves } from '../scenes/props'
 import { bookshelf, domes, island, jungle, palm, ridge, rocks, ruin, tent, tree, undergrowth, skull as drawSkull } from './art'
 import { building, caveMouth, darkhavenDrawn, deadTree, mountainDrawn, sundrel, vesselDrawn, zahraanDrawn } from './creatures'
 import { ease, lerp, turning } from './figure'
+import { HARNESS, sandLizard, skimmer } from './skimmers'
 import { hash } from './hash'
 import { KING, floatingSpear } from './traced'
 
@@ -32,7 +33,7 @@ export const greens = (b, seed, { x = 0, ...how } = {}) => {
 export const hollow = (b, seed, { x = 0, size = 1.05, back = 2.8, w = 380, h = 170, ...how } = {}) => { b.set((c) => { if (seed % 2) c.scale(-1, 1); caveMouth(c, 0.0105 * (h / 170)) }, x, { w: w * 2, h: h * 1.55, size, hand: 0, dark: 0.72, ...how }); b.mood({ back, dim: 0.22 }) }
 export const chamber = (b, seed, { x = 0, size = 1.15, w = 280, h = 130, shelves = true, window = true, back = 1.5 } = {}) => { b.set((c) => room(c, w, h, { seed, shelves: false, window }), x, { w: w + 20, h: h + 16, size }); if (shelves) for (const side of [-1, 1]) b.set((c) => bookshelf(c, w * 0.24, h * 0.84, seed + side), x + (side * w * 0.34 * size) / 31, { w: w * 0.3, h: h * 0.96, size, z: -8.6, hand: 0, dark: 1.25 }); b.mood({ back }) }
 export const columns = (b, xs, how = {}) => xs.forEach((x, i) => b.set((c) => pillar(c, 150, { broken: how.broken?.includes(i) ? 1 : 0, snake: how.snake }), x, { w: 60, h: 190, size: how.size ?? 1.1, y: -0.1, in: how.in, k: how.k }))
-export const sands = (b, seed, { x = 0, h = 62, size = 1.2 } = {}) => b.set((c) => dunes(c, 520, h, seed, 1), x, { w: 760, h: h * 1.6, size })
+export const sands = (b, seed, { x = 0, h = 62, size = 1.2 } = {}) => b.set((c) => sandhills(c, 520, h, seed, 1), x, { w: 760, h: h * 1.6, size })
 export const minarets = (b, list, how = {}) => list.forEach(([x, w, h, seed]) => b.set((c) => domes(c, w, h, seed), x, { w: w * 2.4, h: h + w * 1.6, size: 1.35, hand: 0, ...how }))
 // Zah'raan, and Sundrel high above it. above: how high its middle hovers, in metres
 export const secondSun = (b, x = 0, { size = 1, above = 6.9, y = -0.1, ...how } = {}) => {
@@ -45,6 +46,14 @@ export const spires = (b, seed, { xs = [-4.6, -3.5, -2.6, -1.5, -0.4, 0.8, 1.9, 
 export const capital = (b, x = 0, { size = 1, y = -0.9, flip = false, ...how } = {}) => {
   b.set((c) => mountainDrawn(c), x + (flip ? -0.6 : 0.6), { w: 860, h: 300, below: 8, hand: 0, res: 2.6, z: -16, dark: how.on === 'far' ? 0.5 : 0.9, flip })
   b.set((c) => { c.beginPath(); c.rect(-330, -250, 660, 264 + (y * 31) / size); c.clip(); darkhavenDrawn(c) }, x, { w: 620, h: 232, below: 12, hand: 0, size, y, flip, ...how })
+}
+// One of the platforms of Solan's caravan, and the lizards that draw it: [x, how far back].
+// People on board stand at PLATFORM * size (see skimmers.js). goes: on the move, or at rest
+export const dunefarer = (b, x, { size = 1, sail = 1, lizards = [], goes = true, y = 0, dark = 1, seed = 0, ...how } = {}) => {
+  const k = 0.62 * size
+  const set = (t) => (typeof sail === 'function' ? sail(t) : sail)
+  b.set((c, t) => skimmer(c, t, { sail: set(t), seed, reins: goes ? lizards.map(([at]) => [((at - x) * 31) / size + HARNESS[0] * 0.62, HARNESS[1] * 0.62 + 2]) : [] }), x, { size, y, w: 420, h: 196, below: 8, hand: 0, res: 5, on: 'act', z: -1.2, live: true, fps: 40, dark, ...how })
+  lizards.forEach(([at, back = 0], n) => b.set((c, t) => sandLizard(c, t + n * 3, { gait: goes ? t * 5.2 + n * 1.9 : null, seed: n + seed }), at, { size: k, y: y + 0.05 + back * 0.16, w: 270, h: 78, below: 6, hand: 0, res: 7, on: 'act', z: -0.9 - back, live: true, fps: goes ? 60 : 30, dark: 0.95 - 0.25 * back, flip: !goes, ...how, turn: undefined, move: how.move }))
 }
 export const palms = (b, list) => list.forEach(([x, h, seed]) => b.set((c) => palm(c, h, seed), x, { w: h * 1.7, h: h * 1.5, hand: 0 }))
 export const cliffs = (b, list, how = {}) => list.forEach(([x, w, h, seed]) => b.set((c) => rocks(c, w, h, seed), x, { w: w * 1.25, h: h * 1.5, hand: 0, ...how }))

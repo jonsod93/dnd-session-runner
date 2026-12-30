@@ -1,7 +1,7 @@
-import { huntersMap, tapestry, wagon } from '../scenes/places'
+import { huntersMap, tapestry } from '../scenes/places'
 import { bookshelf, letter } from './art'
 import { sword } from './props'
-import { columns, palms, sands, secondSun, stands, umbral } from './sets'
+import { columns, dunefarer, palms, sands, secondSun, stands, umbral } from './sets'
 import { cloakSits, erasmusSits, skullThrone } from './creatures'
 import { follows } from './story'
 
@@ -125,7 +125,7 @@ export const build = follows('14-zahraan-once-more', ({ beat }) => {
     palms(b, [[4, 108, 6]])
     b.shot(0, 1.9, 5)
     b.mood({ night: 0.7 }).moon(-2.6, 3.6, 0.42)
-    b.set((c) => wagon(c, 1), 3.4, { w: 140, h: 100, size: 1.25, on: 'act', z: -1, in: '«a caravan waiting»-1', dark: 0.8 })
+    dunefarer(b, 5.7, { size: 0.85, sail: 0, goes: false, lizards: [[4.2, 0.6]], z: -1.6, dark: 0.7, in: '«a caravan waiting»-1' })
     const on = (x) => ({ x, go: [[0, x + 3.4, 6.6]] })
     b.party({ odd: on(-1.6), samuel: on(-2.5), marigold: on(-2), chamel: on(-3.2) }, { later: true })
   })

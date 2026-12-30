@@ -1,8 +1,8 @@
-import { altar, crystal, rubble, sandstorm, wagon } from '../scenes/places'
-import { camel, stones } from './art'
+import { altar, crystal, rubble, sandstorm } from '../scenes/places'
+import { stones } from './art'
 import { crates } from '../scenes/props'
-import { cliffs, columns, hollow, minarets, sands, tents, vessel } from './sets'
-import { vesselDrawn } from './creatures'
+import { cliffs, columns, dunefarer, hollow, minarets, sands, tents } from './sets'
+import { PLATFORM } from './skimmers'
 import { follows } from './story'
 
 export const build = follows('15-solans-caravan', ({ beat }) => {
@@ -20,8 +20,7 @@ export const build = follows('15-solans-caravan', ({ beat }) => {
   beat('«Then came the»', (b) => {
     sands(b, 6)
     tents(b, [[-3.6, 110, 78]])
-    b.set((c) => wagon(c, 1), 3, { w: 140, h: 90, size: 1.35, on: 'act', z: -2, dark: 0.75 })
-    b.set((c) => camel(c, 1, 0), 4.8, { w: 150, h: 92, hand: 0, size: 1.05, on: 'act', z: -2.4, dark: 0.7, flip: true })
+    dunefarer(b, 5, { sail: 0, goes: false, lizards: [[3.35, 0.6]], z: -2.2, dark: 0.6 })
     b.shot(0.2, 1.6, 4.4).pan('«missing one son»-0.6', 0.7, 1.5, 3.2)
     b.who('solan', { x: 1.2, face: -1, do: [[1.4, 'hold'], [5, 'stand'], ['«missing one son»', 'no'], ['«missing one son»+2.6', 'stand']], nod: [['«missing one son»+1.6', 0.35]] })
     b.party({ odd: -0.6, samuel: -1.5, marigold: -1.1, chamel: -2.3 }, { later: true })
@@ -73,16 +72,19 @@ export const build = follows('15-solans-caravan', ({ beat }) => {
   // For once, nothing went wrong
   beat('«And then for»', (b) => {
     b.set((c) => { c.fillStyle = '#5d482f'; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(i * 210 - 640, 6); c.quadraticCurveTo(i * 210 - 500, -30, i * 210 - 440, -52); c.quadraticCurveTo(i * 210 - 400, -20, i * 210 - 300, 6); c.fill() } }, 0, { w: 1240, h: 60, size: 1.2, move: (s) => [6 - s * 0.22, 0] })
-    b.shot(0, 2.2, 5.6).pan('«silk catching»', 0, 2.6, 6.2, 6).pan('«lay back as»', -0.4, 2, 4.2, 5)
+    b.shot(0.7, 2.7, 7.2).pan('«silk catching»', 0.6, 2.9, 7.4, 6).pan('«lay back as»', -1.9, 2, 4.4, 5)
     b.mood({ warm: 0.7, dim: -0.06 })
     b.light(-3.2, 5, 1.2, 0.5)
     b.wind(0.7)
-    const rock = (s) => 0.016 * Math.sin(s * 0.8)
-    vessel(b, 0.2, { aboard: true, y: 0, sail: (t) => Math.min(1, Math.max(0.1, (t - b.from) / 6)), turn: rock, move: () => [0, 0.5] })
-    b.set((c) => vesselDrawn(c, 1), 4.2, { size: 0.5, w: 420, h: 256, below: 16, hand: 0, on: 'mid', y: 0.2, move: (s) => [-s * 0.05, 0], dark: 1.5 })
-    const y = 1.58
-    b.party({ odd: { x: -1.9, do: [['«lay back as»-1', 'sit']], face: 1 }, samuel: { x: -0.7, nod: [['«lay back as»', -0.15]] }, marigold: { x: -0.2 }, chamel: { x: 0.9, playing: [['«silk catching»']] } }, { later: true, y, z: -0.4, alone: true })
-    b.who('solan', { x: 2.7, y, z: -0.4, face: 1, nod: -0.05 })
+    const rock = (s) => 0.012 * Math.sin(s * 0.8)
+    const set = (t) => Math.min(1, Math.max(0.04, (t - b.from) / 6))
+    // The rest of them, further off
+    dunefarer(b, 3.4, { size: 0.4, sail: 1, lizards: [[5.35]], y: 1.15, on: 'mid', z: -8, dark: 1.1, seed: 5, move: (s) => [s * 0.05, 0.02 * Math.sin(s * 0.9)] })
+    dunefarer(b, -4.6, { size: 0.33, sail: 1, lizards: [[-3]], y: 1.3, on: 'mid', z: -9, dark: 0.9, seed: 9, move: (s) => [s * 0.04, 0.02 * Math.sin(s * 0.7 + 2)] })
+    dunefarer(b, -1.5, { sail: set, lizards: [[4.7], [5.5, 1]], turn: rock, dark: 0.6 })
+    const y = PLATFORM
+    b.party({ odd: { x: -4.05, do: [['«lay back as»-1', 'sit']], face: 1 }, samuel: { x: -3, nod: [['«lay back as»', -0.15]] }, marigold: { x: -1.65 }, chamel: { x: -0.85, playing: [['«silk catching»']] } }, { later: true, y, z: -0.4, alone: true })
+    b.who('solan', { x: 0.95, y, z: -0.4, face: 1, nod: -0.05 })
     b.set((c, t) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-330, 60); for (let i = 0; i <= 33; i++) c.lineTo(-330 + i * 20, 4 + 5 * Math.sin(i * 0.7 + t * 1.6)); c.lineTo(330, 60); c.fill() }, 0, { w: 680, h: 12, below: 50, on: 'act', z: 0.9, live: true, fps: 30, res: 1.6 })
     cliffs(b, [[5.4, 260, 190, 12]], { in: '«Ahead rose»-0.6', takes: 3, on: 'far' })
     minarets(b, [[5, 30, 60, 2]], { in: '«Ahead rose»', takes: 3, y: 2.6 })

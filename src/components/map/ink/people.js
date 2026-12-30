@@ -66,7 +66,8 @@ const SPECIAL = {
   corben: () => ({ ...look('CORBEN'), height: 60, held: 'greataxe', behind: undefined }),
   // Aldric Thornvale of Uronas, the son of Solan Varoth, and the first mate of Admiral Flay
   aldric: () => ({ body: 'aldric' }),
-  boy: () => ({ body: 'heir', k: 0.8 }),
+  // He is around sixteen
+  boy: () => ({ body: 'heir', k: 0.93 }),
   illithid: () => ({ body: 'illithid', k: 1.06 }),
   calai: () => ({ body: 'calai', k: 0.97 }),
   // The princess of the Emerald Jungle

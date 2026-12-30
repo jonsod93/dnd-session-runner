@@ -5,7 +5,8 @@ import { INK, ink } from './figures'
 import { BOWED, CAST, FEAR, GUARD, KNEEL, REACH, STAND, blend, during, hash } from './motion'
 import { quadruped, umbrial } from './beasts'
 import { GOLD, glow, heavenly } from './props'
-import { bookshelf, dunes, huntersMap, palm, pillar, table, tapestry, wagon } from './places'
+import { bookshelf, dunes, huntersMap, palm, pillar, table, tapestry } from './places'
+import { skimmer } from '../ink/skimmers'
 import { SITTING, by, crowd, duel, mood, party, revival, stones, talking } from './stagecraft'
 import { DAY, DUSK, NIGHT, falling, still } from './theatre'
 import { city } from './zahraan'
@@ -111,7 +112,7 @@ export const zahraanOnceMore = {
     s.prop(0, -62, night, (c) => dunes(c, 480, 62, 8, t))
     s.prop(-96, -70, night, (c) => heavenly(c, 162, 'moon', t))
     s.prop(130, -44, night, (c) => palm(c, 104, 6, t))
-    s.prop(150, -10, [198, 204.4], (c) => wagon(c, t), { size: 1.2, shadow: 30 })
+    s.prop(150, -10, [198, 204.4], (c) => skimmer(c, t, { sail: 0 }), { size: 0.9, shadow: 30 })
     party(s, [192.6, 204.4], { at: { odd: [-104, 14], samuel: [-150, 2], marigold: [-128, 32], chamel: [-176, 20] }, looks, moves: Object.fromEntries([['odd', -104, 14], ['samuel', -150, 2], ['marigold', -128, 32], ['chamel', -176, 20]].map(([n, x, z]) => [n, [[192.8, x, z], [204, x + 170, z]]])) })
     // Seal unbroken
     palace(204.6, 231)
