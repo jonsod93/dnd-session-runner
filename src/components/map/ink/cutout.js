@@ -524,11 +524,16 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
       else set.part.lay(set.on === 'lower' ? up((() => { const [, E, W] = hands[set.side]; const [x, y] = [lerp(E[0], W[0], 0.55), lerp(E[1], W[1], 0.55)]; const l = set.part.lengths[0] / 2; return [[x - 0.01, y + l], [x + 0.01, y - l]] })()) : (set.own ? clear : (x) => x)(up((set.at ?? set.part.joints).map(set.on === 'head' ? onHead : on))), out, z, set.when ? set.when({ idles, calm, armed, wants, actor, t }) : 1)
 
       // Cloth comes last. Legs push it ahead of them, or behind.
-      for (const { tail, side, from, free: loose, half, shift, behind } of tails) {
+      for (const { tail, side, from, free: loose, falls: heavy, gather, half, shift, behind } of tails) {
         const { part: cloth } = tail
         const joints = shift ? cloth.joints.map(([x, y]) => [x + shift[0], y + shift[1]]) : cloth.joints
         const hang = joints.map(from === 'head' ? onHead : on)
-        const wide = half?.map(() => 1)
+        const wide = gather ? [...gather] : half?.map(() => 1)
+        // What streams out in the drawing, but should fall: each length of it hangs more than the last
+        if (heavy) {
+          const lengths = hang.slice(1).map((g, i) => sub(g, hang[i]))
+          lengths.forEach((d, i) => { hang[i + 1] = go(hang[i], turnTo(angle(d), -Math.PI / 2, heavy[i] * steady), long(d)) })
+        }
         // Below the waist it hangs, however they bend
         const goal = hang.map((g, i) => {
           if (!i || loose) return g

@@ -92,7 +92,7 @@ export function bodied(look, scene, fine) {
       ...['cloak', 'train'].filter(part).map((name) => ({ part: part(name), free: true, stiff: 0.6 })),
       ...(!own && partOf(`${head}.braid`) ? [{ part: `${head}.braid`, scale: headScale, from: 'head', behind: 0.12, stiff: 0.9 }] : []),
       // Hair that the wind has hold of
-      ...(!own && partOf(`${head}.hair`) ? [{ part: `${head}.hair`, scale: headScale, from: 'head', free: true, stiff: 0.45 }] : []),
+      ...(!own && partOf(`${head}.hair`) ? [{ part: `${head}.hair`, scale: headScale, from: 'head', free: true, stiff: 0.45, ...FALLS[head] }] : []),
       ...(part('tail') && look.tail !== null ? [{ part: part('tail'), free: true, stiff: 0.7 }] : []),
       ...(skirt ? [{ part: part('skirt'), stiff: 1.6, half: skirt.joints.map(([x], i) => (i ? Math.max(20, Math.min(x - sx, sx + sw - x)) : 50)) }] : []),
       // Everything below the neck is hung from their own shoulders
@@ -103,6 +103,9 @@ export function bodied(look, scene, fine) {
     stoop: made.stoop,
   }
 }
+// Whose hair the wind has hold of in the drawing, although it should fall: how much of the way
+// down each length of it hangs, and how far it is gathered from there on
+const FALLS = { king: { falls: [0.5, 0.8, 0.92], gather: [0.95, 0.84, 0.72, 0.66] } }
 // How a blade hangs from the hand in the drawing. And their staffs: how far below the hand the
 // ground is, and in which hand. Or only where the ground is, to hold it just as in the drawing
 const SWORDS = { u1: -1.11, u6: 1.4, blade: -0.44, erasmus: -1.24 }
