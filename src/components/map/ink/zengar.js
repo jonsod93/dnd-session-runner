@@ -1,7 +1,8 @@
-import { quadruped, serpent } from '../scenes/beasts'
-import { altar, bridge, rubble } from '../scenes/places'
+import { altar, rubble } from '../scenes/places'
+import { helm, swordBridge } from './beasts'
 import { bones, cliffs, columns, greens, hollow } from './sets'
 import { follows } from './story'
+import { glaiveBeast, glaiveTail, zengar } from './traced'
 
 const falling = (b, begin, until) => b.set((c, t) => rubble(c, 330, 190, t * 0.8, 3, 0.8), 0, { w: 360, h: 200, size: 1.1, on: 'act', z: 0.8, live: true, in: begin, out: until, takes: 0.7 })
 
@@ -15,7 +16,7 @@ export const build = follows('09-the-ruins-of-zengar', ({ beat }) => {
       marigold: { x: -0.6, go: [['«they fled»+0.1', 1.4, 1.9, 'run']], y: sink(2), alone: true }, chamel: { x: -1.8, go: [['«they fled»+0.2', 0.2, 1.8, 'run']], y: sink(3) },
     }, { face: 1, foot: [0, 0.04] })
     b.who('corben', { x: 1.2, armed: true, face: -1, do: [[0.8, 'call'], [3, 'stand']], turns: [['«they fled»-0.4', 1]], go: [['«they fled»-0.2', 6, 2.2, 'run']] })
-    b.set((c, t) => quadruped(c, t, { kind: 'glaive', gait: t * 7 }), -7, { w: 260, h: 120, size: 1.35, on: 'act', z: -0.6, live: true, in: '«it came»-1.6', move: (s, t) => [Math.min(4.9, Math.max(0, t - b.T('«it came»') + 1.2) * 2.1), 0] })
+    b.set((c, t) => glaiveBeast(c, t, { gait: t * 6.4 }), -7.4, { w: 190, h: 130, below: 14, size: 1.12, on: 'act', z: -0.6, live: true, hand: 0.5, res: 3, in: '«it came»-1.6', move: (s, t) => [Math.min(4.9, Math.max(0, t - b.T('«it came»') + 1.2) * 2.1), 0] })
     b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.ellipse(0, 6, 130, 13, 0, 0, 7); c.fill() }, 1, { w: 280, h: 20, below: 24, on: 'act', z: 0.9, in: '«holding them up»-0.3', takes: 0.5 })
   }, { melts: 0.7 })
   // A temple. Why not.
@@ -38,14 +39,15 @@ export const build = follows('09-the-ruins-of-zengar', ({ beat }) => {
     temple(b, { altar: false })
     b.shot(-0.8, 1.6, 4.2).pan('«waited a great»-2', 0.8, 2.2, 5.2)
     b.party({ odd: { x: -0.6, go: [['«led deeper»', 0.2, 2]] }, samuel: { x: -1.7, go: [['«led deeper»+0.2', -0.9, 2]] }, marigold: { x: -1.2, go: [['«led deeper»+0.3', -0.4, 2]] }, chamel: { x: -2.5, go: [['«led deeper»+0.4', -1.8, 2]] } }, { walk: 1, takes: 3.2 })
-    b.set((c, t) => serpent(c, t * 0.5, { hood: true, rise: 1, strike: 0 }), 2.7, { w: 200, h: 190, size: 1.25, on: 'act', z: -0.6, live: true, fps: 24, flip: true, in: '«waited a great»-0.8', takes: 2 })
+    const rears = b.ramp([['«waited a great»-0.4', 1, 3]])
+    b.set((c, t) => zengar(c, t, { rise: rears(t) }), 2.9, { w: 200, h: 132, size: 1.12, on: 'act', z: -0.6, live: true, fps: 40, hand: 0, res: 3, in: '«waited a great»-0.9', takes: 1.4 })
   })
   beat('«So they killed it»', (b) => {
     temple(b, { altar: false })
     b.mood({ dim: 0.34 })
     b.shot(0.8, 2, 4.9).pan('«Spirits have a way»', 1.4, 2.2, 4.6)
     const dies = b.ramp([[1.2, 1, 1.8]])
-    b.set((c, t) => { c.rotate(0.25 * dies(t)); serpent(c, t * 0.6, { hood: true, rise: 1 - 0.8 * dies(t), strike: Math.max(0, Math.sin(Math.min(1, (t - b.from) / 1) * Math.PI)) * (1 - dies(t)) }) }, 2.7, { w: 220, h: 190, size: 1.25, on: 'act', z: -0.6, live: true, flip: true, out: '«Spirits have a way»', takes: 2.4 })
+    b.set((c, t) => zengar(c, t, { rise: 1 - 0.85 * dies(t), strike: Math.max(0, Math.sin(Math.min(1, (t - b.from) / 1.1) * Math.PI)) * (1 - dies(t)) }), 2.9, { w: 230, h: 134, size: 1.12, on: 'act', z: -0.6, live: true, hand: 0, res: 2.8, out: '«Spirits have a way»', takes: 2.4 })
     b.party({ odd: { x: 0.4, go: [[0.2, 1.3, 0.8]], do: [[0.8, 'strike'], [3, 'stand']], strikes: [[0.8, 1.8]] }, samuel: { x: -0.7, do: [[0.4, 'shoot'], [2.6, 'stand']] }, marigold: -0.2, chamel: { x: -1.6, do: [[2.6, 'stand']] } }, { as: 'guard', armed: [0, 3.4] })
     b.hit(1.9, 2.2, 1.6, 12)
     b.smoke(2.6, 0.3, { size: 1.5, begin: '«Spirits have a way»-0.6', k: 0.9 })
@@ -55,29 +57,31 @@ export const build = follows('09-the-ruins-of-zengar', ({ beat }) => {
     temple(b)
     b.shot(0, 1.6, 4.2).pan('«one might ask»-1', 0.1, 1.35, 3).pan('«came down around»-0.8', 0, 1.9, 4.8, 1.4)
     const mine = b.ramp([['«He took it»+0.2', 1, 1.4]])
-    b.light((s, t) => [0.2 - 0.25 * mine(t), 1.35 + 0.35 * mine(t)], 0, 0.34, 0.85, 0.5)
-    b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-8, 0); c.lineTo(-11, -9); c.lineTo(0, -18); c.lineTo(11, -9); c.lineTo(8, 0); c.fill() }, 0.2, { y: 1.18, w: 30, h: 22, size: 0.45, on: 'act', z: -1, move: (s, t) => [-0.25 * mine(t), 0.35 * mine(t)] })
+    b.light((s, t) => [0.2 - 0.25 * mine(t), 1.42 + 0.35 * mine(t)], 0, 0.42, 0.85, 0.5)
+    b.set((c) => helm(c), 0.2, { y: 1.17, w: 60, h: 52, size: 0.4, on: 'act', z: -1, hand: 0, res: 6, move: (s, t) => [-0.25 * mine(t), 0.35 * mine(t)] })
     b.party({ odd: -1.6, samuel: { x: -2.2, go: [['«one might ask»-2', -0.45, 2.6]], do: [['«He took it»-0.4', 'hold'], ['«came down around»+0.4', 'stand']] }, marigold: { x: -1.1, nod: [['«Samuel did not»', 0.1]] }, chamel: -3 })
     falling(b, '«came down around»-0.2')
     b.hit('«came down around»', 0, 2, 12)
   })
   // No final song
   beat('«Somewhere in all»', (b) => {
-    b.shot(0.3, 1, 3).pan('«carry those little»-0.6', 0.4, 1.7, 4).pan('«came back»-1.6', 0.4, 1, 2.8)
-    b.mood({ dim: 0.24 })
-    b.dark('«Chamel died»+0.2', '«came back»-1.4', 0.4, 0.8)
-    b.who('chamel', { x: 0.3, do: [[-9, 'stand'], ['«Chamel died»-0.5', 'fall', { speed: 0.55 }], ['«came back»-0.4', 'rise'], ['«came back»+3.4', 'sit']], face: -1, clean: false, to: '«a bridge»-0.6' })
-    b.party({ odd: { x: 1.9, face: -1, do: [['«Just gone»-0.4', 'kneel']], nod: [['«Just gone»', 0.45]] }, samuel: { x: -1.3, nod: [['«Just gone»+0.6', 0.4]] }, marigold: { x: -0.7, do: [['«Just gone»+0.4', 'kneel']], nod: [['«Just gone»+0.8', 0.3]] } }, { alone: true, to: '«a bridge»-0.6' })
-    b.stones(1, 0.4, { in: '«carry those little»-0.4', when: '«Now came the second»', out: '«a bridge»-1' })
+    b.shot(0.3, 1, 3).pan('«carry those little»-0.6', 0.4, 1.7, 4).pan('«Now came the second»+0.4', 0.25, 0.98, 2.35, 3).pan('«came back»+0.6', 0.4, 1.62, 4, 2.6)
+    b.mood({ dim: 0.24 }, 0, '«came back»-0.6')
+    // Daylight spreads from the stone, just as it did over the girl
+    b.dark('«Chamel died»+0.2', '«came back»-0.8', 0.4, 0.9)
+    b.light(0.4, 0.95, 1.3, 0.3, '«came back»-0.9', '«came back»+3.4', 1)
+    b.grass(5, 0.32)
+    b.who('chamel', { x: 0.3, do: [[-9, 'stand'], ['«Chamel died»-0.5', 'fall', { speed: 0.55 }], ['«came back»-0.5', 'rise', { speed: 0.4 }]], face: -1, clean: false, to: '«a bridge»-0.6' })
+    b.party({ odd: { x: 2.1, face: -1, nod: [['«Just gone»', 0.4]], back: [['«Now came the second»', 0.75, 1.6], ['«came back»+1', 0, 1.8]] }, samuel: { x: -1.5, nod: [['«Just gone»+0.6', 0.3]], go: [['«carry those little»+1', -0.85, 1.6]], do: [['«carry those little»+2.8', 'tend', { speed: 0.1 }], ['«came back»+4.4', 'stand']] }, marigold: { x: -2.1, nod: [['«Just gone»+0.8', 0.3]], back: [['«Now came the second»', 0.75, 1.6], ['«came back»+1', 0, 1.8]] } }, { alone: true, to: '«a bridge»-0.6' })
+    b.stones(1, 0.4, { in: '«carry those little»-0.4', when: '«Now came the second»', wakes: '«came back»', out: '«a bridge»-1' })
   })
   // What he saw
   beat('«a bridge»-0.4', (b) => {
-    b.shot(0, 2.1, 5.2)
+    b.shot(-1.2, 1.5, 4.4).pan(0.2, 1, 1.75, 5, 5)
     b.mood({ dim: -0.12 })
-    b.set((c) => bridge(c, 280), 0, { w: 320, h: 120, size: 1.15, on: 'mid', dark: 1.4 })
+    // Everything that the dead once carried
+    b.set((c) => swordBridge(c, 290), 0, { y: 0.1, w: 400, h: 70, below: 40, size: 1.1, on: 'act', z: -2, hand: 0, res: 4 })
     b.light(3.2, 2, 2.4, 0.7, 0.2)
-    const over = (s) => { const k = Math.min(1, s / 6); const u = -0.4 + 0.46 * k; return 1.97 * (1 - (u * 2) ** 2) - 0.25 }
-    b.who('chamel', { x: -3.4, go: [[0.2, 0.3, 6]], y: over, back: 0.3, z: -1 })
   })
   beat('«Out of the temple»', (b) => {
     greens(b, 18)
@@ -93,8 +97,8 @@ export const build = follows('09-the-ruins-of-zengar', ({ beat }) => {
     b.mood({ dim: 0.3 })
     const hit = b.ramp([[0.9, 1, 0.22], [2.9, 0, 0.5]])
     b.who('corben', { x: 1.6, face: -1, do: [[0.95, 'hit'], [2.9, 'fall']], bow: [[1, -0.25, 0.3]] })
-    b.set((c, t) => { const k = hit(t); if (k < 0.02) return; const tip = 120 - 160 * k; c.fillStyle = '#110905'; c.beginPath(); c.moveTo(126, -56); c.quadraticCurveTo((126 + tip) / 2, -66, tip, -38); c.quadraticCurveTo((126 + tip) / 2, -54, 126, -44); c.fill(); for (let i = 1; i < 6; i++) { const u = i / 6; const x = 120 + (tip - 120) * u; c.beginPath(); c.moveTo(x - 3, -54 + u * u * 18); c.lineTo(x + 4, -68 + u * u * 20); c.lineTo(x + 6, -54 + u * u * 18); c.fill() } }, 1.6, { w: 270, h: 90, on: 'act', z: 0.6, live: true })
-    b.set((c, t) => quadruped(c, t * 0.4, { kind: 'glaive', gait: 0 }), 5.6, { w: 260, h: 120, size: 1.35, on: 'act', z: -0.3, live: true, fps: 30, flip: true, in: 0.4, takes: 0.5 })
+    b.set((c, t) => { const k = hit(t); if (k > 0.02) glaiveTail(c, k) }, 1.6, { w: 360, h: 124, below: 4, on: 'act', z: 0.6, live: true, hand: 0.4, res: 3 })
+    b.set((c, t) => glaiveBeast(c, t * 0.6, { tail: hit(t) }), 5.1, { w: 190, h: 130, below: 14, size: 1.12, on: 'act', z: -0.3, live: true, fps: 30, flip: true, hand: 0.5, res: 3, in: 0.3, takes: 0.5 })
     b.party({ odd: { x: -0.3, do: [[1.2, 'crouch']] }, samuel: -1.3, marigold: -0.8, chamel: { x: -2, do: [[1.3, 'crouch']] } }, { alone: true })
     b.hit(1, 1.5, 1.3, 13)
   }, { forms: 0.5 })

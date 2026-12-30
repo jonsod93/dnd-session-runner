@@ -4,7 +4,9 @@ import { ease, lerp } from './figure'
 import { hash } from './hash'
 import { during, route } from './play'
 import { retold } from './story'
-import { column, cutOut, eyes, flame, grass, house, logs, palisade, pebble, pediment, phoenix, shard, tent, tree } from './props'
+import { house, ridge, tree } from './art'
+import { PER_UNIT, drawn } from './drawn'
+import { column, cutOut, eyes, flame, grass, logs, palisade, pebble, pediment, phoenix, shard, tent } from './props'
 
 // Bramlow. Times are seconds into the recording 02-bramlow.
 
@@ -15,6 +17,9 @@ const SPRING = 104.4
 const AFTER = 150.6
 
 const put = (group, object, x, y = 0, z = -9, size = 1) => { object.position.set(x, y, z); object.scale.setScalar(size); group.add(object); return object }
+
+// A tree so many metres high
+const grown = (seed, high) => { const h = high * 32; return drawn((c) => tree(c, h, seed, { gnarl: 1.1 }), { w: h * 1.7, h: h * 1.3, hand: 0 }).object }
 
 // [x, seed, size, and how it is built]
 const TOWN = [
@@ -28,12 +33,15 @@ function town(play) {
     shot: [[0, -1.6, 2, 4.9], [4.5, -0.9, 1.98, 4.85], [8.8, 1.7, 2, 4.9], [12.6, 4.4, 2.3, 5.6], [18.4, 5.3, 2.3, 5.6], [23.6, 4.5, 1.9, 4.7], [30.5, 3.9, 1.68, 4.15], [34, 3.7, 1.75, 4.4], [39.5, 4.1, 1.9, 4.6], [43.2, 4.1, 2.5, 5.8], [CAMP, 4.1, 2.45, 5.7]],
     dress({ mid, far, fires }) {
       for (const [x, seed, size, built] of TOWN) {
-        put(mid, house(seed, { ...built, crook: 1.25 }), x, -0.03, -9, size)
-        const top = ((built.h ?? 2.5) + (built.roof ?? 2.6) * 0.62) * size
-        for (let i = 0; i < 2; i++) put(fires, flame(seed * 3 + i, 0.5 + hash(i + seed) * 0.35, 0.75 + hash(seed * 2 + i) * 0.7, 0.9), x + (i - 0.5) * (0.6 + hash(seed + i) * 0.5) * size, top - 0.1 + 0.3 * hash(seed + i * 5))
+        const [w, h] = [(built.w ?? 3.6) * 15.5, 46]
+        const full = ((built.h ?? 2.5) + (built.roof ?? 2.6)) * size * 1.06
+        const fits = full / (ridge(h, seed) * PER_UNIT)
+        put(mid, drawn((c) => house(c, w, h, seed), { w: w * 1.7, h: ridge(h, seed) * 1.36, hand: 0, res: 1.6 + 1.6 * fits }).object, x, -0.1, -9, fits)
+        const top = -0.1 + full * 0.74
+        for (let i = 0; i < 2; i++) put(fires, flame(seed * 3 + i, 0.5 + hash(i + seed) * 0.35, 0.75 + hash(seed * 2 + i) * 0.7, 0.9), x + (i ? 0.02 : (seed % 2 ? -0.24 : 0.24) * w * PER_UNIT) * fits, i ? top : -0.1 + full * 0.55, -9)
       }
-      put(far, tree(5, 5.2), -5.2, 0, -14)
-      put(far, tree(9, 4.6), 9.2, 0, -14)
+      put(far, grown(5, 5.6), -5.4, 0, -14)
+      put(far, grown(9, 5), 9.4, 0, -14)
     },
   })
   // The first drops, and the ones that bring somebody
@@ -42,8 +50,8 @@ function town(play) {
 
   // The four on their way in. They stop when they see the fire.
   const walks = {
-    odd: route([[2, -3.3], [FIRE + 0.6, 3.05], [27.6, 3.05], [28.5, 3.45], [30, 3.45], [31, 3.9], [33.4, 3.9], [35, 4.35], [40.5, 4.35], [42, 3.6]], { turns: [[33.4, 1], [40.6, 1]] }),
-    samuel: route([[2, -4.6], [FIRE + 0.2, 1.7], [33.6, 1.7], [35.4, 3.1], [40.7, 3.1], [42, 2.5]], { z: -0.3, turns: [[40.7, 1]] }),
+    odd: route([[2, -3.3], [FIRE + 0.6, 3.05], [27.6, 3.05], [28.5, 3.45], [30, 3.45], [31, 3.9], [33.4, 3.9], [35, 4.35], [60, 4.35]], { turns: [[33.4, 1]] }),
+    samuel: route([[2, -4.6], [FIRE + 0.2, 1.7], [33.6, 1.7], [35.4, 3.1], [60, 3.1]], { z: -0.3 }),
     chamel: route([[2, -5.8], [FIRE - 0.1, 0.45], [34, 0.45], [35.8, 1.9]], { z: 0.15 }),
     marigold: route([[2, -6.8], [FIRE - 0.1, -0.5], [34, -0.5], [36.4, 1]], { z: 0.3 }),
   }
@@ -85,7 +93,7 @@ function town(play) {
     it.position.set(at(t), -0.1 + 0.05 * step * Math.abs(Math.sin(t * 2)), -1.4)
     it.rotation.z = 0.01 * Math.sin(t * 0.9) - 0.016 * step * Math.sin(t * 2)
     it.scale.set(1, 1 + 0.01 * Math.sin(t * 1.2), 1)
-    return 0.84 * ease((t - FIRE - 0.4) / 1.6) * (1 - ease((t - 21.6) / 2))
+    return 1.15 * ease((t - FIRE - 0.4) / 1.6) * (1 - ease((t - 21.6) / 2))
   }, { sharp: false })
   play.eye = (t) => {
     if (t < FIRE || t > 25) return null
@@ -233,8 +241,8 @@ function sanctuary(play) {
       for (const x of [-3.6, -2.2, 2.2, 3.6]) put(mid, column(3.3), x)
       for (const x of [-0.75, 0.75]) put(far, column(3.3), x, 0, -14)
       put(mid, pediment(8.4, 1.2), 0, 3.3)
-      put(far, tree(5, 5), -7, 0, -15)
-      put(far, tree(9, 4.6), 7.2, 0, -15)
+      put(far, grown(5, 5), -7, 0, -15)
+      put(far, grown(9, 4.6), 7.2, 0, -15)
     },
   })
   play.drops.push([SPRING - 0.5, 1, -2.4, null, 0.045, 5], [SPRING - 0.2, 1, 1.9, null, 0.045, 5])

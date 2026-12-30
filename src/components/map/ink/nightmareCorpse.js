@@ -1,8 +1,9 @@
-import { treant } from '../scenes/beasts'
+import { treant } from './beasts'
 import { nightmare, shard } from './props'
 import { creeping, greens, minarets, palms, stands } from './sets'
 import { follows } from './story'
 
+const LIES = [2.75, 0.3, 0.3] // where it fell, with its head towards them
 const dreamt = (b, x, { begin, until, size = 1, back = 0.6, y = 0 }) => { const it = nightmare(); b.thing(it.object, (s, o, t) => { it.step(t * 0.4); o.position.set(x, y, -3); o.scale.multiplyScalar(size); return back }, { in: begin, out: until, takes: 1.6 }) }
 
 export const build = follows('10-the-corpse-of-a-nightmare', ({ beat }) => {
@@ -11,7 +12,7 @@ export const build = follows('10-the-corpse-of-a-nightmare', ({ beat }) => {
     b.mood({ night: 0.35, dim: 0.14, back: 1.3 }).mood({ dim: 0.4 }, '«He had seen its»', '«Naturally they»')
     b.shot(0.4, 1.5, 4.4).pan('«Too many wrong»', 1.6, 1.2, 3.2).pan('«He had seen its»-0.4', 0, 2, 4.8).pan('«Naturally they»-0.6', 0.4, 1.2, 3.4).pan('«crept out from»-0.6', 0.6, 1.1, 4)
     const body = nightmare()
-    b.thing(body.object, (s, o) => { o.position.set(2.2, 0.5, -0.6); o.rotation.z = 1.42; o.scale.set(0.8, 0.72, 1); return 1 }, { in: 0.6, takes: 1.6 })
+    b.thing(body.object, (s, o) => { o.position.set(LIES[0], LIES[1], -0.6); o.rotation.z = LIES[2]; o.scale.set(0.95, 0.58, 1); return 1 }, { in: 0.6, takes: 1.6 })
     const creep = b.ramp([['«crept out from»', 1, 7]])
     b.set((c, t) => creeping(c, creep(t)), 1.9, { w: 420, h: 30, below: 20, on: 'act', z: 0.6, live: true, fps: 20, in: '«crept out from»-1' })
     b.party({
@@ -26,7 +27,7 @@ export const build = follows('10-the-corpse-of-a-nightmare', ({ beat }) => {
     b.shot(0, 1.6, 4.2).pan('«turn on a treant»-1', 0.8, 1.9, 4.8).pan('«Sister why do»-0.6', 0.8, 1.5, 3.4).pan('«She killed it»-0.4', 0.7, 1.8, 4.6, 2).pan('«in her flesh»-0.6', 0.1, 1.1, 2.8)
     b.mood({ dim: 0.1 }).mood({ dim: 0.3 }, '«She killed it»-0.4')
     const down = b.ramp([['«She killed it»+1', 1, 1.6]])
-    b.set((c, t) => treant(c, t * 0.3, { down: down(t) }), 2.4, { w: 200, h: 200, size: 1.3, on: 'act', z: -0.6, live: true, flip: true, in: '«turn on a treant»-1.2', takes: 1.8 })
+    b.set((c, t) => treant(c, t * 0.3, { down: down(t) }), 2.4, { w: 200, h: 200, size: 0.95, on: 'act', z: -0.6, live: true, hand: 0, fps: 24, res: 3, flip: true, in: '«turn on a treant»-1.2', takes: 1.8 })
     b.who('dryad', { x: -0.4, face: 1, go: [['«She killed it»', 0.9, 0.9, 'jog']], do: [['«She killed it»+0.6', 'claw'], ['«put her down»+0.4', 'fall']], turns: [['«put her down»-0.6', -1]], nod: [['«Sister why do»', 0.15]] })
     b.smoke(-0.4, 0.1, { size: 0.7, begin: 1.5, until: '«Sister why do»', k: 0.9 })
     b.party({ odd: { x: -1.5, go: [['«put her down»-0.4', -0.2, 0.9]], do: [['«put her down»+0.2', 'slash'], ['«in her flesh»', 'stand']] }, samuel: { x: -2.4, do: [['«put her down»', 'shoot'], ['«in her flesh»', 'stand']] }, marigold: -1.9, chamel: -3.1 }, { from: '«She killed it»-3', alone: true, armed: ['«put her down»-0.8', '«in her flesh»'] })

@@ -247,7 +247,11 @@ export async function openPlay(canvas, build, { width, height, onStruggle, flow:
   }
 
   // reveal: how far the page covers the map, 0 to 1. heart: where from, in the picture.
+  let [spread, leaving] = [0, false]
   function show(now, { reveal = 1, heart, fade = 1 } = {}) {
+    // Ink comes before the paper, but does not stay behind when that goes
+    if (reveal !== spread) leaving = reveal < spread
+    spread = reveal
     // Scenes written to an older recording follow the new one as best they can
     const t = play.follow ? play.follow(now) : now
     play.now = t
@@ -308,7 +312,7 @@ export async function openPlay(canvas, build, { width, height, onStruggle, flow:
     const { water, ...look } = play.look(t)
     stage.render(t, {
       sun: [0.55, 0.6], form: [formed, formed, 1], ground: formed, lights, dark: dark ?? undefined, dawn: dawn ?? undefined, moon: moon ? [...seen(moon[0], moon[1]), moon[2] / span] : undefined, eye: eye ? [...seen(eye[0], eye[1]), eye[2] / span, eye[3]] : undefined, ...look,
-      reveal, heart, fade: fade * (look.fade ?? 1),
+      reveal, leaving, heart, fade: fade * (look.fade ?? 1),
       water: steer({ drops, faces, elsewhere, burst: hit && [...seen(hit[1], hit[2]), 0.3 / span, hit[3]], stir: 0.5, sink: 0.15, fill: 6, town: 2.6 * formed, burn: 0, leave: 0.5, fade: 1.9, ...water }),
     })
 

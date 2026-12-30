@@ -1,10 +1,11 @@
-import { quadruped } from '../scenes/beasts'
-import { bookshelf, dragonThrone, huntersMap, tapestry, wagon } from '../scenes/places'
+import { dragonThrone, huntersMap, tapestry, wagon } from '../scenes/places'
+import { bookshelf } from './art'
+import { jackal } from './beasts'
 import { sword } from './props'
 import { columns, minarets, palms, sands, stands, stool, umbral } from './sets'
 import { follows } from './story'
 
-const jackals = (b, list, how = {}) => list.forEach(([x, n, flip = true]) => b.set((c, t) => quadruped(c, t * 0.3 + n, { ghost: true, gait: 0 }), x, { w: 130, h: 80, size: 1.05, on: 'act', z: -0.8 - n * 0.2, dark: 0.7, live: true, fps: 20, flip, ...how }))
+const jackals = (b, list, how = {}) => list.forEach(([x, n, flip = true]) => b.set((c, t) => jackal(c, t * 0.3 + n), x, { w: 130, h: 90, size: 1.05, on: 'act', z: -0.8 - n * 0.2, dark: 0.7, live: true, fps: 20, flip, ...how }))
 
 export const build = follows('14-zahraan-once-more', ({ beat }) => {
   const palace = (b) => columns(b, [-4.4, -2.9, 2.9, 4.4])
@@ -55,7 +56,7 @@ export const build = follows('14-zahraan-once-more', ({ beat }) => {
   beat('«At its school»', (b) => old(b))
   function old(b) {
     b.mood({ back: 1.5, dim: 0.16 }).mood({ dim: 0.36 }, '«someone found him»-0.6')
-    ;[-3.8, 4].forEach((x, i) => b.set((c) => bookshelf(c, 84, 124, 4 + i * 5), x, { w: 100, h: 136, size: 1.15 }))
+    ;[-3.8, 4].forEach((x, i) => b.set((c) => bookshelf(c, 84, 124, 4 + i * 5), x, { w: 100, h: 140, hand: 0, size: 1.15 }))
     b.shot(0, 1.8, 4.4).pan('«Kneeling»-0.8', 0.9, 1.9, 3.2).pan('«someone found him»-0.6', -0.4, 1.7, 4.4, 1.6)
     b.set((c) => tapestry(c, 150, 122), 1, { y: 0.8, w: 170, h: 136, on: 'act', z: -2, dark: 0.75 })
     b.set((c) => dragonThrone(c), 1.4, { y: 1.1, w: 250, h: 190, size: 0.42, on: 'act', z: -1.6, dark: 1.2, in: '«the skeletal jaws»-0.6' })

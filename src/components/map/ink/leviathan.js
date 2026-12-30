@@ -1,7 +1,8 @@
-import { chair, poster, shipCity } from '../scenes/places'
+import { shipCity } from '../scenes/places'
 import { crates, ship } from '../scenes/props'
+import { captainsChair, compass, poster } from './beasts'
 import { sword } from './props'
-import { bones, cliffs, chamber, homes, sea, stands, vessel, woods } from './sets'
+import { bones, cliffs, chamber, homes, land, sea, stands, vessel, woods } from './sets'
 import { follows } from './story'
 
 const decks = (b, seed, { x = 0, size = 1.15, ...how } = {}) => b.set((c) => shipCity(c, 330, seed, 1), x, { w: 400, h: 220, size, ...how })
@@ -49,7 +50,7 @@ export const build = follows('06-leviathan', ({ beat }) => {
     cliffs(b, [[-2.6, 90, 50, 3], [2.6, 110, 40, 8]], { in: '«He came back to»-1.2', size: 1.2 })
     b.smoke(-2.4, 1.2, { begin: '«He came back to»-1' }).smoke(2.8, 1, { begin: '«He came back to»-0.6' })
     b.who('brother', { x: -3.6, enter: false, go: [[0.2, -0.4, 4], ['«Fendric went to»-0.2', 5, 3, 'jog'], ['«He came back to»-0.6', 1.2, 2.2, 'jog']], do: [['«rose fell ill»+0.2', 'kneel'], ['«He came back to»+1.8', 'kneel']], nod: [['«He came back to»+2', 0.5]] })
-    b.who('sister', { x: -4.2, enter: false, go: [[0.2, -1.1, 4.2]], do: [['«rose fell ill»-0.4', 'kneel'], ['«rose fell ill»+1.6', 'lie']], to: '«He came back to»-1' })
+    b.who('sister', { x: -4.2, enter: false, go: [[0.2, -1.1, 4.2]], do: [['«rose fell ill»-0.5', 'fall', { speed: 0.42, blend: 0.9 }]], nod: [['«rose fell ill»-1.2', 0.35]], to: '«He came back to»-1' })
   })
   beat('«He found marigold»', (b) => {
     chamber(b, 21)
@@ -77,14 +78,14 @@ export const build = follows('06-leviathan', ({ beat }) => {
   beat('«the Ruthless»-0.8', (b) => {
     b.shot(0.5, 1.6, 4.2).pan('«his children cursed»', 0.6, 1.4, 3.5)
     b.mood({ night: 0.35, dim: 0.2 })
-    b.set((c) => chair(c, 1), 1.2, { w: 70, h: 120, size: 1.3, on: 'act', z: -0.6, flip: true })
+    b.set((c) => captainsChair(c), 1.12, { w: 60, h: 80, size: 1.12, on: 'act', z: -0.6, hand: 0.4, flip: true })
     b.who('pirate_king', { x: 1.05, as: 'sit', face: -1, limp: [['«as he died»-0.4', 0.7, 1.6]] })
     ;[[-0.4, 0, 1], [-1.2, 1, 1], [-1.9, 2, 1], [2.6, 3, -1]].forEach(([x, n, face]) => b.who(`children.${n % 2}#${n}`, { x, face, light: true, z: -0.3 * (n % 2), do: [['«his children cursed»-0.4', 'call'], ['«as he died»+1', 'stand']] }))
   })
   beat('«they carried a compass»', (b) => {
     b.shot(0, 1.6, 3)
     b.mood({ dim: 0.2 })
-    b.set((c, t) => { c.fillStyle = 'rgba(17,9,5,.16)'; c.strokeStyle = '#110905'; c.lineWidth = 2.4; c.beginPath(); c.arc(0, 0, 25, 0, 7); c.fill(); c.stroke(); c.lineWidth = 1; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; c.beginPath(); c.moveTo(Math.cos(a) * 21, Math.sin(a) * 21); c.lineTo(Math.cos(a) * 24, Math.sin(a) * 24); c.stroke() } const s = t - b.from; c.rotate(-0.35 + 2.4 * Math.exp(-s * 0.7) * Math.cos(s * 3)); c.lineCap = 'round'; c.lineWidth = 5; c.beginPath(); c.moveTo(-9, 0); c.lineTo(1, -0.6); c.lineTo(15, 0.6); c.stroke(); c.lineWidth = 6; c.beginPath(); c.moveTo(1, -0.4); c.lineTo(2, -0.4); c.stroke() }, 0, { y: 1.6, w: 70, h: 35, below: 35, size: 1.5, on: 'act', live: true, fps: 30, z: 0.3 })
+    b.set((c, t) => { const s = t - b.from; compass(c, -0.35 + 2.4 * Math.exp(-s * 0.7) * Math.cos(s * 3)) }, 0, { y: 1.55, w: 70, h: 40, below: 32, size: 1.5, on: 'act', live: true, fps: 40, z: 0.3, res: 7, hand: 0.5 })
     b.light(0, 1.6, 1.2, 0.3)
   }, { forms: 0.8 })
   // The woods play tricks
@@ -109,7 +110,7 @@ export const build = follows('06-leviathan', ({ beat }) => {
   beat('«Then came the posters»', (b) => {
     b.shot(0, 1.9, 4.6).pan('«A curious detail»', 0.2, 2, 4).pan('«name fontaine»-1', -0.4, 1.8, 3)
     decks(b, 22)
-    for (let i = 0; i < 4; i++) b.set((c) => poster(c, i), (i - 1.5) * 1.7, { y: 2.05, w: 60, h: 76, below: 10, size: 1.05, on: 'act', z: -0.8, dark: 1.2, in: `«Then came the posters»+${(0.5 + i * 0.6).toFixed(1)}`, takes: 0.6 })
+    for (let i = 0; i < 4; i++) b.set((c) => poster(c, i), (i - 1.5) * 1.7, { y: 1.95, w: 60, h: 60, below: 10, size: 1.35, on: 'act', z: -0.8, dark: 1.2, hand: 0, in: `«Then came the posters»+${(0.5 + i * 0.6).toFixed(1)}`, takes: 0.6 })
     b.party({ odd: { x: 1.4, nod: -0.2 }, samuel: { x: -0.75, do: [['«name fontaine»', 'hold']], nod: [[0, -0.2]] }, marigold: { x: 0.3, nod: -0.3 }, chamel: { x: 2.3, face: -1 } })
     // Not a word about the ship
     b.set((c) => ship(c, 1, {}), 0.6, { y: 2.9, w: 230, h: 180, below: 30, size: 0.42, on: 'mid', z: -4, in: '«A curious detail»+1', out: '«name fontaine»-1.4', dark: 1.6 })
@@ -129,7 +130,7 @@ export const build = follows('06-leviathan', ({ beat }) => {
     b.shot(0.6, 1.5, 3.8).pan('«a sending stone»-1', 1.1, 1.3, 2.8).pan('«she had gotten there»-0.4', 0.6, 1.4, 3.3).pan('«they gave chase»-0.4', 1.2, 1.7, 4.4, 2)
     b.mood({ night: 0.35, dim: 0.12 }).mood({ dim: 0.3 }, '«she had gotten there»')
     b.light(1.62, 1.25, 0.22, 0.8, '«a sending stone»-0.4', '«she had gotten there»-1.6')
-    b.who('kira', { x: 1.4, face: 1, do: [['«a sending stone»-0.6', 'hold'], ['«a sending stone»+2.6', 'stand'], ['«she had gotten there»+0.2', 'slash']], turns: [['«the group reached»', -1], ['«our four reached»', -1]], go: [['«they gave chase»-0.8', 6, 2.4, 'run']], armed: ['«she had gotten there»-0.6'], nod: [['«a sending stone»-0.2', 0.3], ['«a sending stone»+2.6', 0]] })
+    b.who('kira', { x: 1.4, face: 1, do: [['«a sending stone»-0.6', 'hold'], ['«a sending stone»+2.6', 'stand'], ['«she had gotten there»+0.2', 'slash'], ['«she had gotten there»+2.6', 'stand', { blend: 1 }]], turns: [['«the group reached»', -1], ['«our four reached»', -1]], go: [['«they gave chase»-0.8', 6, 2.4, 'run']], armed: ['«she had gotten there»-0.6'], nod: [['«a sending stone»-0.2', 0.3], ['«a sending stone»+2.6', 0]] })
     b.who('merrick', { x: 0.4, face: 1, from: '«she had gotten there»-3', do: [['«she had gotten there»+0.8', 'fall']] })
     b.party({ odd: { x: -1.3, go: [['«they gave chase»-0.2', 5, 2.8, 'run']] }, samuel: { x: -2.2, go: [['«they gave chase»', 4.4, 3, 'run']] }, marigold: { x: -1.8, go: [['«they gave chase»+0.1', 4, 3.2, 'run']] }, chamel: { x: -2.9, go: [['«they gave chase»+0.2', 3.4, 3.2, 'run']] } }, { from: '«tying up loose ends»-1', armed: true })
   })
@@ -137,7 +138,9 @@ export const build = follows('06-leviathan', ({ beat }) => {
     decks(b, 33, { size: 1.3, x: -1 })
     b.shot(0.2, 1.4, 3.6).pan('«So she did»', 0.5, 1, 2.6, 2.4)
     b.mood({ night: 0.35, dim: 0.18 })
-    b.who('kira', { x: 0.6, face: -1, as: 'kneel', do: [['«One bite»+0.7', 'dead', { blend: 0.6 }]], nod: [['«Kira would rather»', -0.35], ['«One bite»+0.6', 0]], leave: 'ink' })
+    b.who('kira', { x: 0.6, face: -1, as: 'kneel', nod: [['«Kira would rather»', -0.35]], to: '«One bite»+0.95', leave: 0.4 })
+    // Nothing is left of her but ink
+    for (const [x, y, size, force, n] of [[0.5, 0.75, 0.07, -3.4, 0], [0.75, 0.55, 0.05, -2.2, 1], [0.3, 0.5, 0.05, -2.6, 2], [0.55, 0.3, 0.06, 1.6, 3]]) b.drop(`«One bite»+${(0.6 + n * 0.05).toFixed(2)}`, x, y, size, force, 0.9)
     b.party({ odd: { x: -0.4, do: [['«One bite»+0.7', 'blown']] }, samuel: -1.4, marigold: -0.9, chamel: { x: 1.9, face: -1, do: [['«One bite»+0.7', 'blown']] } })
     b.fire(0.5, 0.6, 0.5, 0.9, { in: '«One bite»+0.6', out: '«One bite»+2.4', tongues: 4, strength: 1.6 })
     b.light(0.5, 0.8, 1.6, 0.9, '«One bite»+0.6', '«One bite»+2.2', 0.2).hit('«One bite»+0.65', 0.5, 0.8, 14)
@@ -156,8 +159,7 @@ export const build = follows('06-leviathan', ({ beat }) => {
   beat('«The night graymire burned»', (b) => {
     b.shot(0, 1.9, 4.8).pan('«It was mercenaries»-0.4', 0, 1.5, 3.8).pan('«A whole war»', 0, 1.9, 4.6)
     b.mood({ warm: 0.7, dim: 0.16 }).grass(4)
-    homes(b, [[-3.9, 0, 1.35], [-2.2, 4], [-0.5, 2, 1.35], [1.2, 3], [2.9, 1], [4.5, 5]])
-    ;[-3.8, -2.1, -0.4, 1.3, 3, 4.4].forEach((x, i) => b.fire(x, 1.9 + 0.3 * (i % 2), 0.55, 1.2, { tongues: 2 }))
+    homes(b, [[-3.9, 0, 1.35], [-2.2, 4], [-0.5, 2, 1.35], [1.2, 3], [2.9, 1], [4.5, 5]], { burn: true })
     // What they looked like, and who they were
     ;[-1.8, -0.5, 0.8, 2.1].forEach((x, i) => {
       b.who(`raider#${i}`, { x, light: true, face: -1, armed: true, to: `«It was mercenaries»+${(0.9 + i * 0.25).toFixed(2)}`, leave: 1 })
@@ -179,7 +181,8 @@ export const build = follows('06-leviathan', ({ beat }) => {
     b.shot(0, 2.6, 6.4)
     b.mood({ night: 0.35 }).mood({ dim: 0.24, back: 1.5 }, '«Nothing more»')
     vessel(b, -3.4, { size: 1, y: -0.1, lit: 1, move: (s) => [s * 0.36, 0] })
-    woods(b, [[4, 61, 170, 1.2], [5.6, 62, 190, 1.2]])
+    woods(b, [[3.3, 61, 150, 1.2], [4.7, 62, 180, 1.2], [6, 63, 160, 1.2]], { y: 0.45 })
+    land(b, 4.9, 170, 21, 6, { y: 0 })
     sea(b, { y: 0.1 })
   })
 })

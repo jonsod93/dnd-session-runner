@@ -1,4 +1,5 @@
 import { Bone, BufferAttribute, BufferGeometry, Group, Matrix4, Object3D, Quaternion, QuaternionKeyframeTrack, Skeleton, SkinnedMesh, Vector3, VectorKeyframeTrack } from 'three'
+import { finer } from './finer'
 import { inkMaterial } from './ink'
 
 // Figures on one shared skeleton, from public/ink/figures.bin (made by
@@ -53,7 +54,8 @@ export const lerp = (a, b, k) => a + (b - a) * k
 
 // parts: names in the pack, the body first. swell: how much fuller (or thinner, below 0)
 // the body is. stretch: { bone name: how much longer }.
-export function buildFigure(pack, { parts, swell = 0, stretch = {}, size = 1 }) {
+// fine: with rounder outlines, for those who are looked at.
+export function buildFigure(pack, { parts, swell = 0, stretch = {}, size = 1, fine = true }) {
   const bones = {}
   const list = pack.bodies[parts[0]].map(([name, , x, y, z, a, b, c, d]) => {
     const bone = new Bone()
@@ -69,7 +71,7 @@ export function buildFigure(pack, { parts, swell = 0, stretch = {}, size = 1 }) 
   for (const name of parts) {
     const part = pack.parts[name]
     if (!part) throw new Error(`No such part: ${name}`)
-    const mesh = new SkinnedMesh(part.geometry, ink)
+    const mesh = new SkinnedMesh(fine ? (part.finer ??= finer(part.geometry)) : part.geometry, ink)
     mesh.bind(new Skeleton(part.joints.map((b) => bones[b]), part.inverses), new Matrix4())
     mesh.frustumCulled = false
     root.add(mesh)

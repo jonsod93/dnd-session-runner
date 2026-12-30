@@ -25,7 +25,7 @@ const BLUR = `
 
 // Ink on wet paper: everything takes light away from the page, nothing gives any
 const FINAL = `
-  uniform sampler2D tFar, tMid, tAct, tArms, tGlow, tBlaze, tNear, tInk, tWater; uniform vec3 uForm, uMoon; uniform vec4 uEye, uDark, uDawn; uniform vec4 uLights[${LIGHTS}]; uniform vec2 uHeart; uniform float uReveal, uNight, uGroundInk, uRed, uBack, uStill;
+  uniform sampler2D tFar, tMid, tAct, tArms, tGlow, tBlaze, tNear, tInk, tWater; uniform vec3 uForm, uMoon; uniform vec4 uEye, uDark, uDawn; uniform vec4 uLights[${LIGHTS}]; uniform vec2 uHeart; uniform float uReveal, uNight, uGroundInk, uRed, uBack, uStill, uLeaving;
   uniform vec2 uSun; uniform float uTime, uAspect, uWarm, uDim, uFade, uFire, uGround, uSpan;
   varying vec2 vUv;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
@@ -117,7 +117,7 @@ const FINAL = `
     // Over the map: ink first, then the paper spreads from where the drops fell
     float wide = length(p - vec2(uHeart.x * uAspect, uHeart.y)) + (fbm(p * 3.4 + 2.) - .5) * .42 + (noise(p * 26.) - .5) * .03;
     float page = uReveal >= 1. ? 1. : smoothstep(0., .16, uReveal * 2.3 - .2 - wide);
-    float over = (1. - exp(-(ink + stroke) * 2.2)) * smoothstep(0., .06, uReveal) * (1. - page);
+    float over = (1. - exp(-(ink + stroke) * 2.2)) * smoothstep(0., .06, uReveal) * (1. - page) * (1. - uLeaving);
     float rim = page * (1. - page) * 1.6 * step(uReveal, .999);
     gl_FragColor = vec4(c * page * (1. - rim * .5) + vec3(.05, .03, .015) * over, page + over);
   }`
@@ -144,7 +144,7 @@ export function openStage(canvas, { width, height, ratio = 1 }) {
   const blur = pass(BLUR, { tMap: { value: null }, uStep: { value: new Vector2() } })
   const final = pass(FINAL, {
     ...maps(), tGlow: { value: glowB.texture }, tBlaze: { value: soft.blaze.texture }, tNear: { value: soft.near.texture }, uDark: { value: new Vector4() }, uDawn: { value: new Vector4() }, tInk: { value: null }, tWater: { value: null }, uForm: { value: new Vector3(1, 1, 1) }, uSun: { value: new Vector2() },
-    uTime: air.uTime, uAspect: { value: 1 }, uWarm: { value: 0 }, uDim: { value: 1 }, uFade: { value: 1 }, uFire: { value: 1 }, uGround: { value: 0.1 }, uSpan: { value: 3 }, uGroundInk: { value: 1 }, uNight: { value: 0 }, uRed: { value: 0 }, uBack: { value: 1 }, uStill: { value: 1 }, uMoon: { value: new Vector3() }, uEye: { value: new Vector4(0, 0, 1, 0) }, uReveal: { value: 1 }, uHeart: { value: new Vector2(0.5, 0.35) },
+    uTime: air.uTime, uAspect: { value: 1 }, uWarm: { value: 0 }, uDim: { value: 1 }, uFade: { value: 1 }, uFire: { value: 1 }, uGround: { value: 0.1 }, uSpan: { value: 3 }, uGroundInk: { value: 1 }, uNight: { value: 0 }, uRed: { value: 0 }, uBack: { value: 1 }, uStill: { value: 1 }, uLeaving: { value: 0 }, uMoon: { value: new Vector3() }, uEye: { value: new Vector4(0, 0, 1, 0) }, uReveal: { value: 1 }, uHeart: { value: new Vector2(0.5, 0.35) },
     uLights: { value: Array.from({ length: LIGHTS }, () => new Vector4(0, 0, 1, 0)) },
   })
   const print = (material, to) => { quad.material = material; renderer.setRenderTarget(to); renderer.render(page, flat) }
@@ -209,7 +209,7 @@ export function openStage(canvas, { width, height, ratio = 1 }) {
     // map, heart: [x, y] from where, water: see fluid.js }
     render(t, look) {
       air.uTime.value = t
-      for (const [key, value] of Object.entries({ uWarm: look.warm ?? 0, uDim: look.dim ?? 1, uFade: look.fade ?? 1, uFire: look.fire ?? 1, uNight: look.night ?? 0, uRed: look.red ?? 0, uBack: look.back ?? 1, uStill: look.still ?? 1, uGroundInk: look.ground ?? 1, uReveal: look.reveal ?? 1 })) final.uniforms[key].value = value
+      for (const [key, value] of Object.entries({ uWarm: look.warm ?? 0, uDim: look.dim ?? 1, uFade: look.fade ?? 1, uFire: look.fire ?? 1, uNight: look.night ?? 0, uRed: look.red ?? 0, uBack: look.back ?? 1, uStill: look.still ?? 1, uGroundInk: look.ground ?? 1, uReveal: look.reveal ?? 1, uLeaving: look.leaving ? 1 : 0 })) final.uniforms[key].value = value
       final.uniforms.uSun.value.fromArray(look.sun ?? [0.5, 0.55])
       final.uniforms.uMoon.value.fromArray(look.moon ?? [0, 0, 0])
       final.uniforms.uEye.value.fromArray(look.eye ?? [0, 0, 1, 0])

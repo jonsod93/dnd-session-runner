@@ -1,4 +1,3 @@
-import { chair } from '../scenes/places'
 import { chamber, cliffs, greens, nooses, palms, sea, woods } from './sets'
 import { follows } from './story'
 
@@ -39,7 +38,7 @@ export const build = follows('08-shadaras-cove', ({ beat }) => {
     b.mood({ night: 0.3, dim: 0.2, back: 1.5 })
     cliffs(b, [[0.6, 250, 175, 3]], { size: 1.2 })
     b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-30, 0); c.lineTo(-30, -74); c.lineTo(0, -104); c.lineTo(30, -74); c.lineTo(30, 0); c.fill() }, 0.8, { w: 80, h: 110, size: 1.1, on: 'mid', z: -8, dark: 1.5 })
-    b.crowd(['steward'], [0, 1.7], { from: 0.6, face: -1, to: '«had followers in»-1' })
+    b.crowd(['voice.0', 'voice.1', 'voice.2'], [-0.1, 0.9, 1.8], { from: 0.6, face: -1, to: '«had followers in»-1' })
     b.party({ odd: -1.6, samuel: -2.5, marigold: -2, chamel: -3.1 })
     nooses(b, [[-0.6, 4, 30, 2], [1.4, 4.2, 40, 3], [3.2, 4, 34, 4]], { in: '«had followers in»-0.8', dark: 2 })
     b.crowd(['cultist'], [0.4, 1.4, 2.4, 3.3], { from: '«had followers in»-0.6', face: -1, armed: true })
@@ -58,7 +57,7 @@ export const build = follows('08-shadaras-cove', ({ beat }) => {
     b.shot(0, 1.5, 3.6).pan('«Can he be trusted»', -0.4, 1.4, 3)
     b.mood({ dim: 0.24 })
     b.who('samuel', { x: -1, face: 1, do: [['«Can he be trusted»', 'fold']] })
-    b.who('high_mage', { x: 1, face: -1, back: 0.55, from: 0.4, turns: [['«might be listening»-0.6', 1], ['«might be listening»+0.8', -1]], do: [['«The only way to»', 'talk'], ['«Can he be trusted»-0.6', 'stand']], to: '«Can he be trusted»+3', leave: 2 })
+    b.who('high_mage', { x: 1, face: -1, back: 0.55, from: 0.4, turns: [], nod: [['«might be listening»-0.6', 0.3], ['«might be listening»+1.4', 0]], do: [['«The only way to»', 'talk'], ['«Can he be trusted»-0.6', 'stand']], to: '«Can he be trusted»+3', leave: 2 })
     b.light(1, 1.2, 1.2, 0.35, 0.4, '«Can he be trusted»+3')
   })
   beat('«continue forward»-1', (b) => {
@@ -74,7 +73,8 @@ export const build = follows('08-shadaras-cove', ({ beat }) => {
     greens(b, 6)
     // Something looks back
     ;[[-2.6, 1.7], [-1.2, 1.1], [1.6, 2], [3, 1.2]].forEach(([x, y], i) => { for (const e of [-0.07, 0.07]) b.light(x + e, y, 0.05, 0.9, `«The beasts were»+${(i * 0.3).toFixed(1)}`, '«Princess Kalila»-0.4', 0.4) })
-    b.set((c) => chair(c, 1), 0, { w: 70, h: 120, size: 1.5, on: 'act', in: '«Princess Kalila»-0.6', out: '«A caravan had»-0.8' })
+    b.who('kalila', { x: 0, size: 1.3, face: 1, from: '«Princess Kalila»-0.7', to: '«A caravan had»-0.6', enter: 1.6, leave: 1.4, back: 0.3, z: -0.6, nod: [[0, -0.08]], clean: false })
+    b.light(0, 1.5, 1.3, 0.35, '«Princess Kalila»-0.6', '«A caravan had»-0.8')
     ;[[-1.8, 0], [0.6, 1], [2.6, 2]].forEach(([x, n]) => b.set(boat, x, { w: 80, h: 30, size: 1.4, on: 'act', z: 0.5, in: `«A caravan had»+${(0.2 + n * 0.5).toFixed(1)}`, move: (s) => [s * 0.05, 0.03 * Math.sin(s * 1.1 + n)], turn: (s) => 0.05 * Math.sin(s * 0.9 + n) }))
     sea(b, { y: -0.12, rows: 3, front: 2, in: '«A caravan had»-0.4' })
   })

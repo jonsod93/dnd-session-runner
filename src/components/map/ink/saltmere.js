@@ -1,4 +1,4 @@
-import { quadruped } from '../scenes/beasts'
+import { wolf } from './beasts'
 import { bed, blanket, fog, mill, rain } from '../scenes/places'
 import { DECK, chamber, homes, pier, sea, stands, vessel } from './sets'
 import { follows } from './story'
@@ -34,7 +34,7 @@ export const build = follows('05-saltmere', ({ beat }) => {
     pier(b, -1.3, 260)
     pour(b)
     b.who('sailors.1', { x: 0, face: -1, z: 0.2, do: [[0.8, 'talk'], ['«asked about a place»', 'call']], turns: [['«asked about a place»-0.4', 1]] })
-    b.party({ odd: -1.2, samuel: -2, marigold: -1.6 }, { alone: true })
+    b.party({ odd: -1.1, samuel: -1.9, marigold: -1.5, chamel: -2.8 }, { alone: true })
     b.who('merrick', { x: 2.3, face: 1, back: 0.7, z: -0.4, from: '«He had asked about»-0.6', to: '«he was simply»+1.8', enter: 1.4, leave: 1.6, nod: -0.1 })
   })
   // Loud stories attract interesting ears
@@ -54,7 +54,7 @@ export const build = follows('05-saltmere', ({ beat }) => {
     b.set((c) => mill(c, 1), 3.2, { w: 200, h: 240, size: 1.35 })
     b.who('baron', { x: 1.5, face: -1, go: [['«that howls»+0.8', 2.5, 1.6]], turns: [['«that howls»+0.9', -1]], do: [['«Some debts are»-1', 'guard'], ['«not paid in»', 'fall']], armed: ['«that howls»+1.4'] })
     b.who('brecca', { x: 0.2, face: 1, limp: [['«afflicted shall»', 0.7], ['«that howls»+1', 0]], go: [['«Some debts are»+0.2', 1.7, 1.2]], do: [['«Some debts are»-1.4', 'guard'], ['«Some debts are»+1.4', 'strike']], strikes: [['«Some debts are»+1.4', 1.6]], armed: ['«that howls»+2'] })
-    b.set((c, t) => { c.rotate(-0.42); quadruped(c, t * 0.5, { size: 2.7 }) }, -1.3, { w: 260, h: 200, size: 0.9, on: 'act', z: -4, live: true, fps: 15, dark: 0.65, in: '«that howls»-1.4', out: '«Some debts are»-0.6' })
+    b.set((c, t) => wolf(c, t), -0.9, { y: 0.25, w: 170, h: 116, size: 1, on: 'act', z: -4, live: true, fps: 24, hand: 0, res: 3.4, dark: 0.72, in: '«that howls»-1.4', out: '«Some debts are»-0.6' })
     b.party({ odd: -2.4, samuel: -3, marigold: -2, chamel: -3.6 }, { from: '«Some debts are»-1' })
   })
   // Not his ship, but why bother with details

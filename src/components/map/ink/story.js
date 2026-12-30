@@ -264,21 +264,23 @@ export async function tell(play, recording, write) {
         return b
       },
       // The five stones, some of them spent. when: one more goes out, over who lies at x.
-      stones(spent, x, { in: begin, out, when, y = 2.75, gone } = {}) {
+      // wakes: when they open their eyes; until then the stone hangs over them, brighter and brighter.
+      stones(spent, x, { in: begin, out, when, wakes, y = 2.75, gone } = {}) {
         const [a, c, at] = [T2(begin, from), T2(out, to), T2(when, Infinity)]
+        const long = wakes === undefined ? 2.4 : Math.max(2.4, T(wakes) - at)
         for (let n = 0; n < 5; n++) {
-          const home = [x + (n - 2) * 0.52, y + 0.14 * Math.sin((n / 4) * Math.PI)]
+          const home = [x + (2 - n) * 0.52, y + 0.14 * Math.sin((n / 4) * Math.PI)]
           const used = n === spent
           const stone = pebble()
           const place2 = (t) => {
             if (!used || t < at) return home
             const down = smooth((t - at) / 1.3)
-            const up = smooth((t - at - 3.4) / 1.4)
+            const up = smooth((t - at - long - 1) / 1.4)
             const goal = gone ?? [x, 0.95]
             return [0, 1].map((k) => lerp(lerp(home[k], goal[k], down), home[k], gone ? 0 : up))
           }
           play.thing(stone, (t) => { const [px, py] = place2(t); stone.position.set(px, py, 0.6); return t < from || t >= to ? 0 : during(t, a + n * 0.18, c, 0.6) * (n < spent ? 1 : 0.35) * (gone && used ? 1 - ease((t - at - 1.4) / 1) : 1) })
-          if (n >= spent) lights.push((t) => { if (t < a || t > c || t < from || t >= to) return null; const [px, py] = place2(t); const k = during(t, a + n * 0.18, c, 0.6); const flare = used && t > at ? (gone ? 1 - ease((t - at - 1) / 1) : during(t, at + 0.8, at + 3.8, 1, 0.8) * 1.2 + (1 - ease((t - at - 3) / 0.6))) : 1; return [px, py, used && t > at + 1 && !gone ? 0.17 + 0.6 * during(t, at + 0.9, at + 3.6, 1.2, 0.8) : 0.17, 0.7 * k * Math.max(0, flare)] })
+          if (n >= spent) lights.push((t) => { if (t < a || t > c || t < from || t >= to) return null; const [px, py] = place2(t); const k = during(t, a + n * 0.18, c, 0.6); const flare = used && t > at ? (gone ? 1 - ease((t - at - 1) / 1) : during(t, at + 0.8, at + long + 1.4, 1, 0.8) * (1.2 + 0.7 * ease((t - at - long + 1.6) / 1.6)) + (1 - ease((t - at - long - 0.6) / 0.6))) : 1; return [px, py, used && t > at + 1 && !gone ? 0.17 + (0.45 + 0.5 * ease((t - at - long + 1.6) / 1.6)) * during(t, at + 0.9, at + long + 1.2, 1.2, 0.8) : 0.17, 0.7 * k * Math.max(0, flare)] })
         }
         return b
       },

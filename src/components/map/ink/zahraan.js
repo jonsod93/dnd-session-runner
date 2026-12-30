@@ -1,11 +1,12 @@
-import { quadruped, rootSpirit } from '../scenes/beasts'
+import { rootSpirit } from '../scenes/beasts'
 import { glassTomb } from '../scenes/places'
+import { lightbender as beast } from './beasts'
 import { shard } from './props'
 import { columns, hollow, minarets, ring, sands, stands } from './sets'
 import { follows } from './story'
 
 const CITY = [[-4.8, 44, 76, 1], [-3.6, 36, 104, 2], [-2.3, 46, 84, 4], [2.2, 48, 96, 7], [3.6, 38, 118, 8], [4.9, 46, 80, 10]]
-const lightbender = (b, x, how = {}, pose = () => ({})) => b.set((c, t) => quadruped(c, t * 0.4, { kind: 'cat', ...pose(t) }), x, { w: 170, h: 110, size: 1.2, on: 'act', z: -0.5, live: true, flip: true, ...how })
+const lightbender = (b, x, how = {}, pose = () => ({})) => b.set((c, t) => beast(c, t * 0.4, pose(t)), x, { w: 180, h: 118, hand: 0, res: 3, size: 1.2, on: 'act', z: -0.5, live: true, flip: true, ...how })
 const hand = (c) => {
   c.fillStyle = c.strokeStyle = '#110905'
   c.lineCap = 'round'

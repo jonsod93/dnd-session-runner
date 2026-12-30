@@ -6,6 +6,7 @@ import { SVGLoader } from 'three/addons/loaders/SVGLoader.js'
 import { NIGHTMARE } from '../scenes/traced'
 import { air, inkMaterial } from './ink'
 import { glowing } from './stage'
+import { soften } from './art'
 import { hash } from './hash'
 
 const solid = (o = {}) => inkMaterial({ skinned: false, rim: 0, ...o })
@@ -370,6 +371,8 @@ export function pediment(w = 7.6, h = 1.15) {
 
 // A flat shape from an outline drawn by hand, as in scenes/traced.js. y goes down there.
 export function cutOut(d, scale, { density = 1 } = {}) {
+  // Traced with straight cuts, but not to be seen that way
+  d = d.split('M').filter(Boolean).map((loop) => `M${soften(loop.replace(/Z/g, '').split('L').map((p) => p.split(',').map(Number))).map((p) => p.map((v) => v.toFixed(2)).join()).join('L')}Z`).join('')
   const shapes = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="${d}"/></svg>`).paths.flatMap((path) => path.toShapes())
   const geometry = new ShapeGeometry(shapes, 6)
   geometry.scale(scale, -scale, 1)

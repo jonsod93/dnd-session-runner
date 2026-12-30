@@ -1,5 +1,7 @@
-import { quadruped, spiritDragon } from '../scenes/beasts'
-import { blossom, chain, holdfast, huntersMap, tree } from '../scenes/places'
+import { spiritDragon } from '../scenes/beasts'
+import { chain, holdfast, huntersMap } from '../scenes/places'
+import { blossom, tree } from './art'
+import { jackal } from './beasts'
 import { hash } from './hash'
 import { cliffs, columns, shelves, spires, stands, woods } from './sets'
 import { follows } from './story'
@@ -114,7 +116,7 @@ export const build = follows('20-khemrath', ({ beat }) => {
     b.shot(-0.4, 1.7, 4.8).pan('«made every spell»-1', 0.4, 1.8, 5).pan('«drank deep from»-0.8', 1.2, 1.6, 3.6).pan('«poured out poison»', 0, 1.7, 5).pan('«it was not enough»-0.4', 0, 1.6, 3.8)
     b.mood({ dim: 0.4 }, '«poured out poison»')
     const run = b.ramp([[0.2, 1, 2]])
-    ;[[-1.6, 0], [-3.1, 1]].forEach(([x, n]) => b.set((c, t) => quadruped(c, t * 0.4, { ghost: true, gait: run(t) > 0.02 && run(t) < 0.98 ? t * 9 : 0 }), x, { w: 130, h: 80, size: 0.9, on: 'act', z: -0.7 - n * 0.2, dark: 0.7, live: true, flip: true, move: (s, t) => [(1 - run(t)) * 6, 0] }))
+    ;[[-1.6, 0], [-3.1, 1]].forEach(([x, n]) => b.set((c, t) => jackal(c, t * 0.4, { gait: run(t) > 0.02 && run(t) < 0.98 ? t * 9 : 0 }), x, { w: 130, h: 90, size: 0.9, on: 'act', z: -0.7 - n * 0.2, dark: 0.7, live: true, flip: true, move: (s, t) => [(1 - run(t)) * 6, 0] }))
     pact(b, {
       avalla: { do: [['«made every spell»-0.6', 'cast']] }, erasmus: { go: [['«went after»-0.4', 0.4, 1.6]], do: [['«went after»+1.2', 'heavy'], ['«drank deep from»', 'guard']] }, cloak: { go: [['«went after»-0.6', -0.1, 1]], do: [['«went after»+0.6', 'slash'], ['«drank deep from»', 'guard']] },
       anthracia: { do: [['«drank deep from»-0.4', 'drink'], ['«poured out poison»-0.4', 'cast']], nod: [['«drank deep from»', -0.3], ['«poured out poison»-0.4', 0]] },
@@ -125,10 +127,10 @@ export const build = follows('20-khemrath', ({ beat }) => {
     }, { later: true, armed: true, as: 'guard', alone: true })
     ;[-1.4, -2.9].forEach((x) => b.light((s, t) => { const u = Math.min(1, Math.max(0, (t - b.T('«stole the voices»') + 0.4) / 2.4)); return [x + 0.2 - 0.3 * u, 1.45 + 0.5 * Math.sin(u * 3)] }, 0, 0.16, 0.8, '«stole the voices»-0.4', '«stole the voices»+2'))
     b.smoke(0.6, 0.2, { size: 1.6, begin: '«poured out poison»', k: 1 }).smoke(-1, 0.2, { size: 1.6, begin: '«poured out poison»+0.8', k: 1 })
-    b.set((c) => tree(c, 96, 77, { gnarl: 1 }), -0.7, { w: 150, h: 120, on: 'act', z: 0, dark: 0.9, in: '«a tree of»-0.6', takes: 1.8 })
+    b.set((c) => tree(c, 96, 77, { gnarl: 1 }), -0.7, { w: 170, h: 126, hand: 0, on: 'act', z: 0, dark: 0.9, in: '«a tree of»-0.6', takes: 1.8 })
   }, { forms: 0.8 })
   // This is where the story ends, some might think
-  const stone = (b, how = {}) => b.set((c) => tree(c, 96, 77, { gnarl: 1 }), -0.7, { w: 150, h: 120, on: 'act', z: 0, dark: 0.9, ...how })
+  const stone = (b, how = {}) => b.set((c) => tree(c, 96, 77, { gnarl: 1 }), -0.7, { w: 170, h: 126, hand: 0, on: 'act', z: 0, dark: 0.9, ...how })
   beat('«This is where»', (b) => {
     ledge(b)
     b.shot(-0.6, 1.6, 3.8).pan('«Such a pity»', -1, 1.2, 2.9)
@@ -159,7 +161,7 @@ export const build = follows('20-khemrath', ({ beat }) => {
     b.set((c, t) => { const k = Math.min(1, Math.max(0, (t - b.T('«the power of»')) / 2)); for (let i = 0; i < 9; i++) { const a = i * 0.7 + t * 0.3; c.save(); c.translate(Math.cos(a) * 32, -40 + 26 * Math.sin(a * 1.4)); blossom(c, 8, k, 1, i); c.restore() } }, -0.7, { w: 110, h: 90, on: 'blaze', z: 0.5, live: true, fps: 30, in: '«the power of»', out: '«Samuel examined»-1', dark: 1.2 })
     b.who('odd_later', { x: -0.7, face: 1, from: '«back from stone»-0.6', enter: 1.8, nod: [[-1, 0.4, 0.01], ['«back from stone»+1.6', 0]] })
     b.party({ marigold: { x: -1.6, gap: 0.8 }, chamel: -3.1, samuel: { x: -2.4, go: [['«Samuel examined»-2', 2.2, 4]], do: [['«Samuel examined»+1', 'tend'], ['«They leapt across»', 'blown'], ['«They leapt across»+1.4', 'stand']], nod: [['«little something to»', 0.35]] } }, { later: true })
-    ;[0, 1].forEach((n) => { const jump = b.ramp([[`«They leapt across»+${(n * 0.5 - 0.1).toFixed(1)}`.replace('+-', '-'), 1, 0.9]]); b.set((c, t) => quadruped(c, t * 0.4, { ghost: true, leap: Math.sin(Math.PI * jump(t)) }), 4 + n * 0.7, { w: 130, h: 90, size: 0.85, on: 'act', z: -0.5, dark: 0.7, live: true, flip: true, in: '«did not care»-0.8', out: `«They leapt across»+${(0.6 + n * 0.5).toFixed(1)}`, takes: 0.4, move: (s, t) => [(-1.8 - n * 0.7) * jump(t), 0.9 * Math.sin(Math.PI * Math.min(1, jump(t))) + 0.6 * jump(t), 1 - 0.75 * jump(t)] }) })
+    ;[0, 1].forEach((n) => { const jump = b.ramp([[`«They leapt across»+${(n * 0.5 - 0.1).toFixed(1)}`.replace('+-', '-'), 1, 0.9]]); b.set((c, t) => jackal(c, t * 0.4, { leap: Math.sin(Math.PI * jump(t)) }), 4 + n * 0.7, { w: 130, h: 90, size: 0.85, on: 'act', z: -0.5, dark: 0.7, live: true, flip: true, in: '«did not care»-0.8', out: `«They leapt across»+${(0.6 + n * 0.5).toFixed(1)}`, takes: 0.4, move: (s, t) => [(-1.8 - n * 0.7) * jump(t), 0.9 * Math.sin(Math.PI * Math.min(1, jump(t))) + 0.6 * jump(t), 1 - 0.75 * jump(t)] }) })
   })
   // Much to discuss
   beat('«rested a few»-0.8', (b) => {

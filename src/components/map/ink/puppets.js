@@ -34,12 +34,16 @@ export function raise(one, { hand = 'r', up, free, tall = 1.9, limp = () => 0 })
     figure.root.updateMatrixWorld(true)
     const way = Math.sign(Math.sin(figure.root.rotation.y)) || 1
     const lift = beat(t - 0.18)
-    for (const [side, ahead, much] of [['l', 0.36, 0.34], ['r', -0.2, 0.16]]) {
+    for (const [side, ahead, much] of [['l', 0.34, 0.3], ['r', 0.16, 0.12]]) {
       const shoulder = pole.setFromMatrixPosition(bones[`upperarm_${side}`].matrixWorld)
       to.setFromMatrixPosition(bones[`hand_${side}`].matrixWorld)
-      a.set(shoulder.x + way * ahead * figure.size, shoulder.y + (much * lift - 0.24) * figure.size, shoulder.z)
+      // Hanging down beside them, until he lifts them a little
+      a.set(shoulder.x + way * (0.04 + ahead * lift) * figure.size, shoulder.y + (much * lift - 0.53) * figure.size, shoulder.z)
       to.lerp(a, k)
-      pole.y -= 1
+      // Elbows behind them and a little out from the body, never through it
+      pole.x -= way * 0.45
+      pole.y -= 0.6
+      pole.z += (Math.sign(to.z - figure.root.position.z) || 1) * 0.35
       figure.lead(side, to, pole)
     }
   }

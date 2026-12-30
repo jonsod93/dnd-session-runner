@@ -1,5 +1,6 @@
 import { cage, chair, dragonThrone, holdfast, memorial } from '../scenes/places'
-import { banner, house, ship, spire } from '../scenes/props'
+import { banner, ship, spire } from '../scenes/props'
+import { house } from './art'
 import { ash, chamber, columns, hollow, moths, spires, stands, umbral } from './sets'
 import { follows } from './story'
 
@@ -73,7 +74,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     b.party({ odd: { x: -1.2, do: [['«on the throne seraphine»+0.6', 'kneel'], ['«They told her»-0.4', 'stand']] }, samuel: { x: -2.1, do: [['«on the throne seraphine»+0.8', 'kneel'], ['«They told her»-0.4', 'talk'], ['«She did not kill»-0.6', 'stand']] }, marigold: { x: -1.7 }, chamel: { x: -2.9, do: [['«on the throne seraphine»+1', 'kneel'], ['«They told her»-0.4', 'stand']] } }, { later: true, walk: 1, takes: 4 })
     // What they told her about
     ;[0, 1].forEach((n) => b.set((c, t) => umbral(c, t * 0.6, n * 2), -2.6 + n * 0.8, { y: 2.6, w: 90, h: 124, below: 26, size: 0.42, on: 'act', z: -1, live: true, dark: 0.7, in: '«living spells were»-0.6', out: '«lit the first»-0.6' }))
-    b.set((c) => house(c, 46, 40, 2, 0), -2.1, { y: 2.6, w: 90, h: 90, size: 0.7, on: 'act', z: -1, dark: 0.9, in: '«lit the first»-0.4', out: '«She did not kill»-0.6' })
+    b.set((c) => house(c, 46, 40, 2), -2.1, { y: 2.6, w: 90, h: 106, hand: 0, size: 0.7, on: 'act', z: -1, dark: 0.9, in: '«lit the first»-0.4', out: '«She did not kill»-0.6' })
     b.fire(-2.1, 3.3, 0.4, 0.8, { in: '«lit the first»-0.2', out: '«She did not kill»-0.4', tongues: 2 })
     b.who('quenlin', { x: 2.7, face: -1, z: 0.2, from: '«She did not kill»', do: [['«Her wit had»', 'talk'], ['«Sensible man»', 'stand']] })
   })

@@ -1,5 +1,5 @@
-import { camel } from '../scenes/beasts'
 import { altar, crystal, rubble, sandstorm, wagon } from '../scenes/places'
+import { camel } from './art'
 import { crates, ship } from '../scenes/props'
 import { cliffs, columns, hollow, minarets, sands, tents } from './sets'
 import { follows } from './story'
@@ -20,7 +20,7 @@ export const build = follows('15-solans-caravan', ({ beat }) => {
     sands(b, 6)
     tents(b, [[-3.6, 110, 78]])
     b.set((c) => wagon(c, 1), 3, { w: 140, h: 90, size: 1.35, on: 'act', z: -2, dark: 0.75 })
-    b.set((c) => camel(c, 1, 0), 4.8, { w: 130, h: 90, size: 1.2, on: 'act', z: -2.4, dark: 0.7, flip: true })
+    b.set((c) => camel(c, 1, 0), 4.8, { w: 150, h: 92, hand: 0, size: 1.05, on: 'act', z: -2.4, dark: 0.7, flip: true })
     b.shot(0.2, 1.6, 4.4).pan('«missing one son»-0.6', 0.7, 1.5, 3.2)
     b.who('solan', { x: 1.2, face: -1, do: [[1.4, 'hold'], [5, 'stand'], ['«missing one son»', 'no'], ['«missing one son»+2.6', 'stand']], nod: [['«missing one son»+1.6', 0.35]] })
     b.party({ odd: -0.6, samuel: -1.5, marigold: -1.1, chamel: -2.3 }, { later: true })

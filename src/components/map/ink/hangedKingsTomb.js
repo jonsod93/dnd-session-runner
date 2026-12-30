@@ -1,6 +1,6 @@
-import { raven } from '../scenes/beasts'
 import { crates } from '../scenes/props'
-import { hollow, kingsDoor as door, nooses, sea, tents, vessel, woods } from './sets'
+import { raven } from './beasts'
+import { hollow, kingsDoor as door, nooses, sea, spears, tents, vessel, woods } from './sets'
 import { follows } from './story'
 
 const wood = (b, how) => woods(b, [[-4.8, 71, 170, 1.2], [-3.1, 72, 200, 1.2], [-1.2, 73, 180, 1.2], [0.7, 74, 210, 1.2], [2.5, 75, 185, 1.2], [4.4, 76, 200, 1.2]], how)
@@ -9,11 +9,11 @@ const hung = (b, list, how) => list.forEach(([x, y, n], i) => b.who(`citizens.${
 export const build = follows('07-the-hanged-kings-tomb', ({ beat }) => {
   // Nooses, hundreds of them, swaying without any wind
   beat('«pirates dont linger»-2.6', (b) => {
-    b.shot(0, 2.1, 5.2).pan('«greeted them with»-0.6', 0.2, 2.5, 5).pan('«some were not»-0.8', 0.8, 2.2, 3.9).pan('«sensible person»', 0, 1.9, 4.9)
+    b.shot(0, 2.1, 5.2).pan('«greeted them with»-0.6', 0.2, 2.5, 5).pan('«some were not»-0.8', 0.8, 2.6, 4.7).pan('«sensible person»', 0, 1.9, 4.9)
     b.mood({ night: 0.45, dim: 0.1 }).mood({ dim: 0.34 }, '«some were not»-0.4').grass(6)
     wood(b)
     nooses(b, [[-3.6, 4.7, 30, 1], [-2.4, 4.8, 44, 2], [-0.6, 4.8, 36, 3], [0.2, 4.9, 26, 4], [1.6, 4.7, 40, 5], [3.4, 4.8, 34, 6], [4.4, 4.7, 48, 7]], { in: '«greeted them with»-0.4', takes: 2.4, dark: 2 })
-    hung(b, [[1.6, 1.6, 1], [-2.4, 1.5, 2], [3.5, 1.7, 3]], { from: '«some were not»-0.7', enter: 1.4 })
+    hung(b, [[1.7, 3.35, 1], [-2.3, 3.1, 2], [3.6, 3.6, 3], [4.7, 3, 1]], { from: '«some were not»-0.7', enter: 1.4 })
     b.party({ odd: { x: -0.2, nod: [['«greeted them with»', -0.3], ['«some were not»', -0.15]] }, samuel: -1.6, marigold: -1, chamel: -2.4 }, { walk: 1, takes: 5 })
     b.who('veradis', { x: -4.4, enter: false, go: [[0.1, 0.9, 5.2]], armed: true, alone: true })
   })
@@ -41,16 +41,16 @@ export const build = follows('07-the-hanged-kings-tomb', ({ beat }) => {
     const blood = b.ramp([['«ran into the»-0.4', 0.7, 4], ['«the last drops»-0.6', 1, 1.6]])
     door(b, still, blood)
     b.mood({ red: 0 })
-    b.shot(0, 1.7, 4.4).pan('«ran into the»-0.8', 0.7, 2, 4).pan('«odd was run through»-0.6', -0.2, 1.3, 3.2, 2).pan('«thrown upon the»-0.4', 0.7, 1.5, 3.6, 1.6).pan('«turned the key»-0.6', 0.8, 2, 4.8)
+    b.shot(0, 1.7, 4.4).pan('«ran into the»-0.8', 0.7, 2, 4).pan('«odd was run through»-1.2', 0.1, 1.35, 3.4, 2).pan('«thrown upon the»-0.5', 0.6, 1.7, 4, 1.4).pan('«turned the key»-0.6', 0.8, 2, 4.8)
     b.who('hobgoblins.1', { x: 1.2, face: -1, armed: true, as: 'guard', do: [['«They fought»+1', 'slash'], ['«They fought»+2.6', 'fall']] })
-    b.who('hobgoblins.0', { x: -2.6, face: 1, from: '«Hobgoblin blood»-1', go: [['«odd was run through»-1', -1.4, 1]], armed: true, as: 'guard', do: [['«odd was run through»-0.2', 'dash']] })
-    b.who('varrox', { x: 3, face: -1, armed: true })
+    // It is Varrox himself who does it, and who throws the other one at the door
+    b.who('varrox', { x: 3, face: -1, armed: true, turns: [], go: [['«odd was run through»-1.7', 0.85, 1.6, 'jog']], as: 'stand', do: [['«Hobgoblin blood»', 'guard'], ['«odd was run through»-0.22', 'shoot', { speed: 0, start: 0.25, blend: 0.2 }], ['«odd was run through»+1.2', 'stand'], ['«thrown upon the»-0.45', 'throw', { speed: 0.9 }], ['«thrown upon the»+1.4', 'stand']] })
     b.party({
-      odd: { x: -0.4, do: [['«They fought»+1.6', 'strike'], ['«odd was run through»+0.1', 'fall']], strikes: [['«They fought»+1.6', 2]] },
-      samuel: { x: -1.7, do: [['«They fought»', 'cast'], ['«thrown upon the»-0.2', 'blown'], ['«thrown upon the»+0.7', 'fall']], go: [['«thrown upon the»-0.2', 0.8, 0.8, 'jog']], turns: [['«thrown upon the»-0.3', -1]] },
+      odd: { x: -0.4, do: [['«They fought»+1.6', 'strike'], ['«odd was run through»', 'hit', { speed: 0.5 }], ['«odd was run through»+0.75', 'fall', { speed: 0.55, blend: 0.5 }]], strikes: [['«They fought»+1.6', 2]] },
+      samuel: { x: -1.5, do: [['«They fought»', 'cast'], ['«odd was run through»+0.9', 'guard'], ['«thrown upon the»-0.1', 'blown', { speed: 0.5 }], ['«thrown upon the»+0.75', 'fall', { start: 0.9, speed: 0.7, blend: 0.3 }]], go: [['«odd was run through»+0.8', -0.5, 1, 'jog'], ['«thrown upon the»-0.1', 1.05, 0.62, 'jog']], turns: [['«thrown upon the»-0.12', -1]], y: (s) => { const u = s + b.from - b.T('«thrown upon the»') + 0.1; return u < 0 ? 0 : u < 0.62 ? 1.25 * Math.sin((u / 0.62) * 1.75) : 1.23 * (1 - Math.min(1, (u - 0.62) / 0.42) ** 2) } },
       marigold: { x: -2.2, do: [['«They fought»+0.6', 'cast'], ['«odd was run through»+1', 'stand']] }, chamel: { x: -3.2, do: [['«odd was run through»+1', 'crouch']] },
     }, { as: 'guard', armed: true, alone: true })
-    b.hit('«odd was run through»+0.15', -0.5, 1.1, 9)
+    b.hit('«odd was run through»+0.1', -0.5, 1.15, 9).hit('«thrown upon the»+0.52', 1, 1.9, 13)
   }, { forms: 1 })
   // Each step sounds like a clock
   const POINT = 0.9
@@ -59,7 +59,8 @@ export const build = follows('07-the-hanged-kings-tomb', ({ beat }) => {
     door(b, b.ramp([[0, 1, 2.6]]), () => 1)
     b.mood({ dim: 0.42 }, 0, undefined, 3)
     b.shot(POINT, 0.55, 1.9).pan('«Skin like candle»', POINT, 1.5, 2.6, 3).pan('«Each step sounded»', 0.7, 1.7, 4).pan('«He has many names»', 0.5, 2, 4.8, 6)
-    b.who('hanged_king', { x: POINT, face: -1, z: -1, from: 0.2, enter: 2.4, go: [['«Each step sounded»-0.2', 0.1, 6, 'formal']], nod: [[0, 0.25]], size: 1.02 })
+    const king = b.who('hanged_king', { x: POINT, face: -1, z: -1, from: 0.2, enter: 2.4, go: [['«Each step sounded»-0.2', 0.1, 6, 'formal']], nod: [[0, 0.25]], size: 1.02 })
+    spears(b, king, { in: '«Skin like candle»+1.4', takes: 2.4 })
     b.light(POINT, 1.6, 1.5, 0.4, 0.6)
     b.crowd(['sailors.0', 'sailors.1'], [-1.3, 2.1], { from: '«Each step sounded»', do: [[-9, 'dead']], each: (n) => ({ face: n ? -1 : 1 }) })
     b.who('varrox', { x: 2.9, from: '«Each step sounded»', face: -1, as: 'kneel', nod: 0.4 })
@@ -72,7 +73,8 @@ export const build = follows('07-the-hanged-kings-tomb', ({ beat }) => {
     door(b, () => 1, () => 1)
     b.mood({ dim: 0.34 })
     b.shot(0.8, 1.6, 3.8).pan('«touched his cheek»-0.8', 1.1, 1.5, 2.7, 2).pan('«He had tried being»', 0.2, 1.8, 4.4)
-    b.who('hanged_king', { x: 0.4, face: 1, z: 0, do: [['«touched his cheek»-0.4', 'hold'], ['«simply stopped»+0.6', 'stand']], turns: [['«He had tried being»-0.4', -1]], nod: [[0, 0.1]] })
+    const king = b.who('hanged_king', { x: 0.4, face: 1, z: 0, do: [['«touched his cheek»-0.4', 'hold'], ['«simply stopped»+0.6', 'stand']], turns: [['«He had tried being»-0.4', -1]], nod: [[0, 0.1]] })
+    spears(b, king)
     b.who('varrox', { x: 1.75, face: -1, as: 'kneel', do: [['«simply stopped»', 'dead', { blend: 1.6 }]], nod: [[0, 0.4], ['«touched his cheek»', -0.2], ['«simply stopped»', 0]] })
     // Whom he had tried to guide
     b.crowd(['citizens.0', 'citizens.1', 'citizens.2', 'citizens.3'], [-1.2, -2, -2.8, -3.6], { from: '«He had tried being»+0.4', face: 1, back: 0.45, nod: [['«No more free»', 0.6, 2.4]], bow: [['«No more free»', 0.25, 2.4]] })
@@ -81,13 +83,14 @@ export const build = follows('07-the-hanged-kings-tomb', ({ beat }) => {
   beat('«He knew them»', (b) => {
     b.shot(-0.2, 1.7, 3.9)
     b.mood({ dim: 0.36 })
-    b.who('hanged_king', { x: 1.9, face: -1, back: 0.35 })
+    spears(b, b.who('hanged_king', { x: 1.9, face: -1, back: 0.35 }), { dark: 0.8 })
     const [one, two, three] = ['«had come to him»-1.4', '«gone to war to»-0.8', '«Odds mother»-0.2']
     b.who('famous_brother', { x: -0.7, face: 1, from: one, to: `${two.replace('-0.8', '-1')}`, do: [[0, 'cast']], leave: 1.8 })
     b.fire(-0.7, 0.2, 1, 1.4, { in: '«had come to him»', out: '«gone to war to»-1.4', tongues: 3 })
     b.who('friend_bard', { x: -0.7, face: 1, from: two, to: '«Odds mother»-0.4', playing: [[0, '«no singing at»-0.6']], do: [['«no singing at»-0.2', 'fall']] })
     b.who('odds_mother', { x: -0.4, face: -1, from: three, do: [['«chose to strike»+0.2', 'fall']] })
-    b.who('servant', { x: -1.7, face: 1, from: three, back: 0.3, armed: true, do: [['«chose to strike»-0.5', 'heavy']], make: undefined })
+    b.who('striker', { x: -1.45, face: 1, from: three, back: 0.15, armed: true, as: 'guard', do: [['«chose to strike»-0.5', 'heavy', { speed: 0.75 }], ['«chose to strike»+1.6', 'stand']], strikes: [['«chose to strike»-0.4', 1.2]] })
+    b.hit('«chose to strike»+0.2', -0.5, 1.2, 8)
   })
   // The tears of joy were not hers
   beat('«And marigold»', (b) => {
@@ -97,15 +100,19 @@ export const build = follows('07-the-hanged-kings-tomb', ({ beat }) => {
     b.shot(-0.6, 1, 2.4).pan('«As he looked at»-0.4', 0, 1.5, 3.4)
     b.who('marigold', { x: -0.7, face: 1, z: 0.2, nod: [[0, 0.2], ['«felt joy»', -0.4, 2]], alone: true })
     b.light(-0.7, 1.3, 1, 0.4, '«felt joy»-0.4')
-    b.who('hanged_king', { x: 1, face: -1, z: 0, nod: [['«As he looked at»', 0.45]], do: [['«called her sister»-0.4', 'hold'], ['«called her sister»+2.4', 'stand']], from: '«The trouble was»-1.5' })
+    const king = b.who('hanged_king', { x: 1, face: -1, z: 0, nod: [['«As he looked at»', 0.45]], do: [['«called her sister»-0.4', 'hold'], ['«called her sister»+2.4', 'stand']], from: '«The trouble was»-1.5' })
+    if (king) spears(b, king, { in: '«The trouble was»-1.2' })
   })
   // It made no difference
   beat('«a sword of ice»-1.6', (b) => {
     hollow(b, 12, { x: 0.2 })
     b.mood({ dim: 0.34 })
     b.shot(0.4, 1.5, 3.5)
-    b.who('hanged_king', { x: 0.2, face: -1, turns: [['«made no difference»', 1]], do: [['«made no difference»+1', 'hold'], ['«joined his dead»+1.2', 'stand']] })
-    b.who('veradis', { x: 3.6, enter: false, go: [[0, 1.3, 1.2, 'jog']], face: -1, turns: [], armed: true, do: [[1.1, 'dash'], ['«joined his dead»-0.2', 'fall']] })
+    // The sword goes in, and he turns around. What follows, he does without lifting a hand.
+    const king = b.who('hanged_king', { x: 0.2, face: -1, turns: [['«made no difference»', 1]], nod: [['«made no difference»+0.6', 0.2]] })
+    spears(b, king, { strike: '«joined his dead»-1.3', at: [1.42, 1.02] })
+    b.who('veradis', { x: 3.6, enter: false, go: [[0, 1.3, 1.2, 'jog']], face: -1, turns: [], armed: true, do: [[1.1, 'dash'], ['«made no difference»+0.4', 'guard'], ['«joined his dead»-0.22', 'hit', { speed: 0.4 }], ['«joined his dead»+0.7', 'fall', { speed: 0.5, blend: 0.6 }]] })
+    b.hit('«joined his dead»-0.22', 1.4, 1, 10)
     b.light(0.4, 1.25, 0.5, 0.5, '«a sword of ice»', '«made no difference»+1.6', 0.3)
     b.who('marigold', { x: -1.4, face: 1, z: 0.4, alone: true })
   }, { forms: 0.9 })
@@ -122,7 +129,7 @@ export const build = follows('07-the-hanged-kings-tomb', ({ beat }) => {
   beat('«walked out into»-1', (b) => {
     b.shot(0.4, 1.9, 4.6)
     b.mood({ night: 0.35, dim: 0.16 }).grass(3)
-    b.who('hanged_king', { x: -0.4, face: 1, go: [[0.3, 3.4, 6, 'formal']], back: [[0.6, 0.85, 4]] })
+    spears(b, b.who('hanged_king', { x: -0.4, face: 1, go: [[0.3, 3.4, 6, 'formal']], back: [[0.6, 0.85, 4]] }), { k: (s) => 1 - 0.75 * Math.min(1, Math.max(0, (s - 0.6) / 4)) })
     b.light(3.2, 2, 2.4, 0.4, 0.4)
   })
   // Saved by an overdue loan
@@ -133,7 +140,7 @@ export const build = follows('07-the-hanged-kings-tomb', ({ beat }) => {
     b.party({ odd: { x: -0.6, as: 'kneel', nod: 0.2 }, samuel: { x: -1.7, as: 'kneel', nod: 0.3 }, marigold: { x: 0.1, gap: -0.62, nod: [['«stolen a library»', 0.35]] }, chamel: { x: -2.6, as: 'kneel', nod: 0.4 } })
     b.set((c) => crates(c, 2), 1.7, { w: 80, h: 60, size: 1.2, on: 'act', z: -0.4 })
     const land = b.ramp([['«talking raven»-0.8', 1, 2.6]])
-    b.set((c, t) => raven(c, t * (land(t) > 0.98 ? 0.1 : 1), { flying: 1 - land(t) }), 1.7, { w: 90, h: 60, below: 20, size: 0.75, on: 'act', z: 0.2, live: true, flip: true, in: '«talking raven»-0.9', takes: 0.5, move: (s, t) => [(1 - land(t)) * 3, 0.95 + (1 - land(t)) * 2.2] })
+    b.set((c, t) => raven(c, t * (land(t) > 0.98 ? 0.1 : 1), { flying: 1 - land(t) }), 1.7, { w: 100, h: 60, below: 24, size: 0.72, on: 'act', z: 0.2, live: true, hand: 0, res: 5, flip: true, in: '«talking raven»-0.9', takes: 0.5, move: (s, t) => [(1 - land(t)) * 3, 0.95 + (1 - land(t)) * 2.2] })
     // What it was all about
     b.set((c) => { c.fillStyle = '#110905'; c.rotate(-0.15); c.fillRect(-9, -13, 18, 22) }, 1.02, { y: 0.3, w: 40, h: 24, below: 20, size: 0.75, on: 'act', z: 0.7, in: '«stolen a library»-0.6' })
     vessel(b, 5.2, { size: 0.8, y: -0.1, lit: 1, in: '«Stranded on an»-0.4', takes: 2.4, dark: 0.7, move: (s, t) => [-Math.max(0, t - b.T('«Stranded on an»')) * 0.14, 0] })

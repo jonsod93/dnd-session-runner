@@ -31,7 +31,7 @@ function takeDown(draw, { thick = 0.05, light = 0.42 } = {}) {
     const k = sharp ? 0.06 : 0.27
     return [[q[0] + u[0] * k, q[1] + u[1] * k], [q[0] + v[0] * k, q[1] + v[1] * k]]
   })
-  const poly = (given) => { const points = given.length > 4 ? round(round(given)) : given; const s = new Shape(); points.forEach(([x, y], i) => (i ? s.lineTo(x, -y) : s.moveTo(x, -y))); s.closePath(); put(s) }
+  const poly = (given) => { const points = given.length > 4 ? round(round(round(given))) : given; const s = new Shape(); points.forEach(([x, y], i) => (i ? s.lineTo(x, -y) : s.moveTo(x, -y))); s.closePath(); put(s) }
   const dot = ([x, y], rx, ry = rx) => { const s = new Shape(); s.absellipse(x, -y, rx, ry, 0, Math.PI * 2); put(s) }
   const p = {
     use: (tone) => { thin = tone ? light : 1 }, cut() {}, carve() {}, shape() {},
@@ -45,7 +45,7 @@ function takeDown(draw, { thick = 0.05, light = 0.42 } = {}) {
   parts.forEach(([shape, much], i) => {
     // What is drawn later lies on top, from whichever side they are seen
     const deep = thick + i * 0.003
-    const geometry = new ExtrudeGeometry(shape, { depth: deep / UNIT, bevelEnabled: false, curveSegments: 7 }).translate(0, 0, -deep / 2 / UNIT).rotateY(-Math.PI / 2)
+    const geometry = new ExtrudeGeometry(shape, { depth: deep / UNIT, bevelEnabled: false, curveSegments: 24 }).translate(0, 0, -deep / 2 / UNIT).rotateY(-Math.PI / 2)
     const ink = inkMaterial({ skinned: false })
     ink.userData.thin = much
     const m = new Mesh(geometry, ink)
@@ -56,10 +56,26 @@ function takeDown(draw, { thick = 0.05, light = 0.42 } = {}) {
   return g
 }
 
+// A tabaxi, seen from the side: the head of a leopard, with a ruff unless they are slender
+function catHead(p, look) {
+  p.poly([[-7.6, -2], [-6.4, -6.6], [-2.4, -9], [2.4, -9.2], [5.6, -7.4], [6.6, -5], [8.8, -4.2], [10.6, -3.6], [11, -2.2], [10.6, -1], [11.2, 0.8], [10.4, 2.4], [8, 3], [10, 3.8], [10.2, 5.8], [8.2, 7.6], [4.4, 8.4], [0, 9.4], [-5, 8], [-8, 3]])
+  // Round ears
+  for (const [x, y, k] of [[-4.6, -7.4, 0.9], [-0.6, -8.8, 0.74]]) p.curve((c) => { const up = look.slender ? 6.4 : 4.2; c.moveTo(x - 2.6 * k, y + 1.8); c.bezierCurveTo(x - 3.4 * k, y - up * 0.7 * k, x - 0.2 * k, y - up * 1.25 * k, x + 1.4 * k, y - up * 0.5 * k); c.quadraticCurveTo(x + 2.8 * k, y - 1.4 * k, x + 3 * k, y + 0.6) })
+  const tuft = (a, from, long, wide = 0.2) => p.poly([[Math.cos(a - wide) * from, Math.sin(a - wide) * from], [Math.cos(a) * (from + long), Math.sin(a) * (from + long)], [Math.cos(a + wide) * from, Math.sin(a + wide) * from]])
+  const much = look.slender ? 0.45 : 1
+  for (let i = 0; i < 17; i++) tuft(1.15 + i * 0.145, 6.6, much * (4.6 + 3.4 * hash(i * 3 + 1)), 0.17)
+  if (!look.slender) for (let i = 0; i < 7; i++) { const x = 6.4 - i * 1.5; p.poly([[x + 1, 5.4], [x - 0.6, 11 + 3.4 * hash(i)], [x - 1.4, 5.6]]) }
+  // Whiskers
+  for (const [y, d] of [[0.4, 1], [1, 2.2], [1.6, 3.6]]) p.limb([10, y], [14.6, y + d], 0.1, 0.03)
+  // A short beard on a strong chin
+  if (!look.slender) for (let i = 0; i < 5; i++) { const x = 8.6 - i * 1.3; p.poly([[x + 0.9, 6.6], [x + 0.6, 12.4 - i * 0.5 + 1.6 * hash(i * 7)], [x - 0.9, 7]]) }
+  look.crown?.(p, (q) => q)
+}
+
 // Somebody's own head on a figure, in place of the one it came with
 export function giveHead(figure, look, { size = 0.94 } = {}) {
   const { Head: bone } = figure.bones
-  const own = takeDown((p) => drawHead(p, look, [0, 0], 0, 0, 0.3))
+  const own = takeDown((p) => (look.cat ? catHead(p, look) : drawHead(p, look, [0, 0], 0, 0, 0.3)))
   const holder = new Group()
   holder.add(own)
   holder.position.set(0, 1.69, 0.012)
@@ -83,6 +99,8 @@ const point = (r, h, y) => new Mesh(new OctahedronGeometry(1).scale(r, h, r * 0.
 // What they hold, along the y axis from the hand
 const HELD = {
   sword: () => sword(1), rapier: () => { const w = sword(1.05); w.scale.set(0.45, 1, 0.6); return w },
+  // Broad and curved, and longer than some people
+  falchion: () => { const w = sword(1.5); w.scale.set(2, 1, 1); return w },
   axe: () => axe(1.1), greataxe: () => { const w = axe(1.45); w.scale.setScalar(1.15); return w },
   knife: () => { const w = sword(0.42); w.scale.set(0.8, 1, 1); return w },
   wand: () => rod(0.36, 0.01, 0.14),
@@ -108,7 +126,7 @@ export function dressed(look) {
     const reach = look.lanky ? 1.34 : small ? 0.96 : 1.1
     const legs = look.gnome ? 0.86 : look.child ? 0.95 : 1.09
     const size = times * (look.gnome ? 0.7 * (look.height / 41) : look.height / (look.child ? 53 : 57))
-    const figure = buildFigure(pack, { parts, stretch: { calf_l: legs, calf_r: legs, foot_l: legs, foot_r: legs, lowerarm_l: reach, lowerarm_r: reach, hand_l: reach, hand_r: reach, upperarm_l: look.lanky ? 1.2 : 1, upperarm_r: look.lanky ? 1.2 : 1 }, swell: (build - 1) * 0.075 - 0.01, size })
+    const figure = buildFigure(pack, { parts, stretch: { calf_l: legs, calf_r: legs, foot_l: legs, foot_r: legs, lowerarm_l: reach, lowerarm_r: reach, hand_l: reach, hand_r: reach, upperarm_l: look.lanky ? 1.2 : 1, upperarm_r: look.lanky ? 1.2 : 1 }, swell: (build - 1) * 0.075 - 0.01, size, fine: !light })
     const actor = { figure, soft: [], things: [], stoop: ((look.stoop ?? 0) + (look.hunch ?? 0) * 0.6) / 57, armed: () => null }
     giveHead(figure, { ...look, eyes: undefined }, { size: look.child ? 1.08 : 0.94 })
 
@@ -187,7 +205,8 @@ export function dressed(look) {
 }
 
 const women = ['SURVIVOR', 'KIRA', 'FLAY', 'BONESEEKER', 'CALITHA', 'WIDOW', 'SARETHA', 'PEDDLER', 'PEDDLER_REVEALED', 'DRYAD', 'OLD_WOMAN', 'QUEEN', 'MATRIARCH', 'AMARA', 'FELLCREST', 'ELDRINA', 'ANTHRACIA', 'AVALLA', 'LOVER', 'SHIPPER', 'SCOUT', 'RESEARCHER', 'KEEPER', 'KESTRELL', 'NONNA', 'NONNA_ROUSED', 'CAPTAIN']
-const plain = (look) => ({ ...look, tone: undefined })
+// Their stiff collars stick out like plates when they are seen this close
+const plain = (look) => ({ ...look, tone: undefined, collar: undefined })
 const look = (name, more) => ({ ...plain(LOOKS[name]), woman: women.includes(name), ...more })
 // By the names in the flat cast, in lower case: 'hanged_king', 'pirates.1' for the second of several
 const made = new Map()
@@ -195,12 +214,14 @@ export function called(name) {
   if (!made.has(name)) {
     const [key, i] = name.split('.')
     const NAME = key.toUpperCase()
-    const base = SPECIAL[key]?.() ?? (i === undefined ? look(NAME) : { ...plain(LOOKS[NAME][+i % LOOKS[NAME].length]), seed: 40 + (+i) * 7 })
+    const base = SPECIAL[key]?.(+i || 0) ?? (i === undefined ? look(NAME) : { ...plain(LOOKS[NAME][+i % LOOKS[NAME].length]), seed: 40 + (+i) * 7 })
     made.set(name, dressed(base))
   }
   return made.get(name)
 }
 
+// A tail that curls up behind them
+const lash = (long) => (p, { hip: [x, y] }) => { let [px, py] = [x - 3, y + 3]; for (let i = 0; i < 16; i++) { const k = i / 16; const a = 0.5 - 2.3 * k ** 1.6; const [nx, ny] = [px - Math.cos(a) * (long / 15), py + Math.sin(a) * (long / 15)]; p.limb([px, py], [nx, ny], 1.9 - 0.9 * k + (k > 0.85 ? 0.5 : 0), 1.85 - 0.9 * k + (k > 0.8 ? 0.4 : 0)); [px, py] = [nx, ny] } }
 const DARK_ONES = { child: true }
 const SPECIAL = {
   hanged_king: () => ({ ...look('HANGED_KING'), noose: true, crown: undefined }),
@@ -208,7 +229,15 @@ const SPECIAL = {
   steward: () => ({ height: 66, build: 0.86, hat: 'hood', robe: 1, sleeves: true, seed: 260 }),
   crowned_queen: () => ({ ...look('QUEEN'), crown: (p, q) => p.poly([[7, -6], [10, -13], [5, -10.6], [3, -18], [-1, -11], [-5, -16], [-6, -9.6], [-11, -11], [-8, -5]].map(q)) }),
   sister: () => ({ ...look('MARIGOLD'), height: 39, seed: 152, hat: 'long', hair: 20, apron: false, held: null, woman: true }),
-  corben: () => ({ ...look('CORBEN') }),
+  corben: () => ({ ...look('CORBEN'), cat: true, height: 64, build: 1.24, held: 'greataxe', pads: true, behind: lash(46) }),
+  // The princess of the Emerald Jungle
+  kalila: () => ({ height: 58, build: 0.86, seed: 301, cat: true, slender: true, woman: true, robe: 1, sleeves: true, behind: lash(52), crown: (p) => { p.poly([[6.4, -7], [4.6, -9.8], [0, -10.6], [-4.8, -8.6], [-4.6, -7.6], [0, -9.2], [4, -8.6]]); for (const [x, y, l] of [[4.8, -9.6, 4.6], [2, -10.4, 6.6], [-1, -10.2, 4.8]]) p.poly([[x - 1, y + 0.6], [x + 0.4, y - l], [x + 1.2, y + 0.4]]) } }),
+  // They all shave their heads, and most of them are women
+  voice: (i) => ({ height: [58, 55, 60, 56][i % 4], build: [0.9, 0.86, 0.98, 0.9][i % 4], seed: 310 + i * 7, robe: 1, sleeves: true, cape: i % 2 ? 0 : 50, woman: i % 4 !== 2 }),
+  boneseeker: () => ({ ...look('BONESEEKER'), hat: undefined }),
+  old_woman: () => ({ ...look('OLD_WOMAN'), held: null }),
+  varrox: () => ({ ...look('VARROX'), held: 'falchion' }),
+  striker: () => ({ height: 56, build: 1.02, seed: 34, hat: 'short', robe: 0.3, held: 'sword' }),
   goblin: () => ({ height: 36, build: 1.15, seed: 141, face: 'kobold', robe: 0.1, held: 'knife' }),
   goblin_queen: () => ({ height: 48, build: 1.5, seed: 142, face: 'kobold', robe: 0.8, woman: true, held: 'staff', crown: LOOKS.QUEEN.crown }),
   servant: () => ({ height: 54, seed: 34, hat: 'short', robe: 0.3 }),

@@ -1,8 +1,8 @@
-import { cave, chair, room, ruin, table } from '../scenes/places'
-import { house as home } from '../scenes/props'
+import { chair, room, table } from '../scenes/places'
+import { cave, house as home, ruin } from './art'
 import { ease, lerp } from './figure'
 import { during } from './play'
-import { house, ribbon } from './props'
+import { ribbon } from './props'
 import { conducting, height, raise } from './puppets'
 import { follows } from './story'
 
@@ -50,7 +50,7 @@ export const build = follows('01-uronas', ({ beat }) => {
     puppet('aldric', { up: '«died»-8', free: '«died»+2.6', down: '«died»+1.2', do: [['«died»-4.6', 'talk'], ['«died»-1.4', 'stand']], limp: [['«died»', 1]] })
 
     // His house, and those who had no business being in the same room
-    b.thing(house(4, { w: 5.4, h: 2.7, roof: 2.1, ruin: 0, crook: 0.5 }), (s, it) => { it.position.set(2.75, -0.03, -9); it.scale.setScalar(0.62) }, { sheet: 'mid', in: '«a fine house»', takes: 2 })
+    b.set((c) => home(c, 88, 52, 4), 2.9, { w: 150, h: 144, size: 1.2, hand: 0, in: '«a fine house»', takes: 2 })
     puppet('samuel', { up: '«Samuel who cannot»-1.6', free: '«Samuel who cannot»+2.6', then: [['«Samuel who cannot»+3.2', 4.05, 3.4]], turns: [['«Samuel who cannot»+7.4', -1]], z: -0.2 })
     puppet('marigold', { up: '«Marigold who hears»-1.4', free: '«Marigold who hears»+2', tall: 1.38, then: [['«Marigold who hears»+2.4', 3.2, 3.2]], turns: [['«Marigold who hears»+6.4', -1]], z: 0.3 })
     puppet('odd', { up: '«who dreamt of being»-0.9', free: '«who dreamt of being»+6.6', then: [['«who dreamt of being»+7.4', 2.4, 2.4]], turns: [['«who dreamt of being»+10.4', -1]], armed: ['«who dreamt of being»+1.2', '«who dreamt of being»+7'], do: [['«who dreamt of being»+1.2', 'guard'], ['«who dreamt of being»+2.4', 'strike'], ['«who dreamt of being»+4.8', 'stand']], strikes: [['«who dreamt of being»+2.4', 2]], limp: [['«who dreamt of being»+5', 0.5], ['«who dreamt of being»+7', 0]], z: 0.1 })
@@ -95,7 +95,7 @@ export const build = follows('01-uronas', ({ beat }) => {
   beat('«so they began to pull»', (b) => {
     b.shot(0.2, 1.9, 4.7).pan('«now inherited»', 0.6, 1.8, 4.3)
     b.mood({ back: 2.6, dim: 0.24, warm: 0.4 })
-    b.set((c) => cave(c, 330, 146, 4), 0.2, { w: 660, h: 225, size: 1.1 })
+    b.set((c) => cave(c, 330, 146, 4), 0.2, { w: 660, h: 225, size: 1.1, hand: 0 })
     b.who('goblin_queen', { x: 2.9, face: -1, from: 0.5, do: [[1.6, 'talk'], [5, 'stand']] })
     b.crowd(['goblin'], [1.8, 2.3, 3.6], { from: 1, face: -1, as: 'guard', armed: true })
     b.party({ odd: { x: 0.2, do: [[3.6, 'guard']] }, samuel: -0.9, marigold: -1.6, chamel: -2.4 }, { walk: 1, takes: 3, armed: true })
@@ -113,8 +113,8 @@ export const build = follows('01-uronas', ({ beat }) => {
   })
   beat('«Investigate the war»', (b) => {
     b.shot(0.3, 1.75, 4.2).pan('«Trust each other»', 0.1, 1.45, 3.3)
-    b.set((c) => ruin(c, 92, 58, 4), 3.2, { w: 130, h: 90, size: 1.5 })
-    b.set((c) => home(c, 54, 46, 1, 0), -3.4, { w: 90, h: 110, size: 1.3 })
+    b.set((c) => ruin(c, 92, 58, 4), 3.2, { w: 140, h: 104, size: 1.5, hand: 0 })
+    b.set((c) => home(c, 54, 46, 1), -3.4, { w: 92, h: 126, size: 1.3, hand: 0 })
     b.smoke(3.2, 1.6)
     b.party({ odd: { x: 0.9, turns: [['«Trust each other»', -1]] }, samuel: -0.1, marigold: 0.45, chamel: { x: -0.95 } }, { face: 1 })
   })
