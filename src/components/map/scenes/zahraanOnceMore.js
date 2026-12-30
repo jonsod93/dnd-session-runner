@@ -1,5 +1,5 @@
 import {
-  ANTHRACIA, ARCHMAGE, ATHENODORUS, AVALLA, BLIGHTED, BROTHER, CHAMEL, CHILDREN, CLOAK, ERASMUS, ODD_LATER, PRINCE, QAR, SAMUEL, WIDOW, unarmed,
+  ARCHMAGE, ATHENODORUS, AVALLA, BLIGHTED, BROTHER, CHAMEL, CHILDREN, CLOAK, ERASMUS, ODD_LATER, PRINCE, QAR, SAMUEL, WIDOW, unarmed,
 } from './cast'
 import { INK, ink } from './figures'
 import { BOWED, CAST, FEAR, GUARD, KNEEL, REACH, STAND, blend, during, hash } from './motion'
@@ -73,7 +73,7 @@ export const zahraanOnceMore = {
     // Bounty hunters, with a map for each of them
     const pact = [113.4, 128.6]
     camp(s, pact)
-    ;[[ANTHRACIA, -88, 2], [ATHENODORUS, -48, -14], [QAR, 0, -16], [ERASMUS, 46, -14], [AVALLA, 88, 0], [CLOAK, 126, -12]].forEach(([look, x, z], i) => s.actor(look, [[0, x, z]], { from: 113.6 + i * 0.35, to: 128.4, face: x < 0 ? 1 : -1 }))
+    ;[[ATHENODORUS, -72, -8], [QAR, -14, -16], [ERASMUS, 46, -14], [AVALLA, 88, 0], [CLOAK, 126, -12]].forEach(([look, x, z], i) => s.actor(look, [[0, x, z]], { from: 113.6 + i * 0.35, to: 128.4, face: x < 0 ? 1 : -1 }))
     for (let i = 0; i < 4; i++) s.prop((i - 1.5) * 78, 34, [118.6 + i * 0.5, 128.4], (c) => huntersMap(c, t + i, -0.6 + i * 0.5 + Math.sin(t * 0.8 + i) * 0.7), { y: 30, over: 20, size: 0.78 })
 
     // The Pact had their Bard

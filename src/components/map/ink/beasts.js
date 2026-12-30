@@ -277,28 +277,38 @@ function hunting(c, y, gait, { front, back, thick = 1, long = 1 }) {
   }
 }
 
-// A jackal, lean and patient
-export function jackal(c, t, { gait = 0, leap = 0 } = {}) {
-  c.save()
-  c.rotate(-leap * 0.35)
-  c.fillStyle = c.strokeStyle = INK
-  c.lineCap = 'round'
-  const bob = gait ? Math.sin(gait * 2) * 1.6 : 0
-  const breath = Math.sin(t * 1.5) * 0.4
-  const leg = hunting(c, -27, gait, { front: 4.6, back: 7 })
-  leg(-19, Math.PI, true); leg(19, 0, false)
-  coat(c, [[-24, -38], [-34, -35], [-42, -26], [-46, -14 + Math.sin(t * 1.4) * 2], [-43, -11], [-37, -19], [-29, -28]].map(([x, y]) => [x, y + bob]), { long: 3.6, every: 0.7, lean: 1.1, droop: 0.5, seed: 81 })
-  coat(c, [[-28, -36], [-25, -43], [-12, -44 - breath], [4, -43 - breath], [16, -47], [24, -45], [29, -37], [27, -27], [19, -21], [6, -25], [-8, -28], [-20, -27], [-28, -29]].map(([x, y]) => [x, y + bob]), { long: (k, x, y) => (y < -42 && x > 0 ? 3.4 : y > -26 ? 1.8 : 0.9), every: 0.65, lean: 1, droop: 0.35, seed: 83 })
-  const nod = Math.sin(t * 1.1) * 0.9 + bob
-  limb(c, spline([[18, -39 + bob], [26, -46 + bob], [33, -54 + nod]], { fine: 7 }), (k) => 8.6 - 3.8 * k)
-  fur(c, spline([[14, -46], [22, -54], [30, -60], [35, -52], [30, -42], [24, -34]].map(([x, y]) => [x, y + bob]), { closed: true }), { long: 3, every: 0.7, lean: -0.7, droop: 0.4, seed: 85 })
-  // Long ears, a long nose
-  for (const [x, s] of [[29, 0.92], [34, 1]]) shape(c, spline([[x - 3, -58 + nod], [x - 4.6 * s, -68 + nod], [x - 3 * s, -78 * (0.985 + 0.015 * s) + nod], [x + 1.4, -69 + nod], [x + 3, -59 + nod]], { fine: 6 }))
-  shape(c, spline([[27, -52], [28, -58], [33, -61.6], [38, -60.4], [41.4, -57], [47, -54.8], [53.6, -52.8], [55, -50.8], [53, -49.4], [46, -49.2], [50, -47.4], [48, -45.8], [41, -46], [34, -46.6]].map(([x, y]) => [x, y + nod]), { closed: true, fine: 6 }))
-  for (const x of [44, 47, 50]) shape(c, [[x - 0.6, -49.6 + nod], [x, -47 + nod], [x + 0.6, -49.6 + nod]])
-  eye(c, 39.4, -56.6 + nod, 1.2)
-  cut(c, () => { c.lineWidth = 0.45; for (let i = 0; i < 5; i++) line(c, spline([[-4 + i * 3.6, -39 + bob], [-3 + i * 3.6, -33 + bob], [-5 + i * 3.6, -28.6 + bob]])) }, 0.4)
-  leg(-14, 0, true); leg(24, Math.PI, false)
-  c.restore()
+// Tattoos that leave the skin they are on, and coil through the air to somebody else: magic,
+// and nothing alive. from, to: [x, y]. u: how far they have come, 0 on the one, 1 on the other
+export function tattoos(c, t, { from, to, u, high = 14, count = 6, long = 0.34, seed = 0 }) {
+  if (u <= 0 || u >= 1) return
+  c.fillStyle = INK
+  const N = 44
+  for (let i = 0; i < count; i++) {
+    const [wild, wide] = [hash(seed + i * 3.1), hash(seed + i * 7.7) - 0.5]
+    // One after the other, and the last one has arrived when u is 1
+    const head = u * (1.4 + long) - (0.4 * i) / Math.max(1, count - 1)
+    const at = (v) => {
+      const free = Math.sin(Math.PI * v)
+      const round = v * (24 + 9 * wild) - t * 2.4 + i * 2.1
+      const coil = (4.4 + 3 * wild) * free
+      return [from[0] + (to[0] - from[0]) * v + Math.cos(round) * coil * 1.25, from[1] + (to[1] - from[1]) * v - high * (0.55 + 0.75 * wild) * free + wide * 30 * free + Math.sin(round) * coil]
+    }
+    // Only what is on its way, so that both ends are drawn out to a point
+    const [lead, tail] = [Math.min(1, head), Math.max(0, head - long)]
+    if (lead - tail < 0.03) continue
+    const line = Array.from({ length: N }, (_, k) => at(lead + (tail - lead) * (k / (N - 1))))
+    const thick = (k) => (1 + 0.5 * wild) * Math.sin(Math.PI * k ** 0.72) ** 0.8 * (0.8 + 0.35 * Math.sin(k * 19 + i))
+    limb(c, line, thick)
+    // Thorns that curl off it, like the marks on his shoulders
+    for (let k = 7; k < N - 8; k += 7) {
+      const [[x, y], [px, py]] = [line[k], line[k + 1]]
+      const d = Math.hypot(px - x, py - y)
+      if (d < 0.2) continue
+      const [ax, ay] = [(px - x) / d, (py - y) / d]
+      const side = (k / 7) % 2 ? 1 : -1
+      const size = 4.2 * thick(k / (N - 1))
+      limb(c, spline([[x, y], [x + ax * size * 0.5 - ay * side * size * 0.7, y + ay * size * 0.5 + ax * side * size * 0.7], [x + ax * size * 1.5 - ay * side * size * 0.75, y + ay * size * 1.5 + ax * side * size * 0.75]], { fine: 5 }), (v) => 0.8 * thick(k / (N - 1)) * (1 - v))
+    }
+  }
 }
 

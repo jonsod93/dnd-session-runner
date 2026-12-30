@@ -1,7 +1,7 @@
 import { ANTHRACIA, AVALLA, CLOAK, ERASMUS, FAMOUS_BROTHER, GUARD_LOOK, IDRIS, KEEPER, ODD_LATER, QAR, QUENLIN, RESEARCHER, SURVIVOR, unarmed } from './cast'
 import { FAINT, INK, LIGHT, ink } from './figures'
 import { CAST, FEAR, GUARD, KNEEL, REACH, STAND, during, hash, lerp, span } from './motion'
-import { quadruped, spiritDragon } from './beasts'
+import { spiritDragon } from './beasts'
 import { DARK, EMBER, GOLD, campfire, flames, glow, smoke, spire } from './props'
 import { blossom, bookshelf, chain, holdfast, huntersMap, pages, pillar, rocks, rubble, table, tree } from './places'
 import { SITTING, by, mood, party, talking } from './stagecraft'
@@ -149,12 +149,7 @@ export const khemrath = {
       })
     })
     ;[0, 1].forEach((i) => s.prop(44 + i * 84, 36, [176 + i * 0.6, 186], (c) => huntersMap(c, t + i, Math.PI + 0.2 * Math.sin(t + i)), { y: 84, over: 50, size: 0.86 }))
-    // Jackals that steal voices
-    const jackalsGone = by(t, 239.6, 241)
-    ;[[74, -14, 6, -24], [150, -24, -66, -32], [160, -30, -132, -22]].forEach(([x, z, tx, tz], i) => {
-      const run = by(t, 187.6 + i * 0.4, 190 + i * 0.4)
-      s.prop(lerp(x + 60, tx + 30, run), lerp(z, tz, run), [184.6 + i * 0.3, 241.4], (c) => quadruped(c, t + i, { gait: run > 0 && run < 1 ? t * 10 : 0, ghost: true, tone: '#2a1c12' }), { flip: true, size: 0.95, alpha: 0.86 * (1 - jackalsGone), shadow: 16 })
-    })
+    // Two voices are stolen
     const mute = during(t, 189.6, 199, 0.8, 1.2)
     if (mute > 0) [[-46, 34], [-90, 22]].forEach(([x, z], i) => { for (let k = 0; k < 5; k++) { const u = (t * 0.6 + k / 5) % 1; s.add(lerp(x + 4, x + 40, u), z + 2, (c) => glow(c, 0, 0, 7, '255, 246, 220', Math.sin(u * Math.PI)), { y: (i ? 50 : 37) + Math.sin(u * 5) * 5, alpha: mute, over: 40 }) } })
     const poison = during(t, 206, 222, 2, 3)
