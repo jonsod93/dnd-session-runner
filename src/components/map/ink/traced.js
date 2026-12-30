@@ -47,27 +47,42 @@ export function glaiveTail(c, k) {
 
 // ── Zengar ───────────────────────────────────────────────────────────────────
 
-// Its six heads, from left to right in the picture, those furthest back first. Each sways
-// around the foot of its neck, and throws itself forwards a little after the one before.
-const HEADS = [['z.1', 0], ['z.6', 5], ['z.2', 1], ['z.5', 4], ['z.4', 3], ['z.3', 2]]
+// Everything from the coils up, once as it was drawn and once as it sways, on canvases of
+// their own, so that no seams show between the rows. bend(up): how far a row has moved,
+// from 0 at the coils to 1 at the top.
+const HOOD = [1500, 1080]
+const canvas = () => Object.assign(document.createElement('canvas'), { width: HOOD[0], height: HOOD[1] })
+let hood = null
+function hooded(bend) {
+  if (!hood) {
+    hood = [canvas(), canvas()]
+    paste(hood[0].getContext('2d'), ['z.hood'], INKED)
+  }
+  const [still, sways] = hood
+  const c = sways.getContext('2d')
+  c.clearRect(0, 0, ...HOOD)
+  const row = 4
+  for (let y = 0; y < HOOD[1]; y += row) c.drawImage(still, 0, y, HOOD[0], row, bend(Math.max(0, (1010 - y) / 1010)), y, HOOD[0], row)
+  return sways
+}
 
-// It faces left here. rise: 0 down among its coils to 1 reared up. strike: how far it has
-// thrown itself forwards, 0 to 1
+// Six heads that grow out of one hood, which stays in one piece just as it was drawn. It
+// faces left here, and sways like a cobra: the higher up, the further. rise: 0 down among
+// its coils to 1 reared up. strike: how far it has thrown itself forwards, 0 to 1
 export function zengar(c, t, { rise = 1, strike = 0 } = {}) {
   c.save()
   c.scale(-0.112, 0.112)
   c.translate(-655, -1168)
   paste(c, ['z.coils'], INKED)
+  // The tip of its tail, behind the hood until that moves away
+  c.fillStyle = INKED
+  c.beginPath(); c.moveTo(464, 562); c.quadraticCurveTo(476, 505, 520, 462); c.quadraticCurveTo(503, 520, 500, 590); c.closePath(); c.fill()
   // Everything above turns around where its neck leaves the coils
   c.translate(640, 1010)
-  c.rotate(0.42 * strike + 0.75 * (1 - rise) + 0.014 * Math.sin(t * 0.8))
+  c.rotate(0.14 * strike + 0.75 * (1 - rise) + 0.008 * Math.sin(t * 0.8))
   c.scale(1, 0.25 + 0.75 * rise)
   c.translate(-640, -1010)
-  paste(c, ['z.neck'], INKED)
-  for (const [name, n] of HEADS) {
-    const lunge = strike * (0.1 + 0.05 * Math.sin(n * 2.4 + t * 5))
-    piece(c, name, [700, 684], 0.02 * Math.sin(t * (0.9 + 0.13 * n) + n * 1.9) + lunge)
-  }
+  c.drawImage(hooded((up) => up * up * (26 * Math.sin(t * 0.8 - up * 1.6) + 270 * up * strike)), 0, 0)
   c.restore()
 }
 
