@@ -11,14 +11,43 @@ const women = ['SURVIVOR', 'KIRA', 'FLAY', 'BONESEEKER', 'CALITHA', 'WIDOW', 'SA
 const plain = (look) => ({ ...look, tone: undefined, collar: undefined })
 // Horns that curl, and tails that sway
 const MORE = { HIGH_PRIEST_TURNED: { behind: undefined, tendrils: 6 }, NONNA_ROUSED: { behind: undefined, hump: true }, AMARA: { crown: undefined, horns: 0.7 }, BLACKTHORN: { crown: undefined, horns: 1.2, furs: true }, DEVILS: { crown: undefined, horns: 0.9, ears: true, beard: 1, behind: undefined, lash: { long: 46, barb: true } }, SOUP: { behind: undefined, lash: { long: 24 } }, BONE_DEVIL: { crown: undefined, behind: undefined, wings: 0.8, lash: { long: 64, barb: true } } }
-const look = (name, more) => ({ ...plain(LOOKS[name]), ...MORE[name], woman: women.includes(name), ...more })
-// By the names in the flat cast, in lower case: 'hanged_king', 'pirates.1' for the second of several
+// Whose body they have (see bodies.js), whose head on it if not that one's, how large they
+// are, and a cape if it goes with that body. 'own': the head from their look, for hats, helmets, horns and hair that is only theirs.
+const HOOD = { head: 'own' }
+const BODIES = {
+  NOTARY: { body: 'h1', k: 0.93 }, SURVIVOR: { body: 'h4', head: 'h5', k: 0.97 }, NONNA: { body: 'h6', head: 'h4', k: 0.84, stoop: 9 },
+  KIRA: { body: 'e5', head: 'e4', k: 0.95 }, MERRICK: { body: 'h1', head: 'h3', cape: 40 }, BRECCA: { body: 'h3', head: 'h1', k: 1.02 },
+  BARON: { body: 'h2', head: 'h3' }, SOLDIER: { body: 'h2', ...HOOD }, FLAY: { body: 'h1', ...HOOD, k: 0.97 },
+  BROTHER: { body: 'g1', k: 0.98 }, FAMOUS_BROTHER: { body: 'g1', k: 0.98 }, GALEHART: { body: 'e1', k: 1.03 }, BONESEEKER: { body: 'h6', head: 'h2', k: 1.02 },
+  PIRATE_KING: { body: 'h3', ...HOOD, k: 1.08 }, VERADIS: { body: 'g1', ...HOOD, k: 1.02 }, TRAVELLER: { body: 'h2', head: 'h3' },
+  CALITHA: { body: 'e6' }, WIDOW: { body: 'h6', head: 'h4' }, HIGH_MAGE: { body: 'e3', k: 1.02 }, CORBEN: { body: 't3', k: 1.08 }, VILLAGER: { body: 'h5' },
+  CULTIST: { body: 'h2', ...HOOD }, OLD_WOMAN: { body: 'h6', ...HOOD, k: 0.88 }, DRYAD: { body: 'e6', ...HOOD }, SARETHA: { body: 'h5', head: 'h4', k: 1.05 }, SANDSTRIDER: { body: 'h2', ...HOOD },
+  PEDDLER_REVEALED: { body: 'h6', ...HOOD, k: 1.25 }, PRINCE: { body: 'e1', head: 'h1', k: 1.07 }, GUARD_LOOK: { body: 'h2', ...HOOD, k: 1.03 },
+  HIGH_PRIEST: { body: 'e3', ...HOOD, k: 1.04 }, HIGH_PRIEST_TURNED: { body: 'e3', ...HOOD, k: 1.28 }, PRIEST: { body: 'e2', ...HOOD }, FRIEND: { body: 'h1', head: 'h3' }, SPEAKER: { body: 'e2', ...HOOD },
+  ARCHMAGE: { body: 'g3', ...HOOD, k: 1.04 }, QAR: { body: 'h2', k: 1.1 }, ATHENODORUS: { body: 'h2', head: 'h1', k: 1.08, cape: 30 }, AVALLA: { body: 'h6' }, CLOAK: { body: 'e3', ...HOOD },
+  ERASMUS: { body: 'h3', k: 1.08 }, ANTHRACIA: { body: 'h4', head: 'h6', k: 1.03 }, SOLAN: { body: 'h1', ...HOOD, k: 1.1 }, FORGOTTEN_KING: { body: 'e3', ...HOOD, k: 1.26 },
+  MATRIARCH: { body: 'e6', ...HOOD, k: 1.12 }, SCARRED: { body: 'e1', ...HOOD, k: 1.02 }, QUENLIN: { body: 'h1', ...HOOD }, QUEEN: { body: 'h6', diadem: 0.5, k: 1.07 }, AMARA: { body: 'e4', ...HOOD, k: 1.04 },
+  BLACKTHORN: { body: 'h3', ...HOOD, k: 1.26 }, FELLCREST: { body: 'h6', head: 'h4' }, KEEPER: { body: 'h6', ...HOOD }, BLADE: { body: 'h2', ...HOOD, k: 1.12 }, ELDRINA: { body: 'd6', k: 1.02 },
+  MORINES: { body: 'h1' }, LOVER: { body: 'e6', head: 'h6' }, SHIPPER: { body: 'h4' }, SCOUT: { body: 'h5', ...HOOD }, FOREMAN: { body: 'h3', head: 'h2' }, WORKER: { body: 'h2', head: 'h1', held: undefined, k: 0.96 }, FERAL: { body: 'h1', k: 0.94 },
+  CAPTAIN: { body: 'h5', ...HOOD, k: 0.95 }, RESEARCHER: { body: 'h5' },
+}
+const SEVERAL = {
+  PIRATES: [{ body: 'h2', ...HOOD }, { body: 'h5' }, { body: 'd3', held: 'axe' }],
+  SAILORS: [{ body: 'h2', head: 'h1', k: 0.96 }, { body: 'd3', k: 0.98 }],
+  VAMPIRES: [{ body: 'h1', ...HOOD }, { body: 'e4', head: 'h5' }],
+  BLIGHTED: [{ body: 'h2', ...HOOD, k: 0.95 }, { body: 'h1', k: 0.95 }, { body: 'h4', k: 0.95 }],
+  CITIZENS: [{ body: 'h6', ...HOOD }, { body: 'h4' }, { body: 'h2' }, { body: 'h5' }],
+}
+const look = (name, more) => ({ ...plain(LOOKS[name]), ...MORE[name], woman: women.includes(name), ...(BODIES[name] && { cape: 0, ...BODIES[name] }), ...more })
+// By the names in the flat cast, in lower case: 'hanged_king', 'pirates.1' for the second of
+// several. Or one of those drawn by hand as they are, for a crowd: 'h1', 'd4', 't6'.
 const made = new Map()
 export function called(name) {
   if (!made.has(name)) {
     const [key, i] = name.split('.')
     const NAME = key.toUpperCase()
-    const base = SPECIAL[key]?.(+i || 0) ?? (i === undefined ? look(NAME) : { ...plain(LOOKS[NAME][+i % LOOKS[NAME].length]), ...MORE[NAME], seed: 40 + (+i) * 7 })
+    const base = /^[hedtg][1-6]$/.test(key) ? { body: key }
+      : SPECIAL[key]?.(+i || 0) ?? (i === undefined ? look(NAME) : { ...plain(LOOKS[NAME][+i % LOOKS[NAME].length]), ...MORE[NAME], ...(SEVERAL[NAME] && { cape: 0, ...SEVERAL[NAME][+i % SEVERAL[NAME].length] }), seed: 40 + (+i) * 7 })
     made.set(name, dressed(base))
   }
   return made.get(name)
@@ -28,23 +57,23 @@ const DARK_ONES = { child: true }
 const SPECIAL = {
   hanged_king: () => ({ ...look('HANGED_KING'), noose: true, crown: undefined }),
   ruler: () => ({ ...look('HANGED_KING'), crown: (p, q) => p.poly([[6, -7], [9, -15], [4, -11], [1, -18], [-3, -11.4], [-9, -15], [-8, -6]].map(q)) }),
-  steward: () => ({ height: 66, build: 0.86, hat: 'hood', robe: 1, sleeves: true, seed: 260 }),
-  crowned_queen: () => ({ ...look('QUEEN'), crown: (p, q) => p.poly([[7, -6], [10, -13], [5, -10.6], [3, -18], [-1, -11], [-5, -16], [-6, -9.6], [-11, -11], [-8, -5]].map(q)) }),
-  sister: () => ({ ...look('MARIGOLD'), height: 39, seed: 152, hat: 'long', hair: 20, apron: false, held: null, woman: true }),
-  corben: () => ({ ...look('CORBEN'), cat: true, height: 64, build: 1.24, held: 'greataxe', pads: true, behind: undefined, lash: { long: 46 } }),
+  steward: () => ({ body: 'e3', head: 'own', k: 1.14, height: 66, build: 0.86, hat: 'hood', robe: 1, sleeves: true, seed: 260 }),
+  crowned_queen: () => ({ ...look('QUEEN'), diadem: 1 }),
+  sister: () => ({ body: 'g5' }),
+  corben: () => ({ ...look('CORBEN'), height: 60, held: 'greataxe', behind: undefined }),
   // The princess of the Emerald Jungle
-  kalila: () => ({ height: 58, build: 0.86, seed: 301, cat: true, slender: true, woman: true, robe: 1, sleeves: true, lash: { long: 52 }, crown: (p) => { p.poly([[6.4, -7], [4.6, -9.8], [0, -10.6], [-4.8, -8.6], [-4.6, -7.6], [0, -9.2], [4, -8.6]]); for (const [x, y, l] of [[4.8, -9.6, 4.6], [2, -10.4, 6.6], [-1, -10.2, 4.8]]) p.poly([[x - 1, y + 0.6], [x + 0.4, y - l], [x + 1.2, y + 0.4]]) } }),
+  kalila: () => ({ body: 't6', diadem: 0.55 }),
   // They all shave their heads, and most of them are women
-  voice: (i) => ({ height: [58, 55, 60, 56][i % 4], build: [0.9, 0.86, 0.98, 0.9][i % 4], seed: 310 + i * 7, robe: 1, sleeves: true, cape: i % 2 ? 0 : 50, woman: i % 4 !== 2 }),
+  voice: (i) => ({ body: ['h6', 'e5', 'h2', 'e6'][i % 4], head: ['h2', 'e5', 'h2', 'e5'][i % 4], k: [1.02, 1, 1, 0.98][i % 4] }),
   boneseeker: () => ({ ...look('BONESEEKER'), hat: undefined }),
   old_woman: () => ({ ...look('OLD_WOMAN'), held: null }),
   varrox: () => ({ ...look('VARROX'), held: 'falchion' }),
-  striker: () => ({ height: 56, build: 1.02, seed: 34, hat: 'short', robe: 0.3, held: 'sword' }),
+  striker: () => ({ body: 'h1', head: 'h3', height: 56, build: 1.02, seed: 34, hat: 'short', robe: 0.3, held: 'sword' }),
   goblin: () => ({ height: 36, build: 1.15, seed: 141, face: 'goblin', robe: 0.1, held: 'knife' }),
   goblin_queen: () => ({ height: 48, build: 1.5, seed: 142, face: 'goblin', robe: 0.8, woman: true, held: 'staff', crown: LOOKS.QUEEN.crown }),
-  servant: () => ({ height: 54, seed: 34, hat: 'short', robe: 0.3 }),
+  servant: () => ({ body: 'h1', k: 0.94, height: 54, seed: 34, hat: 'short', robe: 0.3 }),
   little_odd: () => ({ ...DARK_ONES, height: 36, seed: 7, hat: 'short', robe: 0.3 }),
-  odds_mother: () => ({ height: 54, seed: 232, hat: 'bun', robe: 0.95, woman: true }),
+  odds_mother: () => ({ body: 'h6', head: 'h4', k: 0.96, height: 54, seed: 232, hat: 'bun', robe: 0.95, woman: true }),
   raider: () => ({ ...look('SOLDIER'), height: 66, build: 1.35, face: 'orc', cape: 50, held: 'sword' }),
-  friend_bard: () => ({ height: 56, build: 0.9, seed: 231, hat: 'shaggy', robe: 0.2, coat: 0.6, violin: true }),
+  friend_bard: () => ({ body: 'h1', height: 56, build: 0.9, seed: 231, hat: 'shaggy', robe: 0.2, coat: 0.6, violin: true }),
 }

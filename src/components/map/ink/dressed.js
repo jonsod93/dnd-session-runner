@@ -1,12 +1,15 @@
 import { limb, shape, spline } from './art'
+import { bodied } from './bodies'
 import { cutout } from './cutout'
 import { drawn } from './drawn'
 import { tailor } from './tailor'
 
-// Somebody, from their look: a shadow puppet with parts that the tailor drew.
+// Somebody, from their look: a shadow puppet with parts that the tailor drew, or with the
+// body of one of those that were drawn by hand (see bodies.js).
 // light: for somebody in a crowd. size: how much larger than usual.
 export const dressed = (look) => (pack, scene, { light = false, size = 1 } = {}) => {
-  const spec = tailor(look, scene, { fine: light ? 0.8 : 1.2 })
+  const fine = light ? 0.8 : 1.2
+  const spec = look.body ? bodied(look, scene, fine) : tailor(look, scene, { fine })
   const actor = cutout(pack, scene, size === 1 ? spec : { ...spec, metres: spec.metres * size, size: spec.size * size }, { light })
   return look.violin ? fiddle(actor, scene, spec.size * size) : actor
 }

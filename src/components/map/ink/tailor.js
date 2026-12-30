@@ -461,10 +461,11 @@ export function weaponSheet(kind, fine = 1.2) {
 
 // All parts of somebody, on one canvas. fine: pixels to a unit.
 const made = new WeakMap()
-export function tailor(look, stage, { fine = 1.2 } = {}) {
+// only: the names of the parts that are needed, or how they begin.
+export function tailor(look, stage, { fine = 1.2, only } = {}) {
   if (!made.has(stage)) made.set(stage, new Map())
   const known = made.get(stage)
-  const key = `${JSON.stringify(look, (k, v) => (typeof v === 'function' ? v.toString().length + v.name : v))}${fine}`
+  const key = `${JSON.stringify(look, (k, v) => (typeof v === 'function' ? v.toString().length + v.name : v))}${fine}${only ?? ''}`
   if (known.has(key)) return known.get(key)
   const m = measure(look)
   const { b, P, C, N, hip, legs, trunk } = m
@@ -472,7 +473,7 @@ export function tailor(look, stage, { fine = 1.2 } = {}) {
   const [E, W, F] = [[-9, 150 * reach], [10, 288 * reach], [20, 288 * reach + 78 * (look.lanky ? 1.4 : reach)]]
   const parts = {}
   // box: [x, y, wide, high] around what is drawn there, joints in the whole drawing
-  const add = (name, joints, [x0, y0, x1, y1], draw, [ox, oy] = [0, 0]) => { parts[name] = { joints: joints.map(([x, y]) => [x + ox, y + oy]), box: [x0 + ox, y0 + oy, x1 - x0, y1 - y0], draw, from: [ox, oy] } }
+  const add = (name, joints, [x0, y0, x1, y1], draw, [ox, oy] = [0, 0]) => { if (only && !only.some((o) => name.startsWith(o))) return; parts[name] = { joints: joints.map(([x, y]) => [x + ox, y + oy]), box: [x0 + ox, y0 + oy, x1 - x0, y1 - y0], draw, from: [ox, oy] } }
   const h = m.head
   add('head', [[0, 0], [-2, -128 * h]], [-190 * h, -300 * h, 150 * h, (look.beard ? 130 : 50) * h], (c) => { c.scale(h, h); drawFace(c, look) }, [0, N])
   const bulk = look.hump ? 260 : look.pack ? 190 : 110
@@ -558,10 +559,25 @@ export function tailor(look, stage, { fine = 1.2 } = {}) {
   if (look.shield) { add('shield', [[-9, -40], [9, 40]], [-150, -150, 150, 150], (c) => drawShield(c, m)); fixed.push({ part: 'shield', on: 'lower', side: 'l' }) }
   for (const name of ['behind', 'wings']) if (look[name]) fixed.push({ part: name })
 
+  if (look.diadem) {
+    // A crown for somebody with a head of their own: 100 across. diadem: how high its points are
+    add('diadem', [[-50, 0], [50, 0]], [-70, -40 - 60 * look.diadem, 74, 30], (c) => {
+      c.fillStyle = INKED
+      const top = [-1, -0.5, 0, 0.5, 1].map((x) => [x * 50, -14 - 46 * look.diadem * (1.15 - 0.45 * Math.abs(x)), x * 58])
+      const points = [[-52, 8], [-54, -10]]
+      top.forEach(([x, y, lean], i) => { points.push([lean, y]); if (i < 4) points.push([x + 12.5, -9 - 5 * look.diadem]) })
+      points.push([54, -10], [52, 10], [0, 17])
+      shape(c, soften(points, 1))
+      for (const [, y, lean] of top) { c.beginPath(); c.arc(lean, y, 3.4, 0, 7); c.fill() }
+      cut(c, () => { curve(c, [[-51, 2], [0, 9], [51, 3]], 1.8); for (const x of [-30, 0, 30]) { c.beginPath(); c.arc(x, 0, 3.6, 0, 7); c.fill() } })
+    })
+  }
+
   // On shelves, the tallest first
   const GAP = 5
   const all = Object.values(parts).sort((p, q) => q.box[3] - p.box[3])
   let [x, y, row] = [0, 0, 0]
+  if (!all.length) return { sheet: null, neck: [0, N], tails: [], fixed: [], stoop: ((look.stoop ?? 0) + (look.hunch ?? 0) * 0.6) / 57 }
   const wide = Math.max(1024, ...all.map((p) => Math.ceil(p.box[2] * fine) + GAP))
   for (const p of all) { const [w, t] = [Math.ceil(p.box[2] * fine) + GAP, Math.ceil(p.box[3] * fine) + GAP]; if (x + w > wide) { x = 0; y += row; row = 0 } p.at = [x, y]; x += w; row = Math.max(row, t) }
   const canvas = document.createElement('canvas')
@@ -584,7 +600,7 @@ export function tailor(look, stage, { fine = 1.2 } = {}) {
   const ease = EASE[look.ease ?? (look.child ? 'ease' : look.robe >= 0.75 ? ['folded', 'ease', 'folded'][Math.floor(hash(m.seed * 7) * 3)] : ['ease', 'hip', 'belt', 'ease'][Math.floor(hash(m.seed * 7) * 4)])]
   const grown = (look.height / 57) * (look.gnome || look.child ? 0.98 : 1)
   const spec = {
-    sheet, metres: m.metres, size: grown, body: look.woman ? 'woman' : 'man', torso: 'torso', head: 'head',
+    sheet, neck: [0, N], metres: m.metres, size: grown, body: look.woman ? 'woman' : 'man', torso: 'torso', head: 'head',
     shoulders: { r: [-43 * b, N + 57], l: [39 * b, N + 60] }, hips: { r: [-spread * b, hip], l: [(spread - 4) * b, hip] },
     arms: { r: { moves: 'arm', rest: ease[0] }, l: { moves: 'arm', rest: ease[1] } }, legs: { r: { leg: 'leg', still: 'shoe', moves: 'shoe', stance: -stance }, l: { leg: 'leg', still: 'shoe', moves: 'shoe', stance: stance * 1.2 } },
     tails, fixed, held: thing && !thing.upright && { part: 'weapon', long: thing.long / 520 }, staff: thing?.upright && { part: 'weapon', hangs: thing.hangs, below: 545, scale: thing.hangs ? 1 : (-P * m.metres + 0.1 * grown) / (545 * m.metres) }, stoop: ((look.stoop ?? 0) + (look.hunch ?? 0) * 0.6) / 57,

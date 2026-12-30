@@ -95,17 +95,16 @@ export const varrox = (pack, scene) => cutout(pack, scene, VARROX)
 
 // The orcs of Bramlow, and those who live there
 export const orc = (pack, scene, { seed = 1, light = false } = {}) => dressed({ ...LOOKS.ORCS[Math.abs(seed) % 4], seed, furs: true, held: 'axe', strips: true })(pack, scene, { light })
-export const villager = (pack, scene, { seed = 1, woman = seed % 2 === 1, size = 0.96 } = {}) => dressed(woman
-  ? { height: 53, build: 0.95, seed, woman, hat: ['bun', 'long', 'hood', 'scarf'][Math.floor(seed / 2) % 4], hair: 20, robe: 0.92, apron: seed % 3 === 0 }
-  : { height: 56, build: 0.96 + 0.16 * hash(seed), seed, hat: seed % 4 ? ['short', 'swept', 'shaggy'][seed % 3] : 'cap', beard: seed % 3 ? 0 : 3, robe: 0.36 })(pack, scene, { size: size / 0.96 })
-export const mayor = dressed({ ...LOOKS.MAYOR, robe: 0, coat: 0.62, collar: undefined, cape: 26 })
+const FOLK = [['h2', 'h4'], ['h1', 'h5'], ['h3', 'h6']]
+export const villager = (pack, scene, { seed = 1, woman = seed % 2 === 1, size = 0.96 } = {}) => dressed({ body: FOLK[seed % 3][+woman] })(pack, scene, { size: size / 0.96 })
+export const mayor = dressed({ body: 'h2', head: 'h3', k: 0.98 })
 export const girl = dressed({ ...LOOKS.GIRL, woman: true, hat: 'braids', hair: 21, robe: 0.66 })
 // Dohma Raskovar, who leads the orcs
 export const chief = dressed({ ...LOOKS.DOHMA, furs: true, beard: 0, strips: true })
 // Borul Haretusk, the Arcane Overseer of Bramlow
-export const overseer = dressed({ ...LOOKS.OVERSEER, collar: undefined, hat: 'hood' })
+export const overseer = dressed({ ...LOOKS.OVERSEER, collar: undefined, hat: 'hood', body: 'e3', head: 'own', k: 1.03, cape: 0 })
 // Aldric, as they remember him
-export const aldric = dressed(LOOKS.ALDRIC)
+export const aldric = dressed({ body: 'h1', head: 'h3' })
 
 // Idris Qaleem, who tells the story: an old man, bald, with a very short beard, in loose and
 // simple clothes that flow but end well above the ground. A little bent.

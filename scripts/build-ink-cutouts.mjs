@@ -12,6 +12,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { LEFT, PEOPLE, partsOf } from './ink-people.mjs'
 
 const CHROME = process.env.CHROME ?? ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find(existsSync)
 const OUT = 'src/components/map/ink/cutouts.json'
@@ -107,16 +108,38 @@ const SHEETS = {
   },
 }
 
+for (const [name, people] of Object.entries(PEOPLE)) SHEETS[name] = { picture: `${name}.webp`, scale: 1.2, quality: 0.8, parts: partsOf(people) }
+SHEETS.left = { picture: 'gnomes.webp', scale: 1.2, quality: 0.8, flip: true, parts: partsOf(LEFT) }
+// It looks to the left, and is drawn on a canvas instead (see traced.js). The joint is what a
+// piece turns around.
+SHEETS.beast = {
+  picture: 'glaive-beast.webp', scale: 0.75, quality: 0.8,
+  parts: {
+    'b.body': [[[135, 760], [185, 760], [235, 672], [264, 700], [285, 690], [335, 690], [355, 727], [420, 700], [430, 740], [540, 740], [560, 690], [600, 690], [685, 730], [700, 690], [760, 650], [780, 700], [880, 700], [930, 600], [1000, 640], [1080, 600], [1100, 530], [1130, 470], [1110, 400], [1070, 335], [990, 290], [905, 225], [710, 193], [572, 148], [420, 250], [270, 370], [135, 560]], [[700, 560], [300, 560]]],
+    'b.jaw': [[[190, 765], [215, 792], [250, 745], [264, 705], [285, 685], [335, 688], [300, 760], [288, 800], [288, 862], [230, 852], [192, 800]], [[305, 690], [230, 800]]],
+    'b.arm': [[[400, 610], [408, 660], [430, 715], [395, 735], [350, 790], [300, 870], [190, 890], [153, 990], [272, 990], [330, 947], [367, 885], [400, 840], [472, 927], [540, 880], [587, 827], [548, 765], [562, 700], [552, 660], [545, 590], [430, 580]], [[470, 640], [260, 930]]],
+    'b.mid': [[[760, 600], [748, 650], [758, 702], [812, 712], [800, 740], [740, 800], [690, 788], [613, 880], [660, 895], [790, 892], [832, 805], [917, 712], [917, 658], [866, 650], [932, 572], [905, 520], [790, 530]], [[840, 600], [740, 860]]],
+    'b.leg': [[[920, 560], [968, 632], [1070, 682], [1162, 770], [1177, 830], [1078, 870], [1083, 955], [1310, 965], [1322, 880], [1262, 800], [1212, 720], [1192, 630], [1150, 588], [1157, 626], [1112, 590], [1125, 582], [1062, 508], [1000, 470], [935, 490]], [[1020, 560], [1200, 900]]],
+    'b.tail': [[[1062, 522], [1040, 470], [1062, 425], [1085, 378], [1240, 340], [1310, 300], [1335, 345], [1460, 290], [1460, 545], [1100, 545]], [[1085, 470], [1385, 330]]],
+    'b.whip': [[[1290, 360], [1460, 360], [1460, 0], [1110, 0], [1090, 60], [1090, 160], [1135, 200], [1270, 170], [1330, 260]], [[1385, 330], [1130, 110]]],
+    'b.glaive': [[[1190, 140], [1190, 0], [900, 0], [500, 20], [520, 62], [580, 108], [690, 152], [760, 178], [815, 192], [950, 222], [1060, 250], [1135, 202], [1155, 160]], [[1130, 110], [535, 45]]],
+  },
+}
+
 const page = (sheet) => `<canvas id=c></canvas><pre id=o></pre><script>
 const S=${JSON.stringify(sheet)}
 const i=new Image();i.onload=()=>{
   const k=S.scale,W=i.naturalWidth,G=6
-  const all=Object.entries(S.parts).map(([name,[poly,joints]])=>{
+  const all=Object.entries(S.parts).map(([name,[poly,joints,more={}]])=>{
     const f=S.flip?(p)=>[W-p[0],p[1]]:(p)=>p
     poly=poly.map(f);joints=joints.map(f)
-    const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1])
+    // Of an arm only what lies before the joint, for the chest
+    const caps=(more.shoulders??[]).map(({polygon,from,to,round})=>({poly:polygon.map(f),from:f(from),to:f(to),round}))
+    const before=(c,p)=>(p[0]-c.from[0])*(c.to[0]-c.from[0])+(p[1]-c.from[1])*(c.to[1]-c.from[1])
+    const every=[...poly,...caps.flatMap(c=>c.poly.filter(p=>before(c,p)<Math.hypot(c.to[0]-c.from[0],c.to[1]-c.from[1])*40))]
+    const xs=every.map(p=>p[0]),ys=every.map(p=>p[1])
     const x=Math.floor(Math.min(...xs))-3,y=Math.floor(Math.min(...ys))-3
-    return {name,poly,joints,x,y,w:Math.ceil(Math.max(...xs))+3-x,h:Math.ceil(Math.max(...ys))+3-y}
+    return {name,poly,joints,caps,round:more.round,x,y,w:Math.ceil(Math.max(...xs))+3-x,h:Math.ceil(Math.max(...ys))+3-y}
   }).sort((a,b)=>b.h-a.h)
   // On shelves, the tallest first
   let [px,py,row,wide]=[0,0,0,2048]
@@ -133,7 +156,18 @@ const i=new Image();i.onload=()=>{
     a.drawImage(i,0,0)
     b.fillStyle='#fff';b.lineJoin='round';b.beginPath();p.poly.forEach(([x,y],n)=>b[n?'lineTo':'moveTo']((x-p.x)*k,(y-p.y)*k));b.closePath();b.fill()
     // Round where it meets the next one
-    const d=a.getImageData(0,0,w,h),e=b.getImageData(0,0,w,h)
+    const e=b.getImageData(0,0,w,h)
+    const within=(from,to,round,keep)=>{ // keeps what is past the joint, or round it, or the other way around
+      const q=b.getImageData(0,0,w,h),l=Math.hypot(to[0]-from[0],to[1]-from[1])
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=x/k+p.x-from[0],v=y/k+p.y-from[1],past=(u*(to[0]-from[0])+v*(to[1]-from[1]))/l
+        const s=keep?Math.max(past+1,round-Math.hypot(u,v)):4-past
+        q.data[(y*w+x)*4+3]*=Math.min(1,Math.max(0,s))}
+      return q}
+    if(p.round){const q=within(p.joints[0],p.joints[1],p.round,true);e.data.set(q.data)}
+    for(const c of p.caps){
+      b.clearRect(0,0,w,h);b.beginPath();c.poly.forEach(([x,y],n)=>b[n?'lineTo':'moveTo']((x-p.x)*k,(y-p.y)*k));b.closePath();b.fill()
+      const q=within(c.from,c.to,0,false);for(let n=3;n<q.data.length;n+=4)e.data[n]=Math.max(e.data[n],q.data[n])}
+    const d=a.getImageData(0,0,w,h)
     for(let n=0;n<d.data.length;n+=4){
       const l=(d.data[n]+d.data[n+1]+d.data[n+2])/3
       let v=Math.min(1,Math.max(0,(218-l)/92))
@@ -145,7 +179,7 @@ const i=new Image();i.onload=()=>{
     a.setTransform(1,0,0,1,0,0);a.putImageData(d,0,0);g.drawImage(t,p.at[0],p.at[1])
   }
   const data={size:[c.width,c.height],scale:k,parts:Object.fromEntries(all.map(p=>[p.name,{at:p.at,box:[p.x,p.y,p.w,p.h],joints:p.joints}]))}
-  o.textContent='START'+JSON.stringify({data,image:c.toDataURL('image/webp',.9).split(',')[1]})+'END'
+  o.textContent='START'+JSON.stringify({data,image:c.toDataURL('image/webp',S.quality??.9).split(',')[1]})+'END'
 };i.src=${JSON.stringify(pathToFileURL(resolve('assets/silhouettes', sheet.picture)).href)}</script>`
 
 const profile = mkdtempSync(join(tmpdir(), 'ink-cutouts-'))

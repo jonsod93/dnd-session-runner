@@ -95,7 +95,7 @@ export const build = follows('12-zahraan', ({ beat }) => {
     b.set((c) => stones(c, [[-26, 1], [-22, -26], [22, -26], [26, 1]], { row: 6.4, seed: 9, tone: '#5d482f' }), 1, { hand: 0, w: 70, h: 40, size: 1.1, on: 'act', z: -1.5 })
     b.who('high_priest', { x: 1, y: 0.92, z: -1.5, face: -1, back: 0.3, raised: [[-1, 1]] })
     b.light(1, 2.4, 1.2, 0.4)
-    b.crowd(['citizens.1', 'citizens.2', 'citizens.3', 'citizens.0'], [-1.2, -0.3, 2.4, 3.2], { centre: 1, do: [['«A beautiful story»-0.6', 'kneel']], nod: 0.3 })
+    b.crowd(['citizens.1', 't2', 'd5', 'citizens.0'], [-1.2, -0.3, 2.4, 3.2], { centre: 1, do: [['«A beautiful story»-0.6', 'kneel']], nod: 0.3 })
     b.party({ samuel: { x: -2.6 }, odd: -3.3 }, { back: 0 })
   })
   // Seven hands between them

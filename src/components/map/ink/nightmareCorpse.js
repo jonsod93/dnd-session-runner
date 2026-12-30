@@ -81,7 +81,7 @@ export const build = follows('10-the-corpse-of-a-nightmare', ({ beat }) => {
     minarets(b, [[-4.2, 44, 62, 1], [-2.4, 38, 88, 2], [2.8, 42, 76, 4], [4.6, 40, 60, 5]])
     palms(b, [[-1, 100, 4], [1.6, 116, 9]])
     b.party({ odd: 0.2, samuel: -0.8, marigold: -0.2, chamel: -1.6 }, { walk: 1, takes: 6 })
-    b.crowd(['citizens.0', 'citizens.3'], [2.2, 3.4], { face: -1 })
+    b.crowd(['citizens.0', 't1'], [2.2, 3.4], { face: -1 })
     dreamt(b, 0.6, { begin: '«Doesnt that sound»-0.6', size: 1.4, back: 0.4 })
   })
 })

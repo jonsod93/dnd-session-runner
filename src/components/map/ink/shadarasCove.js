@@ -18,7 +18,7 @@ export const build = follows('08-shadaras-cove', ({ beat }) => {
     woods(b, [[1.8, 82, 230, 0.4]], { dark: 1.5 })
     palms(b, [[-3.8, 118, 3], [4.6, 104, 8]])
     b.set(stall, 1.8, { y: 2.9, w: 120, h: 70, below: 40, size: 1.05, on: 'act', z: -2, dark: 0.85, in: '«Markets on platforms»-0.8' })
-    b.crowd(['citizens.3', 'citizens.1', 'citizens.0'], [1, 2, 3.2], { face: -1, from: 1.6, each: (n) => (n ? {} : { do: [['«merchants who swear»', 'talk'], ['«merchants who swear»+4', 'stand']] }) })
+    b.crowd(['t4', 't2', 'citizens.0'], [1, 2, 3.2], { face: -1, from: 1.6, each: (n) => (n ? {} : { do: [['«merchants who swear»', 'talk'], ['«merchants who swear»+4', 'stand']] }) })
     b.party({ odd: -0.4, samuel: -1.4, marigold: -0.8, chamel: -2.1 }, { walk: 1, takes: 5 })
     sea(b, { y: -0.25, x: -1 })
   })

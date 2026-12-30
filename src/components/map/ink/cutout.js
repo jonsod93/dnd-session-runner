@@ -33,22 +33,27 @@ const drawn = {}
 export const loadCutouts = async () => { for (const name of Object.keys(CUTOUTS)) drawn[name] = await picture(name) }
 
 // Parts of a silhouette on a canvas, where they are in its drawing, for a picture of somebody
+const pasted = new Map()
 export function paste(c, names, tone) {
   for (const name of names) {
     const sheet = Object.keys(CUTOUTS).find((k) => CUTOUTS[k].parts[name])
     const { size, scale, parts: { [name]: { at, box: [x, y, w, h] } } } = CUTOUTS[sheet]
-    const [across, down] = [Math.min(size[0] - at[0], Math.round(w * scale)), Math.min(size[1] - at[1], Math.round(h * scale))]
-    const aside = document.createElement('canvas')
-    aside.width = across
-    aside.height = down
-    const g = aside.getContext('2d', { willReadFrequently: true })
-    g.fillStyle = tone; g.fillRect(0, 0, 1, 1)
-    const [red, green, blue] = g.getImageData(0, 0, 1, 1).data
-    g.drawImage(drawn[sheet], ...at, across, down, 0, 0, across, down)
-    const picture = g.getImageData(0, 0, across, down)
-    for (let i = 0; i < picture.data.length; i += 4) { const a = picture.data[i]; picture.data.set([red, green, blue, a], i) }
-    g.putImageData(picture, 0, 0)
-    c.drawImage(aside, x, y, w, h)
+    const key = `${name} ${tone}`
+    if (!pasted.has(key)) {
+      const [across, down] = [Math.min(size[0] - at[0], Math.round(w * scale)), Math.min(size[1] - at[1], Math.round(h * scale))]
+      const aside = document.createElement('canvas')
+      aside.width = across
+      aside.height = down
+      const g = aside.getContext('2d', { willReadFrequently: true })
+      g.fillStyle = tone; g.fillRect(0, 0, 1, 1)
+      const [red, green, blue] = g.getImageData(0, 0, 1, 1).data
+      g.drawImage(drawn[sheet], ...at, across, down, 0, 0, across, down)
+      const picture = g.getImageData(0, 0, across, down)
+      for (let i = 0; i < picture.data.length; i += 4) { const a = picture.data[i]; picture.data.set([red, green, blue, a], i) }
+      g.putImageData(picture, 0, 0)
+      pasted.set(key, aside)
+    }
+    c.drawImage(pasted.get(key), x, y, w, h)
   }
 }
 
@@ -183,16 +188,18 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
   const m = spec.metres
   const { size = 1 } = spec
   const group = new Group()
-  const part = (name, scale = 1) => { const p = new Part(name, ...sheetOf(name), m * scale, light ? 26 : 13); group.add(p.mesh); return p }
+  // own: how large the tailor's units are, for somebody who also has parts drawn by hand
+  const part = (name, scale = spec.sheet?.parts[name] ? spec.own ?? 1 : 1) => { const p = new Part(name, ...sheetOf(name), m * scale, light ? 26 : 13); group.add(p.mesh); return p }
   const torso = part(spec.torso)
   const head = part(spec.head)
-  const arms = Object.fromEntries(['r', 'l'].map((side) => [side, { still: spec.arms[side].still && part(spec.arms[side].still, spec.arms[side].scale), other: spec.arms[side].other && part(spec.arms[side].other), moves: part(spec.arms[side].moves, spec.arms[side].reach), rest: spec.arms[side].rest, at: spec.shoulders[side].map((v, i) => v * m * (i ? -1 : 1)) }]))
+  const arms = Object.fromEntries(['r', 'l'].map((side) => [side, { still: spec.arms[side].still && part(spec.arms[side].still, spec.arms[side].scale), other: spec.arms[side].other && part(spec.arms[side].other), moves: part(spec.arms[side].moves, spec.arms[side].reach), rest: spec.arms[side].rest, hidden: spec.arms[side].hidden, at: spec.shoulders[side].map((v, i) => v * m * (i ? -1 : 1)) }]))
   const legs = Object.fromEntries(['r', 'l'].map((side) => [side, { leg: part(spec.legs[side].leg), still: part(spec.legs[side].still), moves: part(spec.legs[side].moves), at: spec.hips?.[side].map((v, i) => v * m * (i ? -1 : 1)), stance: spec.legs[side].stance ?? 0 }]))
-  const tails = (spec.tails ?? []).map((set) => ({ ...set, tail: new Tail(part(set.part), set.stiff), half: set.half?.map((v) => v * m) }))
+  const tails = (spec.tails ?? []).map((set) => ({ ...set, shift: set.shift && [set.shift[0] * m, -set.shift[1] * m], tail: new Tail(part(set.part), set.stiff), half: set.half?.map((v) => v * m) }))
   for (const { tail, thin } of tails) if (thin) tail.part.mesh.material.userData.thin = thin
   const fixed = (spec.fixed ?? []).map((set) => ({ ...set, part: part(set.part, set.scale), at: set.at?.map(([x, y]) => [x * m, -y * m]) }))
   const staff = spec.staff && part(spec.staff.part, spec.staff.scale)
   if (staff) staff.mesh.layers.set(1)
+  const staffScale = spec.staff && (spec.staff.scale ?? spec.own)
   const held = spec.held && part(spec.held.part, spec.held.scale)
   const worn = spec.held?.worn && part(spec.held.part, spec.held.scale)
   for (const one of [held, worn]) if (one) one.mesh.layers.set(1)
@@ -249,7 +256,7 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
       const now = read(turned)
       const calm = stay.path.flat?.(t) ? 0 : stay.path.calm ? stay.path.calm(t) : showing(stay.acts, t, /^Idle_/)
       const idles = calm * showing(stay.acts, t, /^Idle_Loop/)
-      const armed = actor.weapon?.visible ? 1 : 0
+      const armed = held && actor.weapon?.visible ? 1 : 0
       const base = at('pelvis')
       const out = (x) => base[0] + f * x
 
@@ -280,6 +287,9 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
         return torso.place(torso.found.get(key), spine)
       }
 
+      // And of the head
+      const onHead = (point) => { const [w] = head.ways; const d = sub(point, head.joints[0]); return head.place([[0, 1, d[0] * w.x + d[1] * w.y, -d[0] * w.y + d[1] * w.x]], [N, top]) }
+
       // Legs from the hips
       const stand = {}
       for (const s of ['r', 'l']) {
@@ -299,7 +309,7 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
       const up = (line) => line.map(([x, y]) => [x, y + lift])
 
       // Those who lie down lie on the ground, not half in it
-      const bed = figure.root.position.y - 0.01
+      const bed = Math.min(figure.root.position.y - 0.01, at('foot_l')[1] - 0.12 * size, at('foot_r')[1] - 0.12 * size)
       const under = steady < 0.3 ? bed : -99
       torso.lay(up(spine), out, z, 1, undefined, under)
       head.lay(up([N, top]), out, z, 1, undefined, under)
@@ -313,7 +323,7 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
       const wants = actor.wants?.(t) ?? {}
       // A staff is leant on, or raised
       const down = actor.asleep || stay.path.flat?.(t)
-      if (staff) { const k = actor.raised?.(t) ?? 0; const y = spec.staff.hangs ? base[1] + 0.16 * size : figure.root.position.y + spec.staff.below * m * spec.staff.scale; actor.hands = down ? null : { r: [(0.33 + 0.1 * k) * size, y + 0.5 * k * size, 1, 0.5] } }
+      if (staff) { const k = actor.raised?.(t) ?? 0; const y = spec.staff.hangs ? base[1] + 0.16 * size : figure.root.position.y + spec.staff.below * m * staffScale; actor.hands = down ? null : { [spec.staff.side ?? 'r']: [(0.33 + 0.1 * k) * size, y + 0.5 * k * size, 1, 0.5] } }
       // On guard, with the blade up in front of them where it is seen
       const guard = armed && !actor.hands ? showing(stay.acts, t, /^Sword_Idle/) : 0
       // Simply standing there it points at the ground
@@ -342,7 +352,7 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
             for (const [i, v] of [[1, E], [2, W]]) line[i] = line[i].map((c, n) => lerp(c, v[n], to[2]))
             if (line[3]) line[3] = go(line[2], angle(sub(line[2], line[1])) + (to[3] ?? 0), one.lengths[2])
           }
-          one.lay(up(line), out, z + 0.01, shown)
+          one.lay(up(line), out, z + 0.01, set.hidden ? 0 : shown)
           return line
         }
         const still = set.still ? rest * (1 - read2) : 0
@@ -368,33 +378,33 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
         worn?.lay(clear(up(worn.joints.map(on))), out, z + 0.02, 1 - armed)
       }
       if (staff) {
-        const [, , W, F] = hands.r
+        const [, , W, F] = hands[spec.staff.side ?? 'r']
         const hand = [lerp(W[0], F[0], 0.6), lerp(W[1], F[1], 0.6)]
         const k = actor.raised?.(t) ?? 0
         const a = spec.staff.hangs ? -Math.PI / 2 : Math.PI / 2 - 0.05 - 0.22 * k
         if (down) staff.mesh.visible = false
         else staff.lay(up([hand, go(hand, a, staff.lengths[0])]), out, z + 0.02, 1)
       }
-      for (const set of fixed) set.part.lay(set.on === 'lower' ? up((() => { const [, E, W] = hands[set.side]; const [x, y] = [lerp(E[0], W[0], 0.55), lerp(E[1], W[1], 0.55)]; const l = set.part.lengths[0] / 2; return [[x - 0.01, y + l], [x + 0.01, y - l]] })()) : (set.own ? clear : (x) => x)(up((set.at ?? set.part.joints).map(on))), out, z, set.when ? set.when({ idles, calm, armed, wants, actor, t }) : 1)
+      for (const set of fixed) set.part.lay(set.on === 'lower' ? up((() => { const [, E, W] = hands[set.side]; const [x, y] = [lerp(E[0], W[0], 0.55), lerp(E[1], W[1], 0.55)]; const l = set.part.lengths[0] / 2; return [[x - 0.01, y + l], [x + 0.01, y - l]] })()) : (set.own ? clear : (x) => x)(up((set.at ?? set.part.joints).map(set.on === 'head' ? onHead : on))), out, z, set.when ? set.when({ idles, calm, armed, wants, actor, t }) : 1)
 
       // Cloth comes last. Legs push it ahead of them, or behind.
-      const onHead = (point) => { const [w] = head.ways; const d = sub(point, head.joints[0]); return head.place([[0, 1, d[0] * w.x + d[1] * w.y, -d[0] * w.y + d[1] * w.x]], [N, top]) }
-      for (const { tail, side, from, free: loose, half } of tails) {
+      for (const { tail, side, from, free: loose, half, shift, behind } of tails) {
         const { part: cloth } = tail
-        const hang = cloth.joints.map(from === 'head' ? onHead : on)
+        const joints = shift ? cloth.joints.map(([x, y]) => [x + shift[0], y + shift[1]]) : cloth.joints
+        const hang = joints.map(from === 'head' ? onHead : on)
         const wide = half?.map(() => 1)
         // Below the waist it hangs, however they bend
         const goal = hang.map((g, i) => {
           if (!i || loose) return g
-          const free = cloth.joints[i]
-          const straight = [hang[0][0] + free[0] - cloth.joints[0][0], hang[0][1] + free[1] - cloth.joints[0][1]]
+          const free = joints[i]
+          const straight = [hang[0][0] + free[0] - joints[0][0], hang[0][1] + free[1] - joints[0][1]]
           const k = clamp((from === 'back' ? 0.55 : from === 'head' ? 0.7 : 0.75) + 0.1 * i) * steady + (1 - steady) * 0.15
           const [x, y] = [lerp(g[0], straight[0], k), lerp(g[1], straight[1], k)]
           if (from === 'head') {
             // Down the back, or out over the ground
             const far = hang[0][1] - straight[1]
             const loose = [hang[0][0] + (Math.sign(top[0] - N[0]) || -1) * far * 0.5, FLOOR + 0.02 - lift]
-            const back = lerp(P[0], N[0], clamp((y - P[1]) / Math.max(0.1, N[1] - P[1]))) - (0.1 + 0.03 * i) * size
+            const back = lerp(P[0], N[0], clamp((y - P[1]) / Math.max(0.1, N[1] - P[1]))) - ((behind ?? 0.1) + 0.03 * i) * size
             const down = [y < N[1] ? Math.min(x, back) : x, y]
             const flat = clamp((0.62 - Math.sin(now.back.angle)) / 0.3)
             return [lerp(down[0], loose[0], flat), lerp(down[1], loose[1], flat)]
@@ -404,7 +414,17 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
             let [lo, hi] = [Infinity, -Infinity]
             for (const s of ['r', 'l']) { const [H, K, A] = stand[s].line; const [a, b] = y > K[1] ? [H, K] : [K, A]; const at = lerp(a[0], b[0], clamp((a[1] - y) / Math.max(0.05, a[1] - b[1]))); lo = Math.min(lo, at); hi = Math.max(hi, at) }
             const k = (1 - calm) * steady
-            wide[i] = lerp(1, Math.max(1, ((hi - lo) / 2 + 0.085 * size) / half[i]), k)
+            // Over the knees of somebody who sits
+            const sits = k * clamp((0.7 - Math.max(...['r', 'l'].map((s) => { const [H, K] = stand[s].line; return (H[1] - K[1]) / (long(sub(K, H)) || 1) }))) / 0.35)
+            if (sits > 0) {
+              const [H, K, A] = stand.l.line
+              const far = long(sub(joints[i], joints[0]))
+              const thigh = long(sub(K, H))
+              const [p0, p1, u] = far < thigh ? [H, K, far / thigh] : [K, A, Math.min(0.8, (far - thigh) / (long(sub(A, K)) || 1))]
+              wide[i] = lerp(1, 0.75, sits)
+              return [lerp(lerp(x, (lo + hi) / 2, 0.7 * k), lerp(p0[0], p1[0], u), sits), lerp(y, lerp(p0[1], p1[1], u), sits)]
+            }
+            wide[i] = lerp(1, Math.min(1.5, Math.max(1, ((hi - lo) / 2 + 0.085 * size) / half[i])), k)
             return [lerp(x, (lo + hi) / 2, 0.7 * k), y]
           }
           if (!side || steady < 0.3) return [x, y]

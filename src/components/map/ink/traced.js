@@ -1,57 +1,50 @@
+import { paste } from './cutout'
 import { INK } from '../scenes/figures'
 import { limb, shape, spline } from './art'
 
-// Traced from the portraits in assets/portraits/, so that they are who they are. In the
-// units of the flat scenes, with the ground at 0,0.
+// Beasts that are not made up here, but taken from the pictures of them.
 
 const cut = (c, make, alpha = 1) => { const before = c.globalAlpha; c.globalCompositeOperation = 'destination-out'; c.globalAlpha = alpha; make(); c.globalAlpha = before; c.globalCompositeOperation = 'source-over' }
 
 // ── The Glaive Beast ─────────────────────────────────────────────────────────
 
-const BODY = [[318, 186], [300, 181], [294, 174], [297, 169], [315, 152], [290, 165], [281, 172], [272, 172], [263, 166], [274, 147], [256, 162], [247, 172], [238, 176], [230, 171], [243, 148], [222, 165], [210, 174], [203, 180], [206, 164], [215, 137], [196, 157], [184, 174], [174, 188], [176, 177], [169, 189], [166, 194], [168, 184], [160, 198], [151, 206], [158, 179], [147, 201], [141, 211], [142, 196], [138, 212], [134, 216], [136, 207], [131, 221], [127, 229], [125, 215], [122, 234], [120, 240], [118, 229], [116, 244], [114, 248], [111, 234], [109, 251], [106, 258], [107, 247], [103, 261], [101, 270], [97, 263], [99, 275], [98, 283], [97, 292], [98, 300], [99, 308], [98, 316], [101, 322], [104, 329], [106, 321], [109, 330], [111, 320], [113, 325], [115, 316], [118, 322], [119, 312], [123, 318], [124, 309], [128, 314], [129, 306], [133, 313], [134, 303], [139, 304], [142, 310], [139, 320], [135, 330], [128, 331], [119, 334], [112, 336], [119, 341], [115, 346], [122, 350], [121, 357], [127, 354], [130, 361], [134, 367], [136, 358], [142, 363], [140, 352], [145, 346], [147, 336], [151, 326], [156, 316], [161, 306], [166, 297], [173, 290], [182, 287], [190, 293], [200, 300], [215, 300], [228, 296], [238, 285], [243, 274], [250, 276], [258, 283], [268, 288], [276, 290], [283, 283], [292, 277], [299, 268], [302, 255], [304, 240], [306, 225], [320, 224]]
-const TAIL = [[298, 182], [318, 186], [329, 183], [344, 168], [333, 186], [340, 189], [352, 187], [369, 172], [359, 190], [370, 192], [378, 188], [392, 173], [383, 188], [390, 188], [394, 183], [396, 177], [397, 187], [402, 184], [405, 167], [407, 180], [410, 180], [409, 165], [413, 176], [416, 170], [418, 160], [417, 156], [408, 147], [418, 153], [419, 148], [414, 140], [404, 130], [395, 124], [380, 122], [362, 121], [357, 124], [358, 130], [353, 138], [355, 143], [350, 150], [334, 152], [346, 148], [349, 142], [340, 141], [328, 144], [311, 143], [326, 140], [318, 138], [308, 139], [300, 142], [293, 136], [283, 135], [270, 128], [262, 127], [250, 121], [238, 117], [225, 113], [212, 109], [200, 104], [185, 99], [169, 94], [190, 97], [210, 100], [230, 104], [250, 108], [270, 111], [290, 112], [308, 113], [327, 113], [335, 110], [325, 107], [293, 110], [310, 106], [326, 105], [338, 104], [347, 109], [330, 100], [306, 86], [332, 97], [352, 106], [362, 107], [345, 93], [323, 81], [350, 92], [368, 100], [374, 102], [366, 88], [351, 78], [372, 88], [388, 97], [394, 101], [390, 95], [400, 105], [408, 112], [414, 120], [410, 108], [419, 121], [425, 130], [424, 116], [430, 130], [432, 142], [438, 133], [433, 150], [436, 162], [433, 175], [428, 188], [420, 200], [408, 212], [395, 219], [375, 225], [355, 227], [335, 226], [320, 225], [304, 222]]
-const ARM = [[172, 262], [205, 262], [212, 274], [202, 284], [191, 292], [189, 300], [194, 308], [196, 314], [192, 321], [191, 326], [196, 331], [202, 337], [211, 340], [200, 341], [193, 337], [187, 330], [184, 322], [178, 326], [180, 334], [184, 345], [189, 360], [180, 354], [174, 347], [170, 337], [169, 331], [165, 330], [161, 337], [163, 346], [168, 356], [175, 364], [164, 356], [158, 347], [156, 337], [158, 330], [163, 325], [164, 315], [169, 308], [169, 300], [165, 291], [166, 280]]
-const LEG = [[298, 214], [314, 216], [322, 233], [329, 239], [329, 228], [333, 240], [336, 244], [338, 236], [336, 251], [343, 258], [346, 266], [345, 270], [350, 276], [354, 282], [358, 288], [366, 289], [356, 291], [347, 290], [341, 283], [338, 275], [333, 268], [330, 273], [328, 282], [324, 287], [327, 292], [327, 297], [322, 292], [320, 285], [323, 278], [326, 270], [322, 262], [314, 250], [302, 238]]
+// Cut into pieces from its own silhouette (see scripts/build-ink-cutouts.mjs), and put
+// together again around its joints. In the picture it looks to the left.
+const INKED = '#110905'
+const piece = (c, name, [x, y], angle, then) => { c.save(); c.translate(x, y); c.rotate(angle); c.translate(-x, -y); then?.(); paste(c, [name], INKED); c.restore() }
 
-// It faces right here. gait: where it is in its run, or 0 as it stands. tail: how far it
-// has swung forwards over its back, from 0 to 1
+// It faces right here. gait: where it is in its run, or 0 as it stands. tail: how far its
+// tail has shot off to somewhere else (see glaiveTail), from 0 to 1
 export function glaiveBeast(c, t, { gait = 0, tail = 0 } = {}) {
   c.save()
-  c.scale(-0.36, 0.36)
-  c.translate(-215, -364)
-  c.fillStyle = INK
-  const part = (points, [x, y], angle) => { c.save(); c.translate(x, y); c.rotate(angle); c.translate(-x, -y); shape(c, points); c.restore() }
+  c.scale(-0.125, 0.125)
+  c.translate(-730, -962)
   const run = gait ? 1 : 0
   const breath = Math.sin(t * 1.5)
   // It bounds: down in front, then up again
-  c.translate(250, 260); c.rotate(run * 0.16 * Math.sin(gait) + 0.012 * breath); c.translate(-250, -260 - run * 16 * Math.max(0, Math.cos(gait)))
-  part(ARM, [190, 268], -run * 0.6 * Math.cos(gait + 0.7) - 0.1)
-  part(LEG, [306, 224], run * 0.8 * Math.sin(gait + 1) + 0.35)
-  part(TAIL, [304, 203], 0.05 * Math.sin(t * 1.1) + run * 0.1 * Math.sin(gait + 1) - 0.5 * tail)
-  shape(c, BODY)
-  part(LEG, [306, 224], run * 0.9 * Math.sin(gait) + 0.05 + 0.02 * breath)
-  part(ARM, [190, 268], run * 0.6 * Math.cos(gait) + 0.015 * breath)
-  cut(c, () => {
-    c.beginPath(); c.ellipse(106, 291, 5.4, 7, -0.3, 0, 7); c.fill()
-    // Scales, and the light between its arm and its chest
-    c.lineWidth = 1.1; c.lineCap = 'round'
-    for (let i = 0; i < 46; i++) { const a = i * 2.4; const r = 9 + i * 1.35; const [x, y] = [198 + Math.cos(a) * r * 1.35, 232 + Math.sin(a) * r * 0.7]; c.globalAlpha = 0.3; c.beginPath(); c.moveTo(x - 4, y + 2); c.quadraticCurveTo(x, y - 4, x + 4, y + 1); c.stroke() }
-  })
-  c.beginPath(); c.ellipse(104, 293, 1.6, 4.6, -0.3, 0, 7); c.fill()
+  c.translate(700, 700); c.rotate(run * 0.09 * Math.sin(gait) + 0.006 * breath); c.translate(-700, -700 - run * 46 * Math.max(0, Math.cos(gait)))
+  const sway = 0.045 * Math.sin(t * 1.1) + run * 0.07 * Math.sin(gait + 1)
+  if (tail < 0.98) {
+    c.globalAlpha = 1 - tail
+    piece(c, 'b.tail', [1085, 470], sway, () => piece(c, 'b.whip', [1385, 330], sway * 1.2, () => piece(c, 'b.glaive', [1130, 110], sway * 1.5 + 0.03 * Math.sin(t * 1.7))))
+    c.globalAlpha = 1
+  }
+  piece(c, 'b.mid', [840, 590], run * 0.5 * Math.sin(gait + 2.4))
+  piece(c, 'b.leg', [1010, 545], -run * 0.42 * Math.sin(gait) + 0.006 * breath)
+  piece(c, 'b.jaw', [300, 688], 0.05 + 0.05 * Math.sin(t * 1.3) - run * 0.1 * Math.max(0, Math.sin(gait)))
+  paste(c, ['b.body'], INKED)
+  piece(c, 'b.arm', [470, 630], run * 0.5 * Math.cos(gait) + 0.008 * breath)
   c.restore()
 }
 
 // Only its tail, reaching in from the right with the blade ahead. k: how far it has come
 export function glaiveTail(c, k) {
-  c.fillStyle = INK
-  const tip = 150 - 205 * k
-  const way = spline([[175, -96], [138 - 10 * k, -104], [96 - 48 * k, -84], [tip + 52, -50], [tip + 30, -44]], { fine: 14 })
-  limb(c, way, (u) => 9.5 - 5 * u + 0.5 * Math.sin(u * 60))
-  for (let i = 4; i < way.length - 8; i += 4) { const [[x, y], [u, v]] = [way[i], way[i + 1]]; const d = Math.hypot(u - x, v - y) || 1; const [nx, ny] = [-(v - y) / d, (u - x) / d]; const l = 9 + 4 * Math.sin(i); const s = ny > 0 ? -1 : 1; shape(c, [[x - (u - x) / d * 2.6 + nx * s * 5, y - (v - y) / d * 2.6 + ny * s * 5], [x - (u - x) / d * 7 + nx * s * (7 + l), y - (v - y) / d * 7 + ny * s * (7 + l)], [x + (u - x) / d * 3 + nx * s * 5, y + (v - y) / d * 3 + ny * s * 5]]) }
-  // The claw that holds the blade, and the blade
-  for (const [a, b] of [[-1, -9], [1, 8], [0.4, 13]]) limb(c, spline([[tip + 38, -46], [tip + 26, -43 + b * 0.7], [tip + 10, -39 + b * 0.8 - a]]), (u) => 2.4 * (1 - u) + 0.2)
-  shape(c, [[tip + 38, -51], [tip + 14, -46.4], [tip - 16, -40], [tip - 42, -31.4], [tip - 24, -33.8], [tip - 16, -32.4], [tip - 7, -34.8], [tip + 4, -32.6], [tip + 13, -35.6], [tip + 24, -34], [tip + 40, -39.6]])
-  cut(c, () => { c.lineWidth = 0.7; c.beginPath(); c.moveTo(tip + 30, -45); c.quadraticCurveTo(tip, -40, tip - 32, -33.4); c.stroke() }, 0.6)
+  c.save()
+  c.translate(108 - 148 * k, -36)
+  c.rotate(-0.2 - 0.12 * (1 - k)); c.scale(0.17, 0.17); c.translate(-535, -45)
+  piece(c, 'b.whip', [1130, 110], -0.35, () => piece(c, 'b.tail', [1385, 330], -0.5))
+  paste(c, ['b.glaive'], INKED)
+  c.restore()
 }
 
 // ── Zengar ───────────────────────────────────────────────────────────────────
