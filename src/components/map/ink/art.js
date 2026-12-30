@@ -231,12 +231,17 @@ export function undergrowth(c, w, h, seed) {
   c.fillStyle = INK
   for (let i = 0; i < 2; i++) {
     const x = (i - 0.5) * w * 0.9 + (hash(seed + i) - 0.5) * 20
-    for (let k = 0; k < 8; k++) {
-      const a = (k / 7 - 0.5) * 1.9 + (hash(seed * 3 + i * 7 + k) - 0.5) * 0.35
-      const l = h * (0.75 + 0.7 * hash(seed + i * 5 + k * 3)) * (1 - 0.25 * Math.abs(a))
-      const leaf = spline([[x, 16], [x + Math.sin(a) * l * 0.42, 14 - Math.cos(a) * l * 0.66], [x + Math.sin(a) * l * 0.86, 12 - Math.cos(a) * l * 1.02], [x + Math.sin(a) * l * 1.3, 12 - Math.cos(a) * l * 1.06]], { fine: 10 })
-      limb(c, leaf, (u) => 0.2 + (1.3 + 1.6 * hash(i + k * 5)) * Math.sin(Math.PI * u ** 0.7) * (1 - 0.35 * u))
+    // Blades that end in a point, the outer ones bent over
+    for (let k = 0; k < 15; k++) {
+      const a = (k / 14 - 0.5) * 1.7 + (hash(seed * 3 + i * 7 + k) - 0.5) * 0.3
+      const l = h * (0.55 + 0.75 * hash(seed + i * 5 + k * 3)) * (1 - 0.3 * Math.abs(a))
+      const foot = x + (k - 7) * 1.3
+      const bow = 0.5 + 0.5 * hash(seed + k * 11 + i)
+      const leaf = spline([[foot, 16], [foot + Math.sin(a) * l * 0.36, 14 - Math.cos(a) * l * 0.6], [foot + Math.sin(a) * l * 0.8, 12 - Math.cos(a) * l * (1.02 - 0.1 * bow)], [foot + Math.sin(a) * l * (1.1 + 0.3 * bow), 12 - Math.cos(a) * l * (1.16 - 0.38 * bow)]], { fine: 10 })
+      const wide = 0.9 + 0.9 * hash(i + k * 5)
+      limb(c, leaf, (u) => wide * (0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, u * 1.5 + 0.2))) * (1 - u) ** 0.75 + 0.05)
     }
+    fern(c, x + 8 - i * 16, 14, (i ? -1 : 1) * 0.5, h * 0.8, { seed: seed + i })
   }
 }
 export function palm(c, h, seed, tone = WASH) {
@@ -674,4 +679,193 @@ export function blossom(c, size, open, t, seed) {
   c.globalAlpha = 1
   c.beginPath(); c.arc(0, 0, size * 0.13, 0, 7); c.fill()
   for (let i = 0; i < 7; i++) { const a = i * 0.9 + seed; const l = size * 0.34 * open; limb(c, [[0, 0], [Math.cos(a) * l, Math.sin(a) * l]], () => size * 0.012 + 0.1); c.beginPath(); c.arc(Math.cos(a) * l, Math.sin(a) * l, size * 0.03, 0, 7); c.fill() }
+}
+
+// ── Stone, bone and letters ──────────────────────────────────────────────────
+
+// A wall of stones within an outline. row: how high they are. open: how much light gets
+// through between them.
+export function stones(c, outline, { row = 7, seed = 1, tone = INK, open = 0.5 } = {}) {
+  const [xs, ys] = [0, 1].map((n) => outline.map((p) => p[n]))
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+  c.fillStyle = tone
+  const edge = crag([...outline, outline[0]], 0.05, seed)
+  shape(c, edge)
+  c.save(); c.beginPath(); edge.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.clip()
+  c.lineCap = 'round'
+  cut(c, () => {
+    let n = seed * 31
+    for (let y = y1 - row, i = 0; y > y0 - row; y -= row * (0.86 + 0.3 * hash(n++)), i++) {
+      c.lineWidth = 0.42
+      line(c, spline(Array.from({ length: 9 }, (_, k) => [lerp(x0, x1, k / 8), y + (hash(n++) - 0.5) * 1.1]), { fine: 4 }))
+      for (let x = x0 + row * (i % 2 ? 0.8 : 1.7); x < x1; x += row * (1.3 + 1.1 * hash(n++))) if (hash(n++) > 0.1) line(c, [[x, y + 0.5], [x + (hash(n++) - 0.5) * 0.9, y + row - 0.6]])
+    }
+    // Some are cracked
+    c.lineWidth = 0.32
+    for (let i = 0; i < 7; i++) { const [x, y] = [lerp(x0, x1, hash(n++)), lerp(y0, y1, hash(n++))]; line(c, crag([[x, y], [x + (hash(n++) - 0.5) * 16, y + 8 + 14 * hash(n++)]], 0.45, n)) }
+  }, open)
+  c.restore()
+}
+// Along an arch, or a pointed one: the line through the middle of its stones
+const archLine = (w, h, pointed) => { const out = [[-w / 2, 2]]; const spring = -h * (pointed ? 0.56 : 1) + (pointed ? 0 : w / 2); for (let i = 1; i < 8; i++) out.push([-w / 2, spring * (i / 8)]); const n = 72; for (let i = 0; i <= n; i++) { const k = i / n; if (pointed) { const u = k < 0.5 ? k * 2 : 2 - k * 2; const x = -w / 2 * (1 - (1 - Math.cos(u * Math.PI / 2)) ** 0.9); out.push([k < 0.5 ? x : -x, spring - (h + spring) * Math.sin(u * Math.PI / 2) ** 0.92]) } else { const a = Math.PI * (1 - k); out.push([Math.cos(a) * w / 2, spring - Math.sin(a) * w / 2]) } } for (let i = 7; i >= 0; i--) out.push([w / 2, i ? spring * (i / 8) : 2]); return out }
+// A gate of cut stones, open. pointed: as in a church.
+export function gateway(c, w, h, { thick = 10, seed = 1, tone = INK, pointed = false } = {}) {
+  c.fillStyle = tone
+  c.lineCap = 'round'
+  const way = archLine(w, h, pointed)
+  limb(c, way, (k) => (thick / 2) * (1 + 0.05 * Math.sin(k * 90 + seed)))
+  cut(c, () => {
+    c.lineWidth = 0.5
+    let far = 0
+    for (let i = 1; i < way.length; i++) { const [[ax, ay], [x, y]] = [way[i - 1], way[i]]; const d = Math.hypot(x - ax, y - ay) || 1; far += d; if (far > thick * 0.75) { far = 0; const [nx, ny] = [-(y - ay) / d, (x - ax) / d]; line(c, [[x + nx * thick * 0.46, y + ny * thick * 0.46], [x - nx * thick * 0.42, y - ny * thick * 0.42]]) } }
+    c.lineWidth = 0.4; line(c, archLine(w - thick * 0.44, h - thick * 0.22, pointed))
+  }, 0.5)
+  // Feet, and a stone at the top that holds it all
+  for (const s of [-1, 1]) for (const [y, more] of [[0, 1.5], [-4, 1.24], [-h * 0.5, 1.2]]) shape(c, soften([[s * w / 2 - thick * more / 2, y + 2], [s * w / 2 - thick * more / 2, y - 2.6], [s * w / 2 + thick * more / 2, y - 2.6], [s * w / 2 + thick * more / 2, y + 2]], 1))
+  shape(c, soften([[-thick * 0.34, -h + thick * 0.7], [-thick * 0.52, -h - thick * 0.72], [thick * 0.52, -h - thick * 0.72], [thick * 0.34, -h + thick * 0.7]], 1))
+}
+// A door that has been shut for a long time. planks: of wood, otherwise of stone.
+export function portal(c, w, h, { seed = 1, tone = INK, pointed = false, planks = false } = {}) {
+  c.fillStyle = tone
+  c.lineCap = 'round'
+  const outline = archLine(w, h, pointed)
+  shape(c, crag([...outline, outline[0]], 0.03, seed))
+  c.save(); c.beginPath(); outline.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.clip()
+  cut(c, () => {
+    c.lineWidth = 0.6
+    line(c, archLine(w * 0.86, h * 0.94, pointed))
+    line(c, [[0, 0], [0.4, -h * 0.5], [0, -h]])
+    if (planks) {
+      c.lineWidth = 0.42
+      for (let i = -3; i <= 3; i++) if (i) line(c, spline([[i * w * 0.115, 0], [i * w * 0.115 + hash(seed + i) - 0.5, -h * 0.5], [i * w * 0.115, -h]]))
+      for (const y of [0.2, 0.62]) { c.lineWidth = 0.7; for (const d of [0, 6]) line(c, [[-w * 0.42, -h * y - d], [w * 0.42, -h * y - d]]); for (let i = -4; i <= 4; i++) { c.beginPath(); c.arc(i * w * 0.09, -h * y - 3, 0.8, 0, 7); c.fill() } }
+    } else {
+      // Carved: rings within rings, and signs nobody reads any more
+      const y = -h * 0.62
+      for (const q of [0.3, 0.255, 0.12]) { c.beginPath(); c.arc(0, y, w * q, 0, 7); c.stroke() }
+      for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU; const [x0, x1] = [w * 0.15, w * (0.2 + 0.04 * hash(seed + i))]; line(c, [[Math.cos(a) * x0, y + Math.sin(a) * x0], [Math.cos(a + 0.1) * x1, y + Math.sin(a + 0.1) * x1]]) }
+      c.lineWidth = 0.5
+      for (const s of [-1, 1]) for (let i = 0; i < 7; i++) { const [x, v] = [s * w * (0.12 + 0.09 * (i % 3)), -h * (0.1 + 0.075 * Math.floor(i / 3))]; const k = hash(seed * 3 + i + s); line(c, [[x - 2, v], [x + (k - 0.5) * 3, v - 4], [x + 2, v - 1 - 3 * k]]); if (k > 0.5) line(c, [[x, v - 4], [x + 1, v + 1]]) }
+      c.lineWidth = 0.35; for (let i = 0; i < 6; i++) { const x = (hash(seed + i * 5) - 0.5) * w; line(c, crag([[x, -h * hash(seed + i)], [x + (hash(i) - 0.5) * 20, -h * hash(seed + i) + 24]], 0.4, seed + i)) }
+    }
+  }, 0.5)
+  c.restore()
+  for (const s of [-1, 1]) { c.strokeStyle = tone; if (planks) { cut(c, () => { c.lineWidth = 0.8; c.beginPath(); c.arc(s * w * 0.075, -h * 0.4, 2.6, 0, 7); c.stroke() }, 0.8) } }
+}
+// Seen from the front. size: about half of it. eyes: whether light comes through them.
+export function skull(c, size, { tone = INK, seed = 1 } = {}) {
+  c.save(); c.scale(size, size)
+  c.fillStyle = c.strokeStyle = tone
+  c.lineCap = c.lineJoin = 'round'
+  const half = [[0, -1.16], [0.36, -1.13], [0.68, -0.96], [0.85, -0.66], [0.86, -0.36], [0.77, -0.16], [0.79, 0], [0.76, 0.14], [0.64, 0.24], [0.55, 0.32], [0.5, 0.46], [0.45, 0.56], [0.34, 0.6], [0, 0.61]]
+  shape(c, spline([...half, ...half.slice(1, -1).reverse().map(([x, y]) => [-x * 0.98, y + 0.01])], { closed: true, fine: 6 }))
+  // The jaw, a little loose
+  shape(c, spline([[-0.66, 0.24], [-0.6, 0.62], [-0.44, 0.92], [-0.22, 1.05], [0, 1.08], [0.22, 1.05], [0.44, 0.92], [0.6, 0.62], [0.66, 0.24], [0.55, 0.3], [0.47, 0.66], [0.3, 0.77], [0, 0.8], [-0.3, 0.77], [-0.47, 0.66], [-0.55, 0.3]], { closed: true, fine: 5 }))
+  for (let i = -4; i <= 4; i++) { const x = i * 0.088; shape(c, spline([[x - 0.036, 0.56], [x - 0.04, 0.67], [x, 0.7], [x + 0.04, 0.67], [x + 0.036, 0.56]], { closed: true, fine: 3 })); shape(c, spline([[x - 0.034, 0.84], [x - 0.036, 0.735], [x, 0.71], [x + 0.036, 0.735], [x + 0.034, 0.84]], { closed: true, fine: 3 })) }
+  cut(c, () => {
+    for (const s of [-1, 1]) shape(c, spline([[s * 0.13, -0.2], [s * 0.2, -0.36], [s * 0.4, -0.42], [s * 0.6, -0.33], [s * 0.64, -0.13], [s * 0.54, 0.05], [s * 0.34, 0.09], [s * 0.18, 0]], { closed: true, fine: 6 }))
+    for (const s of [-1, 1]) shape(c, spline([[s * 0.015, 0.12], [s * 0.07, 0.16], [s * 0.14, 0.33], [s * 0.1, 0.38], [s * 0.03, 0.33]], { closed: true, fine: 5 }))
+  })
+  cut(c, () => {
+    c.lineWidth = 0.018
+    line(c, crag([[-0.1, -1.14], [0.02, -0.9], [-0.05, -0.68]], 0.5, seed)); line(c, crag([[0.5, -1.02], [0.42, -0.8], [0.52, -0.62]], 0.5, seed + 2))
+    for (const s of [-1, 1]) { line(c, spline([[s * 0.8, -0.42], [s * 0.7, -0.3], [s * 0.72, -0.12]])); line(c, spline([[s * 0.6, 0.18], [s * 0.42, 0.24], [s * 0.34, 0.42]])); line(c, spline([[s * 0.16, -0.46], [s * 0.36, -0.53], [s * 0.6, -0.45]])) }
+  }, 0.6)
+  c.restore()
+}
+// A letter with a seal, from behind
+export function letter(c, w, h) {
+  c.fillStyle = INK
+  shape(c, crag([[-w / 2, -h / 2], [w / 2, -h / 2 + 0.6], [w / 2 - 0.5, h / 2], [-w / 2 + 0.3, h / 2 - 0.4], [-w / 2, -h / 2]], 0.03, 3))
+  c.lineCap = 'round'
+  cut(c, () => { c.lineWidth = 0.7; line(c, spline([[-w / 2 + 1, -h / 2 + 1], [-w * 0.2, -h * 0.08], [0, h * 0.13], [w * 0.2, -h * 0.08], [w / 2 - 1, -h / 2 + 1]])); c.lineWidth = 0.5; line(c, [[-w / 2 + 1, h / 2 - 1], [-w * 0.12, h * 0.02]]); line(c, [[w / 2 - 1, h / 2 - 1], [w * 0.12, h * 0.02]]) }, 0.7)
+  const seal = spline(Array.from({ length: 15 }, (_, i) => { const a = (i / 15) * TAU; const r = h * (0.17 + 0.035 * hash(i * 3)); return [Math.cos(a) * r, h * 0.12 + Math.sin(a) * r] }), { closed: true, fine: 5 })
+  cut(c, () => shape(c, seal.map(([x, y]) => [x * 1.12, h * 0.12 + (y - h * 0.12) * 1.12])), 0.6)
+  shape(c, seal)
+  cut(c, () => { c.lineWidth = 0.45; c.beginPath(); c.arc(0, h * 0.12, h * 0.115, 0, 7); c.stroke(); for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU - Math.PI / 2; line(c, [[0, h * 0.12], [Math.cos(a) * h * 0.09, h * 0.12 + Math.sin(a) * h * 0.09]]) } }, 0.7)
+}
+// A water lily that opened on land
+export function lily(c, size) {
+  c.fillStyle = INK
+  limb(c, spline([[0, 0], [size * 0.05, -size * 0.6], [-size * 0.02, -size * 1.1]]), (k) => size * (0.05 - 0.015 * k))
+  for (const [n, wide, long, y] of [[9, 1.42, 1, 0], [7, 1.0, 0.94, -0.04], [5, 0.58, 0.88, -0.08]]) for (let i = 0; i < n; i++) {
+    const a = lerp(-wide, wide, i / (n - 1))
+    const at = (u, w) => [Math.sin(a) * size * long * u + Math.cos(a) * w * size, -size * (1.08 - y) - Math.cos(a) * size * long * u + Math.sin(a) * w * size + 0.16 * size * Math.abs(a) * u]
+    const petal = spline([at(0, 0), at(0.34, 0.13), at(0.72, 0.11), at(1, 0), at(0.72, -0.11), at(0.34, -0.13)], { closed: true, fine: 6 })
+    cut(c, () => { c.lineWidth = size * 0.035; c.beginPath(); petal.forEach(([x, v], k) => (k ? c.lineTo(x, v) : c.moveTo(x, v))); c.stroke() }, 0.7)
+    shape(c, petal)
+  }
+}
+// One of the two of stone who reach for each other over a gap, looking to the right
+export function colossus(c, h, seed = 1) {
+  c.fillStyle = WASH
+  c.lineCap = 'round'
+  const at = (list) => list.map(([x, y]) => [x, -h * y])
+  // A cloak in folds, down to the rock they were cut from
+  const body = crag([...spline(at([[-50, -0.03], [-49, 0.2], [-43, 0.46], [-39, 0.62], [-34, 0.71], [-22, 0.77], [-12, 0.8], [2, 0.795], [12, 0.76], [20, 0.68], [23, 0.52], [23, 0.34], [28, 0.16], [38, -0.03]]), { fine: 5 })], 0.05, seed)
+  shape(c, body)
+  // The head, bowed: hair, brow, nose, beard
+  shape(c, crag(spline(at([[-12, 0.77], [-17, 0.83], [-19, 0.89], [-16, 0.95], [-8, 0.99], [2, 0.99], [9, 0.962], [12, 0.93], [13.6, 0.915], [18.4, 0.885], [14.6, 0.876], [15.4, 0.862], [13.6, 0.853], [14.6, 0.838], [15.6, 0.812], [12, 0.782], [5, 0.75], [0, 0.72]]), { closed: true, fine: 5 }), 0.04, seed + 1))
+  limb(c, spline(at([[-15, 0.96], [-22, 0.88], [-24, 0.79], [-20, 0.7]])), (k) => 6 - 3 * k)
+  // The arm, in its sleeve, and the hand
+  shape(c, crag(spline(at([[0, 0.755], [24, 0.748], [52, 0.712], [80, 0.668], [94, 0.65], [95, 0.6], [84, 0.545], [70, 0.52], [58, 0.55], [36, 0.585], [10, 0.6]]), { closed: true, fine: 6 }), 0.05, seed + 2))
+  for (const [y, l, w] of [[0.634, 128, 3.2], [0.614, 133, 3.4], [0.594, 129, 3.2], [0.576, 121, 2.9]]) limb(c, spline(at([[88, y + 0.004], [106, y + 0.004], [l - 6, y - 0.004], [l, y - 0.018]])), (k) => w * (1 - 0.35 * k) * (1 + 0.12 * Math.sin(k * 14)))
+  limb(c, spline(at([[92, 0.64], [103, 0.668], [113, 0.67], [119, 0.655]])), (k) => 3.6 - 1.4 * k)
+  cut(c, () => {
+    c.lineWidth = 0.8
+    for (const fold of [[[-30, 0.68], [-22, 0.42], [-32, 0.05]], [[-14, 0.7], [-8, 0.4], [-14, 0]], [[4, 0.58], [8, 0.3], [6, 0]], [[14, 0.52], [15, 0.28], [22, 0.02]], [[22, 0.72], [46, 0.655], [66, 0.545]], [[40, 0.71], [62, 0.65], [80, 0.57]], [[8, 0.71], [30, 0.65], [44, 0.59]], [[-6, 0.95], [-10, 0.88], [-6, 0.8]], [[0, 0.96], [-3, 0.9], [2, 0.82]], [[7, 0.915], [10, 0.92], [12, 0.913]], [[6, 0.84], [8, 0.8], [9, 0.77]], [[1, 0.83], [2, 0.79], [4, 0.755]]]) line(c, spline(at(fold)))
+    c.lineWidth = 0.5
+    for (let i = 0; i < 12; i++) { const [x, y] = [lerp(-40, 20, hash(seed + i)), -h * hash(seed + i * 3) * 0.7]; line(c, crag([[x, y], [x + 12 * (hash(i) - 0.5), y + 16]], 0.45, seed + i)) }
+  }, 0.36)
+}
+// A spirit that is the roots of a tree, with branches for arms. heal: how far she is
+// herself again, 0 to 1
+export function rootMother(c, t, { heal = 0 } = {}) {
+  c.fillStyle = c.strokeStyle = INK
+  c.lineCap = 'round'
+  const sway = Math.sin(t * 0.8)
+  let n = 5
+  const rnd = () => hash(n++ * 1.37)
+  // Roots out over the ground
+  for (let i = 0; i < 17; i++) { const s = i % 2 ? 1 : -1; const far = 34 + 74 * rnd(); const h = -4 - 9 * rnd(); limb(c, spline([[s * 5, -30 - 10 * rnd()], [s * far * 0.3, h - 9], [s * far * 0.62, h * 0.5 + 2], [s * far * 0.85, 1 + rnd() * 2], [s * far, 5]]), (k) => (6.4 + 2 * (i % 3)) * (1 - k) ** 0.8 + 0.4) }
+  // Her body: roots that have grown around each other
+  const W = (k) => 11 + 9 * (1 - k) ** 2.4 - 4.6 * Math.exp(-(((k - 0.5) * 5) ** 2)) + 5 * Math.exp(-(((k - 0.86) * 7) ** 2))
+  const strands = Array.from({ length: 11 }, (_, i) => { const phase = i * 0.93; return spline(Array.from({ length: 9 }, (_, j) => { const k = j / 8; return [W(k) * Math.sin(phase + k * 2.3) + sway * 1.6 * k, -8 - 72 * k] }), { fine: 5 }) })
+  for (const s of strands) limb(c, s, (k) => 4.4 - 1.4 * k)
+  cut(c, () => { c.lineWidth = 0.5; strands.forEach((s, i) => { if (i % 2) line(c, s.map(([x, y]) => [x + 2.6, y])) }) }, 0.34)
+  // Arms that end in branches
+  const branch = (x, y, a, long, wide, deep) => {
+    const b = a + (rnd() - 0.5) * 0.7
+    const bent = a * 0.5 + b * 0.5 + sway * 0.012 * (5 - deep)
+    const mid = [x + Math.sin(bent) * long * 0.52, y - Math.cos(bent) * long * 0.52]
+    const end = [mid[0] + Math.sin(b) * long * 0.5, mid[1] - Math.cos(b) * long * 0.5]
+    limb(c, spline([[x, y], mid, end], { fine: deep > 2 ? 6 : 4 }), (k) => wide * (1 - 0.42 * k))
+    if (deep) for (let i = 0; i < (deep > 2 ? 3 : 2); i++) { const k = rnd(); const from = k < 0.4 ? mid : end; branch(from[0], from[1], b + (i % 2 ? 1 : -1) * (0.3 + 0.55 * rnd()), long * (0.58 + 0.18 * rnd()), wide * 0.55, deep - 1) }
+    else if (heal > 0.02) for (let i = 0; i < 2; i++) { const [lx, ly] = [end[0] + (rnd() - 0.5) * 6, end[1] + (rnd() - 0.5) * 6]; const s = 2.6 * heal; shape(c, spline([[lx - s, ly], [lx, ly - s * 0.6], [lx + s * 1.2, ly], [lx, ly + s * 0.6]], { closed: true, fine: 3 })) }
+  }
+  for (const s of [-1, 1]) {
+    const hand = [s * 58, -86 + 3 * sway * s]
+    limb(c, spline([[s * 8, -74], [s * 26, -80], [s * 40, -70], hand]), (k) => 6.6 - 2.6 * k)
+    for (let i = 0; i < 4; i++) branch(hand[0], hand[1], s * (0.15 + i * 0.42), 25, 2.9, 3)
+    branch(s * 28, -78, s * 0.2, 26, 2.6, 2)
+  }
+  // The head, a little bowed, with hair of twigs
+  const [hx, hy] = [sway * 1.8, -98]
+  limb(c, [[sway * 1.4, -74], [hx, hy + 8]], () => 4.6)
+  for (let i = 0; i < 13; i++) branch(hx + (i - 6) * 1.1, hy - 7, (i - 6) * 0.2, 17, 1.9, 2)
+  shape(c, spline([[hx - 8.4, hy - 7], [hx - 9, hy], [hx - 6.8, hy + 7], [hx - 2.6, hy + 12], [hx, hy + 13], [hx + 2.6, hy + 12], [hx + 6.8, hy + 7], [hx + 9, hy], [hx + 8.4, hy - 7], [hx + 4, hy - 13], [hx - 4, hy - 13]], { closed: true }))
+  cut(c, () => {
+    for (const s of [-1, 1]) { const open = 0.5 + 0.8 * heal; shape(c, spline([[hx + s * 1.8, hy], [hx + s * 3.8, hy - 1.5 * open], [hx + s * 6, hy - 0.5], [hx + s * 4, hy + 1.1 * open]], { closed: true, fine: 5 })) }
+    c.lineWidth = 0.5; line(c, spline([[hx, hy], [hx - 0.7, hy + 4], [hx + 0.6, hy + 4.8]])); line(c, spline([[hx - 2.4, hy + 8], [hx, hy + 7.4 + 0.8 * heal], [hx + 2.4, hy + 8]]))
+    for (const s of [-1, 1]) line(c, spline([[hx + s * 7, hy - 6 + 1.8 * heal], [hx + s * 4.4, hy - 4.4 - 0.7 * heal], [hx + s * 1.6, hy - 3.4 - 1.2 * heal]]))
+  }, 0.85)
+  // What has settled on her and does not belong there
+  if (heal < 1) for (const [x, y, r] of [[-31, -84, 9], [34, -76, 11], [-13, -44, 7.5], [15, -56, 8.5], [6, -24, 7]]) {
+    c.save(); c.translate(x, y); c.rotate(r + 0.05 * sway); c.globalAlpha = 1 - heal
+    cut(c, () => { c.beginPath(); c.arc(0, 0, r * 0.95, 0, 7); c.fill() }, 0.5 * (1 - heal))
+    for (let i = 0; i < 7; i++) { const a = (i / 7) * TAU; const at = (u, w) => [Math.cos(a) * r * u - Math.sin(a) * r * w, Math.sin(a) * r * u + Math.cos(a) * r * w]; shape(c, spline([at(0.12, 0), at(0.5, 0.2), at(1.08, 0.06), at(0.6, -0.16)], { closed: true, fine: 5 })) }
+    c.beginPath(); c.arc(0, 0, r * 0.2, 0, 7); c.fill()
+    c.restore()
+  }
+  c.globalAlpha = 1
 }

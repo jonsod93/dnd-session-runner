@@ -22,7 +22,8 @@ import { drawAsh, openTheatre } from './scenes/theatre'
 import { createInkWater } from './scenes/inkWater'
 import './Journey3D.css'
 
-const WALK_SPEED = 170 // plane px per second, same pace as the flat journey
+const WALK_SPEED = 125 // plane px per second
+const SHORTEST_WALK = 1.9 // seconds
 const ZOOM = 1.6
 const SCENE_ZOOM = 1.36 // closer still, where there is a scene to look at
 const SCENE_ZOOM_NARROW = 1.12 // but not so close that it won't fit on a phone
@@ -447,7 +448,7 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
     function addWalk(tl, from, to) {
       const length = to.dist - from.dist
       if (length <= 0) return
-      const duration = Math.max(1.2, length / WALK_SPEED)
+      const duration = Math.max(SHORTEST_WALK, length / WALK_SPEED)
       tl.to(state, { head: to.dist, duration, ease: 'sine.inOut' })
       const zoom = ZOOM * (1 - gsap.utils.clamp(0, 0.28, length / 5000))
       tl.to(state, { zoom, duration: duration / 2, ease: 'sine.inOut', yoyo: true, repeat: 1 }, '<')
@@ -455,7 +456,7 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
 
     // Sigil collapses at the start, a spark leaps the arc, sigil flares on landing
     function addTeleport(tl, from, to, name) {
-      const duration = gsap.utils.clamp(1.1, 1.9, (to.dist - from.dist) / 500)
+      const duration = gsap.utils.clamp(1.5, 2.5, (to.dist - from.dist) / 380)
       tl.call(() => {
         setLabel(name ? `Teleporting to ${name}` : 'Teleporting')
         sounds.effect(EFFECTS.teleport)

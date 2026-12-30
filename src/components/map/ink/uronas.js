@@ -1,7 +1,6 @@
 import { chair, room, table } from '../scenes/places'
 import { cave, house as home, ruin } from './art'
 import { ease, lerp } from './figure'
-import { during } from './play'
 import { ribbon } from './props'
 import { conducting, height, raise } from './puppets'
 import { follows } from './story'

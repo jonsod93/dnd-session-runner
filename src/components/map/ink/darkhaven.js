@@ -1,6 +1,6 @@
-import { cage, chair, dragonThrone, holdfast, memorial } from '../scenes/places'
+import { cage, chair, dragonThrone, memorial } from '../scenes/places'
 import { banner, ship, spire } from '../scenes/props'
-import { house } from './art'
+import { colossus, house, portal } from './art'
 import { ash, chamber, columns, hollow, moths, spires, stands, umbral } from './sets'
 import { follows } from './story'
 
@@ -50,7 +50,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
   // Strange company
   beat('«They waited outside»', (b) => {
     court(b)
-    b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-46, 0); c.lineTo(-46, -112); c.lineTo(0, -152); c.lineTo(46, -112); c.lineTo(46, 0); c.fill() }, 0.4, { w: 110, h: 160, size: 1.15, on: 'mid', dark: 1.6 })
+    b.set((c) => portal(c, 92, 150, { seed: 7, pointed: true, planks: true }), 0.4, { hand: 0, w: 110, h: 160, size: 1.15, on: 'mid', dark: 1.6 })
     b.shot(0.3, 1.8, 4.8).pan('«Matriarch»-0.6', 2.4, 1.6, 3.2).pan('«arcane scar»-0.8', 1.8, 1.5, 3).pan('«His brothers»-0.4', 0, 1.5, 4).pan('«And quenlin»-0.4', 1, 1.5, 3.2).pan('«Marigold found his»-0.4', 0, 1.35, 3.4)
     b.who('matriarch', { x: 3.2, face: -1, from: 0.6 })
     b.who('scarred', { x: 2.3, face: -1, from: 1, nod: [['«arcane scar»', 0.12]] })
@@ -60,7 +60,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
   })
   beat('«Red moths»', (b) => {
     court(b)
-    b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-46, 0); c.lineTo(-46, -112); c.lineTo(0, -152); c.lineTo(46, -112); c.lineTo(46, 0); c.fill() }, 1.4, { w: 110, h: 160, size: 1.15, on: 'mid', dark: 1.6 })
+    b.set((c) => portal(c, 92, 150, { seed: 7, pointed: true, planks: true }), 1.4, { hand: 0, w: 110, h: 160, size: 1.15, on: 'mid', dark: 1.6 })
     b.shot(0.2, 1.6, 4.4)
     b.mood({ red: 1 }, 0, undefined, 0.1)
     moths(b, 0.6, 1.8, { count: 44, wide: 130, size: 4.6, move: (s) => [-0.3 * s, 0] })
@@ -221,8 +221,8 @@ export const build = follows('19-darkhaven', ({ beat }) => {
   })
   // Something with his name on it
   beat('«waiting for samuel»-2', (b) => {
-    b.set((c) => holdfast(c, 230), -3.4, { w: 300, h: 250, below: 2, dark: 1.3 })
-    b.set((c) => holdfast(c, 230), 3.8, { w: 300, h: 250, below: 2, dark: 1.3, flip: true })
+    b.set((c) => colossus(c, 230), -3.4, { hand: 0, w: 300, h: 250, below: 2, dark: 1.3 })
+    b.set((c) => colossus(c, 230), 3.8, { hand: 0, w: 300, h: 250, below: 2, dark: 1.3, flip: true })
     b.shot(0, 2.2, 5.6).pan('«with his name»-0.8', 0.4, 1.5, 3.4)
     b.mood({ dim: 0.2 })
     b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-24, 0); c.lineTo(-24, -58); c.lineTo(0, -82); c.lineTo(24, -58); c.lineTo(24, 0); c.fill(); c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.arc(0, -36, 4.4, 0, 7); c.fill(); c.fillRect(-1.6, -35, 3.2, 13) }, 1.3, { w: 60, h: 90, on: 'act', z: -1 })

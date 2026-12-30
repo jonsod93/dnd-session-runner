@@ -1,6 +1,6 @@
-import { arena, docks, dunes, pillar, room, rope, skull, table } from '../scenes/places'
+import { arena, docks, dunes, pillar, room, rope, table } from '../scenes/places'
 import { ship, spire, waves } from '../scenes/props'
-import { bookshelf, cave, domes, house, island, jungle, palm, ridge, rocks, ruin, tent, tree, undergrowth } from './art'
+import { bookshelf, cave, domes, house, island, jungle, palm, ridge, rocks, ruin, tent, tree, undergrowth, skull as drawSkull } from './art'
 import { floatingSpear } from './beasts'
 import { ease } from './figure'
 import { hash } from './hash'
@@ -114,15 +114,7 @@ export const spears = (b, one, { strike, at, ...how } = {}) => {
   for (let n = 0; n < 3; n++) b.set(floatingSpear, 0, { w: 26, h: 46, below: 42, size: 0.86, on: 'act', z: 0.55 + 0.05 * n, hand: 0, res: 5, move: (s, t) => pose(t, n).slice(0, 2), turn: (s, t) => pose(t, n)[2], ...how })
 }
 // A skull, black against the light
-export const bones = (c, size) => {
-  skull(c, size, '#110905')
-  c.globalCompositeOperation = 'destination-out'
-  c.fillStyle = '#000'
-  for (const x of [-0.4, 0.4]) { c.beginPath(); c.ellipse(x * size, -0.08 * size, 0.25 * size, 0.29 * size, 0, 0, 7); c.fill() }
-  c.beginPath(); c.moveTo(0, 0.3 * size); c.lineTo(-0.11 * size, 0.52 * size); c.lineTo(0.11 * size, 0.52 * size); c.fill()
-  for (let i = -2; i <= 2; i++) c.fillRect(i * 0.17 * size - 0.02 * size, 0.78 * size, 0.045 * size, 0.24 * size)
-  c.globalCompositeOperation = 'source-over'
-}
+export const bones = (c, size) => drawSkull(c, size)
 
 // Something low to sit on
 export const stool = (c) => { c.fillStyle = '#110905'; c.fillRect(-9, -15, 18, 3); c.fillRect(-8, -13, 2.6, 13); c.fillRect(5.4, -13, 2.6, 13); c.fillRect(-7, -7, 14, 1.6) }

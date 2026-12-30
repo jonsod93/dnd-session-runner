@@ -54,8 +54,8 @@ export const lerp = (a, b, k) => a + (b - a) * k
 
 // parts: names in the pack, the body first. swell: how much fuller (or thinner, below 0)
 // the body is. stretch: { bone name: how much longer }.
-// fine: with rounder outlines, for those who are looked at.
-export function buildFigure(pack, { parts, swell = 0, stretch = {}, size = 1, fine = true }) {
+// fine: with rounder outlines, for those who are looked at. bare: only the skeleton.
+export function buildFigure(pack, { parts, swell = 0, stretch = {}, size = 1, fine = true, bare = false }) {
   const bones = {}
   const list = pack.bodies[parts[0]].map(([name, , x, y, z, a, b, c, d]) => {
     const bone = new Bone()
@@ -68,7 +68,7 @@ export function buildFigure(pack, { parts, swell = 0, stretch = {}, size = 1, fi
   const root = new Group()
   pack.bodies[parts[0]].forEach(([, parent], i) => (parent < 0 ? root : list[parent]).add(list[i]))
   const ink = inkMaterial({ swell })
-  for (const name of parts) {
+  if (!bare) for (const name of parts) {
     const part = pack.parts[name]
     if (!part) throw new Error(`No such part: ${name}`)
     const mesh = new SkinnedMesh(fine ? (part.finer ??= finer(part.geometry)) : part.geometry, ink)

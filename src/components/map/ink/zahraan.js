@@ -1,5 +1,5 @@
-import { rootSpirit } from '../scenes/beasts'
 import { glassTomb } from '../scenes/places'
+import { gateway, rootMother, stones } from './art'
 import { lightbender as beast } from './beasts'
 import { shard } from './props'
 import { columns, hollow, minarets, ring, sands, stands } from './sets'
@@ -72,7 +72,7 @@ export const build = follows('12-zahraan', ({ beat }) => {
   beat('«Flowers gone wrong»', (b) => {
     deep(b)
     b.shot(0, 1.7, 4.6).pan('«part way to»-1', 0.6, 1.5, 3.8).pan('«partway to»-1', 0.6, 1.5, 3.8).pan('«own spirit was»-0.6', 1.3, 2, 4.8).pan('«about it upstairs»-1.4', 0.9, 2.5, 5)
-    b.set((c, t) => rootSpirit(c, t * 0.4, { heal: 0 }), 2.6, { w: 260, h: 200, size: 1.3, on: 'act', z: -3, dark: 0.8, live: true, fps: 24, in: '«own spirit was»-0.8', takes: 2 })
+    b.set((c, t) => rootMother(c, t * 0.4, { heal: 0 }), 2.6, { hand: 0, w: 260, h: 200, size: 0.98, on: 'act', z: -3, dark: 0.8, live: true, fps: 24, in: '«own spirit was»-0.8', takes: 2 })
     ;[[-2.8, 0.7], [-1.6, 1], [3.8, 1.2]].forEach(([x, y], n) => { const it = shard(0.16 + 0.03 * n); b.thing(it, (s, o, t) => { o.position.set(x, y + 0.05 * Math.sin(t * 0.8 + n), -1); o.rotation.y = t * 0.3 + n }, { in: `«black shards»+${(n * 0.3).toFixed(1)}` }) })
     b.crowd(['priest'], [0.7, 1.6], { from: '«part way to»-1.4', face: -1, as: 'slump', bow: 0.3 })
     b.who('high_priest', { x: 1, y: 3.35, z: -4, size: 1, from: '«about it upstairs»-1', back: 0.5, face: -1, nod: 0.1 })
@@ -84,7 +84,7 @@ export const build = follows('12-zahraan', ({ beat }) => {
     b.mood({ dim: 0.34 }).mood({ dim: 0 }, '«cleansed what»-0.4')
     b.who('friend', { x: 0.5, do: [[-9, 'dead']], face: -1, clean: false })
     const heal = b.ramp([['«cleansed what»', 1, 4]])
-    b.set((c, t) => rootSpirit(c, t * 0.4, { heal: heal(t) }), 2.8, { w: 260, h: 200, size: 1.3, on: 'act', z: -3, dark: 0.8, live: true, fps: 24, in: '«did not save»-0.8', takes: 2 })
+    b.set((c, t) => rootMother(c, t * 0.4, { heal: heal(t) }), 2.8, { hand: 0, w: 260, h: 200, size: 0.98, on: 'act', z: -3, dark: 0.8, live: true, fps: 24, in: '«did not save»-0.8', takes: 2 })
     b.party({ odd: { x: -0.6, nod: [[0.6, 0.35]], do: [['«ended its agony»-0.4', 'strike'], ['«cleansed what»-0.6', 'stand']], armed: ['«ended its agony»-1', '«cleansed what»-0.6'] }, samuel: { x: -1.5, nod: 0.3 }, marigold: { x: -1, go: [['«cleansed what»-1', 1.2, 2.2]], nod: [['«cleansed what»+1', -0.2]] }, chamel: { x: -2.3, nod: 0.3 } })
     b.light(2.6, 1.6, 2, 0.6, '«cleansed what»+0.4', undefined, 3)
   })
@@ -92,7 +92,7 @@ export const build = follows('12-zahraan', ({ beat }) => {
   beat('«The city was»', (b) => {
     minarets(b, CITY)
     b.shot(0, 1.9, 4.6)
-    b.set((c) => { c.fillStyle = '#5d482f'; c.beginPath(); c.moveTo(-26, 0); c.lineTo(-22, -26); c.lineTo(22, -26); c.lineTo(26, 0); c.fill() }, 1, { w: 70, h: 40, size: 1.1, on: 'act', z: -1.5 })
+    b.set((c) => stones(c, [[-26, 1], [-22, -26], [22, -26], [26, 1]], { row: 6.4, seed: 9, tone: '#5d482f' }), 1, { hand: 0, w: 70, h: 40, size: 1.1, on: 'act', z: -1.5 })
     b.who('high_priest', { x: 1, y: 0.92, z: -1.5, face: -1, back: 0.3, raised: [[-1, 1]] })
     b.light(1, 2.4, 1.2, 0.4)
     b.crowd(['citizens.1', 'citizens.2', 'citizens.3', 'citizens.0'], [-1.2, -0.3, 2.4, 3.2], { centre: 1, do: [['«A beautiful story»-0.6', 'kneel']], nod: 0.3 })
@@ -131,7 +131,7 @@ export const build = follows('12-zahraan', ({ beat }) => {
   beat('«very generous after»-1', (b) => {
     columns(b, [-4.2, -2.8, 4.4])
     b.shot(0, 1.8, 4.6).pan('«Four heroes and»-0.6', -0.4, 1.4, 3.4)
-    b.set((c) => { c.fillStyle = '#3a2a1c'; c.beginPath(); c.moveTo(-40, 0); c.lineTo(-40, -86); c.lineTo(0, -122); c.lineTo(40, -86); c.lineTo(40, 0); c.lineTo(31, 0); c.lineTo(31, -82); c.lineTo(0, -110); c.lineTo(-31, -82); c.lineTo(-31, 0); c.fill() }, 1.5, { w: 90, h: 130, on: 'act', z: -1.5 })
+    b.set((c) => gateway(c, 72, 112, { thick: 11, seed: 3, pointed: true }), 1.5, { hand: 0, w: 100, h: 136, on: 'act', z: -1.5 })
     b.light(1.5, 1.4, 1, 0.9, '«swung open»-0.4')
     b.who('prince', { x: 3.4, face: -1, do: [['«small condition»', 'talk'], ['«So off they»-0.6', 'stand']] })
     const off = (n, x) => ({ x, go: [[`«So off they»+${(n * 0.3).toFixed(1)}`, x + 0.6, 1.4]], nod: [['«Four heroes and»', 0]] })

@@ -1,5 +1,5 @@
 import { altar, crystal, rubble, sandstorm, wagon } from '../scenes/places'
-import { camel } from './art'
+import { camel, stones } from './art'
 import { crates, ship } from '../scenes/props'
 import { cliffs, columns, hollow, minarets, sands, tents } from './sets'
 import { follows } from './story'
@@ -30,7 +30,7 @@ export const build = follows('15-solans-caravan', ({ beat }) => {
     b.shot(-0.4, 1.6, 4.4).pan('«wandered into it»-1.4', 0.8, 1.4, 3.6)
     b.mood({ dim: 0.1 }).mood({ dim: 0.3 }, '«been invited»-0.6')
     cliffs(b, [[1.2, 210, 112, 5]], { size: 1.15 })
-    b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-25, 0); c.lineTo(-20, -58); c.lineTo(20, -58); c.lineTo(25, 0); c.fill() }, 1.2, { w: 60, h: 64, size: 1.1, on: 'act', z: -2.4, dark: 0.9 })
+    b.set((c) => stones(c, [[-25, 1], [-20, -58], [20, -58], [25, 1]], { row: 7, seed: 3 }), 1.2, { hand: 0, w: 60, h: 64, size: 1.1, on: 'act', z: -2.4, dark: 0.9 })
     b.light(1.2, 0.7, 0.5, 0.6, '«been invited»-0.6')
     b.who('boy', { x: -2.8, go: [['«young diego»-0.8', 0.3, 5], ['«wandered into it»-0.4', 1.2, 1.8]], turns: [], nod: [['«young diego»+3', -0.1]], back: [['«wandered into it»+0.4', 0.9]], to: '«wandered into it»+2', leave: 1 })
   })

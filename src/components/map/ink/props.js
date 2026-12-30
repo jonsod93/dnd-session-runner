@@ -1,12 +1,12 @@
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, CatmullRomCurve3, ConeGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, Matrix4, Mesh, OctahedronGeometry, Path, PlaneGeometry, Quaternion, ShaderMaterial, Shape,
-  ShapeGeometry, SphereGeometry, TubeGeometry, Vector3,
+  BoxGeometry, BufferAttribute, BufferGeometry, ConeGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, Matrix4, Mesh, OctahedronGeometry, Path, PlaneGeometry, Quaternion, ShaderMaterial, Shape, ShapeGeometry, SphereGeometry, Vector3,
 } from 'three'
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js'
 import { NIGHTMARE } from '../scenes/traced'
 import { air, inkMaterial } from './ink'
 import { glowing } from './stage'
-import { soften } from './art'
+import { fur, limb, shape, soften, spline } from './art'
+import { drawn } from './drawn'
 import { hash } from './hash'
 
 const solid = (o = {}) => inkMaterial({ skinned: false, rim: 0, ...o })
@@ -123,24 +123,6 @@ export function sword(length = 0.95) {
   return g
 }
 
-export function axe(length = 1.05) {
-  const g = new Group()
-  const ink = solid({ rim: 0 })
-  g.add(new Mesh(new CylinderGeometry(0.018, 0.024, length, 6).translate(0, length / 2 - 0.25, 0), ink))
-  const top = length - 0.34
-  const blade = new Shape()
-  blade.moveTo(0.01, top - 0.07)
-  blade.quadraticCurveTo(0.14, top - 0.1, 0.25, top - 0.27)
-  blade.quadraticCurveTo(0.36, top, 0.24, top + 0.24)
-  blade.lineTo(0.215, top + 0.13)
-  blade.quadraticCurveTo(0.14, top + 0.07, 0.01, top + 0.06)
-  const head = extrude(blade, 0.025)
-  head.translate(0, 0, -0.0125)
-  g.add(new Mesh(head, ink))
-  g.add(new Mesh(flat([[0, top - 0.04], [-0.19, top + 0.03], [0, top + 0.05]], 0.03), ink))
-  return g
-}
-
 // Tufts, thorns and ears: cones pointing outwards from a bone
 export function spikes(figure, bone, list) {
   const ink = solid({ rim: 0 })
@@ -160,47 +142,44 @@ export function spikes(figure, bone, list) {
   return placed
 }
 
-// Things people carry. Along the y axis, like the weapons.
-const joined = (list) => { const g = new Group(); const ink = solid(); for (const [geometry, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1] of list) { const m = new Mesh(geometry, ink); m.position.set(x, y, z); m.scale.set(sx, sy, sz); g.add(m) } return g }
-const ball = new SphereGeometry(1, 14, 10)
-
-// 0,0 is under the chin, the scroll at the far end
-export const violin = () => joined([
-  [ball, 0, 0.1, 0, 0.105, 0.1, 0.03], [ball, 0, 0.27, 0, 0.085, 0.085, 0.028], [new BoxGeometry(0.11, 0.16, 0.045), 0, 0.18],
-  [new BoxGeometry(0.026, 0.3, 0.022), 0, 0.47], [ball, 0, 0.63, 0.005, 0.03, 0.03, 0.03], [new BoxGeometry(0.1, 0.016, 0.016), 0, 0.59],
-])
-export const bow = () => joined([[new BoxGeometry(0.009, 0.72, 0.009), 0, 0.3], [new BoxGeometry(0.02, 0.05, 0.02), 0, -0.05], [new BoxGeometry(0.004, 0.7, 0.004), 0.026, 0.3]])
-
-// A gnarled staff with a curled top. 0,0 is where the hand holds it.
-export function staff(length = 1.9) {
-  const points = [[0, -length * 0.43], [0.02, -0.5], [-0.02, -0.1], [0.018, 0.25], [-0.01, length * 0.33]]
-  const top = length * 0.33
-  for (let i = 1; i <= 14; i++) { const a = (i / 14) * Math.PI * 2.7; const w = 0.135 * (1 - i / 19); points.push([-0.01 + 0.12 - Math.cos(a) * w * 0.95, top + Math.sin(a) * w + 0.06]) }
-  const curve = new CatmullRomCurve3(points.map(([x, y]) => new Vector3(x, y, 0)))
-  const g = new Group()
-  g.add(new Mesh(new TubeGeometry(curve, 70, 0.021, 6), solid()))
-  return g
-}
-
 // Cosmos, on all fours, walking towards +x. step(t, pace): pace 0 for standing still.
+// Drawn in hundredths of a metre, twice as large as he is.
 export function raccoon() {
-  const g = joined([
-    [ball, 0, 0.2, 0, 0.17, 0.095, 0.085], [ball, -0.09, 0.215, 0, 0.11, 0.1, 0.09], [ball, 0.13, 0.2, 0, 0.08, 0.085, 0.07],
-  ])
-  const head = joined([[ball, 0, 0, 0, 0.068, 0.06, 0.066], [ball, 0.062, -0.018, 0, 0.042, 0.022, 0.022], [ball, -0.022, 0.062, 0.03, 0.019, 0.03, 0.02], [ball, 0.004, 0.06, -0.03, 0.019, 0.03, 0.02], [ball, -0.02, -0.025, 0, 0.05, 0.05, 0.06]])
-  head.position.set(0.24, 0.245, 0)
-  const legs = [[0.12, 0.035], [0.1, -0.035], [-0.14, 0.04], [-0.16, -0.04]].map(([x, z]) => { const leg = joined([[ball, 0, -0.05, 0, 0.034, 0.075, 0.03], [ball, 0.003, -0.125, 0, 0.02, 0.055, 0.02], [ball, 0.018, -0.17, 0, 0.03, 0.013, 0.02]]); leg.position.set(x, 0.18, z); g.add(leg); return leg })
-  // The rings of its tail, light and dark
-  const rings = Array.from({ length: 6 }, (_, i) => { const ring = joined([[ball, 0, 0, 0, i === 5 ? 0.04 : 0.021, 0.05 - Math.abs(i - 2) * 0.006, 0.045]]); g.add(ring); return ring })
-  g.add(head)
+  const g = new Group()
+  const S = 31 / 200 // to the units of `drawn`
+  const piece = (w, h, below, draw) => { const { object } = drawn((c) => { c.save(); c.scale(S, S); c.fillStyle = c.strokeStyle = '#110905'; c.lineCap = 'round'; draw(c); c.restore() }, { w: w * S, h: h * S, below: below * S, hand: 0, res: 16 }); g.add(object); return object }
+  const furry = (c, points, long, more) => { const o = spline(points, { closed: true, fine: 8 }); shape(c, o); fur(c, o, { long, every: 0.85, lean: 0.9, droop: 0.35, ...more }) }
+  const body = piece(100, 40, 40, (c) => furry(c, [[-36, -4], [-39, -14], [-30, -25], [-13, -30], [6, -26], [22, -21], [33, -19], [37, -10], [33, -1], [22, 4], [6, 8], [-14, 9], [-29, 6]], (k, x, y) => (y < 0 ? 4.6 : 3.4)))
+  body.position.set(0, 0.2, 0)
+  const head = piece(60, 34, 30, (c) => {
+    for (const [x, k] of [[-7, 1], [1, 0.86]]) furry(c, [[x - 4, -8], [x - 5, -17 * k], [x - 1, -21 * k], [x + 4, -17 * k], [x + 6, -8]], 1.4)
+    furry(c, [[-15, 2], [-14, -7], [-6, -13], [4, -12], [11, -7], [18, -3], [23, 0], [24, 3], [20, 5], [12, 7], [3, 11], [-7, 12]], (k, x) => (x < 6 ? 5 : 0.8))
+    c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 0.55; c.lineWidth = 1.5
+    c.beginPath(); c.moveTo(3, -8.6); c.quadraticCurveTo(9, -7, 13, -3.6); c.stroke()
+    c.beginPath(); c.moveTo(0, 4); c.quadraticCurveTo(7, 4.6, 14, 3.4); c.stroke()
+    c.beginPath(); c.arc(8.6, -2, 0.9, 0, 7); c.fill()
+  })
+  head.position.set(0.225, 0.24, 0)
+  const legs = [[0.13, 0], [0.095, 0], [-0.12, 1], [-0.155, 1]].map(([x, hind]) => {
+    const leg = piece(40, 12, 40, (c) => {
+      furry(c, hind ? [[-9, -8], [9, -8], [9, 4], [4, 14], [3, 22], [-3, 23], [-6, 14], [-10, 4]] : [[-6, -8], [6, -8], [5, 6], [3, 22], [-3, 22], [-5, 6]], 2)
+      shape(c, spline([[-4, 21], [3, 20], [9, 23], [12, 26], [8, 28], [-4, 28]], { closed: true, fine: 5 }))
+      for (let i = 0; i < 4; i++) limb(c, [[7 + i * 1.3, 25], [12 + i * 1.4, 28]], (k) => 0.9 * (1 - k) + 0.2)
+    })
+    leg.position.set(x, 0.14, 0)
+    return leg
+  })
+  // The rings of his tail, dark and light
+  const N = 9
+  const tail = Array.from({ length: N }, (_, i) => piece(30, 14, 14, (c) => { c.globalAlpha = i % 2 ? 0.5 : 1; const w = 7.6 + 2.6 * Math.sin((i / N) * Math.PI) - (i > 6 ? (i - 6) * 1.7 : 0); furry(c, [[-4.6, -w * 0.94], [4.4, -w], [4.4, w], [-4.6, w * 0.94]], 2.8) }))
   return {
     object: g,
     step(t, pace) {
-      legs.forEach((leg, i) => { leg.rotation.z = 0.55 * pace * Math.sin(t * 9 + [0, Math.PI, Math.PI * 0.9, Math.PI * 1.9][i]) })
-      head.rotation.z = 0.08 * Math.sin(t * 1.7) - 0.05 * pace
-      head.position.y = 0.245 + 0.008 * pace * Math.sin(t * 18)
-      let [x, y, a] = [-0.21, 0.235, Math.PI - 0.55]
-      rings.forEach((ring, i) => { const bend = a + 0.16 * Math.sin(t * 2.1 - i * 0.7) - i * 0.07; x += Math.cos(bend) * 0.05; y += Math.sin(bend) * 0.05; ring.position.set(x, y, 0); ring.rotation.z = bend })
+      legs.forEach((leg, i) => { leg.rotation.z = 0.5 * pace * Math.sin(t * 9 + [0, Math.PI, Math.PI * 0.9, Math.PI * 1.9][i]) })
+      head.rotation.z = 0.06 * Math.sin(t * 1.7) - 0.05 * pace
+      head.position.y = 0.24 + 0.006 * pace * Math.sin(t * 18)
+      let [x, y] = [-0.165, 0.21]
+      tail.forEach((ring, i) => { const a = Math.PI + 0.42 - i * 0.2 + 0.1 * Math.sin(t * 2.1 - i * 0.6); x += Math.cos(a) * 0.036; y += Math.sin(a) * 0.036; ring.position.set(x, y, -0.001); ring.rotation.z = a })
     },
   }
 }
@@ -253,16 +232,6 @@ export function grass(seed, count) {
   return g
 }
 
-// Hangs something on a bone, given where it is on the figure at rest
-export function wearOn(figure, bone, object, [x, y, z], [rx, ry, rz] = [0, 0, 0]) {
-  object.position.set(x, y, z)
-  object.rotation.set(rx, ry, rz)
-  figure.root.add(object)
-  figure.root.updateMatrixWorld(true)
-  figure.bones[bone].attach(object)
-  return object
-}
-
 // What a weapon has just swept through, as one stroke of a brush. from, to: which part of
 // it is wet, in metres from the hand.
 export function sweep(from, to) {
@@ -301,15 +270,6 @@ export function sweep(from, to) {
       geometry.attributes.position.needsUpdate = true
     },
   }
-}
-
-export function crystalStaff() {
-  const g = new Group()
-  const ink = solid()
-  g.add(new Mesh(new CylinderGeometry(0.016, 0.021, 1.75, 6).translate(0, -0.05, 0), ink))
-  g.add(new Mesh(new OctahedronGeometry(0.085).scale(0.75, 1.5, 0.75).translate(0, 0.98, 0), ink))
-  for (const side of [-1, 1]) g.add(new Mesh(new TubeGeometry(new CatmullRomCurve3([[0, 0.78], [side * 0.1, 0.86], [side * 0.115, 1], [side * 0.05, 1.12]].map(([x, y]) => new Vector3(x, y, 0))), 12, 0.011, 5), ink))
-  return g
 }
 
 export function tent(seed, w = 2.6, h = 2) {

@@ -1,14 +1,14 @@
 import { spiritDragon } from '../scenes/beasts'
-import { chain, holdfast, huntersMap } from '../scenes/places'
-import { blossom, tree } from './art'
+import { chain, huntersMap } from '../scenes/places'
+import { blossom, colossus, portal, tree } from './art'
 import { jackal } from './beasts'
 import { hash } from './hash'
 import { cliffs, columns, shelves, spires, stands, woods } from './sets'
 import { follows } from './story'
 
 const giants = (b, y = 0) => {
-  b.set((c) => holdfast(c, 230), -3.2, { y, w: 300, h: 250, below: 2, size: 1, dark: 1.3 })
-  b.set((c) => holdfast(c, 230), 3.4, { y, w: 300, h: 250, below: 2, size: 1, dark: 1.3, flip: true })
+  b.set((c) => colossus(c, 230), -3.2, { hand: 0, y, w: 300, h: 250, below: 2, size: 1, dark: 1.3 })
+  b.set((c) => colossus(c, 230), 3.4, { hand: 0, y, w: 300, h: 250, below: 2, size: 1, dark: 1.3, flip: true })
 }
 // Vines, on the ordinary page, and what grows on them, in red
 const gardens = (b, open) => {
@@ -56,7 +56,7 @@ export const build = follows('20-khemrath', ({ beat }) => {
   // A key without a door
   beat('«Then came the dig»', (b) => {
     cliffs(b, [[2.2, 270, 180, 27]], { size: 1.1 })
-    b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-31, 0); c.lineTo(-31, -64); c.quadraticCurveTo(0, -94, 31, -64); c.lineTo(31, 0); c.fill() }, 1.9, { w: 80, h: 90, size: 1.1, on: 'act', z: -2, dark: 0.9 })
+    b.set((c) => portal(c, 62, 80, { seed: 5 }), 1.9, { hand: 0, w: 80, h: 90, size: 1.1, on: 'act', z: -2, dark: 0.9 })
     b.shot(0.2, 1.5, 4).pan('«began to lift»-0.4', 0, 1.35, 2.6).pan('«found its door»-1.6', 0.9, 1.5, 3.8)
     b.mood({ dim: 0.18 })
     const fly = b.ramp([['«found its door»-1', 1, 2.6]])

@@ -1,0 +1,407 @@
+import { BufferAttribute, BufferGeometry, CustomBlending, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter, MaxEquation, Mesh, OneFactor, Quaternion, RedFormat, ShaderMaterial, Texture, Vector2, Vector3 } from 'three'
+import CUTOUTS from './cutouts.json'
+import { buildFigure, clamp, ease, lerp } from './figure'
+import { air } from './ink'
+import { grip, sword } from './props'
+import { breezeAt } from './soft'
+
+// Shadow puppets in the true sense: a drawn silhouette, cut into parts by
+// scripts/build-ink-cutouts.mjs, on a skeleton that nobody sees. The skeleton does what it
+// does for everybody else. The parts lie in the picture between its joints and bend there.
+// Whoever stands still eases into the very pose of the drawing.
+//
+// Everything here is thought of as looking to the right, in metres with the ground at 0,
+// and turned over when they look to the left.
+
+const FLOOR = 0.015
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1]]
+const angle = ([x, y]) => Math.atan2(y, x)
+const long = ([x, y]) => Math.hypot(x, y)
+const turnTo = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k
+const smooth = (a, b, v) => ease((v - a) / (b - a))
+
+const pictures = new Map()
+function picture(name) {
+  if (!pictures.has(name)) {
+    pictures.set(name, new Promise((done, fail) => { const img = new Image(); img.onload = () => done(img); img.onerror = () => fail(new Error(`no ${name}.webp`)); img.src = `/ink/cutouts/${name}.webp` }))
+    pictures.get(name).catch(() => pictures.delete(name))
+  }
+  return pictures.get(name)
+}
+// Before the first of them comes on
+const drawn = {}
+export const loadCutouts = async () => { for (const name of Object.keys(CUTOUTS)) drawn[name] = await picture(name) }
+
+// Only how dark it is counts, so one channel will do
+const sheets = new WeakMap()
+function mapFor(img) {
+  if (!sheets.has(img)) {
+    const t = new Texture(img)
+    Object.assign(t, { format: RedFormat, premultiplyAlpha: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, generateMipmaps: true, unpackAlignment: 1, needsUpdate: true })
+    // Drawn for this stage alone: once it is on its way to the screen, the canvas is not needed
+    if (img.getContext) t.onUpdate = () => { img.width = img.height = 1; t.onUpdate = null }
+    sheets.set(img, t)
+  }
+  return sheets.get(img)
+}
+
+const material = (map) => new ShaderMaterial({
+  side: DoubleSide, transparent: true, depthWrite: false, depthTest: false, blending: CustomBlending, blendEquation: MaxEquation, blendSrc: OneFactor, blendDst: OneFactor,
+  uniforms: { ...air, uFoot: { value: new Vector2(-99, 0.1) }, uDensity: { value: 1 }, uShown: { value: 1 }, tMap: { value: map } },
+  vertexShader: 'varying vec2 vUv; varying vec3 vV; void main() { vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }',
+  fragmentShader: 'uniform sampler2D tMap; uniform float uDensity, uShown, uNear, uHaze; uniform vec2 uFoot; varying vec2 vUv; varying vec3 vV; void main() { float d = texture2D(tMap, vUv).r * uDensity * uShown * exp(-max(0., length(vV) - uNear) * uHaze) * smoothstep(uFoot.x, uFoot.x + uFoot.y, cameraPosition.y - vV.y); gl_FragColor = vec4(vec3(d), 1.); }',
+})
+
+// One part, that bends along its joints
+class Part {
+  constructor(name, sheet, map, metres, cell = 13) {
+    const { at, box: [bx, by, w, h], joints } = sheet.parts[name]
+    this.metres = metres
+    this.joints = joints.map(([x, y]) => [x * metres, -y * metres])
+    const [nx, ny] = [Math.max(3, Math.round(w / cell)), Math.max(3, Math.round(h / cell))]
+    this.rest = []
+    const [uv, index] = [[], []]
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+      const [u, v] = [i / nx, j / ny]
+      this.rest.push([(bx + u * w) * metres, -(by + v * h) * metres])
+      uv.push((at[0] + u * w * sheet.scale) / sheet.size[0], 1 - (at[1] + v * h * sheet.scale) / sheet.size[1])
+      if (i < nx && j < ny) { const a = j * (nx + 1) + i; index.push(a, a + 1, a + nx + 1, a + 1, a + nx + 2, a + nx + 1) }
+    }
+    const bones = this.joints.length - 1
+    const ways = Array.from({ length: bones }, (_, i) => { const d = sub(this.joints[i + 1], this.joints[i]); const l = long(d) || 1; return { l, x: d[0] / l, y: d[1] / l } })
+    this.ways = ways
+    this.angles = ways.map(({ x, y }) => Math.atan2(y, x))
+    this.lengths = ways.map(({ l }) => l)
+    // How much each piece of it belongs to every bone, softly around the joints
+    const soft = Math.min(...ways.map(({ l }) => l)) * 0.3
+    this.points = this.rest.map((p) => {
+      let left = 1
+      const list = []
+      for (let i = 0; i < bones; i++) {
+        let next = 0
+        if (i < bones - 1) { const [a, b] = [ways[i], ways[i + 1]]; const m = Math.hypot(a.x + b.x, a.y + b.y) || 1; const d = sub(p, this.joints[i + 1]); next = smooth(-soft, soft, (d[0] * (a.x + b.x) + d[1] * (a.y + b.y)) / m) }
+        const w = left * (1 - next)
+        if (w > 0.002) { const d = sub(p, this.joints[i]); list.push([i, w, d[0] * ways[i].x + d[1] * ways[i].y, -d[0] * ways[i].y + d[1] * ways[i].x]) }
+        left *= next
+      }
+      return list
+    })
+    const geometry = new BufferGeometry()
+    this.at = new Float32Array(this.rest.length * 3)
+    geometry.setAttribute('position', new BufferAttribute(this.at, 3))
+    geometry.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2))
+    geometry.setIndex(index)
+    this.mesh = new Mesh(geometry, material(map))
+    this.mesh.frustumCulled = false
+  }
+
+  // Where a point of the drawing is, with the joints at `line`. wide: how much wider than
+  // drawn it is at each of them
+  place(list, line, wide) {
+    let [x, y] = [0, 0]
+    for (const [i, w, along, across] of list) {
+      const [a, b] = [line[i], line[i + 1]]
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1e-6
+      const [dx, dy] = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]
+      const { l: was } = this.ways[i]
+      // Only the bone itself is stretched, not what sticks out beyond it
+      const u = along < 0 ? along : along > was ? l + along - was : (along * l) / was
+      const off = wide ? across * lerp(wide[i], wide[i + 1], clamp(u / l)) : across
+      x += w * (a[0] + dx * u - dy * off)
+      y += w * (a[1] + dy * u + dx * off)
+    }
+    return [x, y]
+  }
+
+  // Lays it down: to the world with out(x, y)
+  lay(line, out, z, shown, wide, floor = -99) {
+    this.mesh.visible = shown > 0.01
+    if (!this.mesh.visible) return
+    this.mesh.material.uniforms.uShown.value = Math.min(1, shown)
+    this.points.forEach((list, i) => { const [x, y] = this.place(list, line, wide); const o = i * 3; this.at[o] = out(x); this.at[o + 1] = Math.max(floor, y); this.at[o + 2] = z })
+    this.mesh.geometry.attributes.position.needsUpdate = true
+  }
+}
+
+// What hangs from them: coat tails, a cape, a skirt. Every joint is drawn back to where it
+// hangs in the drawing, the lower the more slowly.
+const SPRING = [0, 95, 52, 30, 20]
+class Tail {
+  constructor(part, stiff = 1) { this.part = part; this.stiff = stiff; this.at = part.joints.map(() => [0, 0]); this.speed = part.joints.map(() => [0, 0]); this.last = null }
+
+  step(t, goal) {
+    const far = this.last === null || t < this.last || t > this.last + 0.4 || long(sub(goal[0], this.at[0])) > 0.45
+    if (far) { this.at = goal.map((g) => [...g]); this.speed = goal.map(() => [0, 0]); this.last = t; return }
+    const was = this.at[0]
+    const n = Math.max(1, Math.ceil((t - this.last) / (1 / 90)))
+    const h = (t - this.last) / n
+    this.last = t
+    if (h <= 0) return
+    for (let s = 1; s <= n; s++) for (let i = 1; i < goal.length; i++) {
+      const [p, v] = [this.at[i], this.speed[i]]
+      const lag = (1 - s / n) * 1
+      const wind = breezeAt(p[0], p[1], t)
+      for (let k = 0; k < 2; k++) { const g = goal[i][k] - (goal[0][k] - was[k]) * lag; v[k] += (SPRING[i] * this.stiff * (g - p[k]) - 7.5 * (v[k] - wind[k] * i * 0.5)) * h; p[k] += v[k] * h }
+      if (p[1] < FLOOR) { p[1] = FLOOR; v[1] = 0; v[0] *= 0.7 }
+    }
+    this.at[0] = [...goal[0]]
+  }
+}
+
+// How much one of these movements shows at a moment, 0 to 1
+const showing = (acts, t, kind) => {
+  let n = 0
+  while (n < acts.length - 1 && acts[n + 1][0] <= t) n++
+  const now = +kind.test(acts[n][1])
+  return n ? lerp(+kind.test(acts[n - 1][1]), now, ease((t - acts[n][0]) / (acts[n][2]?.blend ?? 0.25))) : now
+}
+
+// spec: metres to a pixel, its size, and which part is what. See PUPPETS.
+export function cutout(pack, scene, spec, { light = false } = {}) {
+  // Drawn by hand, or by the tailor (see tailor.js)
+  const sheetOf = (name) => { if (spec.sheet) return [spec.sheet, mapFor(spec.sheet.picture)]; const s = Object.keys(CUTOUTS).find((k) => CUTOUTS[k].parts[name]); return [CUTOUTS[s], mapFor(drawn[s])] }
+  const m = spec.metres
+  const { size = 1 } = spec
+  const group = new Group()
+  const part = (name, scale = 1) => { const p = new Part(name, ...sheetOf(name), m * scale, light ? 26 : 13); group.add(p.mesh); return p }
+  const torso = part(spec.torso)
+  const head = part(spec.head)
+  const arms = Object.fromEntries(['r', 'l'].map((side) => [side, { still: spec.arms[side].still && part(spec.arms[side].still, spec.arms[side].scale), other: spec.arms[side].other && part(spec.arms[side].other), moves: part(spec.arms[side].moves, spec.arms[side].reach), rest: spec.arms[side].rest, at: spec.shoulders[side].map((v, i) => v * m * (i ? -1 : 1)) }]))
+  const legs = Object.fromEntries(['r', 'l'].map((side) => [side, { leg: part(spec.legs[side].leg), still: part(spec.legs[side].still), moves: part(spec.legs[side].moves), at: spec.hips?.[side].map((v, i) => v * m * (i ? -1 : 1)), stance: spec.legs[side].stance ?? 0 }]))
+  const tails = (spec.tails ?? []).map((set) => ({ ...set, tail: new Tail(part(set.part), set.stiff), half: set.half?.map((v) => v * m) }))
+  for (const { tail, thin } of tails) if (thin) tail.part.mesh.material.userData.thin = thin
+  const fixed = (spec.fixed ?? []).map((set) => ({ ...set, part: part(set.part), at: set.at?.map(([x, y]) => [x * m, -y * m]) }))
+  const staff = spec.staff && part(spec.staff.part, spec.staff.scale)
+  if (staff) staff.mesh.layers.set(1)
+  const held = spec.held && part(spec.held.part, spec.held.scale)
+  const worn = spec.held?.worn && part(spec.held.part, spec.held.scale)
+  for (const one of [held, worn]) if (one) one.mesh.layers.set(1)
+  scene.add(group)
+
+  // A skeleton of the same proportions
+  const bare = buildFigure(pack, { parts: [spec.body ?? 'man'], bare: true, size: spec.size })
+  const has = (name) => bare.bones[name].position.length() * spec.size
+  const share = (want, ...names) => { const k = want / names.reduce((sum, n) => sum + has(n), 0); return Object.fromEntries(names.map((n) => [n, k])) }
+  const mean = (...list) => list.reduce((a, b) => a + b, 0) / list.length
+  const stretch = {}
+  for (const side of ['l', 'r']) {
+    const [thigh, calf] = [0, 1].map((i) => mean(legs.r.leg.lengths[i], legs.l.leg.lengths[i]))
+    const { moves } = arms[side]
+    Object.assign(stretch, { [`calf_${side}`]: thigh / has(`calf_${side}`), [`foot_${side}`]: calf / has(`foot_${side}`), [`lowerarm_${side}`]: moves.lengths[0] / has(`lowerarm_${side}`), [`hand_${side}`]: moves.lengths[1] / has(`hand_${side}`) })
+  }
+  Object.assign(stretch, share(torso.lengths[0] + torso.lengths[1], 'spine_01', 'spine_02', 'spine_03', 'neck_01'))
+  const figure = buildFigure(pack, { parts: [spec.body ?? 'man'], bare: true, size: spec.size, stretch })
+
+  const p = new Vector3()
+  const at = (name) => { p.setFromMatrixPosition(figure.bones[name].matrixWorld); return [p.x, p.y] }
+  const [q, r] = [new Quaternion(), new Quaternion()]
+  figure.root.updateMatrixWorld(true)
+  const upright = figure.bones.Head.getWorldQuaternion(new Quaternion()).invert()
+  const LIMBS = [['back', 'pelvis', 'spine_03'], ['chest', 'spine_03', 'neck_01'], ...['l', 'r'].flatMap((s) => [[`upper_${s}`, `upperarm_${s}`, `lowerarm_${s}`], [`lower_${s}`, `lowerarm_${s}`, `hand_${s}`], [`hand_${s}`, `hand_${s}`, `middle_01_${s}`], [`thigh_${s}`, `thigh_${s}`, `calf_${s}`], [`calf_${s}`, `calf_${s}`, `foot_${s}`], [`foot_${s}`, `foot_${s}`, `ball_${s}`]])]
+  // Which way every bone goes in the picture, and how long it looks
+  const read = (f) => {
+    const [way, flat] = [Math.sign(f) || 1, Math.max(0.4, Math.abs(f))]
+    const found = Object.fromEntries(LIMBS.map(([name, a, b]) => { const d = sub(at(b), at(a)); d[0] *= way / flat; return [name, { angle: angle(d), long: long(d) }] }))
+    figure.bones.Head.getWorldQuaternion(q).multiply(upright)
+    p.set(0, 1, 0).applyQuaternion(q)
+    found.head = { angle: Math.atan2(p.y, (p.x * way) / flat), long: 0 }
+    return found
+  }
+  // How they stand without a drawing to go by
+  figure.path = () => [0, 0, 0, Math.PI / 2]
+  figure.acts = [[-99, 'Idle_Loop', { speed: 0, start: 1 }]]
+  figure.pose(1)
+  figure.gather(0.62)
+  const idle = read(1)
+  const sole3 = Math.min(at('foot_l')[1], at('foot_r')[1])
+  const ankle = Object.fromEntries(['r', 'l'].map((s) => [s, Object.fromEntries(['still', 'moves'].map((k) => { const foot = legs[s][k]; return [k, foot.joints[0][1] - Math.min(...foot.rest.map((v) => v[1])) - 3 * m] }))]))
+
+  const actor = {
+    figure, soft: [], things: [group], cut: true, staff: staff ? staff.mesh : undefined, stoop: spec.stoop ?? 0,
+    armed: () => { const w = grip(figure, 'r', sword(spec.held?.long ?? 0.9)); w.traverse((x) => { if (x.isMesh) x.visible = false }); return w },
+    // Laid out anew for every picture, once the skeleton has taken its pose
+    after(t) {
+      if (!group.visible) return
+      const { stay } = actor
+      const turned = Math.sin(figure.root.rotation.y)
+      const f = (Math.sign(turned) || 1) * Math.max(0.14, Math.abs(turned))
+      const z = figure.root.position.z
+      const now = read(turned)
+      const calm = stay.path.flat?.(t) ? 0 : stay.path.calm ? stay.path.calm(t) : showing(stay.acts, t, /^Idle_/)
+      const idles = calm * showing(stay.acts, t, /^Idle_Loop/)
+      const armed = actor.weapon?.visible ? 1 : 0
+      const base = at('pelvis')
+      const out = (x) => base[0] + f * x
+
+      // Which way a bone of a part goes: as the skeleton does, or as in the drawing
+      const way = (name, rest, k) => turnTo(now[name].angle, rest + now[name].angle - idle[name].angle, k)
+      const reach = (name, rest, k) => lerp(Math.max(rest * 0.42, Math.min(rest * 1.12, now[name].long)), rest, k)
+      const go = ([x, y], a, l) => [x + Math.cos(a) * l, y + Math.sin(a) * l]
+
+      const P = [0, base[1]]
+      const C = go(P, way('back', torso.angles[0], calm), torso.lengths[0])
+      const N = go(C, way('chest', torso.angles[1], calm), torso.lengths[1])
+      const spine = [P, C, N]
+      const nod = now.head.angle - idle.head.angle
+      const lean = turnTo(now.chest.angle, torso.angles[1], calm) - torso.angles[1]
+      const top = go(N, head.angles[0] + turnTo(lean * 0.4 + nod, nod, 0.75), head.lengths[0])
+      // Where something of the body is that is not a joint
+      const on = (point) => {
+        if (!torso.found) torso.found = new Map()
+        const key = point.join()
+        if (!torso.found.has(key)) {
+          const [w0, w1] = torso.ways
+          const d = sub(point, torso.joints[1])
+          const k = smooth(-0.1, 0.1, d[0] * w1.x + d[1] * w1.y)
+          const list = []
+          for (const [i, w] of [[0, 1 - k], [1, k]]) if (w > 0.002) { const e = sub(point, torso.joints[i]); const u = i ? w1 : w0; list.push([i, w, e[0] * u.x + e[1] * u.y, -e[0] * u.y + e[1] * u.x]) }
+          torso.found.set(key, list)
+        }
+        return torso.place(torso.found.get(key), spine)
+      }
+
+      // Legs from the hips
+      const stand = {}
+      for (const s of ['r', 'l']) {
+        const { leg, still, moves } = legs[s]
+        const H = on(legs[s].at ?? leg.joints[0])
+        const { stance } = legs[s]
+        const K = go(H, way(`thigh_${s}`, leg.angles[0] + stance, calm), reach(`thigh_${s}`, leg.lengths[0], calm))
+        const A = go(K, way(`calf_${s}`, leg.angles[1] + stance * 0.5, calm), reach(`calf_${s}`, leg.lengths[1], calm))
+        const toes = (foot, k) => go(A, way(`foot_${s}`, foot.angles[0], k), foot.lengths[0])
+        stand[s] = { line: [H, K, A], still: [A, toes(still, 1)], moves: [A, toes(moves, calm)] }
+      }
+      // Whatever the hips do, they stand on the ground
+      const steady = clamp((Math.sin(now.back.angle) - 0.35) / 0.4)
+      const low = Math.min(...['r', 'l'].map((s) => stand[s].line[2][1] - lerp(ankle[s].moves, ankle[s].still, ease(calm))))
+      const should = Math.min(at('foot_l')[1], at('foot_r')[1]) - sole3
+      const lift = (should - low) * steady
+      const up = (line) => line.map(([x, y]) => [x, y + lift])
+
+      // Those who lie down lie on the ground, not half in it
+      const bed = figure.root.position.y - 0.01
+      const under = steady < 0.3 ? bed : -99
+      torso.lay(up(spine), out, z, 1, undefined, under)
+      head.lay(up([N, top]), out, z, 1, undefined, under)
+      for (const s of ['r', 'l']) {
+        legs[s].leg.lay(up(stand[s].line), out, z, 1)
+        legs[s].still.lay(up(stand[s].still), out, z, legs[s].still === legs[s].moves ? 1 : calm * 2)
+        legs[s].moves.lay(up(stand[s].moves), out, z, (1 - calm) * 2)
+      }
+
+      // Arms, and whatever they are up to
+      const wants = actor.wants?.(t) ?? {}
+      // A staff is leant on, or raised
+      const down = actor.asleep || stay.path.flat?.(t)
+      if (staff) { const k = actor.raised?.(t) ?? 0; const y = spec.staff.hangs ? base[1] + 0.16 * size : figure.root.position.y + spec.staff.below * m * spec.staff.scale; actor.hands = down ? null : { r: [(0.33 + 0.1 * k) * size, y + 0.5 * k * size, 1, 0.5] } }
+      // On guard, with the blade up in front of them where it is seen
+      const guard = armed && !actor.hands ? showing(stay.acts, t, /^Sword_Idle/) : 0
+      // Simply standing there it points at the ground
+      const eased = armed && !actor.hands ? idles : 0
+      const hands = {}
+      for (const s of ['r', 'l']) {
+        const set = arms[s]
+        const S = on(set.at)
+        const read2 = clamp(wants[s] ?? 0)
+        const rest = s === 'r' && armed ? 0 : idles
+        const lay = (one, k, shown) => {
+          if (!one) return null
+          const line = [S]
+          ;['upper', 'lower', 'hand'].slice(0, one.lengths.length).forEach((name, i) => line.push(go(line[i], way(`${name}_${s}`, one === set.moves && set.rest ? set.rest[i] : one.angles[i], k), name === 'hand' ? one.lengths[i] : reach(`${name}_${s}`, one.lengths[i], k))))
+          // Playing an instrument, the hands are where that is
+          const to = actor.hands?.[s] ?? (s === 'r' && eased > 0.01 ? [S[0] + 0.16 * size, S[1] + lift - 0.56 * size, eased, 0.1] : s === 'r' && guard > 0.01 ? [S[0] + 0.36 * size, S[1] + lift - 0.4 * size, guard, 0.5] : null)
+          if (to && to[2] > 0) {
+            const [a, b] = [one.lengths[0], one.lengths[1]]
+            const goal = [to[0], to[1] - lift]
+            const d = Math.min(long(sub(goal, S)), (a + b) * 0.995)
+            const w = angle(sub(goal, S))
+            const bend = Math.acos(clamp((a * a + d * d - b * b) / (2 * a * d) * 0.5 + 0.5) * 2 - 1)
+            const E = go(S, w - bend, a)
+            const W = go(E, angle(sub(goal, E)), b)
+            for (const [i, v] of [[1, E], [2, W]]) line[i] = line[i].map((c, n) => lerp(c, v[n], to[2]))
+            if (line[3]) line[3] = go(line[2], angle(sub(line[2], line[1])) + (to[3] ?? 0), one.lengths[2])
+          }
+          one.lay(up(line), out, z + 0.01, shown)
+          return line
+        }
+        const still = set.still ? rest * (1 - read2) : 0
+        if (set.still) lay(set.still, Math.max(rest, 0.001), still * 2)
+        if (set.other) lay(set.other, Math.max(rest, read2), read2 * 2)
+        hands[s] = lay(set.moves, set.still ? rest : Math.max(rest, 0), set.still ? (1 - still) * 2 * (1 - read2) : (1 - read2) * 2)
+      }
+
+      // Whatever hangs from them does not go through the floor when they kneel
+      const ground = figure.root.position.y + 0.03
+      const clear = ([a, b]) => { if (b[1] >= ground || steady < 0.3) return [a, b]; const l = long(sub(b, a)); const deep = Math.min(l * 0.98, Math.max(0, a[1] - ground)); return [a, [a[0] + (Math.sign(b[0] - a[0]) || 1) * Math.sqrt(l * l - deep * deep), a[1] - deep]] }
+      // A weapon at the hip, or in the hand
+      if (held) {
+        const [, , W, F] = hands.r
+        const hand = F ? [lerp(W[0], F[0], 0.62), lerp(W[1], F[1], 0.62)] : W
+        if (armed) {
+          const e = actor.weapon.matrixWorld.elements
+          const d = [(e[4] * Math.sign(f)) / Math.max(0.4, Math.abs(turned)), e[5]]
+          const l = long(d)
+          const a = turnTo(turnTo(angle(d), 1.02, guard), held.lengths[0] > 0.95 * size ? -0.72 : -0.98, eased)
+          held.lay(up([hand, go(hand, a, held.lengths[0] * lerp(Math.max(0.5, Math.min(1, l)), 1, Math.max(guard, eased)))]), out, z + 0.02, 1)
+        } else held.mesh.visible = false
+        worn?.lay(clear(up(worn.joints.map(on))), out, z + 0.02, 1 - armed)
+      }
+      if (staff) {
+        const [, , W, F] = hands.r
+        const hand = [lerp(W[0], F[0], 0.6), lerp(W[1], F[1], 0.6)]
+        const k = actor.raised?.(t) ?? 0
+        const a = spec.staff.hangs ? -Math.PI / 2 : Math.PI / 2 - 0.05 - 0.22 * k
+        if (down) staff.mesh.visible = false
+        else staff.lay(up([hand, go(hand, a, staff.lengths[0])]), out, z + 0.02, 1)
+      }
+      for (const set of fixed) set.part.lay(set.on === 'lower' ? up((() => { const [, E, W] = hands[set.side]; const [x, y] = [lerp(E[0], W[0], 0.55), lerp(E[1], W[1], 0.55)]; const l = set.part.lengths[0] / 2; return [[x - 0.01, y + l], [x + 0.01, y - l]] })()) : (set.own ? clear : (x) => x)(up((set.at ?? set.part.joints).map(on))), out, z, set.when ? set.when({ idles, calm, armed, wants, actor, t }) : 1)
+
+      // Cloth comes last. Legs push it ahead of them, or behind.
+      const onHead = (point) => { const [w] = head.ways; const d = sub(point, head.joints[0]); return head.place([[0, 1, d[0] * w.x + d[1] * w.y, -d[0] * w.y + d[1] * w.x]], [N, top]) }
+      for (const { tail, side, from, free: loose, half } of tails) {
+        const { part: cloth } = tail
+        const hang = cloth.joints.map(from === 'head' ? onHead : on)
+        const wide = half?.map(() => 1)
+        // Below the waist it hangs, however they bend
+        const goal = hang.map((g, i) => {
+          if (!i || loose) return g
+          const free = cloth.joints[i]
+          const straight = [hang[0][0] + free[0] - cloth.joints[0][0], hang[0][1] + free[1] - cloth.joints[0][1]]
+          const k = clamp((from === 'back' ? 0.55 : from === 'head' ? 0.7 : 0.75) + 0.1 * i) * steady + (1 - steady) * 0.15
+          const [x, y] = [lerp(g[0], straight[0], k), lerp(g[1], straight[1], k)]
+          if (from === 'head') {
+            // Down the back, or out over the ground
+            const far = hang[0][1] - straight[1]
+            const loose = [hang[0][0] + (Math.sign(top[0] - N[0]) || -1) * far * 0.5, FLOOR + 0.02 - lift]
+            const back = lerp(P[0], N[0], clamp((y - P[1]) / Math.max(0.1, N[1] - P[1]))) - (0.1 + 0.03 * i) * size
+            const down = [y < N[1] ? Math.min(x, back) : x, y]
+            const flat = clamp((0.62 - Math.sin(now.back.angle)) / 0.3)
+            return [lerp(down[0], loose[0], flat), lerp(down[1], loose[1], flat)]
+          }
+          if (half && steady > 0.3) {
+            // A robe makes room for the legs
+            let [lo, hi] = [Infinity, -Infinity]
+            for (const s of ['r', 'l']) { const [H, K, A] = stand[s].line; const [a, b] = y > K[1] ? [H, K] : [K, A]; const at = lerp(a[0], b[0], clamp((a[1] - y) / Math.max(0.05, a[1] - b[1]))); lo = Math.min(lo, at); hi = Math.max(hi, at) }
+            const k = (1 - calm) * steady
+            wide[i] = lerp(1, Math.max(1, ((hi - lo) / 2 + 0.085 * size) / half[i]), k)
+            return [lerp(x, (lo + hi) / 2, 0.7 * k), y]
+          }
+          if (!side || steady < 0.3) return [x, y]
+          let push = x
+          for (const s of ['r', 'l']) {
+            const [H, K, A] = stand[s].line
+            const [a, b] = y > K[1] ? [H, K] : [K, A]
+            const u = clamp((a[1] - y) / Math.max(0.05, a[1] - b[1]))
+            const leg = lerp(a[0], b[0], u)
+            push = side > 0 ? Math.max(push, leg + 0.03) : Math.min(push, leg - 0.03)
+          }
+          return [lerp(x, push, (1 - calm) * 0.8), y]
+        })
+        tail.step(t, up(goal).map(([x, y]) => [out(x), Math.max(FLOOR, y)]))
+        cloth.lay(tail.at.map(([x, y]) => [(x - base[0]) / f, y]), out, z - 0.01, 1, wide, bed)
+      }
+      actor.spot = { up, out, on, z, f, lift, neck: N, top }
+    },
+  }
+  return actor
+}

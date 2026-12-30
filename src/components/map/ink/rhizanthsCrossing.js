@@ -1,5 +1,5 @@
 import { rubble, wagon } from '../scenes/places'
-import { camel } from './art'
+import { camel, lily, stones } from './art'
 import { minarets, palms, sands, stool, tents } from './sets'
 import { follows } from './story'
 
@@ -32,7 +32,7 @@ export const build = follows('11-rhizanths-crossing', ({ beat }) => {
     b.shot(0, 1.7, 4.6).pan('«someone else had»-0.4', 0.6, 1.5, 4).pan('«very much did not»', 0, 1.7, 4.4)
     b.mood({ night: 0.2 }).mood({ dim: 0.16 }, '«someone else had»')
     ;[[0.4, 46], [1.1, 34], [1.7, 58], [2.3, 38], [2.9, 50], [0.8, 24]].forEach(([x, h], n) => b.set(mushroom(h), x, { w: h * 1.2, h: h * 1.25, on: 'act', z: -0.8 + (n % 2) * 1.5, in: `«someone else had»+${(n * 0.25).toFixed(2)}`, takes: 1.8 }))
-    b.set((c) => { c.fillStyle = '#110905'; c.fillRect(-0.8, -20, 1.6, 20); for (let i = 0; i < 7; i++) { const a = -1.5 + i * 0.5; c.beginPath(); c.moveTo(0, -20); c.lineTo(Math.sin(a - 0.2) * 11, -24 - Math.cos(a - 0.2) * 9); c.lineTo(Math.sin(a) * 15, -24 - Math.cos(a) * 13); c.lineTo(Math.sin(a + 0.2) * 11, -24 - Math.cos(a + 0.2) * 9); c.fill() } }, 3.5, { w: 50, h: 44, size: 1.1, on: 'act', z: 0.4 })
+    b.set((c) => lily(c, 14), 3.5, { hand: 0, w: 50, h: 44, size: 1.1, on: 'act', z: 0.4 })
     b.light(3.5, 0.85, 0.5, 0.5, 0.5)
     b.crowd(['priest'], [0.5, 1.9, 2.8], { from: '«tended by people»-0.6', face: 1, turns: [['«very much did not»-0.2', -1]], do: [['«very much did not»+0.6', 'guard']] })
     b.party({ odd: { x: -0.7, do: [['«very much did not»+0.8', 'guard']] }, samuel: -1.7, marigold: -1.2, chamel: { x: -2.5, do: [['«very much did not»+1', 'guard']] } }, { walk: 1, takes: 3.4, armed: ['«very much did not»+0.4'] })
@@ -44,7 +44,7 @@ export const build = follows('11-rhizanths-crossing', ({ beat }) => {
       b.set(gallows, x, { w: 60, h: 130, size: 1.1, on: 'mid', z: -6, dark: 1.8 })
       b.who(`citizens.${1 + (i % 3)}#g${i}`, { x: x + 0.13, y: 1.45, z: -2, light: true, as: 'hang', limp: 0.4, nod: 0.5, back: 0.6, clean: false, face: i % 2 ? 1 : -1, tilt: (s, t) => 0.035 * Math.sin(t * 0.8 + i) })
     })
-    if (wall) b.set((c) => { c.fillStyle = '#4a3625'; c.fillRect(-46, -92, 92, 94); for (let i = 0; i < 5; i++) c.fillRect(-46 + i * 20, -100, 12, 9) }, 1.2, { w: 110, h: 110, size: 1.05, on: 'act', z: -1, out: '«a wall burst»+0.1', takes: 0.3 })
+    if (wall) b.set((c) => stones(c, [[-46, 2], [-46, -100], [-34, -100], [-34, -92], [-26, -92], [-26, -100], [-14, -100], [-14, -92], [-6, -92], [-6, -100], [6, -100], [6, -92], [14, -92], [14, -100], [26, -100], [26, -92], [34, -92], [34, -100], [46, -100], [46, 2]], { row: 8, seed: 4, tone: '#4a3625' }), 1.2, { hand: 0, w: 110, h: 110, size: 1.05, on: 'act', z: -1, out: '«a wall burst»+0.1', takes: 0.3 })
   }
   beat('«At dawn»', (b) => {
     dawn(b, { wall: true })

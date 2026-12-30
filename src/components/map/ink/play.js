@@ -1,6 +1,7 @@
 import { Group, Vector3 } from 'three'
 import { clamp, ease, lerp, loadFigures } from './figure'
 import { sweep } from './props'
+import { loadCutouts } from './cutout'
 import { easeSoft, flow, setBreeze } from './soft'
 import { ARMS, LIGHTS, openStage } from './stage'
 import { DROPS } from './fluid'
@@ -114,7 +115,7 @@ function follow(one, t) {
 
 // onStruggle: even the lightest picture is too much for this computer
 export async function openPlay(canvas, build, { width, height, onStruggle, flow: current = FLOWS.held }) {
-  const pack = await loadFigures()
+  const [pack] = await Promise.all([loadFigures(), loadCutouts()])
   easeSoft(0)
   const stage = openStage(canvas, { width, height, ratio: Math.min(window.devicePixelRatio || 1, 1.5) })
   const people = []
@@ -261,6 +262,7 @@ export async function openPlay(canvas, build, { width, height, onStruggle, flow:
       const stay = one.stays.find((x) => t < x.to) ?? one.stays.at(-1)
       if (stay !== one.stay) one.take(stay, t)
       flow(one, t)
+      if (one.cut && t >= one.from && t < one.to) one.after(t)
       const here = t >= one.from && t < one.to
       if (one.cosmos) one.cosmos.object.visible = here && !one.alone
       if (one.staff && (one.asleep || one.stay.path.flat?.(t))) one.staff.visible = false

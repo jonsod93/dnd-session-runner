@@ -1,4 +1,5 @@
 import { cage } from '../scenes/places'
+import { gateway, rocks } from './art'
 import { cliffs, chamber, columns, hollow, minarets, pier, sea, stands, vessel } from './sets'
 import { follows } from './story'
 
@@ -45,7 +46,7 @@ export const build = follows('16-tiralkar', ({ beat }) => {
     hollow(b, 9, { back: 2.4 })
     b.shot(0, 1.8, 4.6).pan('«locked him up»-0.6', 0, 1.4, 3.4).pan('«Mortals do have»', 0, 1.6, 3.8)
     b.mood({ warm: 0.6 })
-    b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-78, 0); c.lineTo(-78, -100); c.quadraticCurveTo(0, -170, 78, -100); c.lineTo(78, 0); c.lineTo(52, 0); c.lineTo(52, -62); c.quadraticCurveTo(0, -118, -52, -62); c.lineTo(-52, 0); c.fill() }, 0, { w: 170, h: 140, size: 1.05, on: 'act', z: -3, dark: 0.8 })
+    b.set((c) => gateway(c, 130, 124, { thick: 24, seed: 6 }), 0, { hand: 0, w: 170, h: 140, size: 1.05, on: 'act', z: -3, dark: 0.8 })
     b.who('servant', { x: 0, face: 1, sheet: 'blaze', nod: [['«locked him up»', 0.45]], do: [['«locked him up»+0.6', 'kneel']] })
     b.light(0, 1, 1.4, 0.4)
     b.set((c) => cage(c, 66, 84, 0), 0, { w: 90, h: 110, size: 1.05, on: 'act', z: 0.6, in: '«locked him up»-0.2', takes: 0.2, move: (s, t) => [0, Math.max(0, 3.6 - Math.max(0, t - b.T('«locked him up»')) ** 2 * 5)] })
@@ -63,7 +64,7 @@ export const build = follows('16-tiralkar', ({ beat }) => {
   const shore = (b, tide) => {
     cliffs(b, [[4, 260, 170, 17]], { size: 1.1 })
     minarets(b, [[-4.2, 34, 56, 1], [-3, 30, 78, 2]])
-    b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-46, 2); c.quadraticCurveTo(-38, -66, -2, -68); c.quadraticCurveTo(34, -62, 40, 2); c.fill() }, 3.2, { w: 100, h: 76, size: 1.05, on: 'act', z: -3, dark: 0.85 })
+    b.set((c) => rocks(c, 92, 70, 12, '#110905'), 3.2, { hand: 0, w: 100, h: 76, size: 1.05, on: 'act', z: -3, dark: 0.85 })
     sea(b, { x: 4.8, half: 80, y: 0, rows: 3 })
     b.mood({ night: 0.25, dim: 0.12 })
   }

@@ -36,6 +36,7 @@ const wind = [0, 0, 0]
 // seen to move.
 let breeze = 1
 export const setBreeze = (k) => { breeze = k }
+export const breezeAt = (x, y, t) => { windAt(x, y, 0, t, wind); return [wind[0] * breeze, wind[1] * breeze] }
 
 class Particles {
   constructor(count, { gravity = 4.2, drag = 2.4, blow = 1, solid = true }) {
