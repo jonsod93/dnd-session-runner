@@ -38,7 +38,7 @@ const SEVERAL = {
   BLIGHTED: [{ body: 'h2', ...HOOD, k: 0.95 }, { body: 'h1', k: 0.95 }, { body: 'h4', k: 0.95 }],
   HOBGOBLINS: [{ body: 'u6', held: undefined }, { body: 'u1', held: undefined, shield: undefined }, { body: 'u3', held: 'axe', k: 1.03 }, { body: 'u2', held: 'sword', shield: undefined, k: 0.97 }],
   // Two girls and two boys. Kestrell is the one in red
-  CHILDREN: [{ body: 'kestrell', head: 'h4', k: 0.95 }, { body: 'kestrell', k: 0.88 }, { body: 'heir', head: 'h1', k: 0.66, grown: 1.3, tail: null }, { body: 'heir', head: 'h3', k: 0.6, grown: 1.3, tail: null }],
+  CHILDREN: [{ body: 'kestrell', head: 'h4', k: 0.95 }, { body: 'kestrell', k: 0.88 }, { body: 'heir', head: 'h1', k: 0.66, grown: 1.3, tail: null }, { body: 'heir', head: 'ash', k: 0.6, tail: null }],
   CITIZENS: [{ body: 'h6', ...HOOD }, { body: 'h4' }, { body: 'h2' }, { body: 'h5' }],
 }
 const look = (name, more) => ({ ...plain(LOOKS[name]), ...MORE[name], woman: women.includes(name), ...(BODIES[name] && { cape: 0, ...BODIES[name] }), ...more })
@@ -66,7 +66,7 @@ const SPECIAL = {
   steward: () => ({ body: 'e3', head: 'own', k: 1.14, height: 66, build: 0.86, hat: 'hood', robe: 1, sleeves: true, seed: 260 }),
   crowned_queen: () => ({ ...look('QUEEN'), diadem: 1 }),
   sister: () => ({ body: 'g5' }),
-  corben: () => ({ ...look('CORBEN'), height: 60, held: 'greataxe', behind: undefined }),
+  corben: () => ({ ...look('CORBEN'), height: 60, held: undefined, behind: undefined }),
   // Aldric Thornvale of Uronas, the son of Solan Varoth, and the first mate of Admiral Flay
   aldric: () => ({ body: 'aldric' }),
   // He is around sixteen

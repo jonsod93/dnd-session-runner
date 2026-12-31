@@ -47,7 +47,7 @@ export const build = follows('08-shadaras-cove', ({ beat }) => {
     b.who('samuel', { x: -1.2, face: 1, do: [['«So samuel sent»', 'cast'], ['«want to hear it»+1', 'stand'], ['«gave everything for»+3', 'hold'], ['«Stay away»', 'stand']], nod: [['«Stay away»+0.6', 0.45, 2]] })
     b.light((s, t) => [-0.8 + 2.6 * Math.min(1, Math.max(0, (t - b.T('«So samuel sent»') - 0.6) / 3)), 1.5 + 0.7 * Math.sin(Math.PI * Math.min(1, Math.max(0, (t - b.T('«So samuel sent»') - 0.6) / 3)))], 0, 0.22, 0.9, '«So samuel sent»+0.4', '«So samuel sent»+4.4')
     b.who('widow', { x: 1.6, face: -1, from: '«want to hear it»-0.8', do: [['«gave everything for»', 'talk'], ['«Stay away»-1', 'stand']], turns: [['«Stay away»-0.2', 1]], to: '«Stay away»+4' })
-    b.crowd(['children.0', 'children.1'], [2.5, 3], { from: '«want to hear it»', face: -1, turns: [['«Stay away»+0.4', 1]], to: '«Stay away»+4' })
+    b.crowd(['children.0', 'children.3'], [2.5, 3.1], { from: '«want to hear it»', face: -1, turns: [['«Stay away»+0.4', 1]], to: '«Stay away»+4' })
   })
   // Not like this, he said
   beat('«Only the high mage»', (b) => {
@@ -79,7 +79,7 @@ export const build = follows('08-shadaras-cove', ({ beat }) => {
   beat('«They needed a guide»', (b) => {
     b.shot(0.2, 1.7, 4.2).pan('«the man who knew»-1', 0.8, 1.9, 4.8, 5)
     greens(b, 12)
-    b.who('corben', { x: 1.4, face: -1, armed: true, do: [['«who explained his»', 'talk'], ['«you stop»-0.8', 'call'], ['«If he says run»', 'stand']], turns: [['«If he says run»-0.2', 1]], go: [['«into the green»-0.6', 6, 6.4]] })
+    b.who('corben', { x: 1.4, face: -1, do: [['«who explained his»', 'talk'], ['«you stop»-0.8', 'call'], ['«If he says run»', 'stand']], turns: [['«If he says run»-0.2', 1]], go: [['«into the green»-0.6', 6, 6.4]] })
     b.party({
       odd: { x: -0.2, go: [['«into the green»+0.4', 4.6, 6.6]] }, samuel: { x: -1.2, go: [['«into the green»+0.9', 3, 6.6]] }, marigold: { x: -0.7, go: [['«into the green»+0.7', 3.7, 6.6]] }, chamel: { x: -2, go: [['«into the green»+1.2', 2.2, 6.4]] },
     })
