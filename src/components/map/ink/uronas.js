@@ -48,7 +48,7 @@ export const build = follows('01-uronas', ({ beat }) => {
     puppet('steward', { up: '«grand events»+0.2', free: '«death»+0.6', down: '«death»+0.2', x: 2.2, hand: 'l', face: -1, limp: [['«loss»', 1]] })
     b.hit('«heroism»+2', 2.1, 1.3, 7)
     // Aldric Thornvale of Uronas, and how he died
-    puppet('aldric', { up: '«died»-8', free: '«died»+2.6', down: '«died»+1.2', do: [['«died»-4.6', 'talk'], ['«died»-1.4', 'stand']], limp: [['«died»', 1]] })
+    puppet('aldric', { up: '«died»-8', free: '«died»+2.6', down: '«died»+1.2', nod: [['«died»-4.6', -0.12], ['«died»-1.6', 0.1]], limp: [['«died»', 1]] })
 
     // His house, and those who had no business being in the same room
     b.set((c) => home(c, 88, 52, 4), 2.9, { w: 150, h: 144, size: 1.2, hand: 0, in: '«a fine house»', takes: 2 })
@@ -134,10 +134,11 @@ export const build = follows('01-uronas', ({ beat }) => {
     b.shot(-0.4, 1.35, 3.2).pan('«saw no other way»', -0.3, 1.2, 2.6, 5)
     b.mood({ back: 1.7, dim: 0.25, warm: 0.3 })
     b.set((c) => room(c, 230, 124, { seed: 3, shelves: false }), -0.2, { w: 260, h: 145, size: 1.15 })
-    place(b, 'armchair', -0.95, 38, { on: 'act', z: -0.5, res: 8 })
+    place(b, 'armchair', 1.55, 38, { on: 'act', z: -0.5, res: 8, flip: true })
     for (const [x, n] of [[-2.9, 2], [2.7, 3]]) place(b, `shelf.${n}`, x, 116, { z: -8.6, dark: 0.82 })
     stands(b, 0.42, { w: 50, kind: 'desk', laid: true, flip: true })
-    b.who('aldric', { x: -0.75, as: 'sit', bow: [[1.5, 0.35], ['«saw no other way»+3', 0.75, 2.4]], nod: [['«saw no other way»+3', 0.3]] })
+    // Up and down the room, until he stands over what he has written
+    b.who('aldric', { x: -1.5, go: [[0.4, -0.5, 3.6]], nod: [[4, 0.25], ['«saw no other way»-0.4', -0.1], ['«saw no other way»+2.4', 0.4]], bow: [['«saw no other way»+2.4', 0.16, 2.4]] })
     b.light(0.75, 0.98, 0.55, 0.7, 0.4, '«saw no other way»+3.4')
     b.smoke(0.75, 0.95, { size: 0.35, begin: '«saw no other way»+3', until: '«saw no other way»+6' })
   })

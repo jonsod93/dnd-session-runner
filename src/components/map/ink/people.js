@@ -6,7 +6,7 @@ import { dressed } from './dressed'
 // makes shadow puppets of them (see tailor.js).
 // The players see these: no spoilers in names or comments.
 
-const women = ['SURVIVOR', 'KIRA', 'FLAY', 'BONESEEKER', 'CALITHA', 'WIDOW', 'SARETHA', 'PEDDLER', 'PEDDLER_REVEALED', 'DRYAD', 'OLD_WOMAN', 'QUEEN', 'MATRIARCH', 'AMARA', 'FELLCREST', 'ELDRINA', 'ANTHRACIA', 'AVALLA', 'LOVER', 'SHIPPER', 'SCOUT', 'RESEARCHER', 'KEEPER', 'KESTRELL', 'NONNA', 'NONNA_ROUSED', 'CAPTAIN']
+const women = ['NOTARY', 'SURVIVOR', 'KIRA', 'FLAY', 'BONESEEKER', 'CALITHA', 'WIDOW', 'SARETHA', 'PEDDLER', 'PEDDLER_REVEALED', 'DRYAD', 'OLD_WOMAN', 'QUEEN', 'MATRIARCH', 'AMARA', 'FELLCREST', 'ELDRINA', 'ANTHRACIA', 'AVALLA', 'LOVER', 'SHIPPER', 'SCOUT', 'RESEARCHER', 'KEEPER', 'KESTRELL', 'NONNA', 'NONNA_ROUSED', 'CAPTAIN']
 // Their stiff collars stick out like plates when they are seen this close
 const plain = (look) => ({ ...look, tone: undefined, collar: undefined })
 // Horns that curl, and tails that sway
@@ -15,7 +15,7 @@ const MORE = { NONNA_ROUSED: { behind: undefined, hump: true }, AMARA: { crown: 
 // are, and a cape if it goes with that body. 'own': the head from their look, for hats, helmets, horns and hair that is only theirs.
 const HOOD = { head: 'own' }
 const BODIES = {
-  NOTARY: { body: 'h1', k: 0.93 }, SURVIVOR: { body: 'h4', head: 'h5', k: 0.97 }, NONNA: { body: 'h6', head: 'h4', k: 0.84, stoop: 9 },
+  NOTARY: { body: 'h4', k: 0.97 }, SURVIVOR: { body: 'h4', head: 'h5', k: 0.97 }, NONNA: { body: 'h6', head: 'h4', k: 0.84, stoop: 9 },
   KIRA: { body: 'e5', head: 'e4', k: 0.95 }, MERRICK: { body: 'merrick', held: undefined }, BRECCA: { body: 'brecca', held: 'axe', k: 1.03 },
   BARON: { body: 'h2', head: 'h3' }, SOLDIER: { body: 'h2', ...HOOD }, FLAY: { body: 'flay', held: undefined },
   BROTHER: { body: 'g1', k: 0.98 }, FAMOUS_BROTHER: { body: 'h1', k: 1.05, cape: 46 }, GALEHART: { body: 'e1', k: 1.03 }, BONESEEKER: { body: 'h6', head: 'h2', k: 1.02 },

@@ -235,7 +235,7 @@ const SPRING = [0, 95, 52, 30, 20]
 class Tail {
   constructor(part, stiff = 1) { this.part = part; this.stiff = stiff; this.at = part.joints.map(() => [0, 0]); this.speed = part.joints.map(() => [0, 0]); this.last = null }
 
-  step(t, goal) {
+  step(t, goal, floor) {
     const far = this.last === null || t < this.last || t > this.last + 0.4 || long(sub(goal[0], this.at[0])) > 0.45
     if (far) { this.at = goal.map((g) => [...g]); this.speed = goal.map(() => [0, 0]); this.last = t; return }
     const was = this.at[0]
@@ -248,7 +248,7 @@ class Tail {
       const lag = (1 - s / n) * 1
       const wind = breezeAt(p[0], p[1], t)
       for (let k = 0; k < 2; k++) { const g = goal[i][k] - (goal[0][k] - was[k]) * lag; v[k] += (SPRING[i] * this.stiff * (g - p[k]) - 7.5 * (v[k] - wind[k] * i * 0.5)) * h; p[k] += v[k] * h }
-      if (p[1] < FLOOR) { p[1] = FLOOR; v[1] = 0; v[0] *= 0.7 }
+      if (p[1] < floor) { p[1] = floor; v[1] = 0; v[0] *= 0.7 }
     }
     this.at[0] = [...goal[0]]
   }
@@ -315,7 +315,7 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
   }
   const torso = part(spec.torso)
   const head = part(spec.head, spec.headScale)
-  const arms = Object.fromEntries(['r', 'l'].map((side) => [side, { still: spec.arms[side].still && part(spec.arms[side].still, spec.arms[side].scale), other: spec.arms[side].other && part(spec.arms[side].other), moves: part(spec.arms[side].moves, spec.arms[side].reach, spec.arms[side].turned), rest: spec.arms[side].rest, hidden: spec.arms[side].hidden, bows: spec.arms[side].bows, tells: spec.arms[side].tells, led: spec.arms[side].led, at: spec.shoulders[side].map((v, i) => v * m * (i ? -1 : 1)), wide: wideOf(spec.arms[side].moves, spec.arms[side].reach ?? 1) }]))
+  const arms = Object.fromEntries(['r', 'l'].map((side) => [side, { pocketed: spec.arms[side].pocketed, still: spec.arms[side].still && part(spec.arms[side].still, spec.arms[side].scale), other: spec.arms[side].other && part(spec.arms[side].other), moves: part(spec.arms[side].moves, spec.arms[side].reach, spec.arms[side].turned), rest: spec.arms[side].rest, hidden: spec.arms[side].hidden, bows: spec.arms[side].bows, tells: spec.arms[side].tells, led: spec.arms[side].led, at: spec.shoulders[side].map((v, i) => v * m * (i ? -1 : 1)), wide: wideOf(spec.arms[side].moves, spec.arms[side].reach ?? 1) }]))
   const legs = Object.fromEntries(['r', 'l'].map((side) => [side, { leg: part(spec.legs[side].leg, spec.legs[side].scale), still: part(spec.legs[side].still, spec.legs[side].scale), moves: part(spec.legs[side].moves, spec.legs[side].scale), at: spec.hips?.[side].map((v, i) => v * m * (i ? -1 : 1)), stance: spec.legs[side].stance ?? 0 }]))
   const tails = (spec.tails ?? []).map((set) => ({ ...set, shift: set.shift && [set.shift[0] * m, -set.shift[1] * m], tail: new Tail(part(set.part, set.scale), set.stiff), half: set.half?.map((v) => v * m) }))
   for (const { tail, thin } of tails) if (thin) tail.part.mesh.material.userData.thin = thin
@@ -505,6 +505,12 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
       const hands = {}
       for (const s of ['r', 'l']) {
         const set = arms[s]
+        // In their pockets, whatever the rest of them does
+        if (set.pocketed) {
+          hands[s] = set.moves.joints.map(on)
+          set.moves.lay(up(hands[s]), out, z + 0.01, 1)
+          continue
+        }
         const S = on(set.at)
         const read2 = clamp(wants[s] ?? 0)
         const rest = s === 'r' && armed && !trail ? 0 : idles
@@ -626,7 +632,9 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
         })
         // What flies out behind them falls while they turn, and flies out again after
         const falls = gone < 1 ? 0.85 * Math.sqrt(1 - (2 * round - 1) ** 2) : 0
-        tail.step(t, up(goal).map(([x, y]) => [gone < 1 ? swung(x) : out(x), Math.max(FLOOR, y - falls * Math.abs(x - goal[0][0]))]))
+        // Somebody who rises out of the ground, or looms behind the stage, brings it along
+        const floor = Math.min(FLOOR, figure.root.position.y + 0.3)
+        tail.step(t, up(goal).map(([x, y]) => [gone < 1 ? swung(x) : out(x), Math.max(floor, y - falls * Math.abs(x - goal[0][0]))]), floor)
         cloth.lay(tail.at.map(([x, y]) => [back(x), y]), out, z - 0.01, 1, wide, hangs ? -99 : steady < 0.3 ? bed : figure.root.position.y - 0.03, true)
       }
       for (const { mesh, twin } of about.parts) if (twin && !mesh.visible) twin.visible = false

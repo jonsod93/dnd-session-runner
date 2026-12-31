@@ -26,7 +26,10 @@ const WOMEN = new Set(['h4', 'h5', 'h6', 'e4', 'e5', 'e6', 'd4', 'd5', 'd6', 't4
 const WIDE = new Set(['h6', 'e6', 't6', 'o6']) // sleeves so wide that the far one only looks right as it hangs
 // Whose hands are in their pockets, folded or busy in the drawing. They stand like that, and
 // use the arms of somebody dressed much like them for everything else: [r, l]
-const LENT = { ash: ['merrick.r', 'merrick.l'], aldric: ['merrick.r', 'merrick.l'], brecca: ['merrick.r', 'merrick.l'], flay: ['merrick.r', 'merrick.l'], solan: ['heir.l', 'heir.l'], heir: ['heir.l'], anthracia: [null, 'anthracia.r'], cloak: ['athenodorus.r', 'athenodorus.r'], qar: ['qar.l'], saretha: [null, 'saretha.r'], linsa: [null, 'linsa.r'], veiled: [null, 'veiled.r'], lizard: [null, 'lizard.r'] }
+const LENT = { ash: ['merrick.r', 'merrick.l'], brecca: ['merrick.r', 'merrick.l'], flay: ['merrick.r', 'merrick.l'], solan: ['heir.l', 'heir.l'], heir: ['heir.l'], anthracia: [null, 'anthracia.r'], cloak: ['athenodorus.r', 'athenodorus.r'], qar: ['qar.l'], saretha: [null, 'saretha.r'], linsa: [null, 'linsa.r'], veiled: [null, 'veiled.r'], lizard: [null, 'lizard.r'] }
+// Who never takes their hands out of their pockets, for nobody else's arms look right on them. Give
+// them nothing to hold, and nothing to do but to stand and walk
+const POCKETED = new Set(['aldric'])
 // Whose feet both point the wrong way in the drawing, and in whose boots they walk
 const BOOTS = { saretha: 'veiled', hooded: 'veiled' }
 const UNSEEN = new Set(['cloak.r', 'cloak.l']) // leaning on a knee, or behind it
@@ -69,7 +72,7 @@ export function bodied(look, scene, fine) {
   // He tells with the open hand that he holds out behind him in the drawing. In front of
   // him it is turned over
   const lent = (side) => LENT[body]?.[side === 'r' ? 0 : 1]
-  const limbs = (side) => (lent(side) ? { still: UNSEEN.has(`${body}.${side}`) ? undefined : part(side), moves: lent(side), reach: kindOf(lent(side).split('.')[0])[0] / metres, tells: side === 'r' } : body === 'idris' ? { still: look.looms && side === 'l' ? undefined : part(side), moves: part('arm'), turned: true, tells: side === 'r', led: look.looms && side === 'l' } : body === 'quenlin' ? { r: { still: part('bow'), moves: part('r'), bows: true }, l: { still: part('violin'), moves: part('l') } }[side] : arms ? { moves: `${arms}.${side}`, hidden: true } : side === 'l' && WIDE.has(body) ? { still: made.staff ? undefined : part('l'), moves: part('r') } : { moves: part(side) })
+  const limbs = (side) => (POCKETED.has(body) ? { moves: part(side), pocketed: true } : lent(side) ? { still: UNSEEN.has(`${body}.${side}`) ? undefined : part(side), moves: lent(side), reach: kindOf(lent(side).split('.')[0])[0] / metres, tells: side === 'r' } : body === 'idris' ? { still: look.looms && side === 'l' ? undefined : part(side), moves: part('arm'), turned: true, tells: side === 'r', led: look.looms && side === 'l' } : body === 'quenlin' ? { r: { still: part('bow'), moves: part('r'), bows: true }, l: { still: part('violin'), moves: part('l') } }[side] : arms ? { moves: `${arms}.${side}`, hidden: true } : side === 'l' && WIDE.has(body) ? { still: made.staff ? undefined : part('l'), moves: part('r') } : { moves: part(side) })
   const shoulder = (side) => partOf(arms ? part('torso') : part(side)).joints[arms ? 1 : 0]
   const skirt = part('skirt') && partOf(part('skirt'))
   const [hx, hy] = [torso.joints[0][0], torso.joints[0][1] + 50]

@@ -104,7 +104,7 @@ const tail = (length, sting) => (p, { hip: [x, y], t }) => {
 // ── Uronas and the road south ────────────────────────────────────────────────
 
 export const ALDRIC = { height: 56, build: 1.05, seed: 51, hat: 'swept', beard: 5, robe: 0, coat: 0.66 }
-export const NOTARY = { height: 52, seed: 52, hat: 'cap', robe: 0, coat: 0.6, held: 'letter' }
+export const NOTARY = { height: 52, build: 0.9, seed: 52, hat: 'bun', robe: 1, held: 'letter' }
 export const SURVIVOR = { height: 52, build: 0.88, seed: 53, hat: 'long', hair: 24, robe: 0.9 }
 export const NONNA = { height: 46, build: 1.05, seed: 54, hat: 'bun', robe: 1, sleeves: true, held: 'staff' }
 export const NONNA_ROUSED = {
