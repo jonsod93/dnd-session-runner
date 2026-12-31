@@ -27,9 +27,9 @@ const NARRATION = {
   'Khemrath': ['20-khemrath'],
 }
 
-const FINAL_STOP = 'final-stop'
+export const FINAL_STOP = 'final-stop'
 
-const recordingOf = (waypoints, index) => NARRATION[waypoints[index].label]?.[earlierVisits(waypoints, index)]
+export const recordingOf = (waypoints, index) => NARRATION[waypoints[index].label]?.[earlierVisits(waypoints, index)]
 
 // Whether the story of this stop has been recorded
 export const isTold = (waypoints, index) => !!recordingOf(waypoints, index)

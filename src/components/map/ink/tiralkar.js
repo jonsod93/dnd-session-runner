@@ -1,13 +1,10 @@
 import { cage } from '../scenes/places'
 import { gateway, rocks } from './art'
-import { blaze, cliffs, chamber, columns, hollow, minarets, pier, place, sea, stands, vessel } from './sets'
+import { blaze, cliffs, chamber, columns, hollow, pier, place, sea, stands, tiralkar, vessel } from './sets'
 import { barbedDevil, boneDevil } from './creatures'
 import { follows } from './story'
 
-const mountain = (b, how = {}) => {
-  cliffs(b, [[-1.8, 330, 190, 14], [3.6, 280, 160, 21]], { size: 1.1, ...how })
-  ;[[-4.2, 34, 50, 1, 1.1], [-3, 30, 70, 2, 2.2], [-1.7, 38, 56, 4, 3], [-0.4, 30, 78, 5, 2.1], [1, 36, 54, 7, 1.2], [2.6, 32, 70, 8, 1.8], [4.2, 36, 52, 10, 0.9]].forEach(([x, w, h, n, y]) => minarets(b, [[x, w, h, n]], { y, size: 1, dark: 1.5, ...how }))
-}
+const mountain = (b, how = {}) => tiralkar(b, -0.4, how)
 const cookery = (b) => { chamber(b, 55); stands(b, 1.5, { w: 70 }); place(b, 'barrels', 4, 42, { on: 'act', z: -1.6, dark: 0.8, res: 6 }); b.mood({ warm: 0.5 }) }
 
 // Old Bloodbones
@@ -68,7 +65,7 @@ export const build = follows('16-tiralkar', ({ beat }) => {
   // Suddenly it was nobody's problem at all
   const shore = (b, tide) => {
     cliffs(b, [[4, 260, 170, 17]], { size: 1.1 })
-    minarets(b, [[-4.2, 34, 56, 1], [-3, 30, 78, 2]])
+    tiralkar(b, -4.6, { size: 0.62, z: -11, dark: 0.55 })
     b.set((c) => rocks(c, 92, 70, 12, '#110905'), 3.2, { hand: 0, w: 100, h: 76, size: 1.05, on: 'act', z: -3, dark: 0.85 })
     sea(b, { x: 4.8, half: 80, y: 0, rows: 3 })
     b.mood({ night: 0.25, dim: 0.12 })

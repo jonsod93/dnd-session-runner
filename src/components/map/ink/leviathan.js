@@ -20,12 +20,12 @@ export const build = follows('06-leviathan', ({ beat }) => {
   })
   // Only what you are good for
   beat('«Here nobody asks»', (b) => {
-    b.shot(0.2, 1.7, 4.3).pan('«A single case of»-0.5', -0.4, 1.5, 3.8).pan('«odd had to be»-1', -1.4, 1.3, 3)
+    b.shot(0.2, 1.7, 4.3).pan('«A single case of»-0.5', -0.4, 1.5, 3.8).pan('«odd kept the»-1', 0.1, 1.45, 2.8)
     decks(b, 14)
     b.crowd(['pirates.0', 'pirates.1', 'pirates.2'], [1.8, 2.7, 3.6], { face: -1, armed: true })
     place(b, 'crates', -2.3, 46, { on: 'act', z: 0.8, res: 6 })
     place(b, 'barrels', 4.5, 40, { on: 'act', z: -1.6, dark: 0.85, res: 6 })
-    b.party({ odd: { x: 0.2, go: [['«odd had to be»-1.4', -2.3, 2.6]], do: [['«odd had to be»+1.4', 'crouch']], nod: [['«odd had to be»+1.6', 0.4]] }, samuel: { x: -0.5, turns: [['«odd had to be»-0.6', -1]] }, marigold: { x: 0.7 }, chamel: { x: -1.1, face: 1 } })
+    b.party({ odd: { x: 0.2, turns: [['«odd kept the»-0.2', -1]], nod: [['«odd kept the»+0.3', 0.35]] }, samuel: { x: -0.5 }, marigold: { x: 0.7 }, chamel: { x: -1.1, face: 1 } })
   })
   // Behind a ledger sat their brother
   beat('«And then marigold»', (b) => {

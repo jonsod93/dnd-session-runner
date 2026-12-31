@@ -59,6 +59,7 @@ export function called(name) {
 const DARK_ONES = { child: true }
 const SQUAD = ['hooded', 'veiled', 'goliath', 'lizard', 'panther', 'curls']
 const SPECIAL = {
+  ash: () => ({ body: 'ash' }),
   hanged_king: () => ({ body: 'king', k: 1.26 }),
   sandstrider: (i) => ({ body: SQUAD[i % SQUAD.length], k: SQUAD[i % SQUAD.length] === 'goliath' ? 1.14 : 1 }),
   ruler: () => ({ body: 'e3', head: 'king', k: 1.24, diadem: 1 }),

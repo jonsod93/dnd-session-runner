@@ -1,5 +1,5 @@
 import { bed, blanket } from '../scenes/places'
-import { DECK, ash, sea, spires, vessel } from './sets'
+import { DECK, ash, sea, velzarath, vessel } from './sets'
 import { follows } from './story'
 import { thing } from './things'
 
@@ -112,7 +112,7 @@ export const build = follows('17-the-desert-rose', ({ beat }) => {
     b.set(hunter, -2.5, { y: Y + 0.9, w: 60, h: 90, size: 0.95, on: 'act', z: -0.4, live: true, in: '«the things you let in»-0.2', takes: 2 })
   })
   beat('«And so the desert»', (b) => {
-    spires(b, 3, { xs: [1.6, 2.7, 3.8, 5, 6.2], size: 1.2 })
+    velzarath(b, 2.6, { size: 0.75, y: 0.1, dark: 0.6 })
     b.shot(0, 2.8, 7)
     b.mood({ dim: 0.2, back: 1.3 })
     sea(b, { y: 0 })

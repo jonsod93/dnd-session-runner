@@ -1,7 +1,7 @@
 import { arena, docks, dunes as sandhills, room, rope } from '../scenes/places'
-import { spire, waves } from '../scenes/props'
-import { domes, island, ridge, rocks, ruin, tent, undergrowth, skull as drawSkull } from './art'
-import { building, caveMouth, darkhavenDrawn, deadTree, khemrathDrawn, mountainDrawn, sandLizard, sundrel, vesselDrawn, zahraanDrawn } from './creatures'
+import { waves } from '../scenes/props'
+import { domes, island, ridge, rocks, tent, undergrowth, skull as drawSkull } from './art'
+import { building, caveMouth, darkhavenDrawn, deadTree, khemrathDrawn, mountainDrawn, sandLizard, sundrel, tiralkarDrawn, velzarathDrawn, vesselDrawn, zahraanDrawn } from './creatures'
 import { ease, lerp, turning } from './figure'
 import { HARNESS, skimmer } from './skimmers'
 import { hash } from './hash'
@@ -27,7 +27,8 @@ export const homes = (b, list, { burn, ...how } = {}) => list.forEach(([x, seed,
   at((hash(seed + 5) - 0.5) * 0.2, h + (high - h) * 0.5, 0.62, 1.45, 0)
   at(seed % 2 ? -0.26 : 0.26, h * 1.04, 0.42, 0.85, 1)
 })
-export const ruins = (b, list, how = {}) => list.forEach(([x, seed, size = 1.4, w = 92, h = 60]) => b.set((c) => ruin(c, w, h, seed), x, { w: w * 1.5, h: h * 1.75, size, hand: 0, ...how }))
+// kind: 0 a whole village of them, 1 beams, 2 a hearth, 3 a banner, 4 a cart, 5 arches, 6 a well
+export const ruins = (b, list, how = {}) => list.forEach(([x, kind, high = 60]) => place(b, `ruin.${kind}`, x, high, { size: 1.1, dark: 0.72, ...how }))
 export const woods = (b, list, how = {}) => list.forEach(([x, seed, h = 170]) => b.set((c) => deadTree(c, h, [0, 2, 5, 6, 1][seed % 5], { flip: seed % 3 === 0 }), x, { w: h * 2.4, h: h * 1.15, below: 12, size: 1, hand: 0, ...how }))
 export const greens = (b, seed, { x = 0, ...how } = {}) => {
   b.set((c) => rainforest(c, seed), x, { w: 640, h: 250, size: 1.1, hand: 0, dark: 0.42, z: -12, ...how })
@@ -46,13 +47,16 @@ export const secondSun = (b, x = 0, { size = 1, above = 6.9, y = -0.1, ...how } 
   b.set((c) => zahraanDrawn(c), x, { w: 420, h: 150, below: 6, hand: 0, size, y, ...how })
   b.set((c) => sundrel(c, above - 3.9), x, { w: 110, h: 54, below: 160, hand: 0, size, y: y + above * size, dark: 1.15, move: (s) => [0, 0.05 * Math.sin(s * 0.5)], ...how })
 }
-export const spires = (b, seed, { xs = [-4.6, -3.5, -2.6, -1.5, -0.4, 0.8, 1.9, 2.9, 4, 5], lit = 1, size = 1.1, ...how } = {}) => xs.forEach((x, i) => b.set((c) => spire(c, 28 + 8 * hash(seed + i), 66 + 56 * hash(seed * 3 + i), i + seed, lit), x, { w: 80, h: 230, size, on: i % 2 ? 'mid' : 'far', ...how }))
 // Darkhaven, the capital of Mírgorûn, down to the ground they stand on, and the mountain it
 // is built on, whose peak is out of sight
 export const capital = (b, x = 0, { size = 1, y = -0.9, flip = false, ...how } = {}) => {
   b.set((c) => mountainDrawn(c), x + (flip ? -0.6 : 0.6), { w: 860, h: 300, below: 8, hand: 0, res: 2.6, z: -16, dark: how.on === 'far' ? 0.5 : 0.9, flip })
   b.set((c) => { c.beginPath(); c.rect(-330, -250, 660, 264 + (y * 31) / size); c.clip(); darkhavenDrawn(c) }, x, { w: 620, h: 232, below: 12, hand: 0, size, y, flip, ...how })
 }
+// Tir'al'kar on its mountain, and Vel'zarath around its harbour
+const city = (draw, w, h) => (b, x = 0, { y = -0.1, size = 1, ...how } = {}) => b.set((c) => { c.beginPath(); c.rect(-400, -330, 800, 336 + (y * 31) / size); c.clip(); draw(c) }, x, { y, w, h, below: 6, hand: 0, size, dark: 0.75, ...how })
+export const tiralkar = city((c) => tiralkarDrawn(c), 520, 256)
+export const velzarath = city((c) => velzarathDrawn(c), 536, 178)
 // Khemrath and the statues that hold it together, down to the ground they stand on
 export const khemrath = (b, { x = 0, y = -0.1, size = 1, ...how } = {}) => b.set((c) => { c.beginPath(); c.rect(-400, -330, 800, 340 + (y * 31) / size); c.clip(); khemrathDrawn(c) }, x, { y, w: 770, h: 312, below: 4, hand: 0, size, dark: 0.8, ...how })
 // One of the platforms of Solan's caravan, and the lizards that draw it: [x, how far back].

@@ -1,5 +1,5 @@
 import { earlierVisits } from '../../../data/loginStops'
-import { isTold } from '../../../data/narration'
+import { FINAL_STOP, isTold, recordingOf } from '../../../data/narration'
 import { bramlow } from './bramlow'
 import { darkhaven } from './darkhaven'
 import { desertRose } from './desertRose'
@@ -10,6 +10,7 @@ import { khemrath } from './khemrath'
 import { leviathan } from './leviathan'
 import { nightmareCorpse } from './nightmareCorpse'
 import { nonnasHut } from './nonnasHut'
+import { PINS } from './retimed'
 import { rhizanthsCrossing } from './rhizanthsCrossing'
 import { saltmere } from './saltmere'
 import { shadarasCove } from './shadarasCove'
@@ -26,7 +27,10 @@ import { zengar } from './zengar'
 // path. Stops missing from this list show their text on the map instead.
 // The players see all of it: only draw what the narrator tells.
 //
-//   length     seconds, as long as the recording it follows
+// The seconds are those of the first recordings. In the ones used now he says the same words
+// at other times, so retimed.js moves the scene along (see scripts/retime-flat-scenes.mjs).
+//
+//   length     seconds, as long as that recording
 //   portraits  when each person at the stop is first shown, by the name in
 //              loginStops.js. Only the latest two are up at any time, and those left
 //              out are there from the start. 'none' to show nobody.
@@ -54,12 +58,37 @@ const SCENES = {
   'Khemrath': [khemrath],
 }
 
+// From one column of the pins to the other, evenly in between
+function along(pins, value, from, to) {
+  let i = 0
+  while (i < pins.length - 1 && pins[i + 1][from] <= value) i++
+  const [a, b] = [pins[i], pins[i + 1]]
+  return b ? a[to] + ((value - a[from]) * (b[to] - a[to])) / (b[from] - a[from]) : a[to] + value - a[from]
+}
+
+const fitted = new Map()
+
+function fit(scene, recording) {
+  const pins = PINS[recording]
+  if (!scene || !pins) return scene ?? null
+  if (!fitted.has(recording)) {
+    const { portraits, length } = scene
+    fitted.set(recording, {
+      ...scene,
+      length: along(pins, length, 1, 0),
+      portraits: portraits && portraits !== 'none' ? Object.fromEntries(Object.entries(portraits).map(([name, at]) => [name, along(pins, at, 1, 0)])) : portraits,
+      draw: (s, t) => scene.draw(s, along(pins, t, 0, 1)),
+    })
+  }
+  return fitted.get(recording)
+}
+
 export function sceneFor(waypoints, index) {
   const { label, type } = waypoints[index]
   if (type !== 'event') return null
   // The last stop has an ending of its own until its story has been recorded
-  if (!isTold(waypoints, index)) return waypoints.some((wp, i) => i > index && wp.type === 'event') ? null : finale
-  return SCENES[label]?.[earlierVisits(waypoints, index)] ?? null
+  if (!isTold(waypoints, index)) return waypoints.some((wp, i) => i > index && wp.type === 'event') ? null : fit(finale, FINAL_STOP)
+  return fit(SCENES[label]?.[earlierVisits(waypoints, index)], recordingOf(waypoints, index))
 }
 
 // Where ash is falling, one entry per visit

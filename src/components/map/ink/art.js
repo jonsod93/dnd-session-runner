@@ -279,46 +279,6 @@ export function house(c, w, h, seed, { tone = WASH } = {}) {
   for (let i = 0; i < 5; i++) { const x = (hash(seed * 9 + i) - 0.5) * w * 1.1; if (i < 2) { c.beginPath(); c.ellipse(x, -4, 3.4, 5, 0, 0, 7); c.fill() } else fern(c, x, 2, (hash(i + seed) - 0.5) * 1.6, 6 + 5 * hash(i), { seed: i }) }
 }
 
-// What a fire leaves of a house: a chimney, the ribs of its roof, broken walls
-export function ruin(c, w, h, seed, { tone = WASH } = {}) {
-  c.fillStyle = c.strokeStyle = tone
-  c.lineCap = 'round'
-  let n = seed * 23
-  const rnd = () => hash(n++ * 1.63)
-  // The wall, stone by stone along its broken edge
-  const wall = [[-w / 2, 2]]
-  let x = -w / 2
-  while (x < w / 2) {
-    const k = (x + w / 2) / w
-    const high = h * (0.2 + 0.62 * Math.abs(Math.cos(k * 4.4 + seed)) ** 1.6 * (0.6 + 0.4 * hash(seed + Math.floor(k * 5)))) * (k < 0.03 || k > 0.97 ? 0.5 : 1)
-    const step = 2 + rnd() * 3.6
-    const y = -Math.round(high / 3) * 3 - rnd() * 1.1
-    wall.push([x + 0.2, y], [x + step - 0.3, y + rnd() - 0.5])
-    x += step
-  }
-  shape(c, [...wall, [w / 2, 2]])
-  // The chimney still stands. They always do.
-  const cx = w * (hash(seed + 2) < 0.5 ? -0.31 : 0.29)
-  const stack = (s) => Array.from({ length: 15 }, (_, i) => [cx + s * (5.4 - i * 0.12 + (i % 2) * 0.5) + i * 0.14, 1 - i * h * 0.105])
-  shape(c, [...stack(-1), [cx + 0.6, -h * 1.54], [cx + 2.4, -h * 1.42], ...stack(1).reverse()])
-  cut(c, () => { c.lineWidth = 0.3; for (let i = 1; i < 14; i++) for (let j = 0; j < 3; j++) if (rnd() < 0.6) { const y = -i * h * 0.105; line(c, [[cx - 4 + j * 3, y], [cx - 1.6 + j * 3, y + 0.2]]) } }, 0.45)
-  // Beams, burnt to points
-  const beam = (a, b, wide) => limb(c, spline([a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 1], b], { fine: 9 }), (k) => wide * (1 - 0.65 * k ** 2) * (1 + 0.16 * Math.sin(k * 40 + a[0])))
-  const mid = -cx * 0.35
-  for (let i = 0; i < 5; i++) { const bx = mid + (i - 2) * w * 0.115; beam([bx - w * 0.05, -h * 0.3], [mid + (i - 2) * w * 0.05 + (rnd() - 0.5) * 5, -h * (1.02 + 0.28 * rnd())], 1.5) }
-  beam([mid - w * 0.27, -h * 0.72], [mid + w * 0.27, -h * 0.86], 1.4)
-  beam([mid + w * 0.3, -2], [mid + w * 0.12, -h * 0.98], 1.7)
-  beam([mid - w * 0.36, 0], [mid - w * 0.02, -h * 0.55], 1.8)
-  cut(c, () => {
-    // A window that nobody looks out of, and gaps between the stones
-    c.beginPath(); const wx = -cx * 0.8; c.moveTo(wx - 4, -h * 0.1); c.lineTo(wx - 4.2, -h * 0.3); c.quadraticCurveTo(wx, -h * 0.42, wx + 4, -h * 0.3); c.lineTo(wx + 4, -h * 0.1); c.fill()
-    c.lineWidth = 0.35
-    for (let i = 0; i < 46; i++) { const px = (rnd() - 0.5) * w * 0.92; const py = -rnd() * h * 0.34; line(c, [[px, py], [px + 2.8 + rnd() * 2, py + (rnd() - 0.5) * 0.6], [px + 3 + rnd() * 2, py - 2]]) }
-  }, 0.5)
-  for (let i = 0; i < 12; i++) { const px = (rnd() - 0.5) * w * 1.2; const r = 1.4 + rnd() * 3; shape(c, Array.from({ length: 7 }, (_, k) => [px + Math.cos((k / 7) * TAU) * r * (0.8 + 0.4 * rnd()), 1 + Math.sin((k / 7) * TAU) * r * 0.6])) }
-  for (let i = 0; i < 6; i++) fern(c, (rnd() - 0.5) * w * 1.1, 2, (rnd() - 0.5) * 1.8, 7 + rnd() * 7, { seed: i })
-}
-
 // A cottage that gets up. up: 0 sitting to 1 standing, step: where it is in its stride
 export function hut(c, t, { up = 1, step = 0 } = {}) {
   c.fillStyle = c.strokeStyle = INK

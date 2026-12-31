@@ -1,6 +1,5 @@
 import { hut } from './art'
-import { memorial } from '../scenes/places'
-import { homes, ruins, woods } from './sets'
+import { homes, place, ruins, woods } from './sets'
 import { nonnaRoused } from './creatures'
 import { follows } from './story'
 
@@ -18,7 +17,7 @@ export const build = follows('03-graymire', ({ beat }) => {
   beat('«By the time our»', (b) => {
     b.shot(0, 1.8, 4.6).pan('«tidy list of names»', 0.6, 1.7, 4.2).pan('«not worth the»', 1.3, 1.6, 4).pan('«Odd has such eyes»-0.4', 0.6, 1.5, 3.3, 2).pan('«Rose Goldleaf»-1.5', 1.2, 1.15, 2.7)
     homes(b, [[-3.6, 1], [3.9, 4], [5.4, 3]])
-    b.set((c) => memorial(c, 92, 84, 0), 1.7, { w: 120, h: 110, size: 1.05, in: '«lovely memorial»-0.8', on: 'act', z: -3, dark: 0.75 })
+    place(b, 'memorial', 2.1, 82, { in: '«lovely memorial»-0.8', on: 'act', z: -3, dark: 0.8, res: 6 })
     b.crowd(['blighted.0', 'blighted.2'], [3.5, 4.1], { from: '«not worth the»-0.6', to: '«Rose Goldleaf»-1.2', face: -1, nod: 0.35, bow: 0.15 })
     b.party({
       odd: { x: -0.6, turns: [], nod: [['«Odd has such eyes»', 0.35]] }, samuel: -1.5,
@@ -31,7 +30,8 @@ export const build = follows('03-graymire', ({ beat }) => {
   beat('«Aldric had asked them»', (b) => {
     b.shot(0, 1.7, 4.3).pan('«the same name kept»-1', 1.1, 1.55, 3.7).pan('«He was expected back»', 1.6, 1.6, 3.6, 3)
     b.mood({ dim: 0.16 }).grass(7)
-    ruins(b, [[-2.4, 8, 1.5, 124, 72], [2.6, 13, 1.5, 112, 64]])
+    ruins(b, [[-0.4, 0, 84]])
+    ruins(b, [[4.3, 5, 66]], { z: -6, dark: 0.9 })
     b.party({
       odd: { x: 0.3, do: [[1.4, 'kneel'], ['«the same name kept»-2', 'stand']] }, samuel: { x: -0.7, do: [['«in records and letters»', 'hold']], nod: [['«in records and letters»', 0.3], ['«He was expected back»', 0]] },
       marigold: { x: -2.3, face: -1, turns: [['«the same name kept»', 1]], nod: 0.3 }, chamel: { x: -3.1, do: [[2.6, 'crouch'], ['«the same name kept»-1', 'stand']] },
@@ -45,8 +45,8 @@ export const build = follows('03-graymire', ({ beat }) => {
   beat('«someone who knew better»', (b) => {
     b.shot(-0.6, 1.7, 4.4).pan('«She lived alone»', 0.4, 1.5, 3.6).pan('«Be careful what you»', 1.2, 1.9, 4.8, 5)
     b.mood({ night: 0.3, dim: 0.14 }).grass(8)
-    ruins(b, [[-3.6, 6]], { out: '«She lived alone»' })
-    b.fire(-3.7, 0.6, 0.8, 1.1, { out: '«She lived alone»+0.6', z: -9 }).fire(-3.1, 0.2, 0.5, 0.7, { out: '«She lived alone»+0.4', z: -9, tongues: 2 })
+    ruins(b, [[-3.6, 1, 74]], { out: '«She lived alone»' })
+    b.fire(-3.7, 0.15, 0.8, 1.3, { out: '«She lived alone»+0.6', z: -9 }).fire(-3.1, 0.2, 0.5, 0.7, { out: '«She lived alone»+0.4', z: -9, tongues: 2 })
     woods(b, [[-2.6, 21, 150], [3.6, 24, 170], [5, 25, 190], [-4.4, 23, 160]], { in: '«She lived alone»-0.6', takes: 2.4 })
     b.who('survivor', {
       x: -3.2, go: [[0.4, 0.2, 5.2]], do: [['«with a memory so heavy»', 'kneel'], ['«She wished to become»', 'stand']], nod: [['«with a memory so heavy»', 0.5], ['«She wished to become»', -0.1], ['«Be careful what you»', 0]],

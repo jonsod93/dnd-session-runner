@@ -113,6 +113,9 @@ export const build = follows('14-zahraan-once-more', ({ beat }) => {
     const blade = sword(1.7)
     b.thing(blade, (s, o) => { o.position.set(0, 2.5 + 0.02 * Math.sin(s * 1.1), 0.4); o.rotation.z = Math.PI })
     b.light(0, 1.7, 1.2, 0.4)
+    // One of the maps, the one that led to Samuel
+    b.set((c) => huntersMap(c, 1, 0.9), -1.75, { y: 1.75, w: 90, h: 50, below: 50, size: 0.78, on: 'act', z: 0.4, in: '«one of the maps»-0.4', takes: 1.2, move: (s) => [0, 0.02 * Math.sin(s * 0.9)] })
+    b.light(-1.75, 1.75, 0.8, 0.4, '«one of the maps»')
     b.who('children.1#voice', { x: 0.62, y: 0.55, back: 0.75, face: -1, light: true, from: '«Not all of her»-1.6', enter: 2, size: 0.9 })
   })
   // Rather small

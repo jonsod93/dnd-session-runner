@@ -1,7 +1,7 @@
 import { altar, rubble, sandstorm } from '../scenes/places'
 import { stones } from './art'
 import { orumai } from './creatures'
-import { cliffs, columns, dunefarer, hollow, minarets, place, sands, tents } from './sets'
+import { cliffs, columns, dunefarer, hollow, place, sands, tents } from './sets'
 import { PLATFORM } from './skimmers'
 import { follows } from './story'
 
@@ -95,7 +95,5 @@ export const build = follows('15-solans-caravan', ({ beat }) => {
     b.party({ odd: { x: -4.05, do: [['«lay back as»-1', 'sit']], face: 1 }, samuel: { x: -3, nod: [['«lay back as»', -0.15]] }, marigold: { x: -1.65 }, chamel: { x: -0.85, playing: [['«silk catching»']] } }, { later: true, y, z: -0.4, alone: true })
     b.who('solan', { x: 0.95, y, z: -0.4, face: 1, nod: -0.05 })
     b.set((c, t) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-330, 60); for (let i = 0; i <= 33; i++) c.lineTo(-330 + i * 20, 4 + 5 * Math.sin(i * 0.7 + t * 1.6)); c.lineTo(330, 60); c.fill() }, 0, { w: 680, h: 12, below: 50, on: 'act', z: 0.9, live: true, fps: 30, res: 1.6 })
-    cliffs(b, [[5.4, 260, 190, 12]], { in: '«Ahead rose»-0.6', takes: 3, on: 'far' })
-    minarets(b, [[5, 30, 60, 2]], { in: '«Ahead rose»', takes: 3, y: 2.6 })
   })
 })

@@ -1,12 +1,12 @@
 import { warehouse } from '../scenes/props'
-import { ash, columns, moths, place, sea, spires, vessel } from './sets'
+import { ash, columns, moths, place, sea, velzarath, vessel } from './sets'
 import { follows } from './story'
 
 const sign = (c) => { c.fillStyle = c.strokeStyle = '#110905'; c.fillRect(-21, -76, 3.4, 76); c.fillRect(-24, -72, 36, 3); c.fillRect(-13, -64, 27, 26); c.globalCompositeOperation = 'destination-out'; c.lineWidth = 1.9; c.beginPath(); c.moveTo(-5, -60); c.lineTo(-5, -43); c.moveTo(-9, -56); c.lineTo(-1, -56); c.moveTo(-11, -48); c.quadraticCurveTo(-5, -40, 1, -48); c.stroke(); c.beginPath(); c.moveTo(8, -57); c.quadraticCurveTo(4, -49, 8, -47); c.quadraticCurveTo(12, -49, 8, -57); c.fill(); c.globalCompositeOperation = 'source-over' }
 
 export const build = follows('18-velzarath', ({ beat }) => {
   beat('«The land of»-0.6', (b) => {
-    spires(b, 1)
+    velzarath(b, 0)
     b.shot(0, 2.6, 6.4).pan('«and instead the»-0.4', 0, 1.9, 4.8)
     b.mood({ dim: 0.18, back: 1.2 })
     ash(b)
@@ -14,7 +14,7 @@ export const build = follows('18-velzarath', ({ beat }) => {
   })
   // The savages had paperwork
   beat('«At the anchor»', (b) => {
-    spires(b, 1, { xs: [-4.6, -3.4, 4.2, 5.2] })
+    velzarath(b, 1.6, { size: 1.25, y: -0.6, dark: 0.55 })
     b.set(sign, 3.45, { w: 60, h: 80, size: 1.35, on: 'act', z: -1.4 })
     b.shot(0.6, 1.6, 4.2).pan('«a letter waiting»-0.6', 0.8, 1.3, 2.9).pan('«Cargo for her»', 0.7, 1.6, 4)
     b.mood({ dim: 0.14 })
@@ -27,18 +27,18 @@ export const build = follows('18-velzarath', ({ beat }) => {
   // Everything goes in, and nothing comes out
   beat('«The trail led»', (b) => {
     b.set((c) => warehouse(c, 190, 86), 2.2, { w: 230, h: 150, size: 1.15, dark: 1.3 })
-    spires(b, 5, { xs: [-4.4, -3.2, -1.8], on: 'far' })
+    velzarath(b, -3.4, { on: 'far', size: 0.9 })
     b.shot(0, 1.9, 4.8).pan('«The foreman»-0.4', 0.4, 1.5, 3.4)
     b.mood({ dim: 0.16 })
     ash(b, 0.35)
-    ;[0, 1, 2].forEach((n) => b.who(`worker#${n}`, { x: -4.6 - n * 1.5, enter: false, face: 1, light: true, nod: 0.35, gait: 'carry', go: [[0.4, 2.3, 7.4 + n * 1.6, 'carry']], back: [[5.8 + n * 1.6, 1, 1.4]], to: `«The foreman»+${n}`, leave: 0.8 }))
+    ;[0, 1, 2].forEach((n) => b.who(`worker#${n}`, { x: -4.6 - n * 1.5, enter: false, face: 1, light: true, nod: 0.35, gait: 'carry', go: [[0.4, 2.3, 7.4 + n * 1.6, 'carry']], back: [[-1, 0.55, 0.01], [5.8 + n * 1.6, 1, 1.4]], to: `«The foreman»+${n}`, leave: 0.8 }))
     b.who('foreman', { x: 1.5, face: -1, from: '«The foreman»-1.4', do: [['«The foreman»', 'talk'], ['«Some of our»-0.4', 'stand']] })
     b.party({ odd: { x: -0.6, do: [['«Some of our»', 'fold']] }, samuel: { x: -1.5, do: [['«Some of our»+0.6', 'nod']] }, marigold: -1.1, chamel: -2.4 }, { later: true, from: '«everything went in»-2' })
   })
   beat('«By day they»', (b) => {
     columns(b, [0.6, 1.6, 2.6, 3.6])
     b.set((c) => { c.fillStyle = '#5d482f'; c.beginPath(); c.moveTo(-70, 0); c.lineTo(0, -44); c.lineTo(70, 0); c.lineTo(66, 7); c.lineTo(-66, 7); c.fill() }, 2.1, { y: 5, w: 160, h: 60, size: 1 })
-    spires(b, 1, { xs: [-4.8, -3.6, -2.4], on: 'far' })
+    velzarath(b, -3.4, { on: 'far', size: 0.9 })
     b.shot(0, 2, 5).pan('«Every child is»', 0.8, 1.4, 3.6)
     b.mood({ warm: 0.3 })
     b.party({ odd: -0.4, samuel: -1.4, marigold: -0.9, chamel: -2.2 }, { later: true, walk: 1, takes: 4 })
@@ -105,7 +105,7 @@ export const build = follows('18-velzarath', ({ beat }) => {
     moths(b, 0, 1.5, { count: 1, wide: 14, size: 15, seed: 2 })
   })
   beat('«was delivered»-1', (b) => {
-    spires(b, 1, { xs: [-5, -4, -3, -1.8, -0.6] })
+    velzarath(b, -1.2, { size: 0.9, y: -0.15 })
     b.shot(0, 2.5, 6.2).pan('«to darkhaven»-0.6', 0.8, 2.6, 6.6, 5)
     b.mood({ dim: 0.18, back: 1.2 })
     ash(b)

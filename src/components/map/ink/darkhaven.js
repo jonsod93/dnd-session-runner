@@ -1,4 +1,4 @@
-import { cage, memorial } from '../scenes/places'
+import { cage } from '../scenes/places'
 import { banner, spire } from '../scenes/props'
 import { portal } from './art'
 import { ash, capital, chamber, columns, hollow, khemrath, moths, place, stands, umbrial } from './sets'
@@ -139,7 +139,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     ash(b, 0.4)
     b.shot(0.2, 1.6, 4.2).pan('«She had come to»', 1, 1.3, 3).pan('«I wonder how»-0.4', 0.8, 1.4, 2.7)
     b.mood({ dim: 0.18 })
-    b.set((c) => memorial(c, 50, 66, 0), 2.2, { w: 80, h: 80, on: 'act', z: -1, dark: 0.8 })
+    place(b, 'memorial', 2.75, 62, { on: 'act', z: -1, dark: 0.85, res: 7 })
     b.who('anthracia', { x: 1.3, face: 1, as: 'kneel', nod: [[-1, 0.4], ['«how kind of»-0.6', 0]], do: [['«how kind of»-0.8', 'stand']], turns: [['«I wonder how»', -1]] })
     b.party({ odd: -0.8, samuel: { x: -1.6, nod: 0.15 }, marigold: { x: -0.2, gap: 0.8, nod: 0.1 }, chamel: -2.4 }, { later: true })
   })
@@ -166,6 +166,16 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     b.party({ odd: { x: 0.7, face: -1, nod: 0.3 }, samuel: { x: -0.7, as: 'fold' }, marigold: { x: 0, nod: 0.35 }, chamel: { x: -1.4, as: 'kneel', nod: 0.4 } }, { later: true, alone: true })
     b.set((c) => cage(c, 170, 100, 0), -0.2, { w: 200, h: 130, size: 1.05, on: 'act', z: 1, takes: 0.3, in: 0.2 })
   }, { forms: 0.8 })
+  // Bait, but bait that survives
+  beat('«No sooner were»-0.4', (b) => {
+    capital(b, 0.8, { size: 1.1, y: -1.5 })
+    b.shot(0, 1.7, 4.6).pan('«The Blade was already»-0.8', 0.8, 1.8, 4.6).pan('«gave them a chance»-0.6', 0.6, 1.7, 4)
+    b.mood({ night: 0.5, dim: 0.1 })
+    b.crowd(['scout'], [5.2, 6], { enter: false, armed: true, from: '«tried to have them»-0.8', face: -1, to: '«realise what they»+1.6', leave: 1.4, each: (n, x) => ({ go: [['«tried to have them»-0.6', x - 4, 1.8, 'run']], do: [['«tried to have them»+1.4', n ? 'guard' : 'slash'], ['«realise what they»-0.8', 'fall']] }) })
+    b.hit('«tried to have them»+2', 0.8, 1.2, 8)
+    b.who('blade', { x: 5.6, face: -1, armed: true, enter: false, from: '«The Blade was already»-1.6', go: [['«The Blade was already»-1.4', 1.9, 3]], turns: [], do: [['«gave them a chance»', 'nod']] })
+    b.party({ odd: { x: 0, do: [['«tried to have them»+0.4', 'guard'], ['«realise what they»', 'stand']] }, samuel: { x: -0.9, do: [['«tried to have them»+0.6', 'guard'], ['«realise what they»+0.4', 'stand']] }, marigold: { x: -1.4 }, chamel: { x: -2.1 } }, { later: true, walk: 1, takes: 2.6, armed: ['«tried to have them»', '«realise what they»+0.6'] })
+  })
   // Down into the city, to a print left in blood
   beat('«down into the»-0.6', (b) => {
     hollow(b, 41)
@@ -220,12 +230,30 @@ export const build = follows('19-darkhaven', ({ beat }) => {
   })
   // Not forgiven, not yet
   beat('«At last the»', (b) => {
-    throne(b, { do: [['«They were not»-0.4', 'sittalk'], ['«kestrel will be»-1', 'sit']] })
-    b.shot(0.2, 1.9, 4.8).pan('«Go to»-0.4', 0.8, 1.8, 3.8).pan('«be allowed to»-1', 0.2, 1.7, 4.8)
+    throne(b, { do: [['«They were not»-0.4', 'sittalk']] })
+    b.shot(0.2, 1.9, 4.8).pan('«Go to»-0.4', 0.8, 1.8, 3.8)
     b.party(PEOPLE, { later: true })
+  })
+  const hunts = (b) => {
     b.mood({ red: 1 }, '«be allowed to»-2', undefined, 0.1)
     b.who('kestrell', { x: 3.6, face: -1, sheet: 'blaze', from: '«be allowed to»-1', go: [['«be allowed to»-0.4', 0, 3.4]], bow: [['«already knows»-0.4', 0.35]], z: 0.5 })
     moths(b, 2, 1.7, { count: 12, wide: 90, size: 3.8, in: '«be allowed to»-0.8' })
+  }
+  // As large as the one in Valhedria, over her own city
+  beat('«hopes to give»-0.8', (b) => {
+    capital(b, 0.4, { size: 0.85, y: -0.6 })
+    b.shot(0, 2.6, 6.4).pan('«hopes to give»+1.6', 0.2, 3, 5.6, 5)
+    b.mood({ dim: 0.16 })
+    place(b, 'archspire', 0.3, 108, { y: 2.1, on: 'act', z: -2, dark: 0.85, res: 5, in: '«hopes to give»', takes: 2.4, move: (s) => [0, 0.06 * Math.sin(s * 0.7)] })
+    for (let n = 0; n < 7; n++) b.light((s) => { const a = (n / 7) * Math.PI * 2 + s * 0.35; return [0.3 + 1.5 * Math.cos(a), 3.85 + 0.32 * Math.sin(a)] }, 0, 0.16, 0.7, `«hopes to give»+${(2.2 + n * 0.25).toFixed(2)}`)
+    b.party(PEOPLE, { later: true })
+  })
+  // And if they do not
+  beat('«should they fail»-0.8', (b) => {
+    throne(b)
+    b.shot(0.2, 1.7, 4.8)
+    b.party(PEOPLE, { later: true })
+    hunts(b)
   })
   // Something with his name on it
   beat('«waiting for samuel»-2', (b) => {

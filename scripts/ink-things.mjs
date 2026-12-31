@@ -38,6 +38,11 @@ export const THINGS = {
   // What Qar has on his skin
   'jackal-tattoos': { scale: 0.7, things: numbered('jackal', [[44, 55, 421, 655], [491, 36, 752, 680], [830, 36, 1132, 645], [57, 689, 370, 1266], [452, 710, 662, 1264], [751, 698, 1124, 1270]]) },
   archspire: { scale: 0.7, things: { archspire: [142, 96, 881, 1469] } },
+  // What Aldric hid in his basement
+  artifacts: { scale: 0.7, things: numbered('artifact', [[70, 30, 865, 410], [95, 455, 435, 980], [538, 434, 948, 988], [965, 62, 1508, 920]]) },
+  // Old Graymire, a house, a hearth, a banner, a cart, arches and a well, and the memorial. black: only what
+  // is, for the smoke is grey
+  ruins: { scale: 1, black: true, things: { ...numbered('ruin', [[14, 40, 1526, 366], [14, 400, 510, 652], [530, 386, 864, 650], [896, 418, 1072, 644], [1076, 500, 1526, 644], [14, 718, 540, 966], [534, 702, 880, 964]]), memorial: [896, 656, 1508, 986] } },
   letters: {
     scale: 0.6, things: {
       ...numbered('writ', [[24, 22, 308, 400], [340, 12, 692, 448], [714, 22, 1000, 430], [1038, 20, 1310, 430]]),

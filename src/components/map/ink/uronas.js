@@ -1,10 +1,10 @@
 import { room } from '../scenes/places'
-import { house as home, ruin } from './art'
+import { house as home } from './art'
 import { caveMouth } from './creatures'
 import { ease, lerp } from './figure'
 import { ribbon } from './props'
 import { conducting, height, raise } from './puppets'
-import { place, stands } from './sets'
+import { place, ruins, shelves, stands } from './sets'
 import { follows } from './story'
 
 // Uronas. The narrator himself: first as he is, then behind the stage with the puppets he
@@ -15,14 +15,14 @@ const LOW = -6.6 // how far down he stands behind the stage
 const SPOT = 1.1 // where he raises them
 
 export const build = follows('01-uronas', ({ beat }) => {
-  beat('«Ah an audience»', (b) => {
+  beat('«Ah a visitor»', (b) => {
     b.shot(0.1, 1.02, 2.7).pan('«But come sit down»-2', 0.35, 1.06, 2.35, 4)
     // "But come, sit down"
     const come = b.ramp([['«But come sit down»', 1, 1.2]])
     b.who('idris', {
       hands: (t) => ({ l: [0.42 + 0.78, 1.0, 0.25, come(t), come(t), {}, -14], r: [0.42 + 0.3, 1.1, -0.2, come(t) * 0.8] }),
       x: -0.1, from: 0.9, face: -1, turns: [[3.4, 1]], go: [['«go down another path»', 0.42, 2.8]],
-      do: [['«so much fun that i want to share»', 'talk', { speed: 0.5 }], ['«then things might»', 'stand']], bow: [[4, 0.12], ['«But come sit down»', 0.24]], nod: [['«so much fun that i want to share»', 0.1], ['«then things might»', 0]],
+      do: [['«so much fun to share»', 'talk', { speed: 0.5 }], ['«then things might»', 'stand']], bow: [[4, 0.12], ['«But come sit down»', 0.24]], nod: [['«so much fun to share»', 0.1], ['«then things might»', 0]],
     })
   }, { forms: 3, melts: 1.3 })
 
@@ -106,8 +106,31 @@ export const build = follows('01-uronas', ({ beat }) => {
     b.crowd(['goblin.0', 'goblin.1', 'goblin.2'], [1.35, 2, 3.95], { from: 1, face: -1, as: 'guard', armed: true })
     b.party({ odd: { x: 0.2, do: [[3.6, 'guard']] }, samuel: -0.9, marigold: -1.6, chamel: -2.4 }, { walk: 1, takes: 3, armed: true })
   })
+  // A tip from somebody who lived beneath the manor
+  beat('«tip from a street»-1.4', (b) => {
+    b.shot(0.5, 1.5, 3.9)
+    b.mood({ dim: 0.16, warm: 0.3 })
+    b.set((c) => home(c, 88, 52, 4), 2.9, { w: 150, h: 144, size: 1.2, hand: 0 })
+    b.who('ash', { x: 1.6, face: -1, nod: [[1, -0.18], [2.2, 0.1], [3.4, -0.12]], turns: [['«beneath the manor»', 1]] })
+    b.party({ odd: -1.1, samuel: { x: 0.3, bow: [[1, 0.16]] }, marigold: -0.4, chamel: -1.9 }, { face: 1 })
+  })
+  // What he had hidden there
+  beat('«secret basement»-0.6', (b) => {
+    b.shot(0.2, 1.7, 4.4).pan('«collection of illegal»-0.8', 1.7, 1.6, 2.9, 1.8).pan('«a letter to them»-0.8', 0.7, 1.45, 2.7)
+    b.mood({ back: 1.7, dim: 0.2, warm: 0.4 })
+    b.set((c) => room(c, 270, 132, { seed: 9, window: false, shelves: false }), 0.2, { w: 300, h: 150, size: 1.15 })
+    shelves(b, [-3.6, 4.7], { kinds: [2, 1] })
+    stands(b, 2.35, { w: 76 })
+    // From the Age of Light: a diadem, an angel, a shard and an amulet
+    ;[[0, 1.55, 0.92, 9], [3, 2.35, 0.84, 20], [1, 3.15, 0.95, 15], [2, 1.75, 1.62, 16]].forEach(([kind, x, y, high], n) => {
+      place(b, `artifact.${kind}`, x, high, { y, on: 'act', z: 0.6, res: 14, move: kind === 3 ? undefined : (s) => [0, 0.02 * Math.sin(s * 0.9 + n * 2)] })
+      b.light(x, y + high / 62, 0.42, 0.5, `«collection of illegal»+${(n * 0.35 - 0.3).toFixed(2)}`.replace('+-', '-'))
+    })
+    place(b, 'page', 0.98, 8.5, { y: 1.13, on: 'act', z: 0.7, res: 16, in: '«a letter to them»-0.1', takes: 0.6 })
+    b.party({ odd: -1.1, samuel: { x: 0.35, do: [['«a letter to them»', 'hold']], nod: [['«a letter to them»+0.6', 0.3]] }, marigold: -0.5, chamel: { x: -1.9, turns: [['«his books»', -1]] } }, { walk: 1, takes: 3, face: 1 })
+  })
   // He was desperate, and saw no other way
-  beat('«found out that»', (b) => {
+  beat('«found out that»|«In it he explained»', (b) => {
     b.shot(-0.4, 1.35, 3.2).pan('«saw no other way»', -0.3, 1.2, 2.6, 5)
     b.mood({ back: 1.7, dim: 0.25, warm: 0.3 })
     b.set((c) => room(c, 230, 124, { seed: 3, shelves: false }), -0.2, { w: 260, h: 145, size: 1.15 })
@@ -120,7 +143,7 @@ export const build = follows('01-uronas', ({ beat }) => {
   })
   beat('«Investigate the war»', (b) => {
     b.shot(0.3, 1.75, 4.2).pan('«Trust each other»', 0.1, 1.45, 3.3)
-    b.set((c) => ruin(c, 92, 58, 4), 3.2, { w: 140, h: 104, size: 1.5, hand: 0 })
+    ruins(b, [[3.4, 1, 80]])
     b.set((c) => home(c, 54, 46, 1), -3.4, { w: 92, h: 126, size: 1.3, hand: 0 })
     b.smoke(3.2, 1.6)
     b.party({ odd: { x: 0.9, turns: [['«Trust each other»', -1]] }, samuel: -0.1, marigold: 0.45, chamel: { x: -0.95 } }, { face: 1 })

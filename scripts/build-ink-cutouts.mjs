@@ -128,7 +128,7 @@ SHEETS.treant.picture = 'dryad-treant.webp'
 // Their faces are grey in the drawing, but not to be looked through
 SHEETS.khemrath.faint = 98
 // Whole things: apart keeps what belongs to their neighbours out
-for (const [name, { scale, things }] of Object.entries(THINGS)) SHEETS[name] = { picture: `${name}.webp`, scale, quality: 0.8, apart: true, parts: Object.fromEntries(Object.entries(things).map(([thing, [l, t, r, b]]) => [thing, [[[l, t], [r, t], [r, b], [l, b]], [[(l + r) / 2, b], [(l + r) / 2, t]]]])) }
+for (const [name, { scale, things, black }] of Object.entries(THINGS)) SHEETS[name] = { picture: `${name}.webp`, black, scale, quality: 0.8, apart: true, parts: Object.fromEntries(Object.entries(things).map(([thing, [l, t, r, b]]) => [thing, [[[l, t], [r, t], [r, b], [l, b]], [[(l + r) / 2, b], [(l + r) / 2, t]]]])) }
 // It looks to the left, and is drawn on a canvas instead (see traced.js). The joint is what a
 // piece turns around.
 SHEETS.beast = {
@@ -173,7 +173,7 @@ const i=new Image();i.onload=()=>{
   if(S.apart){
     const H=i.naturalHeight;t.width=W;t.height=H;const f=t.getContext('2d');f.drawImage(i,0,0)
     const q=f.getImageData(0,0,W,H).data;let ink=new Uint8Array(W*H)
-    for(let n=0;n<ink.length;n++)ink[n]=q[n*4]<150?1:0
+    for(let n=0;n<ink.length;n++)ink[n]=q[n*4]<(S.black?100:150)?1:0
     for(const s of [1,W]){const wider=ink.slice();for(let n=s;n<ink.length-s;n++)if(ink[n-s]||ink[n+s])wider[n]=1;ink=wider}
     which=new Int32Array(W*H);const boxes=[]
     for(let n=0;n<ink.length;n++){if(!ink[n]||which[n])continue
@@ -215,6 +215,7 @@ const i=new Image();i.onload=()=>{
       // The faint lines inside let a little light through
       const low=S.faint??34
       if(l>low&&l<118)v=Math.min(v,1-Math.min(.42,(l-low)/110))
+      if(S.black)v=Math.min(1,Math.max(0,(118-l)/50))
       v*=e.data[n+3]/255
       d.data[n]=d.data[n+1]=d.data[n+2]=v*255;d.data[n+3]=255
     }

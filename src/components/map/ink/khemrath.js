@@ -29,11 +29,12 @@ export const build = follows('20-khemrath', ({ beat }) => {
     b.shot(0, 4.7, 9.6).pan('«They walked out»-1', ...temple, 4.6, 5).pan('«the oldest temple»-2', ...palm, 2.5, 4.5)
     b.wind(0.4)
     // As small as people are up there: along the arm of the one, and into the palm of the other
+    const long = b.T('«the oldest temple»') - b.T('«They walked out»') - 0.9
     HEROES.forEach((name, n) => {
       const [first, last] = [650 - n * 13, 846 - n * 15]
       const begin = b.T('«They walked out»') - 0.6 + n * 0.15
-      const px = (t) => first + (last - first) * Math.min(1, Math.max(0, (t - begin) / 7.4))
-      b.who(`${name}#arm`, { x: at(first, 0)[0], y: (s) => at(0, onArm(px(s + b.from)))[1], z: -0.2, size: 0.14, face: 1, alone: true, clean: false, go: [[`«They walked out»-${(0.6 - n * 0.15).toFixed(2)}`, at(last, 0)[0], 7.4, 'walk']], to: '«the oldest temple»-1' })
+      const px = (t) => first + (last - first) * Math.min(1, Math.max(0, (t - begin) / long))
+      b.who(`${name}#arm`, { x: at(first, 0)[0], y: (s) => at(0, onArm(px(s + b.from)))[1], z: -0.2, size: 0.14, face: 1, alone: true, clean: false, go: [[`«They walked out»-${(0.6 - n * 0.15).toFixed(2)}`, at(last, 0)[0], long, 'walk']], to: '«the oldest temple»-1' })
       const [x, y] = [[848, 534], [857, 533], [866, 530], [876, 528]][n]
       b.who(`${name}#palm`, { x: at(x, 0)[0], y: at(0, y)[1], z: -0.2, size: 0.14, face: -1, alone: true, clean: false, from: '«the oldest temple»-1' })
     })
@@ -90,6 +91,18 @@ export const build = follows('20-khemrath', ({ beat }) => {
     for (let i = 0; i < 6; i++) { b.light(-3.4 + i * 1.35, 3 + 0.35 * (i % 2), 0.2, 0.75, `«Every act of»+${(i * 0.2).toFixed(1)}`, `«little light to»+${(i * 1.7).toFixed(1)}`) }
     ;[-3.1, -1.5, 1.4, 3].forEach((x, i) => b.who(`blighted.${i % 3}#cost${i}`, { x, z: -1.2, back: 0.7, light: true, face: i % 2 ? 1 : -1, from: '«takes the lives»-1', do: [[`«takes the lives»+${(1 + i * 1.8).toFixed(1)}`, 'fall', { speed: 0.5 }]], to: '«Every spell every»+3', leave: 1.6, clean: false }))
   })
+  // What it is for: the cost of every spell, and who pays it
+  beat('«That is what the»-0.8', (b) => {
+    b.shot(0, 3, 6.4).pan('«lets the Blightlands»-0.8', 0, 2.2, 5.6, 4).pan('«lovely teaching about»-0.6', 0, 1.5, 4.2, 4)
+    b.mood({ dim: 0.22 }).mood({ dim: 0.4 }, '«lets the Blightlands»', undefined, 4)
+    place(b, 'archspire', 0, 118, { y: 2, on: 'act', z: -3, dark: 0.85, res: 5, move: (s) => [0, 0.06 * Math.sin(s * 0.7)] })
+    // It draws in the cost of every spell, from everywhere
+    for (let n = 0; n < 10; n++) b.light((s) => { const u = (s * 0.16 + n * 0.37) % 1; const a = n * 2.4; return [6 * (1 - u) * Math.cos(a), 4 + 3 * (1 - u) * Math.sin(a) * 0.7] }, 0, 0.17, 0.75, `«gathers the cost»+${(n * 0.15 - 0.6).toFixed(2)}`.replace('+-', '-'))
+    // And those who live there pay
+    ;[-3.7, -2.7, 2.6, 3.6].forEach((x, i) => b.who(`blighted.${i % 3}#pays${i}`, { x, light: true, clean: false, face: x < 0 ? 1 : -1, from: `«lets the Blightlands»+${(i * 0.2).toFixed(1)}`, bow: [['«lets the Blightlands»+1.6', 0.5, 3]], nod: 0.4, do: [[`«lets the Blightlands»+${(2 + ((i * 2) % 5) * 0.5).toFixed(1)}`, 'kneel']] }))
+    // Large families
+    b.crowd(['children.0', 'children.2', 'children.1', 'children.3'], [-1.55, -0.6, 0.45, 1.4], { from: '«lovely teaching about»', centre: 0 })
+  }, { forms: 0.9 })
   // Back into a memory
   beat('«This truth dragged»', (b) => {
     b.shot(0, 1.3, 3.2).pan('«stormed out of»-0.6', 0.6, 1.5, 4)
@@ -161,6 +174,10 @@ export const build = follows('20-khemrath', ({ beat }) => {
     ledge(b)
     b.shot(-0.4, 2.4, 5.8).pan('«it answered»', -0.2, 2.6, 6.2).pan('«It killed»-0.4', 1, 2.4, 5.8, 1.6)
     b.dark(0, '«pact running»', -1.6, 1.4, 1.2)
+    // The map with his hair in the needle, dropped as they ran
+    const drops = b.ramp([['«left Odds map»-0.6', 1, 1.6]])
+    b.set((c) => huntersMap(c, 1, 2.2), 1.95, { y: 2.2, w: 90, h: 50, below: 50, size: 0.46, on: 'act', z: 0.6, in: '«left Odds map»-0.9', takes: 0.5, move: (s, t) => [0.35 * Math.sin(5 * drops(t)), -1.78 * drops(t)], turn: (s, t) => 0.5 * Math.sin(6 * drops(t)) * (1 - drops(t)) })
+    b.light(1.95, 0.5, 0.6, 0.45, '«left Odds map»+0.6')
     const strike = b.ramp([['«It killed»', 1, 1.2], ['«It killed»+2.4', 0, 1.8]])
     b.set((c, t) => spiritDragon(c, t), -0.7, { y: 3.1, w: 280, h: 96, below: 66, hand: 0, on: 'act', z: -0.6, live: true, solid: true, dark: 0.95, in: 0.2, takes: 2.2, move: (s, t) => [2.2 * strike(t), -0.9 * strike(t) + 0.1 * Math.sin(s * 1.1)] })
     stone(b)

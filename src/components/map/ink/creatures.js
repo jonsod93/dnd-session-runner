@@ -392,6 +392,16 @@ export const darkhavenDrawn = (c, size = 0.0075) => drawnAt(c, size, [830, 985],
   c.globalCompositeOperation = 'source-over'
 })
 
+// Tir'al'kar on its mountain, and Vel'zarath around its harbour, with what is in front of them
+// at 0,0. To both sides they are lost in the haze
+const lostIn = (c, wide, high) => {
+  c.globalCompositeOperation = 'destination-out'
+  for (const [from, to] of [[0, wide * 0.12], [wide, wide * 0.88]]) { const haze = c.createLinearGradient(from, 0, to, 0); haze.addColorStop(0, 'rgba(0,0,0,1)'); haze.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = haze; c.fillRect(Math.min(from, to) - 2, -9, Math.abs(to - from) + 4, high + 18) }
+  c.globalCompositeOperation = 'source-over'
+}
+export const tiralkarDrawn = (c, size = 0.0092) => drawnAt(c, size, [887, 887], () => { paste(c, ['tk.city'], INKED); lostIn(c, 1774, 887) })
+export const velzarathDrawn = (c, size = 0.0078) => drawnAt(c, size, [1086, 724], () => { paste(c, ['vz.city'], INKED); lostIn(c, 2172, 724) })
+
 // Khemrath, a city split in two, and the Holdfasts that keep it together: with the ground
 // between them at 0,0. The mountains go on to both sides as in a mirror, into the haze
 export const khemrathDrawn = (c, size = 0.0098) => drawnAt(c, size, [768, 1024], () => {
