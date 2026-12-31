@@ -215,6 +215,7 @@ class Part {
     put(this.at, line, out)
     this.mesh.geometry.attributes.position.needsUpdate = true
     uniforms.uSide.value = 0
+    if (this.looks && this.looks !== this.set.f) this.mesh.visible = false
     if (!turns) return
     const twin = this.other()
     twin.visible = true
@@ -226,6 +227,7 @@ class Part {
     uniforms.uTurn.value.set(turn.at, turn.dir, turn.k, turn.size)
     uniforms.uCloth.value = cloth ? 1 : 0
     uniforms.uLow.value = turn.low
+    if (this.looks && this.looks === turn.f) twin.visible = false
   }
 }
 
@@ -315,7 +317,11 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
   }
   const torso = part(spec.torso)
   const head = part(spec.head, spec.headScale)
-  const arms = Object.fromEntries(['r', 'l'].map((side) => [side, { pocketed: spec.arms[side].pocketed, still: spec.arms[side].still && part(spec.arms[side].still, spec.arms[side].scale), other: spec.arms[side].other && part(spec.arms[side].other), moves: part(spec.arms[side].moves, spec.arms[side].reach, spec.arms[side].turned), rest: spec.arms[side].rest, hidden: spec.arms[side].hidden, bows: spec.arms[side].bows, tells: spec.arms[side].tells, led: spec.arms[side].led, at: spec.shoulders[side].map((v, i) => v * m * (i ? -1 : 1)), wide: wideOf(spec.arms[side].moves, spec.arms[side].reach ?? 1) }]))
+  const armsOf = (spec) => Object.fromEntries(['r', 'l'].map((side) => [side, { pocketed: spec.arms[side].pocketed, still: spec.arms[side].still && part(spec.arms[side].still, spec.arms[side].scale), other: spec.arms[side].other && part(spec.arms[side].other), moves: part(spec.arms[side].moves, spec.arms[side].reach, spec.arms[side].turned), rest: spec.arms[side].rest, hidden: spec.arms[side].hidden, bows: spec.arms[side].bows, tells: spec.arms[side].tells, led: spec.arms[side].led, at: spec.shoulders[side].map((v, i) => v * m * (i ? -1 : 1)), wide: wideOf(spec.arms[side].moves, spec.arms[side].reach ?? 1) }]))
+  const arms = armsOf(spec)
+  // Who is not the same from both sides, such as somebody with one hand: other arms when they look left
+  const mirrored = spec.mirrored && armsOf(spec.mirrored)
+  if (mirrored) for (const [set, looks] of [[arms, 1], [mirrored, -1]]) for (const side of ['r', 'l']) set[side].moves.looks = looks
   const legs = Object.fromEntries(['r', 'l'].map((side) => [side, { leg: part(spec.legs[side].leg, spec.legs[side].scale), still: part(spec.legs[side].still, spec.legs[side].scale), moves: part(spec.legs[side].moves, spec.legs[side].scale), at: spec.hips?.[side].map((v, i) => v * m * (i ? -1 : 1)), stance: spec.legs[side].stance ?? 0 }]))
   const tails = (spec.tails ?? []).map((set) => ({ ...set, shift: set.shift && [set.shift[0] * m, -set.shift[1] * m], tail: new Tail(part(set.part, set.scale), set.stiff), half: set.half?.map((v) => v * m) }))
   for (const { tail, thin } of tails) if (thin) tail.part.mesh.material.userData.thin = thin
@@ -465,6 +471,7 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
         aside = f === dir ? from : over
         about.turn = { at: put - dir * (hips + middle) + over, f, dir, k: gone, low, size, twin: (x) => put - f * (hips + x) + (f === dir ? over : from) }
       } else about.turn = { k: 1 }
+      about.f = f
       // On its way round in front of them: where that is, and that place as `lay` wants it
       const swung = (x) => about.turn.at + dir * lerp(-1, 1, round) * (x - middle)
       const back = (x) => (x - base[0] - aside) * f
@@ -502,9 +509,9 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
       const guard = armed && !actor.hands ? showing(stay.acts, t, /^Sword_Idle/) : 0
       // Simply standing there it points at the ground
       const eased = armed && !actor.hands ? (spec.held.steady ? 1 - showing(stay.acts, t, /^(Sword|Spell|Death|Hit|Roll)/) : idles) : 0
-      const trail = spec.held?.trail // the way the blade points when the arm hangs as in the drawing
+      const trail = mirrored && f < 0 ? spec.mirrored.trail : spec.held?.trail // the way the blade points when the arm hangs as in the drawing
       const seated = showing(stay.acts, t, /^Sitting/)
-      const hands = {}
+      const theirs = {}
       // With both hands on a pickaxe: from 0, over the shoulder, to 1, in the ground
       const dug = armed ? actor.digs?.(t) : undefined
       // With one hand on a hammer: from 0, above the head, to 1, on the anvil. The other holds what lies there.
@@ -522,50 +529,56 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
         // The other one lower down the haft
         actor.hands = { r: [...grasp, 1], l: [...go(grasp, pick + Math.PI, 0.2 * size), 1] }
       }
-      for (const s of ['r', 'l']) {
-        const set = arms[s]
-        // In their pockets, whatever the rest of them does
-        if (set.pocketed) {
-          hands[s] = set.moves.joints.map(on)
-          set.moves.lay(up(hands[s]), out, z + 0.01, 1)
-          continue
-        }
-        const S = on(set.at)
-        const read2 = clamp(wants[s] ?? 0)
-        const rest = s === 'r' && armed && !trail ? 0 : idles
-        const lay = (one, k, shown) => {
-          if (!one) return null
-          const line = [S]
-          // The bow, over the strings
-          const stroke = set.bows && one === set.still && actor.playing?.(t) > 0.5 ? 0.07 * Math.sin(t * 2.3) + 0.02 * Math.sin(t * 5.1) : set.tells && one === set.still ? showing(stay.acts, t, /^Idle_Talk/) * (0.09 * Math.sin(t * 1.7) + 0.04 * Math.sin(t * 2.9)) : 0
-          ;['upper', 'lower', 'hand'].slice(0, one.lengths.length).forEach((name, i) => line.push(go(line[i], way(`${name}_${s}`, one === set.moves && set.rest ? set.rest[i] : one.angles[i], k) + stroke * i, name === 'hand' ? one.lengths[i] : reach(`${name}_${s}`, one.lengths[i], k))))
-          // Playing an instrument, the hands are where that is
-          const natural = led[s] ?? actor.hands?.[s] ?? (s === 'r' && eased > 0.01 && !trail ? [S[0] + 0.16 * size, S[1] + lift - 0.56 * size, eased, 0.1] : s === 'r' && guard > 0.01 ? [S[0] + 0.36 * size, S[1] + lift - 0.4 * size, guard, 0.5] : null)
-          // A hand in the lap stays there, and does not reach past the knee
-          const lap = natural ? 0 : seated * clamp((line[2][0] - S[0] - 0.24 * size) / (0.1 * size))
-          const to = lap > 0 ? [S[0] + 0.24 * size, line[2][1] + lift, lap] : natural
-          if (to && to[2] > 0) {
-            const [a, b] = [one.lengths[0], one.lengths[1]]
-            const goal = [to[0], to[1] - lift]
-            const d = Math.min(long(sub(goal, S)), (a + b) * 0.995)
-            const w = angle(sub(goal, S))
-            const bend = Math.acos(clamp((a * a + d * d - b * b) / (2 * a * d) * 0.5 + 0.5) * 2 - 1)
-            const E = go(S, w - bend * (to[4] ?? 1), a)
-            const W = go(E, angle(sub(goal, E)), b)
-            for (const [i, v] of [[1, E], [2, W]]) line[i] = line[i].map((c, n) => lerp(c, v[n], to[2]))
-            if (line[3]) line[3] = go(line[2], to[5] ?? angle(sub(line[2], line[1])) + (to[3] ?? 0), one.lengths[2])
+      for (const own of mirrored ? [arms, mirrored] : [arms]) {
+        const mine = own === mirrored
+        // The weapon goes with the hand of those we see
+        const hands = mirrored && mine !== (f < 0) ? {} : theirs
+        for (const s of ['r', 'l']) {
+          const set = own[s]
+          // In their pockets, whatever the rest of them does
+          if (set.pocketed) {
+            hands[s] = set.moves.joints.map(on)
+            set.moves.lay(up(hands[s]), out, z + 0.01, 1)
+            continue
           }
-          one.lay(up(line), out, z + 0.01, set.hidden ? 0 : set.led ? shown * clamp((led[s]?.[2] ?? 0) * 1.4) : shown, one === set.moves && set.wide ? set.wide.map((v) => lerp(v, 1, k)) : undefined)
-          return line
+          const S = on(set.at)
+          const read2 = clamp(wants[s] ?? 0)
+          const rest = s === 'r' && armed && !trail ? 0 : idles
+          const lay = (one, k, shown) => {
+            if (!one) return null
+            const line = [S]
+            // The bow, over the strings
+            const stroke = set.bows && one === set.still && actor.playing?.(t) > 0.5 ? 0.07 * Math.sin(t * 2.3) + 0.02 * Math.sin(t * 5.1) : set.tells && one === set.still ? showing(stay.acts, t, /^Idle_Talk/) * (0.09 * Math.sin(t * 1.7) + 0.04 * Math.sin(t * 2.9)) : 0
+            ;['upper', 'lower', 'hand'].slice(0, one.lengths.length).forEach((name, i) => line.push(go(line[i], way(`${name}_${s}`, one === set.moves && set.rest ? set.rest[i] : one.angles[i], k) + stroke * i, name === 'hand' ? one.lengths[i] : reach(`${name}_${s}`, one.lengths[i], k))))
+            // Playing an instrument, the hands are where that is
+            const natural = led[s] ?? actor.hands?.[s] ?? (s === 'r' && eased > 0.01 && !trail ? [S[0] + 0.16 * size, S[1] + lift - 0.56 * size, eased, 0.1] : s === 'r' && guard > 0.01 ? [S[0] + 0.36 * size, S[1] + lift - 0.4 * size, guard, 0.5] : null)
+            // A hand in the lap stays there, and does not reach past the knee
+            const lap = natural ? 0 : seated * clamp((line[2][0] - S[0] - 0.06 * size) / (0.08 * size))
+            const to = lap > 0 ? [S[0] + 0.06 * size, Math.max(line[2][1] + lift, base[1] + 0.15 * size), lap] : natural
+            if (to && to[2] > 0) {
+              const [a, b] = [one.lengths[0], one.lengths[1]]
+              const goal = [to[0], to[1] - lift]
+              const d = Math.min(long(sub(goal, S)), (a + b) * 0.995)
+              const w = angle(sub(goal, S))
+              const bend = Math.acos(clamp((a * a + d * d - b * b) / (2 * a * d) * 0.5 + 0.5) * 2 - 1)
+              const E = go(S, w - bend * (to[4] ?? 1), a)
+              const W = go(E, angle(sub(goal, E)), b)
+              for (const [i, v] of [[1, E], [2, W]]) line[i] = line[i].map((c, n) => lerp(c, v[n], to[2]))
+              if (line[3]) line[3] = go(line[2], to[5] ?? angle(sub(line[2], line[1])) + (to[3] ?? 0), one.lengths[2])
+            }
+            one.lay(up(line), out, z + 0.01, set.hidden ? 0 : set.led ? shown * clamp((led[s]?.[2] ?? 0) * 1.4) : shown, one === set.moves && set.wide ? set.wide.map((v) => lerp(v, 1, k)) : undefined)
+            return line
+          }
+          // The hand on a staff stays there, until it is needed for something else
+          const leads = led[s]?.[2] ?? 0
+          const still = set.still ? (staff && actor.hands && s === spec.staff.side && !leads ? 1 : rest * (1 - read2)) * (1 - clamp(leads * 1.4)) : 0
+          if (set.still) { const mine = led[s]; if (mine) delete led[s]; lay(set.still, Math.max(rest, 0.001), still * 2); if (mine) led[s] = mine }
+          if (set.other) lay(set.other, Math.max(rest, read2), read2 * 2)
+          hands[s] = lay(set.moves, set.still ? rest : Math.max(rest, 0), set.still ? (1 - still) * 2 * (1 - read2) : (1 - read2) * 2)
         }
-        // The hand on a staff stays there, until it is needed for something else
-        const leads = led[s]?.[2] ?? 0
-        const still = set.still ? (staff && actor.hands && s === spec.staff.side && !leads ? 1 : rest * (1 - read2)) * (1 - clamp(leads * 1.4)) : 0
-        if (set.still) { const mine = led[s]; if (mine) delete led[s]; lay(set.still, Math.max(rest, 0.001), still * 2); if (mine) led[s] = mine }
-        if (set.other) lay(set.other, Math.max(rest, read2), read2 * 2)
-        hands[s] = lay(set.moves, set.still ? rest : Math.max(rest, 0), set.still ? (1 - still) * 2 * (1 - read2) : (1 - read2) * 2)
       }
 
+      const hands = theirs
       // Whatever hangs from them does not go through the floor when they kneel
       const ground = figure.root.position.y + 0.03
       const clear = ([a, b]) => { if (b[1] >= ground || steady < 0.3) return [a, b]; const l = long(sub(b, a)); const deep = Math.min(l * 0.98, Math.max(0, a[1] - ground)); return [a, [a[0] + (Math.sign(b[0] - a[0]) || 1) * Math.sqrt(l * l - deep * deep), a[1] - deep]] }

@@ -50,7 +50,7 @@ export const build = follows('20-khemrath', ({ beat }) => {
     b.shot(0.6, 1.5, 4).pan('«Wise distinguished»', 1.4, 1.5, 2.6).pan('«I suggested they»', 0.8, 1.6, 4.4).pan('«the storyteller»-0.6', -0.2, 2.2, 5).pan('«his skill with»', 0.8, 1.6, 3.8)
     b.mood({ dim: 0.14 }).mood({ dim: 0.3 }, '«the storyteller»-0.4', '«his skill with»')
     b.who('idris', { x: 1.6, face: -1, hands: () => ({}), nod: [['«Wise distinguished»', -0.12]], do: [[1.6, 'talk', { speed: 0.5 }], ['«Wise distinguished»', 'stand'], ['«I suggested they»', 'talk', { speed: 0.5 }], ['«about the temples»', 'stand']], turns: [['«I suggested they»+1', 1], ['«his skill with»', -1]] })
-    b.who('keeper', { x: 3.2, face: -1, from: '«I suggested they»-1', do: [['«about the temples»', 'talk'], ['«his skill with»-0.6', 'stand']] })
+    b.who('flame_keeper', { x: 3.2, face: -1, from: '«I suggested they»-1', do: [['«about the temples»', 'talk'], ['«his skill with»-0.6', 'stand']] })
     b.party({ odd: -1, samuel: -1.9, marigold: { x: -0.5, gap: 0.8 }, chamel: -2.6 }, { later: true })
     // The one it was first raised for
     b.who('quenlin', { x: -0.4, face: -1, size: 2.1, z: -3.2, back: 0.6, clean: false, from: '«the storyteller»-0.4', enter: 2.4, to: '«his skill with»', leave: 1.8, playing: [['«the storyteller»']] })
@@ -192,7 +192,7 @@ export const build = follows('20-khemrath', ({ beat }) => {
     b.mood({ red: 1 }, 0, undefined, 0.1)
     stone(b, { out: '«back from stone»-0.4', takes: 1.8 })
     b.who('qar', { x: 3.1, do: [[-9, 'dead']], face: -1, clean: false })
-    b.who('keeper', { x: 4.6, enter: false, go: [[0, 0.4, 3]], face: -1, turns: [], do: [['«the power of»', 'cast'], ['«Samuel examined»', 'stand']] })
+    b.who('flame_keeper', { x: 4.6, enter: false, go: [[0, 0.4, 3]], face: -1, turns: [], do: [['«the power of»', 'cast'], ['«Samuel examined»', 'stand']] })
     b.set((c, t) => { const k = Math.min(1, Math.max(0, (t - b.T('«the power of»')) / 2)); for (let i = 0; i < 9; i++) { const a = i * 0.7 + t * 0.3; c.save(); c.translate(Math.cos(a) * 32, -40 + 26 * Math.sin(a * 1.4)); blossom(c, 8, k, 1, i); c.restore() } }, -0.7, { w: 110, h: 90, on: 'blaze', z: 0.5, live: true, fps: 30, in: '«the power of»', out: '«Samuel examined»-1', dark: 1.2 })
     b.who('odd_later', { x: -0.7, face: 1, from: '«back from stone»-0.6', enter: 1.8, nod: [[-1, 0.4, 0.01], ['«back from stone»+1.6', 0]] })
     b.party({ marigold: { x: -1.6, gap: 0.8 }, chamel: -3.1, samuel: { x: -2.4, go: [['«Samuel examined»-2', 2.2, 4]], do: [['«Samuel examined»+1', 'tend'], ['«They leapt across»-0.7', 'stand'], ['«They leapt across»+0.7', 'hit'], ['«They leapt across»+1.9', 'stand']], nod: [['«little something to»', 0.35]] } }, { later: true })

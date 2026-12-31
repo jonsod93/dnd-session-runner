@@ -19,7 +19,9 @@ const ODD = {
 }
 // Later on he is without his right hand, the one nearest to us in the drawing, and
 // fights with the other. The arm that swings the sword is then the one on that side.
-const ODD_LATER = { ...ODD, shoulders: { r: ODD.shoulders.l, l: ODD.shoulders.r }, arms: { r: { moves: 'o.other' }, l: { moves: 'o.stump' } }, held: { ...ODD.held, trail: -0.95 } }
+const ODD_LATER = { ...ODD, shoulders: { r: ODD.shoulders.l, l: ODD.shoulders.r }, arms: { r: { moves: 'o.other' }, l: { moves: 'o.stump' } }, held: { ...ODD.held, trail: -0.95 },
+  // Looking left, the drawing is mirrored, and then the other arm is the right one
+  mirrored: { shoulders: ODD.shoulders, arms: { r: { moves: 'o.arm' }, l: { moves: 'o.stump' } }, trail: ODD.held.trail } }
 // Seen from far away, or from close by
 const sized = (spec, size = 1) => (size === 1 ? spec : { ...spec, metres: spec.metres * size, size: spec.size * size })
 export const odd = (pack, scene, { size } = {}) => cutout(pack, scene, sized({ ...ODD, sheet: weaponSheet('sword') }, size))

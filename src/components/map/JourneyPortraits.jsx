@@ -46,14 +46,18 @@ export function useWalls(portraits) {
 // Over an ink scene: one at a time, at the top, for a little while
 export function FilmPortraits({ portraits, cue }) {
   const height = Math.min(window.innerHeight * 0.3, 300)
-  return portraits.map((portrait) => (
+  // Those who are met at the same moment stand beside each other
+  const moments = [...new Set(portraits.map((p) => p.at))]
+  return moments.map((at) => (
     <div
-      key={portrait.name}
-      className={`journey3d-met${cue > 0 && portrait.at === cue ? ' shown' : ''}`}
+      key={at}
+      className={`journey3d-met${cue > 0 && at === cue ? ' shown' : ''}`}
       style={{ '--portrait-h': `${height}px` }}
-      aria-hidden={portrait.at !== cue}
+      aria-hidden={at !== cue}
     >
-      <InkPortrait portrait={portrait} style={{ width: ratioOf(portrait) * height, '--lean': '-1.5deg' }} />
+      {portraits.filter((p) => p.at === at).map((portrait, i) => (
+        <InkPortrait key={portrait.name} portrait={portrait} style={{ width: ratioOf(portrait) * height, '--lean': `${i % 2 ? 1.2 : -1.5}deg` }} />
+      ))}
     </div>
   ))
 }

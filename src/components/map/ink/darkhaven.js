@@ -127,7 +127,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     court(b)
     b.shot(0, 1.7, 4.2).pan('«With the blade»-0.8', 1, 1.8, 4.4).pan('«Now imagine what»', 0.4, 2, 5).pan('«The blade could»-0.6', 0.8, 1.6, 4)
     b.stones(3, -0.2, { in: '«little stones that»-0.4', when: '«slip away and»+0.6', gone: [1.6, 1.25], y: 2.85 })
-    b.who('keeper', { x: 0.7, face: -1, do: [['«ever charming»+1.4', 'nod'], ['«With the blade»', 'stand']] })
+    b.who('first_keeper', { x: 0.7, face: -1, do: [['«ever charming»+1.4', 'nod'], ['«With the blade»', 'stand']] })
     b.who('blade', { x: 2.9, face: -1, armed: true, from: '«With the blade»-0.8', go: [['«The blade could»', 1.9, 1.4], ['«One more stone»', 5.6, 4.4]], do: [['«slip away and»+0.4', 'hold'], ['«One more stone»-0.6', 'stand']] })
     b.party({ odd: -1.6, samuel: -2.4, marigold: -2, chamel: { x: -0.5, z: 0.3, do: [['«ever charming»', 'talk'], ['«With the blade»-0.4', 'stand'], ['«One more stone»+1', 'no']] } }, { later: true })
     // If the fallen could simply get up again
@@ -171,7 +171,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     capital(b, 0.8, { size: 1.1, y: -1.5 })
     b.shot(0, 1.7, 4.6).pan('«The Blade was already»-0.8', 0.8, 1.8, 4.6).pan('«gave them a chance»-0.6', 0.6, 1.7, 4)
     b.mood({ night: 0.5, dim: 0.1 })
-    b.crowd(['scout'], [5.2, 6], { enter: false, armed: true, from: '«tried to have them»-0.8', face: -1, to: '«realise what they»+1.6', leave: 1.4, each: (n, x) => ({ go: [['«tried to have them»-0.6', x - 4, 1.8, 'run']], do: [['«tried to have them»+1.4', n ? 'guard' : 'slash'], ['«realise what they»-0.8', 'fall']] }) })
+    b.crowd(['cutthroat', 'scout'], [5.2, 6.7], { enter: false, armed: true, from: '«tried to have them»-0.8', face: -1, to: '«realise what they»+1.6', leave: 1.4, each: (n, x) => ({ go: [['«tried to have them»-0.6', x - 4, 1.8, 'run']], do: [['«tried to have them»+1.4', n ? 'guard' : 'slash'], ['«realise what they»-0.8', 'fall']] }) })
     b.hit('«tried to have them»+2', 0.8, 1.2, 8)
     b.who('blade', { x: 5.6, face: -1, armed: true, enter: false, from: '«The Blade was already»-1.6', go: [['«The Blade was already»-1.4', 1.9, 3]], turns: [], do: [['«gave them a chance»', 'nod']] })
     b.party({ odd: { x: 0, do: [['«tried to have them»+0.4', 'guard'], ['«realise what they»', 'stand']] }, samuel: { x: -0.9, do: [['«tried to have them»+0.6', 'guard'], ['«realise what they»+0.4', 'stand']] }, marigold: { x: -1.4 }, chamel: { x: -2.1 } }, { later: true, walk: 1, takes: 2.6, armed: ['«tried to have them»', '«realise what they»+0.6'] })
@@ -181,7 +181,8 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     hollow(b, 41)
     b.mood({ red: 1 }, 0, undefined, 0.1)
     b.shot(-0.2, 1.6, 4.4).pan('«to a print»-0.6', 0.9, 0.9, 2.4).pan('«with help from»-0.4', 1, 1.6, 4.2)
-    b.set((c) => { c.fillStyle = '#000'; c.beginPath(); c.ellipse(0, 0, 8, 3, 0, 0, 7); c.fill(); for (let i = 0; i < 5; i++) { c.save(); c.translate(7 + i * 0.4, -4.4 + i * 2); c.rotate(-0.4 + i * 0.2); c.beginPath(); c.ellipse(4, 0, 6, 1.2, 0, 0, 7); c.fill(); c.restore() } }, 1.2, { y: 0.02, w: 60, h: 14, below: 12, size: 0.8, on: 'blaze', z: 0.6, in: '«to a print»-0.8' })
+    // On the wall, as it ran: [x, y, how large]
+    b.set((c) => { c.fillStyle = '#000'; for (const [x, y, r] of [[0, -6, 5.2], [-9.5, -13, 2.1], [8.2, -10.5, 1.5]]) { c.beginPath(); c.moveTo(x + r * 0.06, y - r * 2.5); c.bezierCurveTo(x + r * 0.2, y - r * 1.5, x + r * 1.02, y - r * 0.75, x + r, y + r * 0.1); c.bezierCurveTo(x + r * 0.98, y + r * 1.32, x - r * 0.98, y + r * 1.34, x - r, y + r * 0.08); c.bezierCurveTo(x - r * 1.04, y - r * 0.8, x - r * 0.14, y - r * 1.5, x + r * 0.06, y - r * 2.5); c.fill() } }, 1.3, { y: 0.66, w: 44, h: 26, below: 6, res: 12, hand: 0, on: 'blaze', z: 0.6, in: '«to a print»-0.8' })
     b.party({ odd: { x: 0.1, do: [['«to a print»+0.6', 'kneel'], ['«with help from»', 'stand']] }, samuel: -0.9, marigold: -0.4, chamel: -1.8 }, { later: true, walk: 1, takes: 3 })
     b.who('matriarch', { x: 2.4, face: -1, from: '«with help from»-0.4', z: -0.4 })
     b.who('eldrina', { x: 3.2, face: -1, from: '«with help from»', raised: [['«with help from»+1.4', 0.8]] })

@@ -24,7 +24,7 @@ const BODIES = {
   CULTIST: { body: 'h2', ...HOOD }, OLD_WOMAN: { body: 'linsa' }, DRYAD: { body: 'dryad' }, SARETHA: { body: 'saretha', held: undefined },
   PEDDLER: { body: 'h6', held: undefined, k: 0.96 }, PEDDLER_REVEALED: { body: 'h6', ...HOOD, k: 1.25 }, PRINCE: { body: 'akram', k: 1.1, held: undefined }, GUARD_LOOK: { body: 'h2', ...HOOD, k: 1.03 },
   HIGH_PRIEST: { body: 'rhazim', k: 1.04, held: undefined }, PRIEST: { body: 'e2', ...HOOD }, FRIEND: { body: 'h1', head: 'h3' }, SPEAKER: { body: 'e2', ...HOOD },
-  ARCHMAGE: { body: 'aeron', k: 0.94, held: undefined }, QAR: { body: 'qar', k: 1.1, held: undefined }, ATHENODORUS: { body: 'athenodorus', k: 1.05, held: undefined, shield: undefined }, AVALLA: { body: 'avalla', held: undefined }, CLOAK: { body: 'cloak' },
+  ARCHMAGE: { body: 'aeron', k: 0.94, held: undefined }, QAR: { body: 'qar', k: 1.1, held: undefined }, ATHENODORUS: { body: 'athenodorus', k: 1.05, held: undefined, shield: undefined }, AVALLA: { body: 'avalla', held: undefined }, CLOAK: { body: 'cloak', k: 0.9 },
   ERASMUS: { body: 'erasmus', k: 1.08, held: undefined }, ANTHRACIA: { body: 'anthracia', k: 1.02, held: undefined }, SOLAN: { body: 'solan', k: 1.1, held: undefined },
   MATRIARCH: { body: 'matriarch', k: 1.12, held: undefined }, SCARRED: { body: 'vaiel', k: 1.02 }, QUENLIN: { body: 'quenlin', violin: undefined, held: undefined }, QUEEN: { body: 'seraphine', k: 1.07 }, AMARA: { body: 'amara', k: 1.05, held: undefined },
   BLACKTHORN: { body: 'blackthorn', k: 1.26, held: undefined }, FELLCREST: { body: 'fellcrest' }, KESTRELL: { body: 'kestrell' }, KEEPER: { body: 'h6', ...HOOD }, BLADE: { body: 'blade', k: 1.14, held: undefined }, ELDRINA: { body: 'eldrina', k: 1.02, held: undefined },
@@ -78,6 +78,11 @@ const SPECIAL = {
   boy: () => ({ body: 'heir', k: 0.93 }),
   // Hobgoblins who have put their weapons away
   digger: (i) => ({ ...[{ body: 'u6' }, { body: 'u1' }, { body: 'u2', k: 0.97 }, { body: 'u1', head: 'u6' }][i % 4], held: 'pickaxe', seed: 50 + i * 7 }),
+  // The two Keepers of the Ashen Resolve, in Darkhaven and in Khemrath
+  first_keeper: () => ({ body: 'e6', k: 1.05 }),
+  flame_keeper: () => ({ body: 'e4', k: 1.03 }),
+  // Sent to silence them
+  cutthroat: () => ({ ...look('SCOUT'), body: 'h2', head: 'h2', k: 1, cape: 0, held: 'axe', woman: false }),
   smith: (i) => ({ body: ['u6', 'u1'][i % 2], held: 'hammer', seed: 50 + i * 7 }),
   illithid: () => ({ body: 'illithid', k: 1.06 }),
   calai: () => ({ body: 'calai', k: 0.97 }),

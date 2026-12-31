@@ -189,7 +189,10 @@ export const umbrial = (b, kind, x, high, { y = 0.12, ...how } = {}) => b.set((c
 export const blaze = (b, x, { low = () => 0, high = 66, flip = false, ...how } = {}) => b.set((c, t) => { const k = low(t); c.scale(1 + 0.12 * k, 1 - 0.36 * k); rippling(c, 'blaze', high, t, { much: 2.2, burns: true, flip, tone: '#000' }) }, x, { w: 62, h: 74, below: 4, hand: 0, res: 8, on: 'blaze', z: -0.4, live: true, fps: 40, ...how })
 // Red moths, on the sheet of fire: with mood({ red: 1 }). k: how close they gather around
 // the point they circle.
-export const moths = (b, x, y, { count = 26, wide = 60, size = 4, gather = () => 0, seed = 1, ...how } = {}) => b.set((c, t) => {
+export const moths = (b, x, y, { count = 26, wide = 60, size = 4, gather = () => 0, seed = 1, ...how } = {}) => {
+  // Not too much red behind them, or there is nothing else to see
+  b.water({ cool: 5 })
+  return b.set((c, t) => {
   const k = gather(t)
   for (let i = 0; i < count; i++) {
     const a = t * (0.35 + 0.4 * hash(seed + i)) + i * 2.4
@@ -202,6 +205,7 @@ export const moths = (b, x, y, { count = 26, wide = 60, size = 4, gather = () =>
     c.restore()
   }
 }, x, { y, w: wide * 2.3 + size * 3, h: wide * 0.75 + size * 1.5, below: wide * 0.75 + size * 1.5, on: 'blaze', live: true, res: 3, hand: 0, ...how })
+}
 // Ash that falls all the time
 export const ash = (b, k = 0.5) => b.set((c, t) => { c.fillStyle = '#110905'; for (let i = 0; i < 90; i++) { const u = (t * (0.035 + 0.03 * hash(i)) + hash(i + 40)) % 1; c.beginPath(); c.ellipse((hash(i + 90) - 0.5) * 300 + Math.sin(t * 0.7 + i) * 6, -170 * (1 - u), 0.9 + hash(i * 3), 0.6, i, 0, 7); c.fill() } }, 0, { w: 320, h: 176, on: 'act', z: -5, live: true, fps: 30, size: 1.1, k })
 

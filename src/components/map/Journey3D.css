@@ -169,6 +169,8 @@
 }
 
 .journey3d-met {
+  display: flex;
+  gap: 26px;
   position: absolute;
   left: 34px;
   top: 34px;
