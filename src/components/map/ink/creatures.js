@@ -392,6 +392,16 @@ export const darkhavenDrawn = (c, size = 0.0075) => drawnAt(c, size, [830, 985],
   c.globalCompositeOperation = 'source-over'
 })
 
+// Khemrath, a city split in two, and the Holdfasts that keep it together: with the ground
+// between them at 0,0. The mountains go on to both sides as in a mirror, into the haze
+export const khemrathDrawn = (c, size = 0.0098) => drawnAt(c, size, [768, 1024], () => {
+  paste(c, ['kh.city'], INKED)
+  for (const x of [0, 1536]) { c.save(); c.beginPath(); c.rect(x ? 1535 : -499, 0, 500, 1024); c.clip(); c.translate(x * 2, 0); c.scale(-1, 1); paste(c, ['kh.city'], INKED); c.restore() }
+  c.globalCompositeOperation = 'destination-out'
+  for (const [from, to] of [[-500, 40], [2036, 1496]]) { const haze = c.createLinearGradient(from, 0, to, 0); haze.addColorStop(0, 'rgba(0,0,0,1)'); haze.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = haze; c.fillRect(Math.min(from, to) - 10, -10, Math.abs(to - from) + 10, 1044) }
+  c.globalCompositeOperation = 'source-over'
+})
+
 // The mountain that Darkhaven is built on and into. Some of its towers are built into it high
 // above the rest: [what of the drawing, its foot there, x and y on the mountain, how large]
 const HIGH_UP = [

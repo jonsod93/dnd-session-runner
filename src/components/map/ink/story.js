@@ -74,7 +74,7 @@ const FORMAL = new Set(['samuel', 'queen', 'prince', 'matriarch', 'galehart', 'h
 
 // Four heroes, and Cosmos who follows Marigold. Later on Odd has one hand, and fights
 // with the other (odd_later).
-const maker = (name) => cast[name] ?? called(name.replace(/#.*$/, ''))
+const maker = (name) => { const who = name.replace(/#.*$/, ''); return cast[who] ?? called(who) }
 
 export async function tell(play, recording, write) {
   const cues = TIMING[recording] ?? { length: 0 }

@@ -20,8 +20,10 @@ const ODD = {
 // Later on he is without his right hand, the one nearest to us in the drawing, and
 // fights with the other. The arm that swings the sword is then the one on that side.
 const ODD_LATER = { ...ODD, shoulders: { r: ODD.shoulders.l, l: ODD.shoulders.r }, arms: { r: { moves: 'o.other' }, l: { moves: 'o.stump' } }, held: { ...ODD.held, trail: -0.95 } }
-export const odd = (pack, scene) => cutout(pack, scene, { ...ODD, sheet: weaponSheet('sword') })
-export const odd_later = (pack, scene) => cutout(pack, scene, { ...ODD_LATER, sheet: weaponSheet('sword') })
+// Seen from far away, or from close by
+const sized = (spec, size = 1) => (size === 1 ? spec : { ...spec, metres: spec.metres * size, size: spec.size * size })
+export const odd = (pack, scene, { size } = {}) => cutout(pack, scene, sized({ ...ODD, sheet: weaponSheet('sword') }, size))
+export const odd_later = (pack, scene, { size } = {}) => cutout(pack, scene, sized({ ...ODD_LATER, sheet: weaponSheet('sword') }, size))
 
 const SAMUEL = {
   metres: 0.00172, size: 1.04, torso: 's.torso', head: 's.head',
@@ -34,8 +36,8 @@ const SAMUEL = {
   held: { part: 's.rapier', worn: true, long: 0.86, wears: [[1040, 500], [608, 722]] },
 }
 // wants: { l: 1 } for the book
-export function samuel(pack, scene) {
-  const actor = cutout(pack, scene, SAMUEL)
+export function samuel(pack, scene, { size } = {}) {
+  const actor = cutout(pack, scene, sized(SAMUEL, size))
   actor.wants = (t) => ({ l: actor.reading?.(t) ?? 0 })
   return actor
 }
@@ -49,7 +51,7 @@ const CHAMEL = {
   // His violin, over his shoulder
   fixed: [{ part: 'c.scroll', when: ({ actor, t }) => (actor.playing?.(t) > 0.5 ? 0 : 1) }],
 }
-export const chamel = (pack, scene) => fiddle(cutout(pack, scene, CHAMEL), scene)
+export const chamel = (pack, scene, { size } = {}) => fiddle(cutout(pack, scene, sized(CHAMEL, size)), scene, size)
 
 const MARIGOLD = {
   body: 'woman', metres: 0.00288, size: 0.7, torso: 'm.torso', head: 'm.head',
@@ -59,8 +61,9 @@ const MARIGOLD = {
   tails: [{ part: 'm.skirt', stiff: 1.8 }, { part: 'm.bag', stiff: 2.4 }],
   fixed: [{ part: 'm.herbs' }],
 }
-export function marigold(pack, scene) {
-  const actor = cutout(pack, scene, MARIGOLD)
+export function marigold(pack, scene, { size } = {}) {
+  const actor = cutout(pack, scene, sized(MARIGOLD, size))
+  if (size) return actor // too far away to see him
   const cosmos = raccoon()
   scene.add(cosmos.object)
   actor.cosmos = cosmos

@@ -1,7 +1,7 @@
 import { cage, memorial } from '../scenes/places'
 import { banner, spire } from '../scenes/props'
-import { colossus, portal } from './art'
-import { ash, capital, chamber, columns, hollow, moths, place, stands, umbrial } from './sets'
+import { portal } from './art'
+import { ash, capital, chamber, columns, hollow, khemrath, moths, place, stands, umbrial } from './sets'
 import { building, endeavor, skullThrone } from './creatures'
 import { follows } from './story'
 
@@ -237,8 +237,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
   })
   // Something with his name on it
   beat('«waiting for samuel»-2', (b) => {
-    b.set((c) => colossus(c, 230), -3.4, { hand: 0, w: 300, h: 250, below: 2, dark: 1.3 })
-    b.set((c) => colossus(c, 230), 3.8, { hand: 0, w: 300, h: 250, below: 2, dark: 1.3, flip: true })
+    khemrath(b, { size: 0.6, y: -0.15, z: -6, dark: 0.7 })
     b.shot(0, 2.2, 5.6).pan('«with his name»-0.8', 0.4, 1.5, 3.4)
     b.mood({ dim: 0.2 })
     b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-24, 0); c.lineTo(-24, -58); c.lineTo(0, -82); c.lineTo(24, -58); c.lineTo(24, 0); c.fill(); c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.arc(0, -36, 4.4, 0, 7); c.fill(); c.fillRect(-1.6, -35, 3.2, 13) }, 1.3, { w: 60, h: 90, on: 'act', z: -1 })

@@ -1,20 +1,18 @@
 import { spiritDragon } from './creatures'
-import { chain, huntersMap } from '../scenes/places'
-import { blossom, colossus, portal, tree } from './art'
+import { huntersMap } from '../scenes/places'
+import { blossom, portal, tree } from './art'
 import { tattoos } from './beasts'
 import { hash } from './hash'
-import { cliffs, columns, minarets, place, shelves, spires, stands } from './sets'
+import { cliffs, columns, khemrath as city, place, shelves, spires, stands } from './sets'
 import { follows } from './story'
 
-const giants = (b, y = 0) => {
-  b.set((c) => colossus(c, 230), -3.2, { hand: 0, y, w: 300, h: 250, below: 2, size: 1, dark: 1.3 })
-  b.set((c) => colossus(c, 230), 3.4, { hand: 0, y, w: 300, h: 250, below: 2, size: 1, dark: 1.3, flip: true })
-}
-// The roofs and domes of the city, until it has a drawing of its own
-const city = (b) => {
-  minarets(b, [[-4.4, 40, 70, 11], [-2, 34, 58, 6], [0.5, 42, 74, 13], [2.7, 32, 52, 8], [4.8, 38, 72, 15]], { on: 'far', size: 1.3, dark: 1.2 })
-  minarets(b, [[-3.4, 48, 84, 1], [-1.1, 36, 50, 3], [1.7, 40, 62, 4], [3.9, 50, 88, 5]], { size: 1.2, dark: 1.1 })
-}
+// Where something in the drawing of Khemrath is, in metres
+const M = 0.0098 // to a pixel
+const at = (px, py) => [(px - 768) * M, (1024 - py) * M - 0.1]
+// Along the arm of one of them, onto the shoulder of the other
+const ARM = [[600, 352], [640, 363], [655, 373], [676, 387], [700, 396], [728, 408], [760, 413], [800, 418], [850, 415]]
+const onArm = (px) => { const i = Math.min(ARM.length - 2, Math.max(0, ARM.findIndex(([x]) => x > px) - 1)); const [[a, p], [c, q]] = [ARM[i], ARM[i + 1]]; return p + (q - p) * Math.min(1, Math.max(0, (px - a) / (c - a))) }
+const HEROES = ['odd_later', 'marigold', 'samuel', 'chamel']
 // Vines, on the ordinary page, and what grows on them, in red
 const gardens = (b, open) => {
   b.set((c) => { c.fillStyle = '#5d482f'; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(-150 + i * 28, -i * 46); c.lineTo(-146 + i * 28, -44 - i * 46); c.lineTo(146 - i * 28, -44 - i * 46); c.lineTo(150 - i * 28, -i * 46); c.fill() } }, 0.6, { w: 320, h: 200, size: 1.05 })
@@ -26,12 +24,19 @@ const gardens = (b, open) => {
 export const build = follows('20-khemrath', ({ beat }) => {
   // Two halves, held together by giants
   beat('«A city split»', (b) => {
-    cliffs(b, [[-5.6, 200, 250, 5], [5.8, 200, 260, 9]], { on: 'far' })
-    giants(b)
-    b.set((c) => { c.translate(0, 0); chain(c, [-90, -170], [96, -172], 20, 1) }, 0, { w: 260, h: 200, size: 1, dark: 1.6 })
-    b.shot(0, 3.6, 8.4).pan('«They walked out»-0.6', 0, 4.4, 6.6, 6).pan('«the oldest temple»-1', 0.2, 5, 4.6, 5)
-    b.set((c) => { c.fillStyle = '#110905'; for (const x of [-26, -9, 9, 26]) c.fillRect(x - 3, -40, 6, 40); c.beginPath(); c.moveTo(-38, -40); c.lineTo(0, -62); c.lineTo(38, -40); c.fill(); c.fillRect(-36, -3, 72, 3) }, 0.5, { y: 4.62, w: 90, h: 70, size: 0.8, on: 'act', z: -1, dark: 0.8, in: '«the oldest temple»-1.4', takes: 2 })
-    b.party({ odd: { x: -2.6, go: [['«They walked out»-0.4', -0.9, 6, 'walk']] }, samuel: { x: -3.2, go: [['«They walked out»-0.2', -1.5, 6, 'walk']] }, marigold: { x: -2.9, go: [['«They walked out»-0.1', -1.2, 6, 'walk']] }, chamel: { x: -3.6, go: [['«They walked out»', -1.9, 6, 'walk']] } }, { later: true, y: 4.6, alone: true })
+    city(b, { z: -0.8 })
+    const [palm, temple] = [at(826, 505), at(760, 440)]
+    b.shot(0, 4.7, 9.6).pan('«They walked out»-1', ...temple, 4.6, 5).pan('«the oldest temple»-2', ...palm, 2.5, 4.5)
+    b.wind(0.4)
+    // As small as people are up there: along the arm of the one, and into the palm of the other
+    HEROES.forEach((name, n) => {
+      const [first, last] = [650 - n * 13, 846 - n * 15]
+      const begin = b.T('«They walked out»') - 0.6 + n * 0.15
+      const px = (t) => first + (last - first) * Math.min(1, Math.max(0, (t - begin) / 7.4))
+      b.who(`${name}#arm`, { x: at(first, 0)[0], y: (s) => at(0, onArm(px(s + b.from)))[1], z: -0.2, size: 0.14, face: 1, alone: true, clean: false, go: [[`«They walked out»-${(0.6 - n * 0.15).toFixed(2)}`, at(last, 0)[0], 7.4, 'walk']], to: '«the oldest temple»-1' })
+      const [x, y] = [[848, 534], [857, 533], [866, 530], [876, 528]][n]
+      b.who(`${name}#palm`, { x: at(x, 0)[0], y: at(0, y)[1], z: -0.2, size: 0.14, face: -1, alone: true, clean: false, from: '«the oldest temple»-1' })
+    })
   })
   // A charming old man
   const temple = (b) => {
@@ -94,8 +99,7 @@ export const build = follows('20-khemrath', ({ beat }) => {
     b.who('odd_later', { x: 0, face: 1, z: 0.6, from: '«stormed out of»-2', bow: [[-1, 0.5, 0.01], ['«stormed out of»-0.8', 0]], nod: [[-1, 0.4, 0.01], ['«stormed out of»-0.8', 0]], go: [['«stormed out of»-0.5', 5.4, 3.4]] })
   })
   beat('«Outside the»', (b) => {
-    cliffs(b, [[-4.6, 230, 200, 15], [4.4, 240, 190, 23]], { on: 'far' })
-    giants(b, -3)
+    city(b, { x: -0.6, y: -5, z: -9, dark: 0.55 })
     b.shot(0.2, 1.4, 4).pan('«Then a great»-0.6', 0, 1.4, 3.2, 1.4).pan('«You remember the»', 0.8, 1.7, 4.4)
     b.mood({ dim: 0.26 })
     ;[[2.2, 1], [-2.2, -1]].forEach(([x, face], n) => { b.who(`guard_look#d${n}`, { x, face, do: [[-9, 'dead']], light: true, clean: false }); b.smoke(x + 0.2, 0.2, { size: 0.7, k: 0.8 }) })
@@ -107,7 +111,7 @@ export const build = follows('20-khemrath', ({ beat }) => {
     b.who('anthracia', { x: 5, enter: false, from: '«You remember the»-0.6', go: [['«You remember the»-0.4', 2.1, 2.8]], face: -1, turns: [] })
   })
   // The rest of the Pact
-  const ledge = (b) => { cliffs(b, [[-4.8, 230, 200, 15], [4.8, 240, 190, 23]], { on: 'far' }); b.mood({ dim: 0.24 }) }
+  const ledge = (b) => { city(b, { x: -0.6, y: -5, z: -9, dark: 0.42 }); b.mood({ dim: 0.24 }) }
   const PACT = { anthracia: 2.5, erasmus: 1.55, qar: 3.35, avalla: 4.3, cloak: 0.55 }
   const pact = (b, own = {}, all = {}) => Object.entries(PACT).forEach(([name, x], n) => b.who(name, { x, face: -1, z: -0.25 * (n % 3), armed: true, ...all, ...own[name] }))
   beat('«Anthracia had found»', (b) => {
@@ -182,13 +186,13 @@ export const build = follows('20-khemrath', ({ beat }) => {
   })
   // Much to discuss
   beat('«rested a few»-0.8', (b) => {
-    city(b)
+    city(b, { size: 0.5, y: -0.15, z: -6, dark: 0.75 })
     // A bowl of fire on the roof they have to themselves
     b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-13, -21); c.lineTo(13, -21); c.quadraticCurveTo(11, -13, 3, -11.6); c.lineTo(2.4, -4); c.lineTo(8, 0); c.lineTo(-8, 0); c.lineTo(-2.4, -4); c.lineTo(-3, -11.6); c.quadraticCurveTo(-11, -13, -13, -21); c.fill() }, 0, { w: 32, h: 26, res: 6, on: 'act', z: -0.6 })
     b.shot(0, 1.4, 4).pan('«wants the archspire»-0.6', 0.6, 1.5, 3.4).pan('«Marigold does not»-0.4', -0.5, 1.3, 3).pan('«The others»', 0, 1.5, 4.2).pan('«I wont tell»-0.4', 0, 1.8, 4.8)
-    b.mood({ night: 0.55, dim: 0.1 }).moon(3.2, 3.5, 0.34)
+    b.mood({ night: 0.55, dim: 0.1 }).moon(0.05, 3.02, 0.24)
     b.fire(0, 0.62, 0.42, 0.7).light(0, 1, 1.4, 0.34)
-    spires(b, 2, { xs: [0.4], size: 1.4, in: '«wants the archspire»-0.8', out: '«The others»' })
+    spires(b, 2, { xs: [-1.75], size: 1.15, on: 'mid', z: -5, dark: 1.6, in: '«wants the archspire»-0.8', out: '«The others»' })
     b.party({ odd: { x: 1.4, face: -1, do: [['«wants the archspire»-0.6', 'talk', { speed: 0.9 }], ['«Marigold does not»-0.4', 'fold']] }, samuel: { x: -2.45, as: 'kneel', nod: 0.3 }, marigold: { x: -1.05, do: [['«Marigold does not»-0.2', 'no']], gap: 0.7 }, chamel: { x: 2.4, face: -1, nod: 0.15 } }, { later: true })
   })
   // Such a small sound

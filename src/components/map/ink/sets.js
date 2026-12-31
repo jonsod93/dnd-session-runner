@@ -1,7 +1,7 @@
 import { arena, docks, dunes as sandhills, room, rope } from '../scenes/places'
 import { spire, waves } from '../scenes/props'
 import { domes, island, ridge, rocks, ruin, tent, undergrowth, skull as drawSkull } from './art'
-import { building, caveMouth, darkhavenDrawn, deadTree, mountainDrawn, sandLizard, sundrel, vesselDrawn, zahraanDrawn } from './creatures'
+import { building, caveMouth, darkhavenDrawn, deadTree, khemrathDrawn, mountainDrawn, sandLizard, sundrel, vesselDrawn, zahraanDrawn } from './creatures'
 import { ease, lerp, turning } from './figure'
 import { HARNESS, skimmer } from './skimmers'
 import { hash } from './hash'
@@ -53,6 +53,8 @@ export const capital = (b, x = 0, { size = 1, y = -0.9, flip = false, ...how } =
   b.set((c) => mountainDrawn(c), x + (flip ? -0.6 : 0.6), { w: 860, h: 300, below: 8, hand: 0, res: 2.6, z: -16, dark: how.on === 'far' ? 0.5 : 0.9, flip })
   b.set((c) => { c.beginPath(); c.rect(-330, -250, 660, 264 + (y * 31) / size); c.clip(); darkhavenDrawn(c) }, x, { w: 620, h: 232, below: 12, hand: 0, size, y, flip, ...how })
 }
+// Khemrath and the statues that hold it together, down to the ground they stand on
+export const khemrath = (b, { x = 0, y = -0.1, size = 1, ...how } = {}) => b.set((c) => { c.beginPath(); c.rect(-400, -330, 800, 340 + (y * 31) / size); c.clip(); khemrathDrawn(c) }, x, { y, w: 770, h: 312, below: 4, hand: 0, size, dark: 0.8, ...how })
 // One of the platforms of Solan's caravan, and the lizards that draw it: [x, how far back].
 // People on board stand at PLATFORM * size (see skimmers.js). goes: on the move, or at rest
 export const dunefarer = (b, x, { size = 1, sail = 1, lizards = [], goes = true, y = 0, dark = 1, seed = 0, ...how } = {}) => {

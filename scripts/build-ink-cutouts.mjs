@@ -125,6 +125,8 @@ for (const [name, { ink, flip, bare = [], scale = 0.9, faint, fine = [1.4, 44], 
 }
 for (const [name, parts] of Object.entries(BEASTS)) SHEETS[name] = { picture: `${name}.webp`, scale: 0.9, quality: 0.8, parts }
 SHEETS.treant.picture = 'dryad-treant.webp'
+// Their faces are grey in the drawing, but not to be looked through
+SHEETS.khemrath.faint = 98
 // Whole things: apart keeps what belongs to their neighbours out
 for (const [name, { scale, things }] of Object.entries(THINGS)) SHEETS[name] = { picture: `${name}.webp`, scale, quality: 0.8, apart: true, parts: Object.fromEntries(Object.entries(things).map(([thing, [l, t, r, b]]) => [thing, [[[l, t], [r, t], [r, b], [l, b]], [[(l + r) / 2, b], [(l + r) / 2, t]]]])) }
 // It looks to the left, and is drawn on a canvas instead (see traced.js). The joint is what a
