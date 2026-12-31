@@ -86,19 +86,16 @@ export const build = follows('06-leviathan', ({ beat }) => {
   beat('«The woods play»', (b) => {
     b.shot(-0.6, 1.9, 4.8).pan('«two factions waiting»-0.6', 0, 2, 5.4).pan('«a voice»-0.2', 0, 2.6, 6, 2.6)
     b.mood({ night: 0.35, dim: 0.16 }).grass(6)
-    woods(b, [[-4.6, 51, 180, 1.5], [-2.8, 52, 200, 1.5], [-1, 53, 170, 1.4], [1.2, 54, 210, 1.5], [3, 55, 180, 1.5], [4.9, 56, 190, 1.5]])
+    woods(b, [[-4.6, 51, 180, 1.5], [-2.8, 52, 200, 1.5], [3, 55, 180, 1.5], [4.9, 56, 190, 1.5]])
+    // Even the trees make way for him
+    woods(b, [[-1, 53, 170, 1.4], [1.2, 54, 210, 1.5]], { out: '«a voice»+1', takes: 1.6 })
     const cower = { do: [['«Knives were close»-0.4', 'guard'], ['«rummaged through»', 'crouch'], ['«everyone behave»+1.6', 'stand']], nod: [['«rummaged through»', 0.4], ['«everyone behave»+1.6', 0]] }
     b.party({ odd: { x: 0.3, ...cower }, samuel: { x: -0.5, ...cower }, marigold: { x: 0.8, nod: cower.nod }, chamel: { x: -1.2, ...cower } }, { walk: 1, takes: 4.4, armed: ['«Knives were close»-0.4', '«rummaged through»+0.4'] })
     b.crowd(['pirates.0', 'pirates.1', 'pirates.2'], [2.4, 3.2, 4], { face: -1, from: '«two factions waiting»-0.8', armed: ['«Knives were close»-0.4', '«rummaged through»+0.4'], ...cower })
     b.crowd(['soldier', 'pirates.1'], [-2.6, -3.4, -4.2], { face: 1, from: '«two factions waiting»-0.4', armed: ['«Knives were close»-0.4', '«rummaged through»+0.4'], ...cower })
     // The right hand of the Admiral, in every head
-    b.set((c, t) => {
-      c.fillStyle = c.strokeStyle = '#110905'; c.lineCap = 'round'
-      c.beginPath(); c.ellipse(0, -118, 34, 40, 0, 0, 7); c.fill()
-      c.beginPath(); c.moveTo(-66, -142); c.quadraticCurveTo(0, -186, 66, -142); c.quadraticCurveTo(0, -156, -66, -142); c.fill()
-      for (let i = 0; i < 9; i++) { let [x, y] = [(i - 4) * 6.4, -92]; for (let k = 0; k < 8; k++) { const a = (i - 4) * 0.13 + Math.sin(t * 0.9 - k * 0.6 + i * 1.3) * 0.42; c.lineWidth = 10 - k * 1.1; c.beginPath(); c.moveTo(x, y); x += Math.sin(a) * 13; y += Math.cos(a) * 12; c.lineTo(x, y); c.stroke() } }
-    }, 0, { y: 1.5, w: 170, h: 195, size: 1.15, on: 'act', z: -5, dark: 0.7, live: true, fps: 24, in: '«a voice»', takes: 1.8 })
-    for (const x of [-0.5, 0.5]) b.light(x, 1.5 + 5.25 * 0.985 / 1.15, 0.24, 0.9, '«a voice»+0.6')
+    b.who('illithid', { x: 0.2, y: -0.1, size: 2.45, z: -0.8, face: -1, foot: [1.6, 1.3], from: '«a voice»-0.1', enter: 1.8, clean: false, nod: [['«rummaged through»', 0.12]] })
+    b.light(0.2, 4.3, 2.3, 0.5, '«a voice»-0.2')
   })
   // Their faces, their names
   beat('«Then came the posters»', (b) => {
@@ -115,7 +112,6 @@ export const build = follows('06-leviathan', ({ beat }) => {
     b.shot(0.5, 1.55, 3.8)
     b.who('flay', { x: 1.4, face: -1, do: [[0.8, 'talk'], ['«She offered amulets»', 'hold'], ['«little errand»', 'stand']] })
     b.who('illithid', { x: 2.45, face: -1, z: -0.4, nod: 0.05 })
-    b.crowd(['pirates.2'], [3.6], { face: -1 })
     b.party({ odd: -0.4, samuel: -1.3, marigold: -0.9, chamel: -2.2 })
     ;[0, 1, 2, 3].forEach((i) => b.light(0.9 - i * 0.55, 1.95 + 0.06 * (i % 2), 0.16, 0.8, `«She offered amulets»+${(0.3 + i * 0.25).toFixed(2)}`))
   })
