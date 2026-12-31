@@ -72,9 +72,9 @@ export const build = follows('10-the-corpse-of-a-nightmare', ({ beat }) => {
   // Soldiers of the desert
   beat('«who found them»-1.4', (b) => {
     greens(b, 66)
-    b.shot(0, 1.7, 4.6).pan('«counts every ration»-1', 0.9, 1.5, 3.4).pan('«out of the vines»-1', 0.8, 1.8, 4.8)
+    b.shot(1, 1.9, 5.2).pan('«counts every ration»-1', 1.5, 1.7, 4.3).pan('«out of the vines»-1', 0.9, 1.8, 5)
     b.who('saretha', { x: 5.4, enter: false, go: [[0.2, 1.5, 3.4], ['«out of the vines»-0.6', 6, 5.4]], do: [['«counts every ration»', 'fold'], ['«did not leave them»', 'nod']], turns: [] })
-    b.crowd(['sandstrider'], [6.4, 7.2, 8], { enter: false, face: -1, each: (n, x) => ({ go: [[0.3 + n * 0.2, x - 4, 3.4], [`«out of the vines»-${(0.4 - n * 0.1).toFixed(1)}`, x + 1, 5.4]] }) })
+    b.crowd(['sandstrider.0', 'sandstrider.1', 'sandstrider.2', 'sandstrider.3'], [6.5, 7.25, 8.3, 9.3], { enter: false, face: -1, each: (n, x) => ({ go: [[0.3 + n * 0.2, x - 4, 3.4], [`«out of the vines»-${(0.4 - n * 0.1).toFixed(1)}`, x + 1, 5.4]] }) })
     const follow = (n, x) => ({ x, go: [[`«out of the vines»+${(0.4 + n * 0.25).toFixed(2)}`, x + 5, 5.4]], do: [[2.6 + n * 0.1, 'crouch'], ['«counts every ration»-1', 'stand']] })
     b.party({ odd: follow(0, -0.4), samuel: follow(2, -1.4), marigold: { ...follow(1, -0.9), do: [] }, chamel: follow(3, -2) })
   })

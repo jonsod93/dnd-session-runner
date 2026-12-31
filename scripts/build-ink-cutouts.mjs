@@ -118,10 +118,10 @@ const LARGE = { orcs: [1, 34], hobgoblins: [0.75, 25], goblins: [0.8, 26] }
 for (const [name, people] of Object.entries(RACES)) SHEETS[name] = { picture: `${name}.webp`, scale: 1.2, quality: 0.8, parts: partsOf(people, ...LARGE[name]) }
 // ink: what is filled in, where something they carry, or a hand, has left its outline on
 // them. bare: the parts that are cut from the picture as it was
-for (const [name, { ink, flip, bare = [], scale = 0.9, faint, fine = [1.4, 44], ...people }] of Object.entries(LEADERS)) {
+for (const [name, { ink, flip, bare = [], scale = 0.9, faint, fine = [1.4, 44], picture = name, ...people }] of Object.entries(LEADERS)) {
   const parts = partsOf(people, ...fine)
   for (const who of Object.keys(people)) for (const part of bare) { const cut = parts[`${who}.${part}`]; cut[2] = { ...cut[2], bare: true } }
-  SHEETS[name] = { picture: `${name}.webp`, scale, quality: 0.8, ink, flip, faint, parts }
+  SHEETS[name] = { picture: `${picture}.webp`, scale, quality: 0.8, ink, flip, faint, parts }
 }
 for (const [name, parts] of Object.entries(BEASTS)) SHEETS[name] = { picture: `${name}.webp`, scale: 0.9, quality: 0.8, parts }
 SHEETS.treant.picture = 'dryad-treant.webp'

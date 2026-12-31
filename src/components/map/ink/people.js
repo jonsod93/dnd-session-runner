@@ -21,14 +21,14 @@ const BODIES = {
   BROTHER: { body: 'g1', k: 0.98 }, FAMOUS_BROTHER: { body: 'h1', k: 1.05, cape: 46 }, GALEHART: { body: 'e1', k: 1.03 }, BONESEEKER: { body: 'h6', head: 'h2', k: 1.02 },
   PIRATE_KING: { body: 'h3', ...HOOD, k: 1.08 }, VERADIS: { body: 'veradis', k: 1.02 }, TRAVELLER: { body: 'h2', head: 'h3' },
   CALITHA: { body: 'e6' }, WIDOW: { body: 'h6', head: 'h4' }, HIGH_MAGE: { body: 'e3', k: 1.02 }, CORBEN: { body: 't3', k: 1.08 }, VILLAGER: { body: 'h5' },
-  CULTIST: { body: 'h2', ...HOOD }, OLD_WOMAN: { body: 'h6', ...HOOD, k: 0.88 }, DRYAD: { body: 'dryad' }, SARETHA: { body: 'h5', head: 'h4', k: 1.05 }, SANDSTRIDER: { body: 'h2', ...HOOD },
+  CULTIST: { body: 'h2', ...HOOD }, OLD_WOMAN: { body: 'h6', ...HOOD, k: 0.88 }, DRYAD: { body: 'dryad' }, SARETHA: { body: 'saretha', held: undefined },
   PEDDLER_REVEALED: { body: 'h6', ...HOOD, k: 1.25 }, PRINCE: { body: 'akram', k: 1.1, held: undefined }, GUARD_LOOK: { body: 'h2', ...HOOD, k: 1.03 },
   HIGH_PRIEST: { body: 'rhazim', k: 1.04, held: undefined }, PRIEST: { body: 'e2', ...HOOD }, FRIEND: { body: 'h1', head: 'h3' }, SPEAKER: { body: 'e2', ...HOOD },
   ARCHMAGE: { body: 'aeron', k: 0.94, held: undefined }, QAR: { body: 'qar', k: 1.1, held: undefined }, ATHENODORUS: { body: 'athenodorus', k: 1.05, held: undefined, shield: undefined }, AVALLA: { body: 'avalla', held: undefined }, CLOAK: { body: 'cloak' },
   ERASMUS: { body: 'erasmus', k: 1.08, held: undefined }, ANTHRACIA: { body: 'anthracia', k: 1.02, held: undefined }, SOLAN: { body: 'solan', k: 1.1, held: undefined },
   MATRIARCH: { body: 'matriarch', k: 1.12, held: undefined }, SCARRED: { body: 'vaiel', k: 1.02 }, QUENLIN: { body: 'quenlin', violin: undefined, held: undefined }, QUEEN: { body: 'seraphine', k: 1.07 }, AMARA: { body: 'amara', k: 1.05, held: undefined },
   BLACKTHORN: { body: 'blackthorn', k: 1.26, held: undefined }, FELLCREST: { body: 'fellcrest' }, KESTRELL: { body: 'kestrell' }, KEEPER: { body: 'h6', ...HOOD }, BLADE: { body: 'blade', k: 1.14, held: undefined }, ELDRINA: { body: 'eldrina', k: 1.02, held: undefined },
-  MORINES: { body: 'h1' }, LOVER: { body: 'e6', head: 'h6' }, SHIPPER: { body: 'n5', k: 1.04 }, SCOUT: { body: 'h5', ...HOOD }, FOREMAN: { body: 'h3', head: 'h2' }, WORKER: { body: 'h2', head: 'h1', held: undefined, k: 0.96 }, FERAL: { body: 'h1', k: 0.94 },
+  MORINES: { body: 'h1' }, LOVER: { body: 'e6', head: 'h6' }, SHIPPER: { body: 'n5', k: 1.04 }, SCOUT: { body: 'h5', ...HOOD }, FOREMAN: { body: 'h3', head: 'h2' }, WORKER: { body: 'h2', head: 'h1', held: undefined, k: 0.96 }, FERAL: { body: 'feral' },
   CAPTAIN: { body: 'h5', ...HOOD, k: 0.95 }, RESEARCHER: { body: 'h5' },
 }
 const SEVERAL = {
@@ -57,8 +57,10 @@ export function called(name) {
 }
 
 const DARK_ONES = { child: true }
+const SQUAD = ['hooded', 'veiled', 'goliath', 'lizard', 'panther', 'curls']
 const SPECIAL = {
   hanged_king: () => ({ body: 'king', k: 1.26 }),
+  sandstrider: (i) => ({ body: SQUAD[i % SQUAD.length], k: SQUAD[i % SQUAD.length] === 'goliath' ? 1.14 : 1 }),
   ruler: () => ({ body: 'e3', head: 'king', k: 1.24, diadem: 1 }),
   steward: () => ({ body: 'e3', head: 'own', k: 1.14, height: 66, build: 0.86, hat: 'hood', robe: 1, sleeves: true, seed: 260 }),
   crowned_queen: () => ({ ...look('QUEEN'), diadem: 1 }),

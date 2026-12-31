@@ -83,7 +83,7 @@ export const build = follows('11-rhizanths-crossing', ({ beat }) => {
     b.shot(0, 1.6, 4.4).pan('«So captain saretha»-0.6', 0.7, 1.5, 3.8)
     b.party({ odd: { x: -0.4, do: [['«had seen the»', 'talk'], ['«So captain saretha»-2', 'stand']] }, samuel: -1.4, marigold: -0.9, chamel: -2.2 })
     b.who('saretha', { x: 5, enter: false, from: '«So captain saretha»-2.6', go: [['«So captain saretha»-2.4', 1.4, 2.6]], face: -1, turns: [], do: [['«So captain saretha»+0.6', 'nod']] })
-    b.crowd(['sandstrider'], [6, 6.8], { enter: false, from: '«So captain saretha»-2.4', face: -1, each: (n, x) => ({ go: [['«So captain saretha»-2.2', x - 3.4, 2.8]] }) })
+    b.crowd(['sandstrider.4', 'sandstrider.5', 'sandstrider.1'], [6.1, 6.95, 7.65], { enter: false, from: '«So captain saretha»-2.4', face: -1, each: (n, x) => ({ go: [['«So captain saretha»-2.2', x - 3.4, 2.8]] }) })
   })
   beat('«An audience with»-0.6', (b) => {
     sands(b, 5)
