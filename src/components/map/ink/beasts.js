@@ -2,6 +2,7 @@ import { paste } from './cutout'
 import { INK } from '../scenes/figures'
 import { fur, limb, shape, spline } from './art'
 import { hash } from './hash'
+import { rippling } from './things'
 
 // Animals and things, drawn for a whole screen. In the units of the flat scenes, with the
 // ground at 0,0 and facing right.
@@ -242,8 +243,22 @@ function hunting(c, y, gait, { front, back, thick = 1, long = 1 }) {
 
 // Tattoos that leave the skin they are on, and coil through the air to somebody else: magic,
 // and nothing alive. from, to: [x, y]. u: how far they have come, 0 on the one, 1 on the other
-export function tattoos(c, t, { from, to, u, high = 14, count = 6, long = 0.34, seed = 0 }) {
+// jackal: which of the designs runs ahead of them, and large: how high it is
+export function tattoos(c, t, { from, to, u, high = 14, count = 6, long = 0.34, seed = 0, jackal, large = 34 }) {
   if (u <= 0 || u >= 1) return
+  if (jackal !== undefined) {
+    // Out of the skin and into it again, with its body behind it
+    const whole = Math.min(1, u / 0.22, (1 - u) / 0.16)
+    const v = Math.min(1, u * 1.08)
+    const way = Math.sign(to[0] - from[0])
+    c.save()
+    c.translate(from[0] + (to[0] - from[0]) * v, from[1] + (to[1] - from[1]) * v - high * Math.sin(Math.PI * v))
+    c.rotate(way * (0.75 - 0.35 * v + 0.06 * Math.sin(t * 6)))
+    c.scale(0.25 + 0.75 * whole, 0.25 + 0.75 * whole)
+    c.translate(0, large * 0.35)
+    rippling(c, `jackal.${jackal}`, large, t * 5, { much: 2.2, firm: 0.35, flip: way < 0 })
+    c.restore()
+  }
   c.fillStyle = INK
   const N = 44
   for (let i = 0; i < count; i++) {

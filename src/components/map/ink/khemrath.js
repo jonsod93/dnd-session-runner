@@ -3,7 +3,7 @@ import { huntersMap } from '../scenes/places'
 import { blossom, portal, tree } from './art'
 import { tattoos } from './beasts'
 import { hash } from './hash'
-import { cliffs, columns, khemrath as city, place, shelves, spires, stands } from './sets'
+import { cliffs, columns, khemrath as city, place, shelves, stands } from './sets'
 import { follows } from './story'
 
 // Where something in the drawing of Khemrath is, in metres
@@ -127,14 +127,14 @@ export const build = follows('20-khemrath', ({ beat }) => {
     b.mood({ dim: 0.4 }, '«poured out poison»')
     // Qar is called the Master of Jackals for his tattoos. They leave his skin, take the voices
     // of the two, and carry them back to him
-    const [goes, comes] = [b.ramp([['«stole the voices»-1.2', 1, 1.5]]), b.ramp([['«stole the voices»+0.4', 1, 2]])]
+    const [goes, comes] = [b.ramp([['«stole the voices»-1.2', 1, 1.8]]), b.ramp([['«stole the voices»+0.7', 1, 2.6]])]
     const chest = [PACT.qar - 0.1, 1.42]
     const throats = [[-1.38, 0.86], [-2.92, 1.5]]
     const flat = ([x, y]) => [x * 31, -y * 31]
     throats.forEach((throat, n) => {
-      b.set((c, t) => { tattoos(c, t, { from: flat(chest), to: flat(throat), u: goes(t), high: 20 + 14 * n, seed: n }); tattoos(c, t, { from: flat(throat), to: flat(chest), u: comes(t), high: 26 + 12 * n, seed: n + 9 }) }, 0, { w: 300, h: 130, below: 6, hand: 0, res: 5, on: 'act', z: 0.5 + n * 0.1, live: true, fps: 60, out: '«stole the voices»+2.6', takes: 0.2 })
+      b.set((c, t) => { tattoos(c, t, { from: flat(chest), to: flat(throat), u: goes(t), high: 36 + 18 * n, count: 3, seed: n, jackal: n ? 3 : 1, large: 52 }); tattoos(c, t, { from: flat(throat), to: flat(chest), u: comes(t), high: 36 + 18 * n, count: 3, seed: n + 9, jackal: n ? 3 : 1, large: 52 }) }, 0, { w: 320, h: 170, below: 6, hand: 0, res: 5, on: 'act', z: 0.5 + n * 0.1, live: true, fps: 60, out: '«stole the voices»+3.4', takes: 0.2 })
       // What they take with them
-      b.light((s, t) => { const v = comes(t); return [throat[0] + (chest[0] - throat[0]) * v, throat[1] + (chest[1] - throat[1]) * v + (0.55 + 0.3 * n) * Math.sin(Math.PI * v)] }, 0, 0.2, 0.85, '«stole the voices»-0.2', '«stole the voices»+2.4')
+      b.light((s, t) => { const v = comes(t); return [throat[0] + (chest[0] - throat[0]) * v, throat[1] + (chest[1] - throat[1]) * v + (1.16 + 0.58 * n) * Math.sin(Math.PI * v)] }, 0, 0.2, 0.85, '«stole the voices»+0.4', '«stole the voices»+3.2')
     })
     pact(b, {
       avalla: { do: [['«made every spell»-0.6', 'cast']] }, erasmus: { go: [['«went after»-0.4', 0.95, 1]], do: [['«went after»+1.2', 'heavy'], ['«drank deep from»', 'guard']] }, cloak: { go: [['«went after»-0.6', -0.1, 1]], do: [['«went after»+0.6', 'slash'], ['«drank deep from»', 'guard']] },
@@ -181,7 +181,7 @@ export const build = follows('20-khemrath', ({ beat }) => {
     b.party({ marigold: { x: -1.6, gap: 0.8 }, chamel: -3.1, samuel: { x: -2.4, go: [['«Samuel examined»-2', 2.2, 4]], do: [['«Samuel examined»+1', 'tend'], ['«They leapt across»-0.7', 'stand'], ['«They leapt across»+0.7', 'hit'], ['«They leapt across»+1.9', 'stand']], nod: [['«little something to»', 0.35]] } }, { later: true })
     // The tattoos would rather not be without somebody to be on
     const leap = b.ramp([['«They leapt across»-0.3', 1, 1.5]])
-    b.set((c, t) => tattoos(c, t, { from: [3.9 * 31, -0.25 * 31], to: [2.3 * 31, -1.35 * 31], u: leap(t), high: 30, count: 9, long: 0.45, seed: 4 }), 0, { w: 260, h: 120, below: 6, hand: 0, res: 9, on: 'act', z: 0.6, live: true, fps: 60, out: '«They leapt across»+1.6', takes: 0.2 })
+    b.set((c, t) => tattoos(c, t, { from: [3.9 * 31, -0.25 * 31], to: [2.3 * 31, -1.35 * 31], u: leap(t), high: 30, count: 6, long: 0.45, seed: 4, jackal: 1, large: 40 }), 0, { w: 280, h: 130, below: 6, hand: 0, res: 9, on: 'act', z: 0.6, live: true, fps: 60, out: '«They leapt across»+1.6', takes: 0.2 })
     b.light(2.3, 1.3, 0.5, 0.5, '«They leapt across»+0.5', '«They leapt across»+2.4', 0.5)
   })
   // Much to discuss
@@ -194,7 +194,7 @@ export const build = follows('20-khemrath', ({ beat }) => {
     b.shot(0, 1.4, 4).pan('«wants the archspire»-0.6', 0.6, 1.5, 3.4).pan('«Marigold does not»-0.4', -0.5, 1.3, 3).pan('«The others»', 0, 1.5, 4.2).pan('«I wont tell»-0.4', 0, 1.8, 4.8)
     b.mood({ night: 0.55, dim: 0.1 }).moon(0.05, 3.02, 0.24)
     b.fire(0, 0.62, 0.42, 0.7).light(0, 1, 1.4, 0.34)
-    spires(b, 2, { xs: [0.6], size: 0.66, on: 'mid', z: -5, dark: 1.3, in: '«wants the archspire»-0.8', out: '«The others»' })
+    place(b, 'archspire', 0.75, 54, { y: 1.35, z: -5, dark: 1.25, move: (s) => [0, 0.05 * Math.sin(s * 0.8)], in: '«wants the archspire»-0.8', out: '«The others»' })
     b.party({ odd: { x: 1.4, face: -1, do: [['«wants the archspire»-0.6', 'talk', { speed: 0.9 }], ['«Marigold does not»-0.4', 'fold']] }, samuel: { x: -2.45, as: 'kneel', nod: 0.3 }, marigold: { x: -1.05, do: [['«Marigold does not»-0.2', 'no']], gap: 0.7 }, chamel: { x: 2.4, face: -1, nod: 0.15 } }, { later: true })
   })
   // Such a small sound

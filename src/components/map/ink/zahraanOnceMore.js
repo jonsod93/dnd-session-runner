@@ -87,6 +87,8 @@ export const build = follows('14-zahraan-once-more', ({ beat }) => {
     b.set((c) => { c.fillStyle = '#110905'; c.fillRect(-2.4, -86, 4.8, 88) }, 1.35, { w: 20, h: 90, on: 'act', z: -0.4 })
     b.who('chamel', { x: 1.2, face: -1, z: 0, as: 'slump', limp: [[-1, 0.5], ['«tried to free»', 0.1]], nod: [['«tried to free»', -0.2]], do: [['«killed him»+0.4', 'fall']], gap: 0 })
     b.who('qar', { x: 2.7, face: -1, go: [['«killed him»-0.5', 1.9, 0.8]], do: [['«killed him»+0.2', 'slash'], ['«killed him»+1.6', 'stand']], armed: ['«already had his»-0.4'] })
+    // What the Master of Jackals has on his skin
+    place(b, 'jackal.2', 2.35, 44, { y: 1.72, z: -5, dark: 0.85, in: '«already had his»-0.6', out: '«killed him»-0.4', takes: 1.4 })
     b.party({ odd: { x: -1.2, do: [['«killed him»+0.7', 'hit']] }, samuel: -2, marigold: -1.6 }, { later: true, walk: 1, takes: 2.6, from: '«So they went»-0.2', armed: true, alone: true })
   })
   beat('«So another stone»', (b) => {
