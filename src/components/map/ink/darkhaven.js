@@ -204,8 +204,9 @@ export const build = follows('19-darkhaven', ({ beat }) => {
   function still(b) {
     b.shot(0, 1.6, 2.8)
     b.mood({ dim: 0.34 })
-    b.set((c) => { c.strokeStyle = c.fillStyle = '#110905'; c.lineWidth = 3; c.beginPath(); c.moveTo(-7, -44); c.lineTo(-7, -24); c.bezierCurveTo(-30, -16, -30, 36, -18, 38); c.lineTo(18, 38); c.bezierCurveTo(30, 36, 30, -16, 7, -24); c.lineTo(7, -44); c.stroke(); c.fillRect(-10, -56, 20, 13) }, 0, { y: 1.55, w: 80, h: 64, below: 46, size: 1, on: 'act' })
-    b.set((c, t) => { c.fillStyle = '#110905'; c.save(); c.beginPath(); c.moveTo(-6, -24); c.bezierCurveTo(-27, -14, -28, 34, -17, 36); c.lineTo(17, 36); c.bezierCurveTo(28, 34, 27, -14, 6, -24); c.clip(); c.beginPath(); c.moveTo(-30, 40); for (let i = 0; i <= 12; i++) c.lineTo(-30 + i * 5, 6 + 4 * Math.sin(i * 0.9 + t * 0.7) + 3 * Math.sin(i * 0.5 - t * 0.5)); c.lineTo(30, 40); c.fill(); c.restore() }, 0, { y: 1.55, w: 80, h: 64, below: 46, size: 1, on: 'act', z: -1.9, live: true })
+    place(b, 'blight', 0, 84, { y: 0.2, on: 'act', res: 6 })
+    // It stirs inside
+    for (const n of [0, 1]) b.light((s) => [0.32 * Math.sin(s * 0.5 + n * 2.6), 1.15 + 0.4 * Math.sin(s * 0.37 + n * 2)], 0, 0.42, 0.5, 0.6 + n * 0.5)
     b.light(0, 1.6, 1.4, 0.3)
   }
   // Some songs are only songs

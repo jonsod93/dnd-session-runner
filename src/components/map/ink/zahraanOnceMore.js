@@ -1,8 +1,7 @@
-import { tapestry } from '../scenes/places'
 import { hairMap } from './things'
 import { sword } from './props'
 import { columns, dunefarer, palms, sands, place, secondSun, shelves, stands, umbrial } from './sets'
-import { cloakSits, erasmusSits, skullThrone } from './creatures'
+import { cloakSits, erasmusSits } from './creatures'
 import { follows } from './story'
 
 
@@ -55,10 +54,10 @@ export const build = follows('14-zahraan-once-more', ({ beat }) => {
   beat('«At its school»', (b) => old(b))
   function old(b) {
     b.mood({ back: 1.5, dim: 0.16 }).mood({ dim: 0.36 }, '«someone found him»-0.6')
-    shelves(b, [-3.8, 4.1], { high: 128, size: 1.15 })
-    b.shot(0, 1.8, 4.4).pan('«Kneeling»-0.8', 0.9, 1.9, 3.2).pan('«someone found him»-0.6', -0.4, 1.7, 4.4, 1.6)
-    b.set((c) => tapestry(c, 150, 122), 1, { y: 0.8, w: 170, h: 136, on: 'act', z: -2, dark: 0.75 })
-    b.set((c) => skullThrone(c), 1.05, { y: 1.35, w: 272, h: 174, below: 6, hand: 0, res: 4, size: 0.42, on: 'act', z: -1.6, dark: 1.2, in: '«the skeletal jaws»-0.6' })
+    shelves(b, [-5.4], { high: 128, size: 1.15 })
+    ;[[-2.6, 4], [4.6, 2]].forEach(([x, kind]) => place(b, `tapestry.${kind}`, x, 84, { y: 1.1, dark: 0.8 }))
+    b.shot(0, 1.8, 4.4).pan('«Kneeling»-0.8', 1, 2.2, 3.5).pan('«someone found him»-0.6', -0.4, 1.7, 4.4, 1.6)
+    place(b, 'tapestry.1', 1.1, 104, { y: 0.62, on: 'act', z: -2, dark: 0.85, res: 6 })
     b.who('chamel', { x: -4.6, enter: false, go: [[0, -0.6, 3.4]], nod: [['«woven into»', -0.25], ['«someone found him»', 0]], do: [['«Old thread»-0.4', 'hold'], ['«someone found him»-0.2', 'stand']], turns: [['«someone found him»+0.5', -1]] })
     b.who('cloak', { x: -4.4, enter: false, from: '«someone found him»-1.4', go: [['«someone found him»-1.2', -2, 2.4]] })
     b.who('erasmus', { x: -5.4, enter: false, from: '«someone found him»-1.2', go: [['«someone found him»-0.9', -2.9, 2.6]] })

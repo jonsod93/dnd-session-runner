@@ -49,6 +49,11 @@ export const THINGS = {
   'compass-map': { scale: 0.6, things: { map: [36, 20, 1480, 1002] } },
   'helm-of-zengar': { scale: 0.4, things: { helm: [200, 136, 1000, 1196] } },
   'tomb-of-orumai': { scale: 1, things: { tomb: [0, 30, 1536, 872] } },
+  'bottled-blight': { scale: 0.7, things: { blight: [112, 74, 892, 1478] } },
+  // In the harbour of Vel'zarath. black: only what is, for the city behind it is grey
+  warehouse: { scale: 1, black: true, things: { warehouse: [20, 24, 1510, 930] } },
+  // A city, four who kneel before a throne, a stag under a tree, a harbour, stars and an army
+  tapestries: { scale: 1, things: numbered('tapestry', [[28, 10, 488, 494], [516, 10, 1026, 500], [1048, 10, 1516, 497], [18, 508, 502, 1008], [531, 506, 1009, 1004], [1033, 508, 1521, 997]]) },
   // One of many like it in the Hall of Voices
   'hall-of-voices': { scale: 0.8, things: { skulls: [110, 8, 1416, 1003] } },
   // What Aldric hid in his basement

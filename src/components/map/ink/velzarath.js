@@ -26,12 +26,12 @@ export const build = follows('18-velzarath', ({ beat }) => {
   })
   // Everything goes in, and nothing comes out
   beat('«The trail led»', (b) => {
-    b.set((c) => warehouse(c, 190, 86), 2.2, { w: 230, h: 150, size: 1.15, dark: 1.3 })
+    place(b, 'warehouse', 1.2, 172, { y: -0.15, dark: 0.85 })
     velzarath(b, -3.4, { on: 'far', size: 0.9 })
     b.shot(0, 1.9, 4.8).pan('«The foreman»-0.4', 0.4, 1.5, 3.4)
     b.mood({ dim: 0.16 })
     ash(b, 0.35)
-    ;[0, 1, 2].forEach((n) => b.who(`worker#${n}`, { x: -4.6 - n * 1.5, enter: false, face: 1, light: true, nod: 0.35, gait: 'carry', go: [[0.4, 2.3, 7.4 + n * 1.6, 'carry']], back: [[-1, 0.55, 0.01], [5.8 + n * 1.6, 1, 1.4]], to: `«The foreman»+${n}`, leave: 0.8 }))
+    ;[0, 1, 2].forEach((n) => b.who(`worker#${n}`, { x: -4.6 - n * 1.5, enter: false, face: 1, light: true, nod: 0.35, gait: 'carry', go: [[0.4, 2.85, 7.4 + n * 1.6, 'carry']], back: [[-1, 0.55, 0.01], [5.8 + n * 1.6, 1, 1.4]], to: `«The foreman»+${n}`, leave: 0.8 }))
     b.who('foreman', { x: 1.5, face: -1, from: '«The foreman»-1.4', do: [['«The foreman»', 'talk'], ['«Some of our»-0.4', 'stand']] })
     b.party({ odd: { x: -0.6, do: [['«Some of our»', 'fold']] }, samuel: { x: -1.5, do: [['«Some of our»+0.6', 'nod']] }, marigold: -1.1, chamel: -2.4 }, { later: true, from: '«everything went in»-2' })
   })
@@ -48,7 +48,7 @@ export const build = follows('18-velzarath', ({ beat }) => {
   // Waiting in the dark
   const inside = (b) => {
     b.set((c) => warehouse(c, 340, 170), 0, { w: 400, h: 240, size: 1.15, dark: 1.2 })
-    ;[[-4.4, 'crates', 58], [-2.9, 'barrels', 38], [3.1, 'crates', 48], [4.6, 'barrels', 44]].forEach(([x, name, high], i) => place(b, name, x, high, { on: 'act', z: -1.4, dark: 0.8, res: 6, flip: i > 1 }))
+    ;[[-4.4, 'crates', 58], [-2.9, 'barrels', 38], [5.7, 'crates', 48], [4.5, 'barrels', 40]].forEach(([x, name, high], i) => place(b, name, x, high, { on: 'act', z: -1.4, dark: 0.8, res: 6, flip: i > 1 }))
     b.mood({ night: 0.35, dim: 0.26, back: 1.6 })
   }
   beat('«When night fell»-0.4', (b) => {
@@ -60,7 +60,7 @@ export const build = follows('18-velzarath', ({ beat }) => {
     b.who('vampires.1', { x: -2.9, face: 1, from: '«vampires waiting»+0.3', enter: 0.5, do: [['«Steel and spell»', 'claw'], ['«in walked»-0.4', 'stand']] })
     b.party({ odd: { x: -0.2, do: [['«vampires waiting»+0.2', 'guard'], ['«Steel and spell»', 'strike'], ['«in walked»-0.4', 'guard']], strikes: [['«Steel and spell»', 1.8]] }, samuel: { x: -1.7, do: [['«vampires waiting»+0.4', 'guard'], ['«Steel and spell»+0.4', 'dash'], ['«in walked»-0.4', 'guard']], turns: [['«vampires waiting»+0.6', -1], ['«in walked»', 1]] }, marigold: { x: -0.7 }, chamel: { x: -1.2, do: [['«vampires waiting»+0.5', 'guard']] } }, { later: true, walk: 1, takes: 3, armed: ['«vampires waiting»+0.2'], alone: true })
     b.who('morines', { x: 5.6, enter: false, from: '«in walked»-1', go: [['«in walked»-0.8', 2.4, 3.4, 'formal']], face: -1, turns: [] })
-    b.who('lover', { x: 6.2, enter: false, from: '«in walked»-1', go: [['«in walked»-0.2', 3.3, 3.4, 'formal']], face: -1, turns: [] })
+    b.who('lover', { x: 6.2, enter: false, from: '«in walked»-1', go: [['«in walked»-0.2', 3.5, 3.4, 'formal']], face: -1, turns: [] })
   })
   // The Wraith in Red
   beat('«Then came the red»-0.6', (b) => {
@@ -69,7 +69,7 @@ export const build = follows('18-velzarath', ({ beat }) => {
     b.shot(0.4, 1.9, 4.8).pan('«a little girl»-1', 0.4, 1.2, 2.9).pan('«black eyes»', 0.4, 1, 1.9)
     b.party({ odd: { x: -1.5, do: [[0.6, 'crouch'], ['«a little girl»', 'stand']] }, samuel: -2.4, marigold: -1.9, chamel: -3.1 }, { later: true, alone: true })
     b.who('morines', { x: 2.4, face: -1 })
-    b.who('lover', { x: 3.3, face: -1 })
+    b.who('lover', { x: 3.5, face: -1 })
     const k = b.ramp([['«gathered and»', 1, 2.8]])
     moths(b, 0.4, 1.5, { count: 90, wide: 130, size: 5, gather: k, in: 0, out: '«black eyes»', takes: 1.4, move: (s, t) => [0, -0.75 * k(t)] })
     moths(b, 0.4, 1.4, { count: 6, wide: 34, size: 3.4, seed: 5, in: '«black eyes»-0.6' })
@@ -83,8 +83,8 @@ export const build = follows('18-velzarath', ({ beat }) => {
     moths(b, 0.9, 1.4, { count: 7, wide: 40, size: 3.4, seed: 5 })
     b.who('kestrell', { x: 0.4, face: 1, sheet: 'blaze', go: [[0.2, 1.7, 0.35, 'run']], z: 0.4, do: [['«She wished to»', 'hold'], ['«choose ones friends»-0.4', 'talk'], ['«someone coming to»', 'stand']], turns: [['«choose ones friends»-0.8', -1]] })
     b.who('morines', { x: 2.4, face: -1, do: [[0.5, 'fall', { speed: 1.3 }]], to: '«Then she killed»+2.4', leave: 2 })
-    b.who('lover', { x: 3.3, face: -1, do: [[0.9, 'fall', { speed: 1.3 }], ['«Then she killed»', 'crouch', { blend: 1.6 }]], nod: [['«Then she killed»+0.4', -0.2], ['«She wished to»', 0.3]] })
-    b.hit(0.5, 2.3, 0.7, 12).hit(0.95, 3.2, 0.7, 12)
+    b.who('lover', { x: 3.5, face: -1, do: [[0.9, 'fall', { speed: 1.3 }], ['«Then she killed»', 'crouch', { blend: 1.6 }]], nod: [['«Then she killed»+0.4', -0.2], ['«She wished to»', 0.3]] })
+    b.hit(0.5, 2.3, 0.7, 12).hit(0.95, 3.4, 0.7, 12)
     b.set((c, t) => { const s = t - b.from; for (const [at, y] of [[0.45, 0], [0.9, -6]]) { const k = (s - at) / 0.5; if (k > 0 && k < 1) { c.lineWidth = 9 * (1 - k); c.lineCap = 'round'; c.strokeStyle = '#000'; c.beginPath(); c.moveTo(-60, -20 + y); c.quadraticCurveTo(-60 + 60 * Math.min(1, k * 4), 6 + y, -60 + 120 * Math.min(1, k * 4), -14 + y); c.stroke() } } }, 2.7, { w: 150, h: 60, on: 'blaze', z: 0.6, live: true, out: 1.8 })
     b.party({ odd: -1.6, samuel: -2.5, marigold: -2, chamel: -3.2 }, { later: true, alone: true })
   }, { forms: 0.5 })
@@ -96,7 +96,7 @@ export const build = follows('18-velzarath', ({ beat }) => {
     b.who('kestrell', { x: 0.6, face: -1, sheet: 'blaze', z: 0.4, bow: [['«She welcomed them»+0.2', 0.45], ['«She welcomed them»+2', 0]], to: '«and was gone»-0.8', leave: 0.7 })
     const off = b.ramp([['«and was gone»-0.9', 1, 0.01], ['«and was gone»-0.6', 0, 1.8]])
     moths(b, 0.6, 0.9, { count: 110, wide: 170, size: 5, gather: off, in: '«and was gone»-1.1', out: '«and was gone»+0.8', takes: 0.9 })
-    b.who('lover', { x: 3.3, face: -1, as: 'crouch', nod: 0.3 })
+    b.who('lover', { x: 3.5, face: -1, as: 'crouch', nod: 0.3 })
   }, { forms: 0.8 })
   // When it gets bored
   beat('«paying attention»-1.4', (b) => {
