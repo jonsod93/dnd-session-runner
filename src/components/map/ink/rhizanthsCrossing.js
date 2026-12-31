@@ -18,11 +18,11 @@ export const build = follows('11-rhizanths-crossing', ({ beat }) => {
     b.party({ odd: -0.6, samuel: -1.5, marigold: { x: 0.3, nod: [['«an interest in»', 0.05]] }, chamel: -2.3 }, { walk: 1, takes: 5 })
     ;[[-0.4, 0], [-1.3, 1], [0.5, 2], [-2.1, 3]].forEach(([x, n]) => b.light((s, t) => { const k = Math.min(1, Math.max(0, (t - b.T('«each take one»') - n * 0.35) / 1.4)); return [1.25 + (x - 1.25) * k, 1 + 0.6 * Math.sin(k * Math.PI) + (n === 2 ? -0.2 : 0.1) * k] }, 0, 0.13, 0.85, `«each take one»+${(n * 0.35).toFixed(2)}`, '«an interest in»', 0.4))
   })
-  beat('«Her bones you»', (b) => {
+  beat('«She did not want to go»-0.4', (b) => {
     b.shot(0.6, 1.2, 3)
     b.mood({ warm: 0.3 })
     tents(b, [[0.6, 120, 90, 1.3], [4.4, 96, 68]])
-    b.who('peddler', { x: 1.2, face: -1, bow: [[0, 0.5], ['«perfectly fine»-0.8', -0.13, 1.8]], nod: [['«perfectly fine»', -0.1]] })
+    b.who('peddler', { x: 1.2, face: -1, bow: [[0, 0.5], ['«perfectly fine»-0.8', -0.13, 1.8]], nod: [['«perfectly fine»', -0.1]], go: [['«perfectly fine»-0.6', -3, 3.4]] })
     b.party({ marigold: { x: -0.2, go: [['«perfectly fine»-1.6', -4, 3.4]] } }, { alone: true })
   }, { forms: 0.9 })
   // Someone else had been gardening
@@ -36,6 +36,8 @@ export const build = follows('11-rhizanths-crossing', ({ beat }) => {
     b.light(3.5, 0.85, 0.5, 0.5, 0.5)
     b.crowd(['priest'], [0.5, 1.9, 2.8], { from: '«tended by people»-0.6', face: 1, turns: [['«very much did not»-0.2', -1]], do: [['«very much did not»+0.6', 'guard']] })
     b.party({ odd: { x: -0.7, do: [['«very much did not»+0.8', 'guard']] }, samuel: -1.7, marigold: -1.2, chamel: { x: -2.5, do: [['«very much did not»+1', 'guard']] } }, { walk: 1, takes: 3.4, armed: ['«very much did not»+0.4'] })
+    // She came along, for the company
+    b.who('peddler', { x: -4.2, face: 1, go: [[0.1, -3.2, 3.4]] })
   })
   // At dawn
   const dawn = (b, { wall = false } = {}) => {

@@ -4,7 +4,7 @@
 # src/data/narration.js. Run from the repo root:
 #   powershell -ExecutionPolicy Bypass -File scripts/build-narration.ps1
 # Add -Only 01-uronas to redo a single stop.
-param([string]$Source = 'narration/audio/without-title', [string]$Out = 'public/narration', [string]$Only = '*')
+param([string]$Source = 'narration/audio/v2', [string]$Out = 'public/narration', [string]$Only = '*')
 $ErrorActionPreference = 'Stop'
 
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
