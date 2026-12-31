@@ -1,8 +1,10 @@
+import StoryBar from './StoryBar'
+
 // Control bar shared by the flat and 3D journey playback. Only the 3D one has a
 // voice, music and background sounds to turn on and off.
 export function JourneyControls({
   label, progress, canGoBack, autoContinue, onBack, onSkip, onToggleAuto, onEnd,
-  voiceOn, onToggleVoice, soundsOn, onToggleSounds,
+  voiceOn, onToggleVoice, soundsOn, onToggleSounds, storyNow, onSeek,
 }) {
   return (
     <div className="journey-controls fixed bottom-4 left-1/2 -translate-x-1/2 z-[2000] w-[260px]">
@@ -19,6 +21,9 @@ export function JourneyControls({
             />
           </div>
         </div>
+
+        {/* The story told here, in the 3D one */}
+        {storyNow && voiceOn && <div className="text-[#9a9894]"><StoryBar now={storyNow} onSeek={onSeek} /></div>}
 
         {/* Row 2: Navigation controls */}
         <div className="flex items-center justify-between">

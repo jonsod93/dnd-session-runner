@@ -232,10 +232,11 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
         if (now !== sceneCue) setCue(sceneCue = now)
         return 0
       }
+      const moment = act.clock?.(sceneTime) ?? sceneTime
       const theatre = openTheatre({
-        under: stage.ctx, ink: water.ctx, project, centre: act.node, view: stage.view, t: sceneTime, presence: ease(raised),
+        under: stage.ctx, ink: water.ctx, project, centre: act.node, view: stage.view, t: moment, presence: ease(raised),
       })
-      const view = act.draw(theatre, sceneTime)
+      const view = act.draw(theatre, moment)
       theatre.play()
       shake = view?.shake ?? 0
 
@@ -572,6 +573,14 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
       last: () => { if (!['ending', 'intro'].includes(phase)) jumpTo(halts.length - 1) },
       // Auto waits for the voice, otherwise it moves on at once
       autoOn: () => { if (phase === 'halted' && narrator.status !== 'playing') advance() },
+      seek: (seconds) => {
+        if (phase !== 'halted' || !narrator.length) return
+        if (!holding) timeline?.kill() // it may have been about to move on
+        narrator.seek(seconds)
+        sceneTime = heard = narrator.time
+      },
+      // Where he is in the story, unless he has nothing to tell or did not start
+      storyNow: () => (phase === 'halted' && narrator.length && ['playing', 'paused', 'ended'].includes(narrator.status) ? { time: narrator.time, length: narrator.length } : null),
       listen: () => {
         if (phase !== 'halted') return
         timeline?.kill() // no moving on while he speaks, or is paused
@@ -636,7 +645,9 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
       })[e.code]
       if (!action) return
       // Let a focused button or checkbox handle Space itself
-      if (e.code === 'Space' && e.target.closest?.('button, input')) return
+      if (e.code === 'Space' && e.target.closest?.('button, input:not([type=range])')) return
+      // And the bar of the story its arrows
+      if (e.code.startsWith('Arrow') && e.target.closest?.('input[type=range]')) return
       e.preventDefault()
       if (e.repeat) return
       if (action === 'mute') setMuted((m) => !m)
@@ -653,6 +664,9 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
     if (action === 'end' && !actionsRef.current.end) onStop()
     else actionsRef.current[action]?.()
   }
+
+  const storyNow = () => actionsRef.current.storyNow?.() ?? null
+  const seek = (seconds) => actionsRef.current.seek?.(seconds)
 
   function toggleAuto() {
     const next = !autoContinue
@@ -768,6 +782,8 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
           onNext={() => run('next')}
           onFirst={() => run('first')}
           onLast={() => run('last')}
+          storyNow={storyNow}
+          onSeek={seek}
         />
       ) : (
         <JourneyControls
@@ -783,6 +799,8 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
           soundsOn={soundsOn}
           onToggleSounds={toggleSounds}
           onEnd={() => run('end')}
+          storyNow={storyNow}
+          onSeek={seek}
         />
       )}
     </div>,

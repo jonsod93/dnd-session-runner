@@ -16,7 +16,7 @@ const MORE = { NONNA_ROUSED: { behind: undefined, hump: true }, AMARA: { crown: 
 const HOOD = { head: 'own' }
 const BODIES = {
   NOTARY: { body: 'h4', k: 0.97 }, SURVIVOR: { body: 'h4', head: 'h5', k: 0.97 }, NONNA: { body: 'h6', head: 'h4', k: 0.84, stoop: 9 },
-  KIRA: { body: 'e5', head: 'e4', k: 0.95 }, MERRICK: { body: 'merrick', held: undefined }, BRECCA: { body: 'brecca', held: 'axe', k: 1.03 },
+  KIRA: { body: 'e5', head: 'e4', k: 0.95 }, MERRICK: { body: 'merrick', held: undefined }, BRECCA: { body: 'brecca', held: undefined, k: 1.03 },
   BARON: { body: 'h2', head: 'h3' }, SOLDIER: { body: 'h2', ...HOOD }, FLAY: { body: 'flay', held: undefined },
   BROTHER: { body: 'g1', k: 0.98 }, FAMOUS_BROTHER: { body: 'h1', k: 1.05, cape: 46 }, GALEHART: { body: 'e1', k: 1.03 }, BONESEEKER: { body: 'h6', head: 'h2', k: 1.02 },
   PIRATE_KING: { body: 'h3', ...HOOD, k: 1.08 }, VERADIS: { body: 'veradis', k: 1.02 }, TRAVELLER: { body: 'h2', head: 'h3' },
@@ -86,6 +86,6 @@ const SPECIAL = {
   servant: () => ({ body: 'h1', k: 0.94, height: 54, seed: 34, hat: 'short', robe: 0.3 }),
   little_odd: () => ({ ...DARK_ONES, height: 36, seed: 7, hat: 'short', robe: 0.3 }),
   odds_mother: () => ({ body: 'h6', head: 'h4', k: 0.96, height: 54, seed: 232, hat: 'bun', robe: 0.95, woman: true }),
-  raider: (i) => ({ ...[{ body: 'o2' }, { body: 'o1', head: 'o2' }, { body: 'o5', head: 'o4' }][i % 3], k: 1.08, held: 'sword', height: 66, seed: 61 }),
+  raider: (i) => ({ ...[{ body: 'o2' }, { body: 'o1', head: 'o2' }, { body: 'o5', head: 'o4' }, { body: 'n3' }][i % 4], k: 1.08, held: 'sword', height: 66, seed: 61 }),
   friend_bard: () => ({ body: 'h1', height: 56, build: 0.9, seed: 231, hat: 'shaggy', robe: 0.2, coat: 0.6, violin: true }),
 }

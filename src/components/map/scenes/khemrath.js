@@ -3,7 +3,7 @@ import { FAINT, INK, LIGHT, ink } from './figures'
 import { CAST, FEAR, GUARD, KNEEL, REACH, STAND, during, hash, lerp, span } from './motion'
 import { spiritDragon } from './beasts'
 import { DARK, EMBER, GOLD, campfire, flames, glow, smoke, spire } from './props'
-import { blossom, bookshelf, chain, domes, holdfast, huntersMap, pages, pillar, rocks, rubble, table } from './places'
+import { blossom, bookshelf, chain, domes, holdfast, huntersMap, pages, pillar, rocks, rubble, table, tree } from './places'
 import { SITTING, by, mood, party, talking } from './stagecraft'
 import { DAY, DUSK, NIGHT, falling, still } from './theatre'
 

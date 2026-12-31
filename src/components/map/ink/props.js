@@ -1,10 +1,12 @@
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, Matrix4, Mesh, OctahedronGeometry, Path, PlaneGeometry, Quaternion, ShaderMaterial, Shape, ShapeGeometry, SphereGeometry, Vector3,
+  BoxGeometry, BufferAttribute, BufferGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, Matrix4, Mesh, OctahedronGeometry, Path, PlaneGeometry, Quaternion, ShaderMaterial, Shape, ShapeGeometry, Vector3,
 } from 'three'
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js'
 import { NIGHTMARE } from '../scenes/traced'
 import { air, inkMaterial } from './ink'
 import { glowing } from './stage'
+import { drawn } from './drawn'
+import { thing, wideAt } from './things'
 import { soften } from './art'
 import { hash } from './hash'
 
@@ -232,7 +234,8 @@ export function logs() {
 }
 
 export const shard = (size = 0.2) => { const m = new Mesh(new OctahedronGeometry(size).scale(0.42, 1.25, 0.42), solid()); return m }
-export const pebble = (size = 0.07) => new Mesh(new SphereGeometry(size, 12, 9).scale(0.82, 1.1, 0.7), solid())
+// One of the stones that wake the dead: black, and bright once there is light behind it. Around its middle
+export const gem = (high = 13) => drawn((c) => { c.translate(0, high / 2); thing(c, 'crystal.2', high) }, { w: wideAt('crystal.2', high) + 2, h: high / 2 + 1, below: high / 2 + 1, res: 24, hand: 0 }).object
 
 export function pediment(w = 7.6, h = 1.15) {
   const s = outline([[-w / 2, 0], [w / 2, 0], [w / 2, 0.24], [0, h + 0.24], [-w / 2, 0.24]])

@@ -77,7 +77,8 @@ function fit(scene, recording) {
       ...scene,
       length: along(pins, length, 1, 0),
       portraits: portraits && portraits !== 'none' ? Object.fromEntries(Object.entries(portraits).map(([name, at]) => [name, along(pins, at, 1, 0)])) : portraits,
-      draw: (s, t) => scene.draw(s, along(pins, t, 0, 1)),
+      // What the stage and the scene itself go by, for they have to agree
+      clock: (t) => along(pins, t, 0, 1),
     })
   }
   return fitted.get(recording)

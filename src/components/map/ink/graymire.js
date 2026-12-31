@@ -1,6 +1,6 @@
 import { hut } from './art'
 import { homes, place, ruins, woods } from './sets'
-import { nonnaRoused } from './creatures'
+import { nonna, nonnaRoused } from './creatures'
 import { follows } from './story'
 
 export const build = follows('03-graymire', ({ beat }) => {
@@ -10,15 +10,15 @@ export const build = follows('03-graymire', ({ beat }) => {
     b.shot(0, 2, 5).pan('«came in the night»-1', 0.6, 1.8, 4.5, 3).pan('«everyone knows the story»-1', 0, 2.1, 5.2, 5)
     b.mood({ night: 0.45, dim: 0.1 }, 0, '«left nothing»', 2).mood({ warm: 0.7 }, '«left nothing»-1.4').grass(4)
     homes(b, TOWN, { burn: ['«left nothing»', -1.4] })
-    b.crowd(['raider.0', 'raider.1', 'raider.2'], [6, 7, 8.1], { face: -1, from: '«came in the night»-0.8', enter: false, armed: true, each: (n, x) => ({ go: [[`«came in the night»-${(0.6 - n * 0.2).toFixed(1)}`, x - 5.2, 4.2, 'walk']], do: [['«left nothing»', 'guard']] }) })
+    b.crowd(['raider.0', 'raider.1', 'raider.2', 'raider.3'], [6, 7, 8.1, 5], { face: -1, from: '«came in the night»-0.8', enter: false, armed: true, each: (n, x) => ({ go: [[`«came in the night»-${[0.6, 0.4, 0.2, 0.7][n]}`, x - 5.2, 4.2, 'walk']], do: [['«left nothing»', 'guard']] }) })
     b.crowd(['citizens.1', 'citizens.2', 'citizens.3'], [-0.6, 0.3, -1.5], { from: 1.4, face: 1, each: (n, x) => ({ go: [[`«monsters that»+${0.2 + n * 0.3}`, x - 6, 3, 'run']], leave: false, to: '«monsters that»+4.4' }) })
   })
 
   beat('«By the time our»', (b) => {
-    b.shot(0, 1.8, 4.6).pan('«tidy list of names»', 0.6, 1.7, 4.2).pan('«not worth the»', 1.3, 1.6, 4).pan('«Odd has such eyes»-0.4', 0.6, 1.5, 3.3, 2).pan('«Rose Goldleaf»-1.5', 1.2, 1.15, 2.7)
+    b.shot(0, 1.8, 4.6).pan('«tidy list of names»', 0.6, 1.7, 4.2).pan('«not worth the»', 1.6, 1.6, 4).pan('«Odd has such eyes»-0.4', 0.6, 1.5, 3.3, 2).pan('«Rose Goldleaf»-1.5', 1.2, 1.15, 2.7)
     homes(b, [[-3.6, 1], [3.9, 4], [5.4, 3]])
-    place(b, 'memorial', 2.1, 82, { in: '«lovely memorial»-0.8', on: 'act', z: -3, dark: 0.8, res: 6 })
-    b.crowd(['blighted.0', 'blighted.2'], [3.5, 4.1], { from: '«not worth the»-0.6', to: '«Rose Goldleaf»-1.2', face: -1, nod: 0.35, bow: 0.15 })
+    place(b, 'memorial', 2.1, 82, { in: '«lovely memorial»-0.8', on: 'act', z: -3, dark: 0.64, res: 6 })
+    b.crowd(['blighted.0', 'blighted.2'], [4, 4.6], { from: '«not worth the»-0.6', to: '«Rose Goldleaf»-1.2', face: -1, nod: 0.35, bow: 0.15 })
     b.party({
       odd: { x: -0.6, turns: [], nod: [['«Odd has such eyes»', 0.35]] }, samuel: -1.5,
       marigold: { x: -0.1, go: [['«Rose Goldleaf»-0.9', 1.1, 2.2]], do: [['«Rose Goldleaf»+3', 'kneel']], nod: [['«Rose Goldleaf»+1.2', -0.2], ['«Rose Goldleaf»+4.6', 0.45, 1.6]] }, chamel: -2.4,
@@ -52,8 +52,13 @@ export const build = follows('03-graymire', ({ beat }) => {
       x: -3.2, go: [[0.4, 0.2, 5.2]], do: [['«with a memory so heavy»', 'kneel'], ['«She wished to become»', 'stand']], nod: [['«with a memory so heavy»', 0.5], ['«She wished to become»', -0.1], ['«Be careful what you»', 0]],
       bow: [['«By the time she changed»', -0.25]],
     })
-    b.set((c, t) => hut(c, t * 0.3, { up: 1 }), 4.3, { w: 170, h: 190, size: 1.35, hand: 0, in: '«Be careful what you»-0.4', takes: 2.6, on: 'act', z: -4, dark: 0.7 })
-    b.set((c, t) => nonnaRoused(c, t), 2, { w: 110, h: 90, below: 5, hand: 0, res: 6, on: 'act', live: true, fps: 30, size: 1.12, z: 0.4, in: '«be very careful who»+0.6', takes: 3 })
-    b.dark('«By the time she changed»+1.4', undefined, 2.6, 1.8)
+    // Only a hut, and only an old woman: what they are is for the next stop to show
+    b.set((c, t) => hut(c, t * 0.3, { up: 0 }), 4.3, { w: 170, h: 190, size: 1.35, hand: 0, in: '«Be careful what you»-0.4', takes: 2.6, on: 'act', z: -4, dark: 0.7 })
+    b.set((c, t) => nonna(c, t), 1.95, { w: 60, h: 66, below: 5, hand: 0, res: 8, on: 'act', live: true, fps: 30, z: 0.4, in: '«Be careful what you»+0.6', takes: 2, out: '«By the time she changed»+0.7' })
+    // Until it is too late
+    const has = b.ramp([['«By the time she changed»+0.9', 0.75, 1.6]])
+    b.smoke(2, 0.5, { size: 1, begin: '«By the time she changed»-0.4', until: '«By the time she changed»+1.6' })
+    b.set((c, t) => nonnaRoused(c, t, { claw: has(t) }), 2, { w: 130, h: 100, below: 5, hand: 0, res: 6, on: 'act', live: true, fps: 30, size: 1.12, z: 0.4, in: '«By the time she changed»', takes: 1.3 })
+    b.dark('«By the time she changed»+2.2', undefined, 2, 1.8)
   })
 })

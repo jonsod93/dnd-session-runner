@@ -63,6 +63,8 @@ export function createNarrator(onStatus, audio = new Audio()) {
   return {
     get status() { return status },
     get time() { return audio.currentTime },
+    // 0 as long as it is not known, or there is nothing to play
+    get length() { return current && Number.isFinite(audio.duration) ? audio.duration : 0 },
 
     // onFail: it cannot play now, so nobody should wait for it
     play(src, { onEnd, onFail }) {
@@ -79,6 +81,13 @@ export function createNarrator(onStatus, audio = new Audio()) {
       } else if (current) {
         start() // an ended recording starts over
       }
+    },
+
+    // Goes on from there, or waits there while paused
+    seek(seconds) {
+      if (!this.length) return
+      audio.currentTime = Math.max(0, Math.min(this.length - 0.3, seconds))
+      if (status === 'ended') start()
     },
 
     // Fades out what is playing, then starts loading the next one

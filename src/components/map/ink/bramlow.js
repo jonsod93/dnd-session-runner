@@ -1,4 +1,4 @@
-import { SCYTHA_EYE, SCYTHA_FEET, building, deadTree, phoenix, scytha } from './creatures'
+import { building, deadTree, phoenix, scytha } from './creatures'
 import { aldric, chamel, chief, girl, marigold, mayor, odd, orc, overseer, samuel, villager } from './cast'
 import { ease, lerp } from './figure'
 import { hash } from './hash'
@@ -7,7 +7,7 @@ import { retold } from './story'
 import { pillar, thing, wideAt } from './things'
 import { ridge } from './art'
 import { PER_UNIT, drawn } from './drawn'
-import { cutOut, eyes, flame, grass, logs, palisade, pebble, pediment, shard } from './props'
+import { cutOut, eyes, flame, grass, gem, logs, palisade, pediment, shard } from './props'
 
 // Bramlow. Times are seconds into the recording 02-bramlow.
 
@@ -101,10 +101,6 @@ function town(play) {
     // Thinner than those who run in front of her
     return 0.86 * ease((t - FIRE - 0.4) / 1.6) * (1 - ease((t - 21.6) / 2))
   }, { sharp: false })
-  play.eye = (t) => {
-    if (t < FIRE || t > 25) return null
-    return [at(t) + (SCYTHA_EYE[0] - SCYTHA_FEET[0]) * SHE, -0.1 + (SCYTHA_FEET[1] - SCYTHA_EYE[1]) * SHE, 0.12, during(t, 10.4, 22.8, 1.6, 1.2) * (0.85 + 0.15 * Math.sin(t * 5))]
-  }
 }
 
 // Something that looks down on them. Who it is, nobody says.
@@ -148,10 +144,11 @@ function camp(play) {
   const behind = (t) => during(t, 74.6, 83.4, 1.4, 1.8)
 
   // Their leader, who has started to talk to himself
-  const pacing = route([[48.6, 1.6], [51.2, -1.2], [52.8, -1.2], [55.4, 1.7], [57.2, 1.7], [59.8, -0.9], [61, -0.9], [64.2, 2.3]], { z: -0.2, turns: [[65.4, -1]] })
+  // He stands as he is drawn for a while before he sets off, and again on the other side
+  const pacing = route([[48.6, 1.5], [52.8, 1.5], [55.8, -1.3], [60.6, -1.3], [64.2, 2.3]], { z: -0.2, turns: [[48.6, -1], [58.8, 1], [65.4, -1]] })
   const boss = play.person(chief, {
     path: pacing, from: CAMP + 0.2, to: NIGHT, enters: 1.4, leaves: 1, armed: [66.4, 999], strikes: [[70.6, 72.8]], brush: [0.75, 1.22],
-    doing: [[51.4, 52.8, 'Idle_No_Loop'], [55.6, 57.2, 'Idle_Talking_Loop'], [59.8, 61, 'Idle_No_Loop'], [66, 70.4, 'Sword_Idle', { speed: 0.6, blend: 0.8 }], [70.4, 72.9, 'Sword_Regular_C', { speed: 0.4, blend: 0.5 }], [72.9, 73.9, 'Sword_Idle', { speed: 0.5, blend: 0.6 }], [73.9, 999, 'Death01', { speed: 0.6, blend: 0.3 }]],
+    doing: [[51, 52.6, 'Idle_No_Loop'], [59.2, 60.6, 'Idle_Talking_Loop'], [66, 70.4, 'Sword_Idle', { speed: 0.6, blend: 0.8 }], [70.4, 72.9, 'Sword_Regular_C', { speed: 0.4, blend: 0.5 }], [72.9, 73.9, 'Sword_Idle', { speed: 0.5, blend: 0.6 }], [73.9, 999, 'Death01', { speed: 0.6, blend: 0.3 }]],
     recede: behind,
   })
   // Whispers around his head, that only he can hear
@@ -187,11 +184,11 @@ function camp(play) {
 
   // The first of five. It is Samuel who uses it.
   for (let i = 0; i < 5; i++) {
-    play.thing(pebble(), (t, stone) => {
+    play.thing(gem(), (t, stone) => {
       const away = ease((t - 79.6) / 1.6)
       const row = [(2 - i) * 0.52, 2.62 + 0.14 * Math.sin((i / 4) * Math.PI)]
       stone.position.set(i ? row[0] : lerp(0.18, row[0], away), (i ? row[1] : lerp(0.62 + 0.22 * during(t, 76.3, 79.6, 1), row[1], away)) + 0.02 * Math.sin(t * 1.6 + i), 0.5)
-      return i ? 0.3 * during(t, 80.2 + i * 0.3, 86.6, 0.8) : during(t, 75.9, 86.6, 0.6)
+      return i ? during(t, 80.2 + i * 0.3, 86.6, 0.8) : during(t, 75.9, 86.6, 0.6)
     })
   }
 
@@ -338,7 +335,7 @@ function scene(play) {
       // The campfire, the stone, and those that are left
       [0, 0.5, 1.3, 0.34 * during(t, CAMP, 98.6, 1.5)],
       [0.18, 0.86, 0.42 + 0.5 * ease((t - 77) / 2.4), 0.55 * during(t, 76.2, 81, 1.4, 1.8)],
-      ...[1, 2, 3, 4].map((i) => [(2 - i) * 0.52, 2.62 + 0.14 * Math.sin((i / 4) * Math.PI) + 0.02 * Math.sin(t * 1.6 + i), 0.17, (0.75 + 0.1 * Math.sin(t * 2 + i)) * during(t, 80.2 + i * 0.3, 86.6, 0.8)]),
+      ...[1, 2, 3, 4].map((i) => [(2 - i) * 0.52, 2.62 + 0.14 * Math.sin((i / 4) * Math.PI) + 0.02 * Math.sin(t * 1.6 + i), 0.27, (0.6 + 0.08 * Math.sin(t * 2 + i)) * during(t, 80.2 + i * 0.3, 86.6, 0.8)]),
       // The healing spring
       [0, 0.22, 1.35, 0.62 * during(t, SPRING, 150, 1.6) * wet],
       // Behind the shard

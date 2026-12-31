@@ -25,7 +25,7 @@ const BLUR = `
 
 // Ink on wet paper: everything takes light away from the page, nothing gives any
 const FINAL = `
-  uniform sampler2D tFar, tMid, tAct, tArms, tGlow, tBlaze, tNear, tInk, tWater; uniform vec3 uForm, uMoon; uniform vec4 uEye, uDark, uDawn; uniform vec4 uLights[${LIGHTS}]; uniform vec2 uHeart; uniform float uReveal, uNight, uGroundInk, uRed, uBack, uStill, uLeaving;
+  uniform sampler2D tFar, tMid, tAct, tArms, tGlow, tBlaze, tNear, tInk, tWater; uniform vec3 uForm, uMoon; uniform vec4 uDark, uDawn; uniform vec4 uLights[${LIGHTS}]; uniform vec2 uHeart; uniform float uReveal, uNight, uGroundInk, uRed, uBack, uStill, uLeaving;
   uniform vec2 uSun; uniform float uTime, uAspect, uWarm, uDim, uFade, uFire, uGround, uSpan;
   varying vec2 vUv;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
@@ -107,9 +107,6 @@ const FINAL = `
       vec3 night = (unlit + (page0 - unlit) * .3) * vec3(1., .97, .86) * (.035 + .98 * pow(lit, 1.25)) * (1. - close * .9) + vec3(1., .47, .12) * smoothstep(.12, 1.1, ember) * .8 + vec3(1., .84, .52) * bright * .55;
       c = mix(c, night, dark);
     }
-    // An eye that burns through the ink
-    vec2 e = (p - vec2(uEye.x * uAspect, uEye.y)) / uEye.z;
-    c += (vec3(1., .3, .06) * .75 * exp(-dot(e, e) * .9) + vec3(1., .85, .5) * exp(-dot(e * vec2(1., 2.4), e * vec2(1., 2.4)) * 14.)) * uEye.w;
 
     vec2 q = vUv - .5; c *= 1. - .6 * smoothstep(.38, .9, length(q * vec2(1.05, 1.1)));
     c += (hash(gl_FragCoord.xy + fract(uTime) * 91.7) - .5) * .02;
@@ -144,7 +141,7 @@ export function openStage(canvas, { width, height, ratio = 1 }) {
   const blur = pass(BLUR, { tMap: { value: null }, uStep: { value: new Vector2() } })
   const final = pass(FINAL, {
     ...maps(), tGlow: { value: glowB.texture }, tBlaze: { value: soft.blaze.texture }, tNear: { value: soft.near.texture }, uDark: { value: new Vector4() }, uDawn: { value: new Vector4() }, tInk: { value: null }, tWater: { value: null }, uForm: { value: new Vector3(1, 1, 1) }, uSun: { value: new Vector2() },
-    uTime: air.uTime, uAspect: { value: 1 }, uWarm: { value: 0 }, uDim: { value: 1 }, uFade: { value: 1 }, uFire: { value: 1 }, uGround: { value: 0.1 }, uSpan: { value: 3 }, uGroundInk: { value: 1 }, uNight: { value: 0 }, uRed: { value: 0 }, uBack: { value: 1 }, uStill: { value: 1 }, uLeaving: { value: 0 }, uMoon: { value: new Vector3() }, uEye: { value: new Vector4(0, 0, 1, 0) }, uReveal: { value: 1 }, uHeart: { value: new Vector2(0.5, 0.35) },
+    uTime: air.uTime, uAspect: { value: 1 }, uWarm: { value: 0 }, uDim: { value: 1 }, uFade: { value: 1 }, uFire: { value: 1 }, uGround: { value: 0.1 }, uSpan: { value: 3 }, uGroundInk: { value: 1 }, uNight: { value: 0 }, uRed: { value: 0 }, uBack: { value: 1 }, uStill: { value: 1 }, uLeaving: { value: 0 }, uMoon: { value: new Vector3() }, uReveal: { value: 1 }, uHeart: { value: new Vector2(0.5, 0.35) },
     uLights: { value: Array.from({ length: LIGHTS }, () => new Vector4(0, 0, 1, 0)) },
   })
   const print = (material, to) => { quad.material = material; renderer.setRenderTarget(to); renderer.render(page, flat) }
@@ -212,7 +209,6 @@ export function openStage(canvas, { width, height, ratio = 1 }) {
       for (const [key, value] of Object.entries({ uWarm: look.warm ?? 0, uDim: look.dim ?? 1, uFade: look.fade ?? 1, uFire: look.fire ?? 1, uNight: look.night ?? 0, uRed: look.red ?? 0, uBack: look.back ?? 1, uStill: look.still ?? 1, uGroundInk: look.ground ?? 1, uReveal: look.reveal ?? 1, uLeaving: look.leaving ? 1 : 0 })) final.uniforms[key].value = value
       final.uniforms.uSun.value.fromArray(look.sun ?? [0.5, 0.55])
       final.uniforms.uMoon.value.fromArray(look.moon ?? [0, 0, 0])
-      final.uniforms.uEye.value.fromArray(look.eye ?? [0, 0, 1, 0])
       final.uniforms.uDark.value.fromArray(look.dark ?? [0, 0, 0, 0])
       final.uniforms.uDawn.value.fromArray(look.dawn ?? [0, 0, 0, 0])
       final.uniforms.uHeart.value.fromArray(look.heart ?? [0.5, 0.35])

@@ -326,7 +326,9 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
   const staffScale = spec.staff && (spec.staff.scale ?? spec.own)
   const held = spec.held && part(spec.held.part, spec.held.scale)
   const worn = spec.held?.worn && part(spec.held.part, spec.held.scale)
-  for (const one of [held, worn]) if (one) { one.mesh.layers.set(1); one.mesh.material.uniforms.uStiff.value = 1 }
+  // Somebody with two of them: the other one on their back, and in their other hand
+  const [second, twin] = spec.held?.second ? [part(spec.held.second, spec.held.scale), part(spec.held.part, spec.held.scale)] : []
+  for (const one of [held, worn, second, twin]) if (one) { one.mesh.layers.set(1); one.mesh.material.uniforms.uStiff.value = 1 }
   scene.add(group)
 
   // A skeleton of the same proportions
@@ -560,7 +562,13 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
           const l = long(d)
           const a = turnTo(turnTo(angle(d), 1.02, guard), trail ?? (held.lengths[0] > 0.95 * size ? -0.72 : -0.98), eased)
           carry(held, up([hand, go(hand, a, held.lengths[0] * lerp(Math.max(0.5, Math.min(1, l)), 1, Math.max(guard, eased)))]), 1)
-        } else held.mesh.visible = false
+          if (twin) {
+            const [, , V, G] = hands.l
+            const other = G ? [lerp(V[0], G[0], 0.62), lerp(V[1], G[1], 0.62)] : V
+            carry(twin, up([other, go(other, turnTo(a, -1, 0.35), twin.lengths[0])]), 1)
+          }
+        } else for (const one of [held, twin]) if (one) one.mesh.visible = false
+        if (second) carry(second, clear(up(second.joints.map(on))), 1 - armed)
         if (worn) carry(worn, clear(up((spec.held.wears?.map(([x, y]) => [x * m, -y * m]) ?? worn.joints).map(on))), 1 - armed)
       }
       if (staff) {

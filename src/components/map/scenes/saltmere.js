@@ -49,7 +49,7 @@ export const saltmere = {
     const pier = [36.4, 47.6]
     s.prop(-20, -8, pier, (c) => docks(c, 260))
     sea(36.2, 47.6, 8)
-    s.actor(SAILORS[1], [[0, -10, -9]], { from: 36.6, to: 47.4, face: 1, y: 11, acts: [[37, 47, still({ ...REACH, aF: 96, fF: 92 })]] })
+    s.actor(SAILORS[0], [[0, -10, -9]], { from: 36.6, to: 47.4, face: 1, y: 11, acts: [[37, 47, still({ ...REACH, aF: 96, fF: 92 })]] })
     party(s, [36.6, 47.4], { at: { odd: [-60, -9], samuel: [-92, -11], marigold: [-78, -7], chamel: [-122, -9] }, face: 1, options: { odd: { y: 11 }, samuel: { y: 11 }, marigold: { y: 11 }, chamel: { y: 11 } }, cosmos: false })
     s.actor(MERRICK, [[0, 84, -12]], { from: 37.4, to: 46.6, face: 1, y: 11, alpha: 0.5 * (1 - by(t, 44, 46.4)) })
 

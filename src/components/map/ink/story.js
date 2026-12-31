@@ -5,7 +5,7 @@ import { hash } from './hash'
 import { smoke } from '../scenes/props'
 import { called } from './people'
 import { during } from './play'
-import { eyes, flame, grass, pebble } from './props'
+import { eyes, flame, gem, grass } from './props'
 import { thing } from './things'
 import { TIMING } from './timing'
 
@@ -309,7 +309,7 @@ export async function tell(play, recording, write) {
         for (let n = 0; n < 5; n++) {
           const home = [x + (2 - n) * 0.52, y + 0.14 * Math.sin((n / 4) * Math.PI)]
           const used = n === spent
-          const stone = pebble()
+          const stone = gem()
           const place2 = (t) => {
             if (!used || t < at) return home
             const down = smooth((t - at) / 1.3)
@@ -317,8 +317,8 @@ export async function tell(play, recording, write) {
             const goal = gone ?? [x, 0.95]
             return [0, 1].map((k) => lerp(lerp(home[k], goal[k], down), home[k], gone ? 0 : up))
           }
-          play.thing(stone, (t) => { const [px, py] = place2(t); stone.position.set(px, py, 0.6); return t < from || t >= to ? 0 : during(t, a + n * 0.18, c, 0.6) * (n < spent ? 1 : 0.35) * (gone && used ? 1 - ease((t - at - 1.4) / 1) : 1) })
-          if (n >= spent) lights.push((t) => { if (t < a || t > c || t < from || t >= to) return null; const [px, py] = place2(t); const k = during(t, a + n * 0.18, c, 0.6); const flare = used && t > at ? (gone ? 1 - ease((t - at - 1) / 1) : during(t, at + 0.8, at + long + 1.4, 1, 0.8) * (1.2 + 0.7 * ease((t - at - long + 1.6) / 1.6)) + (1 - ease((t - at - long - 0.6) / 0.6))) : 1; return [px, py, used && t > at + 1 && !gone ? 0.17 + (0.45 + 0.5 * ease((t - at - long + 1.6) / 1.6)) * during(t, at + 0.9, at + long + 1.2, 1.2, 0.8) : 0.17, 0.7 * k * Math.max(0, flare)] })
+          play.thing(stone, (t) => { const [px, py] = place2(t); stone.position.set(px, py, 0.6); return t < from || t >= to ? 0 : during(t, a + n * 0.18, c, 0.6) * (n < spent ? 0.6 : 1) * (gone && used ? 1 - ease((t - at - 1.4) / 1) : 1) })
+          if (n >= spent) lights.push((t) => { if (t < a || t > c || t < from || t >= to) return null; const [px, py] = place2(t); const k = during(t, a + n * 0.18, c, 0.6); const flare = used && t > at ? (gone ? 1 - ease((t - at - 1) / 1) : during(t, at + 0.8, at + long + 1.4, 1, 0.8) * (1.2 + 0.7 * ease((t - at - long + 1.6) / 1.6)) + (1 - ease((t - at - long - 0.6) / 0.6))) : 1; return [px, py, used && t > at + 1 && !gone ? 0.3 + (0.45 + 0.5 * ease((t - at - long + 1.6) / 1.6)) * during(t, at + 0.9, at + long + 1.2, 1.2, 0.8) : 0.27, 0.6 * k * Math.max(0, flare)] })
         }
         return b
       },

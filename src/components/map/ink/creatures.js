@@ -72,8 +72,7 @@ export function phoenix(c, t) {
 
 // With those who ride her. She looks left. step: where she is in her walk, stride: how far
 // she lifts her feet, 0 to 1. roar: how wide open her jaws are, 0 to 1
-export const SCYTHA_EYE = [298, 262]
-export const SCYTHA_FEET = [700, 985]
+const SCYTHA_FEET = [700, 985]
 export function scytha(c, t, { size = 0.0075, step = 0, stride = 0, roar = 0.5 } = {}) {
   drawnAt(c, size, SCYTHA_FEET, () => {
     const breath = wave(t, 1.1)

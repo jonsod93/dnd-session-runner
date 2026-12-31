@@ -108,7 +108,7 @@ export function bodied(look, scene, fine) {
       ...made.tails.filter(({ part: name }) => made.sheet.parts[name]).map((tail) => ({ ...tail, shift: tail.from === 'head' ? undefined : shift, behind: 0.2 })),
     ],
     fixed: [...made.fixed.filter(({ part: name }) => name === 'shield'), ...(look.diadem ? [{ part: 'diadem', on: 'head', at: BROWS[own ? body : head].map((p) => p.map((v) => v * (headScale ?? 1))) }] : [])],
-    held: sword ? { part: sword, long: reach(sword), trail: SWORDS[body], steady: true } : body === 'akram' && staff ? { part: staff, long: 1.1 } : made.held && { ...made.held, scale: (scale / metres) * short, trail: HANGING.has(body) ? -2.2 : undefined }, staff: staff ? { part: staff, scale: 1, ...(STAFFS[body].ground ? asDrawn(STAFFS[body]) : STAFFS[body]) } : made.staff && { ...made.staff, side: body === 'g3' ? 'r' : 'l', scale: (scale / metres) * (made.staff.hangs ? 1 : short) },
+    held: sword ? { part: sword, long: reach(sword), trail: SWORDS[body], steady: true, ...(part('second') && { worn: true, second: part('second') }) } : body === 'akram' && staff ? { part: staff, long: 1.1 } : made.held && { ...made.held, scale: (scale / metres) * short, trail: HANGING.has(body) ? -2.2 : undefined }, staff: staff ? { part: staff, scale: 1, ...(STAFFS[body].ground ? asDrawn(STAFFS[body]) : STAFFS[body]) } : made.staff && { ...made.staff, side: body === 'g3' ? 'r' : 'l', scale: (scale / metres) * (made.staff.hangs ? 1 : short) },
     stoop: made.stoop, gaze: body === 'idris' ? 0.3 : 0,
   }
 }
@@ -117,7 +117,7 @@ export function bodied(look, scene, fine) {
 const FALLS = { king: { falls: [0.5, 0.8, 0.92], gather: [0.95, 0.84, 0.72, 0.66] } }
 // How a blade hangs from the hand in the drawing. And their staffs: how far below the hand the
 // ground is, and in which hand. Or only where the ground is, to hold it just as in the drawing
-const SWORDS = { u1: -1.11, u6: 1.4, blade: -0.44, erasmus: -1.24 }
+const SWORDS = { brecca: -1.15, u1: -1.11, u6: 1.4, blade: -0.44, erasmus: -1.24 }
 const STAFFS = { g6: { below: 320, side: 'l' }, u4: { below: 455, side: 'l' }, n4: { ground: 780 }, akram: { ground: 1258 }, amara: { ground: 1503 }, blackthorn: { ground: 1440 }, matriarch: { ground: 1512 }, idris: { ground: 1508 }, athenodorus: { ground: 1508 }, avalla: { ground: 1506 }, linsa: { ground: 1468 } }
 // Where a crown sits: from the back of the head to the forehead
 const BROWS = { h6: [[1562, 118], [1652, 126]], h4: [[1040, 118], [1106, 124]], e6: [[1566, 108], [1648, 112]], king: [[580, 148], [686, 158]], n5: [[1262, 348], [1336, 356]], seraphine: [[446, 92], [592, 76]] }

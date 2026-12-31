@@ -1,4 +1,4 @@
-import { BLIGHTED, CITIZENS, MERRICK, NONNA_ROUSED, SOLDIER, SURVIVOR } from './cast'
+import { BLIGHTED, CITIZENS, MERRICK, NONNA, NONNA_ROUSED, SOLDIER, SURVIVOR } from './cast'
 import { FEAR, KNEEL, REACH, STAND, clamp, during } from './motion'
 import { EMBER, flames, house, smoke, sparks } from './props'
 import { hut, memorial, ruin, tree } from './places'
@@ -78,7 +78,8 @@ export const graymire = {
       s.prop(x, z, [107.4 + i * 0.2, 126], (c) => tree(c, h, i + 21, { gnarl: 1.1 }))
     }
     // Be very careful who you bargain with
-    s.prop(136, 2, [112.6, 126], (c) => hut(c, t, { up: by(t, 116, 119.4) }), { size: 1.15 })
-    s.actor({ ...NONNA_ROUSED, tone: '#2a1c12' }, [[0, 118, -30]], { from: 117.6, face: -1, size: 1.4 * clamp(during(t, 117, 200, 3)), alpha: 0.85, acts: [[118, 200, still({ ...REACH, aF: 80, fF: 60, aB: 100, fB: 70 })]] })
+    s.prop(136, 2, [112.6, 126], (c) => hut(c, t, { up: 0 }), { size: 1.15 })
+    s.actor(NONNA, [[0, 74, 4]], { from: 115, to: 121.6, face: -1 })
+    s.actor({ ...NONNA_ROUSED, tone: '#2a1c12' }, [[0, 88, -6]], { from: 121, face: -1, size: 1.4 * clamp(during(t, 120.8, 200, 1.4)), alpha: 0.85, acts: [[121, 200, still({ ...REACH, aF: 80, fF: 60, aB: 100, fB: 70 })]] })
   },
 }

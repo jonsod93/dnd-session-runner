@@ -141,7 +141,6 @@ export async function openPlay(canvas, build, { width, height, onStruggle, flow:
     dawn: () => null,
     lights: () => [], // [[x, y, size in metres, strength]]
     moon: () => null, // [x, y, size in metres]
-    eye: () => null, // one that glows through the ink: [x, y, size in metres, strength]
     look: () => ({}), // see stage.js
     water: () => ({}), // see fluid.js
     each: () => {}, // anything else that moves
@@ -323,11 +322,10 @@ export async function openPlay(canvas, build, { width, height, onStruggle, flow:
     const formed = ease((t - here.from - 0.15) / here.forms) * (here.to < Infinity ? 1 - ease((t - here.to + here.melts) / here.melts) : 1)
     const lights = play.lights(t).slice(0, LIGHTS).map(([x, y, wide, strength]) => [...seen(x, y), wide / span, strength])
     const moon = play.moon(t)
-    const eye = play.eye(t)
     const [dark, dawn] = [play.dark(t), play.dawn(t)].map((at) => at && [...seen(at[0], at[1]), 0, at[2]])
     const { water, ...look } = play.look(t)
     stage.render(t, {
-      sun: [0.55, 0.6], form: [formed, formed, 1], ground: formed, lights, dark: dark ?? undefined, dawn: dawn ?? undefined, moon: moon ? [...seen(moon[0], moon[1]), moon[2] / span] : undefined, eye: eye ? [...seen(eye[0], eye[1]), eye[2] / span, eye[3]] : undefined, ...look,
+      sun: [0.55, 0.6], form: [formed, formed, 1], ground: formed, lights, dark: dark ?? undefined, dawn: dawn ?? undefined, moon: moon ? [...seen(moon[0], moon[1]), moon[2] / span] : undefined, ...look,
       reveal, leaving, heart, fade: fade * (look.fade ?? 1),
       water: steer({ drops, faces, elsewhere, burst: hit && [...seen(hit[1], hit[2]), 0.3 / span, hit[3]], stir: 0.5, sink: 0.15, fill: 6, town: 2.6 * formed, burn: 0, leave: 0.5, fade: 1.9, ...water }),
     })

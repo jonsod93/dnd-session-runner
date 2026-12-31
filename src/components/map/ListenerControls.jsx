@@ -1,3 +1,4 @@
+import StoryBar from './StoryBar'
 import './ListenerControls.css'
 
 const ICONS = {
@@ -28,13 +29,17 @@ function Control({ icon, name, big, ...rest }) {
 // What the players get when they listen to the journey: nothing but playback
 export function ListenerControls({
   label, place, paused, muted, onPause, onMute, onBack, onNext, onFirst, onLast,
-  soundsOn, onToggleSounds,
+  soundsOn, onToggleSounds, storyNow, onSeek,
 }) {
   const atEnd = place.at === place.of - 1
   return (
     <div className="listener-controls">
       <div className="listener-place">
         <span>{label || '\u00A0'}</span>
+      </div>
+      <StoryBar now={storyNow} onSeek={onSeek} />
+      <div className="listener-journey">
+        <span>The whole journey</span>
         <span>{place.at + 1} / {place.of}</span>
       </div>
       <div className="listener-progress"><div style={{ width: `${((place.at + 1) / place.of) * 100}%` }} /></div>
