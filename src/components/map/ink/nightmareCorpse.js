@@ -3,7 +3,7 @@ import { nightmare, shard } from './props'
 import { creeping, greens, minarets, palms, place, stands } from './sets'
 import { follows } from './story'
 
-const LIES = [2.75, 0.3, 0.3] // where it fell, with its head towards them
+const LIES = [2.75, -0.42, 0.17] // where it fell, with its head towards them and its hind legs on the ground
 const dreamt = (b, x, { begin, until, size = 1, back = 0.6, y = 0 }) => { const it = nightmare(); b.thing(it.object, (s, o, t) => { it.step(t * 0.4); o.position.set(x, y, -3); o.scale.multiplyScalar(size); return back }, { in: begin, out: until, takes: 1.6 }) }
 
 export const build = follows('10-the-corpse-of-a-nightmare', ({ beat }) => {
