@@ -186,13 +186,15 @@ export const build = follows('20-khemrath', ({ beat }) => {
   })
   // Much to discuss
   beat('«rested a few»-0.8', (b) => {
-    city(b, { size: 0.5, y: -0.15, z: -6, dark: 0.75 })
+    // It fades for as long as they talk of the Archspire
+    const other = b.ramp([['«wants the archspire»-1', 1, 1.6], ['«The others»-0.4', 0, 1.6]])
+    city(b, { size: 0.5, y: -0.15, z: -6, dark: 0.75, k: (s, t) => 1 - 0.8 * other(t) })
     // A bowl of fire on the roof they have to themselves
     b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-13, -21); c.lineTo(13, -21); c.quadraticCurveTo(11, -13, 3, -11.6); c.lineTo(2.4, -4); c.lineTo(8, 0); c.lineTo(-8, 0); c.lineTo(-2.4, -4); c.lineTo(-3, -11.6); c.quadraticCurveTo(-11, -13, -13, -21); c.fill() }, 0, { w: 32, h: 26, res: 6, on: 'act', z: -0.6 })
     b.shot(0, 1.4, 4).pan('«wants the archspire»-0.6', 0.6, 1.5, 3.4).pan('«Marigold does not»-0.4', -0.5, 1.3, 3).pan('«The others»', 0, 1.5, 4.2).pan('«I wont tell»-0.4', 0, 1.8, 4.8)
     b.mood({ night: 0.55, dim: 0.1 }).moon(0.05, 3.02, 0.24)
     b.fire(0, 0.62, 0.42, 0.7).light(0, 1, 1.4, 0.34)
-    spires(b, 2, { xs: [-1.75], size: 1.15, on: 'mid', z: -5, dark: 1.6, in: '«wants the archspire»-0.8', out: '«The others»' })
+    spires(b, 2, { xs: [0.6], size: 0.66, on: 'mid', z: -5, dark: 1.3, in: '«wants the archspire»-0.8', out: '«The others»' })
     b.party({ odd: { x: 1.4, face: -1, do: [['«wants the archspire»-0.6', 'talk', { speed: 0.9 }], ['«Marigold does not»-0.4', 'fold']] }, samuel: { x: -2.45, as: 'kneel', nod: 0.3 }, marigold: { x: -1.05, do: [['«Marigold does not»-0.2', 'no']], gap: 0.7 }, chamel: { x: 2.4, face: -1, nod: 0.15 } }, { later: true })
   })
   // Such a small sound

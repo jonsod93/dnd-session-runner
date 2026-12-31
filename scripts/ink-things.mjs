@@ -1,5 +1,5 @@
 // What does not move by itself, from sheets with many drawings beside each other: trees,
-// treehouses, furniture, things to drink tea from, letters, mushrooms, moths and the
+// treehouses, furniture, tea, letters, crystals, chickens, mushrooms, moths and the
 // Endeavor. And living spells and a chef of fire, who are all of a piece. For each of them the box around it in the pixels of its sheet, [left, top, right, bottom].
 // Only what is mostly inside the box comes along, so leaves may reach into a neighbour's.
 // Used by build-ink-cutouts.mjs, and drawn by src/components/map/ink/things.js.
@@ -31,6 +31,9 @@ export const THINGS = {
   },
   umbrials: { scale: 0.9, things: numbered('umbrial', [[0, 0, 316, 497], [318, 0, 618, 497], [622, 0, 926, 497], [930, 0, 1202, 497], [1212, 0, 1536, 497], [0, 500, 296, 1020], [290, 500, 606, 1020], [604, 500, 916, 1020], [918, 500, 1206, 1020], [1210, 495, 1536, 1020]]) },
   'fire-elemental': { scale: 0.7, things: { blaze: [20, 5, 1000, 1520] } },
+  // A rooster, a hen, one that pecks, one that sits, and a chick
+  chickens: { scale: 0.6, things: numbered('chicken', [[25, 174, 439, 715], [467, 280, 797, 718], [821, 340, 1184, 720], [1214, 460, 1564, 712], [1605, 589, 1730, 719]]) },
+  crystals: { scale: 0.8, things: numbered('crystal', [[34, 33, 275, 398], [306, 77, 612, 369], [676, 30, 815, 400], [892, 34, 1120, 392], [1156, 25, 1409, 402], [1457, 92, 1750, 361], [34, 452, 254, 836], [336, 457, 574, 841], [655, 466, 819, 841], [845, 476, 1146, 820], [1211, 466, 1407, 841], [1462, 466, 1751, 832]]) },
   letters: {
     scale: 0.6, things: {
       ...numbered('writ', [[24, 22, 308, 400], [340, 12, 692, 448], [714, 22, 1000, 430], [1038, 20, 1310, 430]]),

@@ -1,7 +1,7 @@
 import { bed, blanket } from '../scenes/places'
-import { chicken } from '../scenes/props'
 import { DECK, ash, sea, spires, vessel } from './sets'
 import { follows } from './story'
+import { thing } from './things'
 
 const Y = DECK
 const coop = (c) => { c.fillStyle = '#110905'; c.fillRect(-26, -4, 52, 4); c.fillRect(-25, -28, 50, 2); c.beginPath(); c.moveTo(-28, -46); c.lineTo(-21, -57); c.lineTo(21, -57); c.lineTo(28, -46); c.fill(); for (let i = 0; i < 7; i++) c.fillRect(-24 + i * 7.7, -47, 1.8, 45) }
@@ -21,10 +21,21 @@ export const build = follows('17-the-desert-rose', ({ beat }) => {
   }
   beat('«A ship open»', (b) => {
     aboard(b)
-    b.shot(0, 2.8, 7).pan('«The chickens were»-1', 1.6, 1.9, 3)
+    b.shot(0, 2.8, 7).pan('«The chickens were»-3', 1.9, 1.85, 2.5, 2.8)
     b.party({ odd: { x: 0.3 }, samuel: { x: -1.6 }, marigold: { x: -0.7 }, chamel: { x: -2.6, playing: [[0, '«The chickens were»-1']] } }, { later: true, y: Y, z: -0.5, alone: true })
     b.set(coop, 1.9, { y: Y, w: 70, h: 64, size: 0.8, on: 'act', z: -0.2 })
-    ;[1.6, 1.9, 2.2].forEach((x, i) => { const falls = b.ramp([[`«The chickens were»+${(0.3 + i * 0.6).toFixed(1)}`, 1, 0.4]]); b.set((c, t) => chicken(c, falls(t) > 0 ? 0 : t * 0.5 + i, falls(t)), x, { y: Y + 0.1, w: 40, h: 26, size: 0.8, on: 'act', z: 0.1, live: true }) })
+    // One in the coop, some around it, and the rooster on its roof. One after the other they fall over
+    ;[[1, 0, 2, 17], [3.05, 0, 1, 19], [1.9, 0.1, 3, 13], [3.5, 0, 4, 7], [1.95, 1.46, 0, 25]].forEach(([x, up, kind, high], i) => {
+      const falls = b.ramp([[`«The chickens were»+${(i * 0.22).toFixed(2)}`, 1, 0.35]])
+      b.set((c, t) => {
+        const k = falls(t)
+        // Onto their backs, whichever way they look
+        const way = kind ? -1 : 1
+        c.translate(way * high * 0.42 * k, -high * 0.3 * k)
+        c.rotate(-1.5 * way * k + (1 - k) * 0.05 * Math.sin(t * 2.3 + i * 2) * Math.sin(t * 0.9 + i))
+        thing(c, `chicken.${kind}`, high, { flip: kind === 1 })
+      }, x, { y: Y + up, w: 60, h: 32, below: 8, hand: 0, res: 12, on: 'act', z: 0.1, live: true })
+    })
   })
   // One word, going round
   beat('«Then the people»', (b) => {
