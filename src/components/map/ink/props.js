@@ -210,20 +210,6 @@ export function sweep(from, to) {
   }
 }
 
-export function tent(seed, w = 2.6, h = 2) {
-  const g = new Group()
-  const ink = solid()
-  const s = outline([[-w / 2, 0], [w / 2, 0], [0.06, h], [-0.06, h]])
-  const door = new Path()
-  door.moveTo(-0.32, 0.001)
-  door.quadraticCurveTo(-0.1, h * 0.3, 0.02, h * 0.58)
-  door.quadraticCurveTo(0.12, h * 0.25, 0.26, 0.001)
-  s.holes.push(door)
-  g.add(new Mesh(extrude(s, 0.1), ink))
-  for (const a of [-0.5, -0.12, 0.22, 0.52]) { const pole = new Mesh(new CylinderGeometry(0.018, 0.03, 0.8, 5), ink); pole.position.set(a * 0.24, h + 0.18, 0); pole.rotation.z = -a * (0.8 + 0.3 * hash(seed)); g.add(pole) }
-  return g
-}
-
 export function palisade(seed, count) {
   const g = new Group()
   const ink = solid()
@@ -247,15 +233,6 @@ export function logs() {
 
 export const shard = (size = 0.2) => { const m = new Mesh(new OctahedronGeometry(size).scale(0.42, 1.25, 0.42), solid()); return m }
 export const pebble = (size = 0.07) => new Mesh(new SphereGeometry(size, 12, 9).scale(0.82, 1.1, 0.7), solid())
-
-export function column(h = 3.4) {
-  const g = new Group()
-  const ink = solid()
-  g.add(new Mesh(flat([[-0.17, 0.14], [0.17, 0.14], [0.13, h - 0.18], [-0.13, h - 0.18]], 0.3), ink))
-  g.add(new Mesh(flat([[-0.26, 0], [0.26, 0], [0.24, 0.14], [-0.24, 0.14]], 0.4), ink))
-  g.add(new Mesh(flat([[-0.13, h - 0.18], [0.13, h - 0.18], [0.27, h], [-0.27, h]], 0.4), ink))
-  return g
-}
 
 export function pediment(w = 7.6, h = 1.15) {
   const s = outline([[-w / 2, 0], [w / 2, 0], [w / 2, 0.24], [0, h + 0.24], [-w / 2, 0.24]])

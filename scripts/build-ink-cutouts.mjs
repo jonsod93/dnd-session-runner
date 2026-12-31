@@ -128,7 +128,7 @@ SHEETS.treant.picture = 'dryad-treant.webp'
 // Their faces are grey in the drawing, but not to be looked through
 SHEETS.khemrath.faint = 98
 // Whole things: apart keeps what belongs to their neighbours out
-for (const [name, { scale, things, black }] of Object.entries(THINGS)) SHEETS[name] = { picture: `${name}.webp`, black, scale, quality: 0.8, apart: true, parts: Object.fromEntries(Object.entries(things).map(([thing, [l, t, r, b]]) => [thing, [[[l, t], [r, t], [r, b], [l, b]], [[(l + r) / 2, b], [(l + r) / 2, t]]]])) }
+for (const [name, { scale, things, black, nested }] of Object.entries(THINGS)) SHEETS[name] = { picture: `${name}.webp`, black, nested, scale, quality: 0.8, apart: true, parts: Object.fromEntries(Object.entries(things).map(([thing, [l, t, r, b]]) => [thing, [[[l, t], [r, t], [r, b], [l, b]], [[(l + r) / 2, b], [(l + r) / 2, t]]]])) }
 // It looks to the left, and is drawn on a canvas instead (see traced.js). The joint is what a
 // piece turns around.
 SHEETS.beast = {
@@ -181,6 +181,8 @@ const i=new Image();i.onload=()=>{
       for(let j=0;j<all.length;j++){const u=all[j]%W;for(const [v,ok] of [[all[j]-1,u>0],[all[j]+1,u<W-1],[all[j]-W,all[j]>=W],[all[j]+W,all[j]<W*(H-1)]])if(ok&&ink[v]&&!which[v]){which[v]=boxes.length+1;all.push(v)}}
       boxes.push(all)}
     for(const p of all){const [[l,u],,[r,d]]=p.poly;p.mine=new Set(boxes.flatMap((b,n)=>b.filter(v=>{const x=v%W,y=(v-x)/W;return x>=l-2&&x<=r+2&&y>=u-2&&y<=d+2}).length>b.length*.6?[n+1]:[]))}
+    // What is in a smaller box is not in the large one around it as well
+    if(S.nested)for(const p of all)for(const q of all)if(q.w*q.h<p.w*p.h)for(const n of q.mine)p.mine.delete(n)
   }
   for(const p of all){
     const w=Math.ceil(p.w*k),h=Math.ceil(p.h*k)

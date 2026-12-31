@@ -1,3 +1,4 @@
+import { portal } from './art'
 import { chamber, cliffs, greens, nooses, palms, place, sea } from './sets'
 import { follows } from './story'
 
@@ -32,8 +33,8 @@ export const build = follows('08-shadaras-cove', ({ beat }) => {
   beat('«of someone that old»', (b) => {
     b.shot(0.2, 2.2, 5.2).pan('«had followers in»-0.6', 0, 1.7, 4.2)
     b.mood({ night: 0.3, dim: 0.2, back: 1.5 })
-    cliffs(b, [[0.6, 250, 175, 3]], { size: 1.2 })
-    b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-30, 0); c.lineTo(-30, -74); c.lineTo(0, -104); c.lineTo(30, -74); c.lineTo(30, 0); c.fill() }, 0.8, { w: 80, h: 110, size: 1.1, on: 'mid', z: -8, dark: 1.5 })
+    cliffs(b, [[0.8, 6, 205], [-4.4, 10, 130, true]])
+    b.set((c) => portal(c, 60, 96, { seed: 9, pointed: true }), 0.8, { w: 96, h: 120, size: 1.05, hand: 0, on: 'mid', z: -8, dark: 1.4 })
     b.crowd(['voice.0', 'voice.1', 'voice.2'], [-0.1, 0.9, 1.8], { from: 0.6, face: -1, to: '«had followers in»-1' })
     b.party({ odd: -1.6, samuel: -2.5, marigold: -2, chamel: -3.1 })
     nooses(b, [[-0.6, 4, 30, 2], [1.4, 4.2, 40, 3], [3.2, 4, 34, 4]], { in: '«had followers in»-0.8', dark: 2 })

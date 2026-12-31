@@ -1,6 +1,6 @@
 import { captainsChair, compass, poster } from './beasts'
 import { sword } from './props'
-import { bones, cliffs, chamber, homes, land, place, sea, stands, vessel, woods } from './sets'
+import { bones, chamber, homes, land, place, ruins, sea, stands, vessel, woods } from './sets'
 import { cityNet, floatingCity, vesselDrawn } from './creatures'
 import { follows } from './story'
 
@@ -40,9 +40,9 @@ export const build = follows('06-leviathan', ({ beat }) => {
     b.shot(-0.4, 1.4, 4.1).pan('«rose fell ill»-0.4', -0.6, 1, 2.8).pan('«Fendric went to»', 0.4, 1.4, 3.8, 2).pan('«He came back to»', 0.6, 1.3, 3.4)
     b.mood({ dim: 0.16 }).mood({ warm: 0.5, dim: 0.3 }, '«He came back to»-1')
     homes(b, [[-2.8, 1], [0.8, 4], [3.6, 2]], { out: '«He came back to»-1.4' })
-    cliffs(b, [[-2.6, 90, 50, 3], [2.6, 110, 40, 8]], { in: '«He came back to»-1.2', size: 1.2 })
+    ruins(b, [[-2.7, 2, 76], [3, 1, 60]], { in: '«He came back to»-1.2' })
     b.smoke(-2.4, 1.2, { begin: '«He came back to»-1' }).smoke(2.8, 1, { begin: '«He came back to»-0.6' })
-    b.who('brother', { x: -3.6, enter: false, go: [[0.2, -0.4, 4], ['«Fendric went to»-0.2', 5, 3, 'jog'], ['«He came back to»-0.6', 1.2, 2.2, 'jog']], do: [['«rose fell ill»+0.2', 'kneel'], ['«He came back to»+1.8', 'kneel']], nod: [['«He came back to»+2', 0.5]] })
+    b.who('brother', { x: -3.6, enter: false, go: [[0.2, -0.4, 4], ['«Fendric went to»-0.2', 5, 3, 'jog'], ['«He came back to»-1.1', 1.2, 1.8, 'jog']], do: [['«rose fell ill»+0.2', 'kneel'], ['«He came back to»+0.7', 'kneel']], nod: [['«He came back to»+0.8', 0.5]] })
     b.who('sister', { x: -4.2, enter: false, go: [[0.2, -1.1, 4.2]], do: [['«rose fell ill»-0.5', 'fall', { speed: 0.42, blend: 0.9 }]], nod: [['«rose fell ill»-1.2', 0.35]], to: '«He came back to»-1' })
   })
   beat('«He found marigold»', (b) => {

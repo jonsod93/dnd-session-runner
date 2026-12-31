@@ -11,7 +11,7 @@ export const build = follows('11-rhizanths-crossing', ({ beat }) => {
   beat('«where caravans rest»-1', (b) => {
     b.shot(0, 2, 5.2).pan('«there sat an old»-0.8', 0.9, 1.4, 3.6).pan('«each take one»-1', 0.3, 1.4, 3.6).pan('«an interest in»-0.4', 0.7, 1.2, 2.9)
     b.mood({ warm: 0.4 })
-    tents(b, [[-3.8, 104, 74], [0.6, 120, 90, 1.3], [4.4, 96, 68]])
+    tents(b, [[-3.9, 5, 112], [1.5, 2, 94], [5, 8, 86]])
     palms(b, [[-1.8, 116, 6]])
     b.who('peddler', { x: 1.6, face: -1, from: 1.6, as: 'sit', do: [['«each take one»-0.8', 'hold'], ['«an interest in»', 'sit']], turns: [] })
     b.set(stool, 1.72, { w: 40, h: 24, on: 'act', z: -0.4 })
@@ -21,7 +21,7 @@ export const build = follows('11-rhizanths-crossing', ({ beat }) => {
   beat('«She did not want to go»-0.4', (b) => {
     b.shot(0.6, 1.2, 3)
     b.mood({ warm: 0.3 })
-    tents(b, [[0.6, 120, 90, 1.3], [4.4, 96, 68]])
+    tents(b, [[1.5, 2, 94], [5, 8, 86]])
     b.who('peddler', { x: 1.2, face: -1, bow: [[0, 0.5], ['«perfectly fine»-0.8', -0.13, 1.8]], nod: [['«perfectly fine»', -0.1]], go: [['«perfectly fine»-0.6', -3, 3.4]] })
     b.party({ marigold: { x: -0.2, go: [['«perfectly fine»-1.6', -4, 3.4]] } }, { alone: true })
   }, { forms: 0.9 })
@@ -81,7 +81,7 @@ export const build = follows('11-rhizanths-crossing', ({ beat }) => {
   }, { forms: 0.9 })
   // A story worth telling to a prince
   beat('«Such things do»', (b) => {
-    tents(b, [[-3, 110, 80], [3.2, 110, 80]])
+    tents(b, [[-3, 6, 110], [3.5, 3, 100]])
     b.shot(0, 1.6, 4.4).pan('«So captain saretha»-0.6', 0.7, 1.5, 3.8)
     b.party({ odd: { x: -0.4, do: [['«had seen the»', 'talk'], ['«So captain saretha»-2', 'stand']] }, samuel: -1.4, marigold: -0.9, chamel: -2.2 })
     b.who('saretha', { x: 5, enter: false, from: '«So captain saretha»-2.6', go: [['«So captain saretha»-2.4', 1.4, 2.6]], face: -1, turns: [], do: [['«So captain saretha»+0.6', 'nod']] })

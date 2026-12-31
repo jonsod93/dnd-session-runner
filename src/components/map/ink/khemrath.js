@@ -66,7 +66,7 @@ export const build = follows('20-khemrath', ({ beat }) => {
   })
   // A key without a door
   beat('«Then came the dig»', (b) => {
-    cliffs(b, [[2.2, 270, 180, 27]], { size: 1.1 })
+    cliffs(b, [[2.3, 6, 190], [-4.2, 8, 120, true]])
     b.set((c) => portal(c, 62, 80, { seed: 5 }), 1.9, { hand: 0, w: 80, h: 90, size: 1.1, on: 'act', z: -2, dark: 0.9 })
     b.shot(0.2, 1.5, 4).pan('«began to lift»-0.4', 0, 1.35, 2.6).pan('«found its door»-1.6', 0.9, 1.5, 3.8)
     b.mood({ dim: 0.18 })

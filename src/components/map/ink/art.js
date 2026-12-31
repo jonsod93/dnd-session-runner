@@ -338,32 +338,6 @@ export function hut(c, t, { up = 1, step = 0 } = {}) {
 
 // ── More of the world ────────────────────────────────────────────────────────
 
-// A tent of hides on poles, held down by ropes
-export function tent(c, w, h, { tone = WASH, seed = Math.round(w + h) } = {}) {
-  c.fillStyle = c.strokeStyle = tone
-  c.lineCap = 'round'
-  const side = (s) => spline([[s * w * 0.03, -h], [s * w * 0.15, -h * 0.66], [s * w * 0.33, -h * 0.27], [s * w * 0.5, -h * 0.02]], { fine: 9 })
-  const [l, r] = [side(-1), side(1)]
-  // Poles that cross above it
-  for (const [x, lean] of [[-0.02, 0.09], [0.02, -0.1], [0, 0.015]]) limb(c, [[w * x, -h * 0.86], [w * (x + lean), -h * 1.17 - 4 * hash(seed + x * 99)]], (k) => 1.5 - 0.8 * k)
-  const hem = []
-  for (let i = 0; i <= 26; i++) { const k = i / 26; hem.push([lerp(r.at(-1)[0], l.at(-1)[0], k), (i % 2 ? 2.6 : 0.4) + 1.4 * hash(seed + i)]) }
-  shape(c, [...l, ...hem.reverse(), ...[...r].reverse()])
-  // Ropes and pegs
-  c.lineWidth = 0.55
-  for (const s of [-1, 1]) for (const [k, out] of [[0.55, 0.66], [0.75, 0.6]]) { const p = (s < 0 ? l : r)[Math.floor(k * (l.length - 1))]; line(c, spline([p, [(p[0] + s * w * out) / 2, p[1] * 0.42], [s * w * out, 1]])); limb(c, [[s * w * out - s, -4], [s * w * out + s, 2.6]], () => 0.8) }
-  // Its seams, patches, and the way in
-  cut(c, () => {
-    c.lineWidth = 0.6
-    for (const x of [-0.31, -0.17, 0.2, 0.33]) line(c, spline([[w * x * 0.12, -h * 0.94], [w * x * 0.6, -h * 0.46], [w * x, -1]]))
-    c.lineWidth = 0.4
-    for (const [x, y] of [[-0.24, 0.24], [0.26, 0.3], [-0.12, 0.55]]) { const p = [[-4.6, -4], [4, -4.8], [5, 3.6], [-3.8, 4.4]].map(([a, b]) => [w * x + a, -h * y + b]); line(c, [...p, p[0]]); for (let i = 0; i < 4; i++) for (const u of [0.25, 0.6]) { const [a, b] = [p[i], p[(i + 1) % 4]]; const [px, py] = [lerp(a[0], b[0], u), lerp(a[1], b[1], u)]; line(c, [[px - 0.9, py - 0.9], [px + 0.9, py + 0.9]]) } }
-    for (const [k, n] of [[0.36, 7], [0.42, 7]]) for (let i = 0; i < n * 2; i++) { const x = lerp(-w * 0.27, w * 0.27, i / (n * 2 - 1)) * (0.8 + k * 0.5); line(c, [[x - 1.7, -h * k + 2], [x, -h * k - 1.4], [x + 1.7, -h * k + 2]]) }
-  }, 0.4)
-  cut(c, () => shape(c, spline([[w * 0.012, -h * 0.56], [w * 0.05, -h * 0.28], [w * 0.1, 1], [-w * 0.085, 1], [-w * 0.03, -h * 0.26]], { closed: true, fine: 6 })), 0.55)
-  shape(c, spline([[w * 0.012, -h * 0.57], [w * 0.08, -h * 0.3], [w * 0.17, -h * 0.05], [w * 0.11, 1], [w * 0.07, -h * 0.2]], { closed: true, fine: 6 }))
-}
-
 // A tower in the desert: onion dome or battlements, balconies, windows like keyholes
 export function domes(c, w, h, seed, { tone = WASH } = {}) {
   c.fillStyle = c.strokeStyle = tone
@@ -414,29 +388,6 @@ function crag(points, rough, seed) {
   }
   return points
 }
-// Cliffs: pillars of rock behind each other, with cracks and a bush here and there
-export function rocks(c, w, h, seed, tone = WASH) {
-  c.lineCap = 'round'
-  let n = seed * 29
-  const rnd = () => hash(n++ * 1.73)
-  for (const [deep, much] of [[0.45, 1], [0.8, 0.82], [1, 0.62]]) {
-    c.fillStyle = c.strokeStyle = tone
-    c.globalAlpha = deep
-    const top = [[-w * 0.54, 3]]
-    const count = 5 + Math.round(rnd() * 2)
-    for (let i = 0; i < count; i++) { const k = (i + 0.2 + rnd() * 0.6) / count; const y = -h * much * (0.42 + 0.58 * rnd()) * Math.sin(Math.PI * (0.1 + 0.8 * k)) ** 0.5; const x = (k - 0.5) * w; const half = (w / count) * (0.16 + 0.24 * rnd()); top.push([x - half, y * 0.9], [x, y], [x + half, y * (0.84 + 0.12 * rnd())]) }
-    top.push([w * 0.54, 3])
-    const edge = crag(top, 0.34, seed + deep * 10)
-    shape(c, edge)
-    cut(c, () => { c.lineWidth = 0.5; for (let i = 0; i < 16; i++) { const p = edge[Math.floor((0.08 + 0.84 * rnd()) * edge.length)]; line(c, crag([[p[0] + rnd() * 3, p[1] + 3], [p[0] + (rnd() - 0.5) * 12, p[1] * (0.45 + 0.4 * rnd())]], 0.4, n)) } }, 0.4)
-    if (deep === 1) for (let i = 0; i < 4; i++) { const p = edge[Math.floor((0.15 + 0.7 * rnd()) * edge.length)]; for (let k = 0; k < 5; k++) limb(c, spline([p, [p[0] + (k - 2) * 1.4, p[1] - 3], [p[0] + (k - 2) * 3, p[1] - 4 - 4 * rnd()]]), (u) => 0.55 * (1 - u) + 0.1) }
-  }
-  c.globalAlpha = 1
-  const mist = c.createLinearGradient(0, -h * 0.35, 0, 0)
-  mist.addColorStop(0, 'rgba(0,0,0,0)'); mist.addColorStop(1, 'rgba(0,0,0,.45)')
-  cut(c, () => { c.fillStyle = mist; c.fillRect(-w, -h * 0.35, w * 2, h * 0.35 + 6) })
-}
-
 // The side of a mountain, so large that its summit is never seen: it goes on past the top of
 // the picture. 0,0 is at its foot, below the summit. In flat units, 31 to a metre. rock: draws
 // what it is made of

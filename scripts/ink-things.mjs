@@ -38,6 +38,13 @@ export const THINGS = {
   // What Qar has on his skin
   'jackal-tattoos': { scale: 0.7, things: numbered('jackal', [[44, 55, 421, 655], [491, 36, 752, 680], [830, 36, 1132, 645], [57, 689, 370, 1266], [452, 710, 662, 1264], [751, 698, 1124, 1270]]) },
   archspire: { scale: 0.7, things: { archspire: [142, 96, 881, 1469] } },
+  // Two awnings, pavilions, plain tents, a yurt, a tipi and one fit for a prince
+  tents: { scale: 0.8, things: numbered('tent', [[17, 55, 437, 307], [450, 12, 847, 303], [862, 90, 1222, 300], [1226, 70, 1526, 296], [24, 408, 398, 628], [404, 350, 812, 630], [818, 348, 1148, 626], [1160, 420, 1520, 618], [6, 734, 370, 965], [374, 685, 730, 960], [734, 674, 1026, 968], [1030, 664, 1528, 968]]) },
+  // Boulders, a slab, a spike, then cliffs: an overhang, a tall one, a flat one, pillars, an arch, crags, and
+  // one with a path up its side
+  rocks: { scale: 0.9, things: numbered('rock', [[44, 190, 256, 268], [303, 148, 530, 275], [587, 105, 864, 269], [927, 182, 1184, 273], [1204, 39, 1497, 274], [25, 365, 332, 595], [370, 331, 744, 595], [766, 405, 1192, 593], [1203, 304, 1519, 591], [16, 703, 532, 938], [495, 647, 1032, 969], [1036, 632, 1519, 967]]) },
+  // nested: the pieces that float are not part of the rest
+  arena: { scale: 1, black: true, nested: true, things: { arena: [2, 61, 1532, 964], ...numbered('adrift', [[380, 372, 560, 478], [1030, 462, 1207, 572], [922, 662, 1127, 786]]) } },
   // One of many like it in the Hall of Voices
   'hall-of-voices': { scale: 0.8, things: { skulls: [110, 8, 1416, 1003] } },
   // What Aldric hid in his basement

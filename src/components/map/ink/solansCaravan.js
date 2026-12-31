@@ -1,5 +1,5 @@
 import { altar, rubble, sandstorm } from '../scenes/places'
-import { stones } from './art'
+import { portal } from './art'
 import { orumai } from './creatures'
 import { cliffs, columns, dunefarer, hollow, place, sands, tents } from './sets'
 import { PLATFORM } from './skimmers'
@@ -19,7 +19,7 @@ export const build = follows('15-solans-caravan', ({ beat }) => {
   // Missing one son
   beat('«Then came the»', (b) => {
     sands(b, 6)
-    tents(b, [[-3.6, 110, 78]])
+    tents(b, [[-3.4, 11, 124]])
     dunefarer(b, 5, { sail: 0, goes: false, lizards: [[3.35, 0.6]], z: -2.2, dark: 0.6 })
     b.shot(0.2, 1.6, 4.4).pan('«missing one son»-0.6', 0.7, 1.5, 3.2)
     b.who('solan', { x: 1.2, face: -1, do: [[1.4, 'hold'], [5, 'stand'], ['«missing one son»', 'no'], ['«missing one son»+2.6', 'stand']], nod: [['«missing one son»+1.6', 0.35]] })
@@ -29,8 +29,8 @@ export const build = follows('15-solans-caravan', ({ beat }) => {
     sands(b, 3)
     b.shot(-0.4, 1.6, 4.4).pan('«wandered into it»-1.4', 0.8, 1.4, 3.6)
     b.mood({ dim: 0.1 }).mood({ dim: 0.3 }, '«been invited»-0.6')
-    cliffs(b, [[1.2, 210, 112, 5]], { size: 1.15 })
-    b.set((c) => stones(c, [[-25, 1], [-20, -58], [20, -58], [25, 1]], { row: 7, seed: 3 }), 1.2, { hand: 0, w: 60, h: 64, size: 1.1, on: 'act', z: -2.4, dark: 0.9 })
+    cliffs(b, [[1.3, 7, 118]])
+    b.set((c) => portal(c, 50, 72, { seed: 3 }), 1.25, { hand: 0, w: 74, h: 84, on: 'mid', z: -7, dark: 1.3 })
     b.light(1.2, 0.7, 0.5, 0.6, '«been invited»-0.6')
     b.who('boy', { x: -2.8, go: [['«young diego»-0.8', 0.3, 5], ['«wandered into it»-0.4', 1.2, 1.8]], turns: [], nod: [['«young diego»+3', -0.1]], back: [['«wandered into it»+0.4', 0.9]], to: '«wandered into it»+2', leave: 1 })
   })
@@ -69,7 +69,7 @@ export const build = follows('15-solans-caravan', ({ beat }) => {
   }, { forms: 0.7 })
   beat('«very grateful and»-0.8', (b) => {
     sands(b, 6)
-    tents(b, [[-3.4, 110, 78]])
+    tents(b, [[-3.2, 11, 124]])
     b.shot(0.3, 1.6, 4.2).pan('«He paid in»-0.4', 0.6, 1.3, 3.2)
     b.mood({ warm: 0.4 })
     b.who('solan', { x: 1.6, face: -1, do: [[0.8, 'kneel'], ['«grateful princes»', 'stand'], ['«He paid in»', 'hold'], ['«lightbender fur»', 'stand']] })

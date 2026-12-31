@@ -28,14 +28,14 @@ export const build = follows('12-zahraan', ({ beat }) => {
   // A lovely way to say hello
   beat('«The prince they»', (b) => {
     ring(b)
-    b.shot(0.6, 1.6, 4.4).pan('«so he played with»-0.6', 0.4, 1.7, 4.8)
+    b.shot(0.3, 2.5, 6.6).pan(3, 0.6, 1.7, 4.6, 3.4).pan('«so he played with»-0.6', 0.4, 1.8, 4.9)
     b.mood({ warm: 0.5 })
     b.who('prince', { x: 1.8, face: -1, turns: [[0.8, 1], ['«so he played with»-1', -1]], go: [['«great beast»-0.4', 0.8, 1.2]], do: [['«so he played with»', 'guard'], ['«A lovely way»-2.2', 'strike'], ['«A lovely way»+0.6', 'guard']], strikes: [['«A lovely way»-2.2', 2]], armed: ['«so he played with»-0.6'] })
     b.party({ odd: { x: -0.4, go: [['«great beast»+1', -0.7, 1]], do: [['«so he played with»+0.4', 'guard'], ['«A lovely way»-1.6', 'block']] }, samuel: { x: -1.8, do: [['«so he played with»+0.8', 'guard']] }, chamel: { x: -2.7 }, marigold: { x: -2.2, y: 0 } }, { walk: 1, takes: 3, armed: ['«so he played with»+0.4'] })
     const leap = b.ramp([['«great beast»+1.4', 1, 1.6]])
     lightbender(b, 3.6, { in: '«great beast»-0.6', move: (s, t) => [-1.1 * leap(t), 0.7 * Math.sin(Math.PI * leap(t))] }, (t) => ({ gait: leap(t) * 6, leap: Math.sin(Math.PI * leap(t)) }))
     // Sand that would not stay put
-    for (let i = 0; i < 3; i++) b.set((c, t) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-90, 8); c.quadraticCurveTo(0, -16 - 6 * Math.sin(t * 0.9 + i), 90, 8); c.fill() }, -2.4 + i * 2.4, { w: 190, h: 30, below: 12, on: 'act', z: 0.8 + i * 0.1, live: true, in: '«on sand that»-0.4', y: -0.1 })
+    for (let i = 0; i < 3; i++) b.set((c, t) => { c.fillStyle = '#110905'; c.beginPath(); const [top, high] = [22 * Math.sin(t * 0.5 + i * 2), 12 + 7 * Math.sin(t * 0.9 + i * 1.7)]; c.moveTo(-74, 8); c.bezierCurveTo(-34, 6, top - 22, -high, top, -high); c.bezierCurveTo(top + 5, -high * 0.4, top + 20, 7, 74, 8); c.fill() }, -3 + i * 3.1, { w: 160, h: 30, below: 12, on: 'act', z: 0.8 + i * 0.1, live: true, in: '«on sand that»-0.4', y: -0.1 })
   })
   beat('«Then they talked»', (b) => {
     ring(b)

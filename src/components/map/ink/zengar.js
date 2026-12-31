@@ -85,7 +85,7 @@ export const build = follows('09-the-ruins-of-zengar', ({ beat }) => {
   })
   beat('«Out of the temple»', (b) => {
     greens(b, 18)
-    cliffs(b, [[-3.6, 130, 60, 6]], { on: 'act', z: -1, dark: 0.8 })
+    cliffs(b, [[-3.1, 9, 128]], { dark: 0.95 })
     b.shot(-0.6, 1.6, 4.4).pan('«there stood corben»-0.6', 0.6, 1.5, 3.8)
     b.who('corben', { x: 1.9, face: -1, from: '«a happy ending»-6', do: [['«terribly pleased»-0.6', 'talk'], ['«a happy ending»', 'stand']] })
     b.party({ odd: { x: -0.2, nod: [[0, 0.2], [4, 0]] }, samuel: -1.3, marigold: -0.8, chamel: -2 }, { walk: 1, takes: 4.4 })

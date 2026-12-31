@@ -21,7 +21,7 @@ export const build = follows('07-the-hanged-kings-tomb', ({ beat }) => {
   beat('«camp firefield»-1.6', (b) => {
     b.shot(0, 1.9, 4.8)
     b.mood({ back: 1.5, warm: 0.4 })
-    tents(b, [[0, 250, 140, 1.15]])
+    tents(b, [[0, 11, 160]])
     b.crowd(['hobgoblins.0', 'hobgoblins.1', 'hobgoblins.2', 'hobgoblins.3'], [-2.4, -0.9, 0.7, 2.3], { from: 0.4, z: 0, armed: true, each: (n) => ({ face: n % 2 ? -1 : 1, do: [[0.2 + n * 0.5, 'work', { start: n * 0.4 }]] }) })
     ;[-1.7, 0.1, 1.5].forEach((x, i) => b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.ellipse(0, 2, 24, 11, 0, Math.PI, 0); c.fill() }, x, { w: 60, h: 20, on: 'act', z: 0.6 }))
   })

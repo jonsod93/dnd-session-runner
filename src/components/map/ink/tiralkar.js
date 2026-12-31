@@ -1,5 +1,5 @@
 import { cage } from '../scenes/places'
-import { gateway, rocks } from './art'
+import { gateway } from './art'
 import { blaze, cliffs, chamber, columns, hollow, pier, place, sea, stands, tiralkar, vessel } from './sets'
 import { barbedDevil, boneDevil } from './creatures'
 import { follows } from './story'
@@ -64,9 +64,9 @@ export const build = follows('16-tiralkar', ({ beat }) => {
   })
   // Suddenly it was nobody's problem at all
   const shore = (b, tide) => {
-    cliffs(b, [[4, 260, 170, 17]], { size: 1.1 })
+    cliffs(b, [[4.6, 8, 180]])
     tiralkar(b, -4.6, { size: 0.62, z: -11, dark: 0.55 })
-    b.set((c) => rocks(c, 92, 70, 12, '#110905'), 3.2, { hand: 0, w: 100, h: 76, size: 1.05, on: 'act', z: -3, dark: 0.85 })
+    place(b, 'rock.2', 3.2, 62, { y: -0.12, on: 'act', z: -3, dark: 0.85 })
     sea(b, { x: 4.8, half: 80, y: 0, rows: 3 })
     b.mood({ night: 0.25, dim: 0.12 })
   }

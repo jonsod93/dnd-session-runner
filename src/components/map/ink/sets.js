@@ -1,6 +1,6 @@
-import { arena, docks, dunes as sandhills, room, rope } from '../scenes/places'
+import { docks, dunes as sandhills, room, rope } from '../scenes/places'
 import { waves } from '../scenes/props'
-import { domes, island, ridge, rocks, tent, undergrowth, skull as drawSkull } from './art'
+import { domes, island, ridge, undergrowth, skull as drawSkull } from './art'
 import { building, caveMouth, darkhavenDrawn, deadTree, khemrathDrawn, mountainDrawn, sandLizard, sundrel, tiralkarDrawn, velzarathDrawn, vesselDrawn, zahraanDrawn } from './creatures'
 import { ease, lerp, turning } from './figure'
 import { HARNESS, skimmer } from './skimmers'
@@ -69,15 +69,26 @@ export const dunefarer = (b, x, { size = 1, sail = 1, lizards = [], goes = true,
 }
 // In the desert or, wild, where the jungle begins
 export const palms = (b, list, { wild = false, ...how } = {}) => list.forEach(([x, h, seed]) => place(b, wild ? `jungle.${[1, 9][seed % 2]}` : `desert.${[0, 3, 1, 10, 2][seed % 5]}`, x, h * 1.25, { flip: seed % 3 === 0, dark: 0.72, ...how }))
-export const cliffs = (b, list, how = {}) => list.forEach(([x, w, h, seed]) => b.set((c) => rocks(c, w, h, seed), x, { w: w * 1.25, h: h * 1.5, hand: 0, ...how }))
+// kind: 0 to 2 boulders, from small to large, 3 a slab, 4 a spike, 5 an overhang, 6 a tall cliff, 7 a
+// flat one, 8 pillars, 9 an arch, 10 crags, 11 a cliff with a path up its side
+export const cliffs = (b, list, how = {}) => list.forEach(([x, kind, high, flip = false]) => place(b, `rock.${kind}`, x, high, { flip, dark: 0.72, y: -0.1, ...how }))
 export const shelves = (b, xs, { kinds = [2, 0], high = 126, ...how } = {}) => xs.forEach((x, i) => place(b, `shelf.${kinds[i % kinds.length]}`, x, high, { size: 1.1, dark: 0.74, ...how }))
 // A table. Things on it stand at 0.84. kind: table, desk or roundtable, laid: see things.js
 export const stands = (b, x, { w = 60, kind, laid, z = 0.45, flip, ...how } = {}) => b.set((c) => tables(c, w, { kind, laid, flip }), x, { w: w + 20, h: 48, on: 'act', z, hand: 0, res: 5, ...how })
 export const pier = (b, x, w = 260, how = {}) => b.set((c) => docks(c, w), x, { w: w + 30, h: 40, below: 40, on: 'act', z: -1.4, y: 0, ...how })
 export const land = (b, x, w, h, seed, how = {}) => b.set((c) => island(c, w, h, seed), x, { w: w * 1.2, h: h * 1.6, below: 14, hand: 0, ...how })
-export const tents = (b, list) => list.forEach(([x, w, h, size = 1.2]) => b.set((c) => tent(c, w, h), x, { w: w * 1.5, h: h * 1.4 + 8, size, hand: 0 }))
+// kind: 0, 2, 7 and 9 awnings, 1, 5 and 6 pavilions, 3 a small round one, 4 a plain one, 8 a yurt, 10 a
+// tipi, 11 one fit for a prince
+export const tents = (b, list, how = {}) => list.forEach(([x, kind, high, flip = false]) => place(b, `tent.${kind}`, x, high, { flip, dark: 0.72, y: -0.05, ...how }))
 export const nooses = (b, list, how = {}) => list.forEach(([x, y, long, seed]) => b.set((c, t) => rope(c, long, t * 0.5, seed), x, { y, w: 50, h: 10, below: long + 50, on: 'mid', live: true, fps: 12, ...how }))
-export const ring = (b) => b.set((c) => arena(c, 430, 118), 0, { w: 460, h: 160, size: 1.1 })
+// The Arena of Shifting Sands, all the way to the gate on the other side. They stand on the sand
+// at this end, and parts of it float
+export const ring = (b, x = 0, { size = 1, dark = 0.55 } = {}) => {
+  const k = 340 / 1530 // units for each pixel of its drawing
+  const [middle, ground] = [767, 726]
+  b.set((c) => { c.beginPath(); c.rect(-200, -200, 400, 204); c.clip(); c.translate(0, (964 - ground) * k); thing(c, 'arena', 903 * k) }, x, { w: 356, h: 156, below: 4, hand: 0, size, dark })
+  ;[[470, 478, 106], [1118, 572, 110], [1024, 786, 124]].forEach(([px, foot, high], n) => place(b, `adrift.${n}`, x + ((px - middle) * k * size) / 31, high * k, { y: ((ground - foot) * k * size) / 31, size, dark: dark + 0.12, z: -7, res: 6, move: (s) => [0.16 * Math.sin(s * 0.23 + n * 2), 0.13 * Math.sin(s * 0.5 + n * 2.1) + (n === 2 ? 0.7 : 0.1)] }))
+}
 
 // The door at the bottom of the tomb, with a king cut into it. open, blood: 0 to 1
 let king = null

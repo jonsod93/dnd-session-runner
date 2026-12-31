@@ -4,9 +4,10 @@ import { ease, lerp } from './figure'
 import { hash } from './hash'
 import { during, route } from './play'
 import { retold } from './story'
+import { pillar, thing, wideAt } from './things'
 import { ridge } from './art'
 import { PER_UNIT, drawn } from './drawn'
-import { column, cutOut, eyes, flame, grass, logs, palisade, pebble, pediment, shard, tent } from './props'
+import { cutOut, eyes, flame, grass, logs, palisade, pebble, pediment, shard } from './props'
 
 // Bramlow. Times are seconds into the recording 02-bramlow.
 
@@ -19,6 +20,9 @@ const AFTER = 150.6
 const put = (group, object, x, y = 0, z = -9, size = 1) => { object.position.set(x, y, z); object.scale.setScalar(size); group.add(object); return object }
 
 // A tree so many metres high
+// One of the tents of the sheet, so many metres high
+const pitched = (kind, high) => { const [name, h] = [`tent.${kind}`, high * 31]; return drawn((c) => thing(c, name, h), { w: wideAt(name, h) + 8, h: h + 4, below: 4, hand: 0, dark: 0.75 }).object }
+const pillared = (kind) => drawn((c) => pillar(c, 3.3 * 31, kind), { w: 60, h: 108, below: 4, hand: 0, dark: 0.8 }).object
 const grown = (seed, high) => { const h = high * 32; return drawn((c) => deadTree(c, h, [0, 2, 5, 6][seed % 4], { flip: seed % 3 === 0 }), { w: h * 2.4, h: h * 1.15, below: 10, hand: 0 }).object }
 
 // [x, seed, size, and how it is built]
@@ -131,9 +135,9 @@ function camp(play) {
     dress({ mid, far, fires }) {
       put(far, palisade(3, 34), -4.6, 0, -14)
       put(far, palisade(8, 34), 4.4, 0, -14)
-      put(mid, tent(1, 3, 2.3), -4.3)
-      put(mid, tent(2, 2.6, 2), 4.5)
-      put(mid, tent(3, 2.2, 1.6), -2.3, 0, -10)
+      put(mid, pitched(10, 3.1), -4.1)
+      put(mid, pitched(4, 2.5), 4.4)
+      put(mid, pitched(8, 1.9), -1.9, 0, -10)
       put(mid, logs(), 0, 0, -8)
       for (let i = 0; i < 3; i++) put(fires, flame(70 + i, 0.55, 0.95 + 0.3 * hash(i), 1.1), (i - 1) * 0.16, 0.08)
     },
@@ -240,8 +244,8 @@ function sanctuary(play) {
     from: SPRING - 0.3, to: AFTER, forms: 1.6, melts: 1.4,
     shot: [[SPRING - 0.3, -0.9, 2.1, 5.1], [110, -0.6, 2, 4.8], [114.6, -0.2, 1.8, 4.3], [120, -0.2, 2, 4.8], [125.5, 0.5, 1.85, 4.6], [132, 0.4, 2, 4.8], [135.5, 0.2, 2.5, 5.8], [139.4, 0.3, 2.3, 5.3], [143.5, 0.1, 1.75, 4.4], [AFTER, 0.1, 1.75, 4.3]],
     dress({ mid, far }) {
-      for (const x of [-3.6, -2.2, 2.2, 3.6]) put(mid, column(3.3), x)
-      for (const x of [-0.75, 0.75]) put(far, column(3.3), x, 0, -14)
+      for (const x of [-3.6, -2.2, 2.2, 3.6]) put(mid, pillared(1), x)
+      for (const x of [-0.75, 0.75]) put(far, pillared(0), x, 0, -14)
       put(mid, pediment(8.4, 1.2), 0, 3.3)
       put(far, grown(5, 5), -7, 0, -15)
       put(far, grown(9, 4.6), 7.2, 0, -15)
