@@ -179,6 +179,7 @@
   position: relative;
   max-height: min(400px, calc(100dvh - 390px));
   min-height: 132px;
+  padding: 6px 0 20px; /* clear of where it fades out */
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
