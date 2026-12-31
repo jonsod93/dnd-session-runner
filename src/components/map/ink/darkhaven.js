@@ -4,20 +4,12 @@ import { portal } from './art'
 import { ash, capital, chamber, columns, hollow, khemrath, moths, place, stands, umbrial } from './sets'
 import { building, endeavor, skullThrone } from './creatures'
 import { follows } from './story'
+import { thing } from './things'
 
 const diadem = (c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-14, 2); [[-16, -8], [-8, -3], [-6, -13], [-1.6, -4.6], [0, -19], [1.6, -4.6], [6, -13], [8, -3], [16, -8], [14, 2]].forEach(([x, y]) => c.lineTo(x, y)); c.fill() }
 
-// A smooth face that gives nothing away: two eyes, the ridge of a nose and a closed mouth
-const mask = (c) => {
-  c.fillStyle = '#110905'
-  c.beginPath(); c.moveTo(0, -42); c.bezierCurveTo(20, -42, 29, -27, 27, -7); c.bezierCurveTo(26, 12, 15, 32, 0, 41); c.bezierCurveTo(-15, 32, -26, 12, -27, -7); c.bezierCurveTo(-29, -27, -20, -42, 0, -42); c.fill()
-  c.globalCompositeOperation = 'destination-out'
-  for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 5, -5); c.bezierCurveTo(s * 9, -12, s * 17, -13, s * 22, -9.4); c.bezierCurveTo(s * 18, -3.4, s * 10, -1.4, s * 5, -5); c.fill() }
-  c.lineCap = 'round'; c.lineWidth = 0.9
-  for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 4, -13); c.bezierCurveTo(s * 10, -19, s * 18, -19, s * 23, -15); c.stroke(); c.beginPath(); c.moveTo(s * 2.6, -8); c.quadraticCurveTo(s * 2.4, 4, s * 4.4, 10); c.stroke() }
-  c.beginPath(); c.moveTo(-8, 21); c.quadraticCurveTo(-3, 18.6, 0, 20); c.quadraticCurveTo(3, 18.6, 8, 21); c.stroke()
-  c.globalCompositeOperation = 'source-over'
-}
+// The Weaver's, around 0,0
+const mask = (c) => { c.translate(0, 45); thing(c, 'mask', 90) }
 
 const court = (b) => { columns(b, [-4.4, -3, 3.2, 4.6], { kind: 3 }); b.mood({ back: 1.3 }) }
 // In the jaws of a dragon
@@ -43,7 +35,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     b.mood({ dim: 0.24 })
     // Nobody knows who that is, or even whether it is a man or a woman: there is only a mask
     b.set((c) => { c.strokeStyle = '#110905'; c.lineWidth = 0.7; for (let i = 0; i < 22; i++) { const [a, far] = [(i / 22) * Math.PI * 2 + 0.1, 230 + 60 * Math.sin(i * 2.4)]; c.beginPath(); c.moveTo(Math.cos(a) * 14, -Math.sin(a) * 18); c.quadraticCurveTo(Math.cos(a) * far * 0.5, -Math.sin(a) * far * 0.5 + 16, Math.cos(a + 0.05) * far, -Math.sin(a + 0.05) * far); c.stroke() } }, 1.7, { y: 1.95, w: 600, h: 300, below: 300, on: 'mid', z: -4, dark: 2 })
-    b.set(mask, 1.7, { y: 1.95, w: 60, h: 48, below: 48, size: 1.05, hand: 0, res: 8, on: 'act', z: -0.8, in: 0.4, takes: 1.6, move: (s) => [0.02 * Math.sin(s * 0.7), 0.05 * Math.sin(s * 0.9)], turn: (s) => 0.05 * Math.sin(s * 0.6) })
+    b.set(mask, 1.7, { y: 1.95, w: 84, h: 48, below: 48, size: 1.05, hand: 0, res: 8, on: 'act', z: -0.8, in: 0.4, takes: 1.6, move: (s) => [0.02 * Math.sin(s * 0.7), 0.05 * Math.sin(s * 0.9)], turn: (s) => 0.05 * Math.sin(s * 0.6) })
     b.party({ odd: -0.9, samuel: -1.8, marigold: -1.4, chamel: -2.6 }, { later: true })
   })
   // Just a diadem to be swapped
@@ -193,7 +185,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     b.who('fellcrest', { x: 2.1, face: 1, turns: [['«She was the»-0.8', -1]] })
     // The mask she wore as the Weaver
     const falls = b.ramp([['«She was the»+0.9', 1, 1.1]])
-    b.set(mask, 1.35, { y: 1.5, w: 60, h: 48, below: 48, size: 0.36, hand: 0, res: 12, on: 'act', z: 0.3, in: '«She was the»-0.4', takes: 0.8, move: (s, t) => [-0.1 * falls(t), -1.38 * falls(t) ** 2], turn: (s, t) => 1.2 * falls(t) })
+    b.set(mask, 1.35, { y: 1.5, w: 84, h: 48, below: 48, size: 0.36, hand: 0, res: 12, on: 'act', z: 0.3, in: '«She was the»-0.4', takes: 0.8, move: (s, t) => [-0.1 * falls(t), -1.38 * falls(t) ** 2], turn: (s, t) => 1.2 * falls(t) })
     b.party({ odd: -0.8, samuel: -1.7, marigold: -1.2, chamel: -2.5 }, { later: true })
   })
   // Then someone filled the bottle

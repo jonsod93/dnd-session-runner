@@ -30,6 +30,7 @@ export const THINGS = {
     },
   },
   umbrials: { scale: 0.9, things: numbered('umbrial', [[0, 0, 316, 497], [318, 0, 618, 497], [622, 0, 926, 497], [930, 0, 1202, 497], [1212, 0, 1536, 497], [0, 500, 296, 1020], [290, 500, 606, 1020], [604, 500, 916, 1020], [918, 500, 1206, 1020], [1210, 495, 1536, 1020]]) },
+  'weaver-mask': { scale: 0.7, things: { mask: [351, 11, 1184, 1013] } },
   'fire-elemental': { scale: 0.7, things: { blaze: [20, 5, 1000, 1520] } },
   // A rooster, a hen, one that pecks, one that sits, and a chick
   chickens: { scale: 0.6, things: numbered('chicken', [[25, 174, 439, 715], [467, 280, 797, 718], [821, 340, 1184, 720], [1214, 460, 1564, 712], [1605, 589, 1730, 719]]) },
