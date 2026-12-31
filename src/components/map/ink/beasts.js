@@ -132,25 +132,6 @@ export function swordBridge(c, w) {
   for (const k of [0.07, 0.22, 0.4, 0.63, 0.81, 0.94]) put(k, -3, 0.2 * (hash(k * 90) - 0.5), () => shield(c, 6.4))
 }
 
-// The fanged helm: a snake's head to wear, 40 wide
-export function helm(c) {
-  c.fillStyle = c.strokeStyle = INK
-  c.lineCap = 'round'
-  // The hood behind it
-  shape(c, spline([[-7, 0], [-17, 0.4], [-21, -1.4], [-18.6, -8], [-20, -18], [-18.6, -28], [-12, -35.4], [-2, -38.4], [7, -37], [14, -31], [17.4, -23], [15, -16], [6, -13], [1, -7]], { closed: true }))
-  for (let i = 0; i < 7; i++) { const a = -2.5 + i * 0.42; const [x, y] = [-3 + Math.cos(a) * 20, -20 + Math.sin(a) * 18]; shape(c, spline([[x - 2.6, y + 1.6], [x + Math.cos(a) * 7, y + Math.sin(a) * 7 - 1], [x + 2.6, y + 1.6]], { fine: 4 })) }
-  // A brow with a snout, cheeks, and fangs that hang in front of whoever wears it
-  shape(c, spline([[2, -30], [12, -30.6], [20, -27], [25.6, -22.4], [26, -19], [21, -18], [14, -19.4], [8, -18]], { closed: true, fine: 6 }))
-  shape(c, spline([[2, -17], [11, -15], [15.6, -9], [16.6, -1], [11.4, 0.6], [8.6, -5], [3, -8]], { closed: true, fine: 6 }))
-  for (const [x, l, w] of [[22.6, 13.6, 1.5], [18.2, 10, 1.3]]) shape(c, spline([[x - w, -19], [x - w * 0.2, -19 + l * 0.6], [x - 1.6, -19 + l], [x + w * 0.8, -19 + l * 0.5], [x + w, -19]], { fine: 5 }))
-  cut(c, () => {
-    shape(c, spline([[9.4, -24.6], [13.6, -27.2], [18, -25], [14, -23.2]], { closed: true, fine: 5 }))
-    c.globalAlpha = 0.65; c.lineWidth = 0.55
-    for (let r = 0; r < 4; r++) for (let i = 0; i < 6 - r; i++) { const [x, y] = [-15 + i * 4.4 + r * 2.4, -13 - r * 5.4]; line(c, spline([[x - 2, y - 1.4], [x, y + 1.6], [x + 2, y - 1.4]])) }
-    line(c, spline([[3, -28], [4, -16], [1.6, -3]])); line(c, spline([[8, -9], [12.4, -8], [13, -3]])); c.beginPath(); c.arc(4.4, -15.6, 0.9, 0, 7); c.fill()
-  })
-}
-
 // Where a dead admiral still sits: carved from the stern of a ship. Facing right
 export function captainsChair(c) {
   c.fillStyle = c.strokeStyle = INK

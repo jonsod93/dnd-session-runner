@@ -28,7 +28,7 @@ const BODIES = {
   ERASMUS: { body: 'erasmus', k: 1.08, held: undefined }, ANTHRACIA: { body: 'anthracia', k: 1.02, held: undefined }, SOLAN: { body: 'solan', k: 1.1, held: undefined },
   MATRIARCH: { body: 'matriarch', k: 1.12, held: undefined }, SCARRED: { body: 'vaiel', k: 1.02 }, QUENLIN: { body: 'quenlin', violin: undefined, held: undefined }, QUEEN: { body: 'seraphine', k: 1.07 }, AMARA: { body: 'amara', k: 1.05, held: undefined },
   BLACKTHORN: { body: 'blackthorn', k: 1.26, held: undefined }, FELLCREST: { body: 'fellcrest' }, KESTRELL: { body: 'kestrell' }, KEEPER: { body: 'h6', ...HOOD }, BLADE: { body: 'blade', k: 1.14, held: undefined }, ELDRINA: { body: 'eldrina', k: 1.02, held: undefined },
-  MORINES: { body: 'h1' }, LOVER: { body: 'e6', head: 'h6' }, SHIPPER: { body: 'n5', k: 1.04 }, SCOUT: { body: 'h5', ...HOOD }, FOREMAN: { body: 'h3', head: 'h2' }, WORKER: { body: 'h2', head: 'h1', held: undefined, k: 0.96 }, FERAL: { body: 'feral' },
+  MORINES: { body: 'morines', cape: undefined }, LOVER: { body: 'e6', head: 'h6' }, SHIPPER: { body: 'n5', k: 1.04 }, SCOUT: { body: 'h5', ...HOOD }, FOREMAN: { body: 'h3', head: 'h2' }, WORKER: { body: 'h2', head: 'h1', held: undefined, k: 0.96 }, FERAL: { body: 'feral' },
   CAPTAIN: { body: 'h5', ...HOOD, k: 0.95 }, RESEARCHER: { body: 'h5' },
 }
 const SEVERAL = {

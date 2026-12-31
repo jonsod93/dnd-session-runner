@@ -1,4 +1,5 @@
-import { huntersMap, tapestry } from '../scenes/places'
+import { tapestry } from '../scenes/places'
+import { hairMap } from './things'
 import { sword } from './props'
 import { columns, dunefarer, palms, sands, place, secondSun, shelves, stands, umbrial } from './sets'
 import { cloakSits, erasmusSits, skullThrone } from './creatures'
@@ -77,7 +78,7 @@ export const build = follows('14-zahraan-once-more', ({ beat }) => {
     ;[['athenodorus', -2.2], ['qar', -0.65], ['avalla', 2.05]].forEach(([name, x], n) => b.who(name, { x, face: 1, from: 0.3 + n * 0.25, z: -0.3 * (n % 2), armed: true }))
     b.set((c, t) => erasmusSits(c, t), 0.75, { w: 60, h: 56, below: 4, hand: 0, res: 9, on: 'act', z: -0.3, live: true, fps: 24, in: 1.1 })
     b.set((c, t) => cloakSits(c, t), 3.35, { w: 60, h: 48, below: 4, hand: 0, res: 9, on: 'act', z: 0.1, live: true, fps: 24, in: 1.5 })
-    for (let i = 0; i < 4; i++) b.set((c, t) => huntersMap(c, 1, -0.6 + 2.2 * Math.exp(-Math.max(0, t - b.T('«they carried maps»')) * 0.5) * Math.cos(t * 2 + i)), (i - 1.5) * 1.55, { y: 2.75, w: 90, h: 50, below: 50, size: 0.62, on: 'act', z: 0.4, live: true, in: `«they carried maps»+${(i * 0.25).toFixed(2)}` })
+    for (let i = 0; i < 4; i++) b.set((c, t) => hairMap(c, 50, -0.6 + 2.2 * Math.exp(-Math.max(0, t - b.T('«they carried maps»')) * 0.5) * Math.cos(t * 2 + i)), (i - 1.5) * 1.55, { y: 2.75, w: 90, h: 30, below: 30, res: 8, size: 0.62, on: 'act', z: 0.4, live: true, in: `«they carried maps»+${(i * 0.25).toFixed(2)}` })
   })
   // The Pact had their bard
   beat('«A message came»', (b) => {
@@ -114,7 +115,7 @@ export const build = follows('14-zahraan-once-more', ({ beat }) => {
     b.thing(blade, (s, o) => { o.position.set(0, 2.5 + 0.02 * Math.sin(s * 1.1), 0.4); o.rotation.z = Math.PI })
     b.light(0, 1.7, 1.2, 0.4)
     // One of the maps, the one that led to Samuel
-    b.set((c) => huntersMap(c, 1, 0.9), -1.75, { y: 1.75, w: 90, h: 50, below: 50, size: 0.78, on: 'act', z: 0.4, in: '«one of the maps»-0.4', takes: 1.2, move: (s) => [0, 0.02 * Math.sin(s * 0.9)] })
+    b.set((c) => hairMap(c, 50, 0.9), -1.75, { y: 1.75, w: 90, h: 50, below: 50, size: 0.78, on: 'act', z: 0.4, in: '«one of the maps»-0.4', takes: 1.2, move: (s) => [0, 0.02 * Math.sin(s * 0.9)] })
     b.light(-1.75, 1.75, 0.8, 0.4, '«one of the maps»')
     b.who('children.1#voice', { x: 0.62, y: 0.55, back: 0.75, face: -1, light: true, from: '«Not all of her»-1.6', enter: 2, size: 0.9 })
   })

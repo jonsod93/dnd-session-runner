@@ -1,7 +1,6 @@
 import { altar, rubble, sandstorm } from '../scenes/places'
-import { portal } from './art'
 import { orumai } from './creatures'
-import { cliffs, columns, dunefarer, hollow, place, sands, tents } from './sets'
+import { columns, dunefarer, hollow, place, sands, tents } from './sets'
 import { PLATFORM } from './skimmers'
 import { follows } from './story'
 
@@ -29,8 +28,7 @@ export const build = follows('15-solans-caravan', ({ beat }) => {
     sands(b, 3)
     b.shot(-0.4, 1.6, 4.4).pan('«wandered into it»-1.4', 0.8, 1.4, 3.6)
     b.mood({ dim: 0.1 }).mood({ dim: 0.3 }, '«been invited»-0.6')
-    cliffs(b, [[1.3, 7, 118]])
-    b.set((c) => portal(c, 50, 72, { seed: 3 }), 1.25, { hand: 0, w: 74, h: 84, on: 'mid', z: -7, dark: 1.3 })
+    place(b, 'tomb', 1.3, 146, { y: -0.12, dark: 0.85 })
     b.light(1.2, 0.7, 0.5, 0.6, '«been invited»-0.6')
     b.who('boy', { x: -2.8, go: [['«young diego»-0.8', 0.3, 5], ['«wandered into it»-0.4', 1.2, 1.8]], turns: [], nod: [['«young diego»+3', -0.1]], back: [['«wandered into it»+0.4', 0.9]], to: '«wandered into it»+2', leave: 1 })
   })

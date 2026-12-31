@@ -48,6 +48,33 @@ export function rippling(c, name, high, t, { much = 3, firm = 0.3, burns = false
   }
 }
 
+// A map that always knows where somebody is, around 0,0. needle: where its compass points, in
+// radians, or as it was drawn
+const DIAL = [1182, 768] // where the needle turns in its drawing
+export function hairMap(c, high, needle) {
+  const [x, y, w, h] = boxes.map
+  const k = high / h
+  c.save()
+  c.scale(k, k)
+  c.translate(-x - w / 2, -y - h / 2)
+  c.save(); c.translate(x + w / 2, y + h); thing(c, 'map', h); c.restore()
+  if (needle !== undefined) {
+    c.translate(...DIAL)
+    const point = (r, wide) => { c.beginPath(); c.moveTo(0, -r); c.lineTo(wide, 0); c.lineTo(0, r); c.lineTo(-wide, 0); c.closePath(); c.fill() }
+    // The drawn one goes, and the points around it stay
+    c.fillStyle = INKED
+    c.save(); c.rotate(0.49); point(112, 34); c.restore()
+    c.globalCompositeOperation = 'destination-out'
+    c.fillStyle = '#000'
+    c.rotate(needle)
+    point(92, 21)
+    c.globalCompositeOperation = 'source-over'
+    c.fillStyle = INKED
+    c.beginPath(); c.moveTo(0, 74); c.lineTo(8, 6); c.lineTo(-8, 6); c.fill()
+  }
+  c.restore()
+}
+
 // ── Pillars ──────────────────────────────────────────────────────────────────
 
 // Of its drawing: where the shaft begins and ends. Only that is stretched

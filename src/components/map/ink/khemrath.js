@@ -1,5 +1,5 @@
 import { spiritDragon } from './creatures'
-import { huntersMap } from '../scenes/places'
+import { hairMap } from './things'
 import { blossom, portal, tree } from './art'
 import { tattoos } from './beasts'
 import { hash } from './hash'
@@ -131,7 +131,7 @@ export const build = follows('20-khemrath', ({ beat }) => {
     ledge(b)
     b.shot(1.1, 1.8, 5).pan('«two maps»-1', 1.8, 2.2, 4.6).pan('«carried maps»-1', 1.8, 2.2, 4.6).pan('«Things looked»', 0.7, 1.9, 5.3)
     pact(b)
-    ;[0, 1].forEach((i) => b.set((c) => huntersMap(c, 1, Math.PI + 0.2 * i), 0.8 + i * 1.8, { y: 3.1, w: 90, h: 50, below: 50, size: 0.66, on: 'act', z: 0.4, in: '«exactly how her»+2.4', out: '«Things looked»' }))
+    ;[0, 1].forEach((i) => b.set((c) => hairMap(c, 50, -1.4 + 0.2 * i), 0.8 + i * 1.8, { y: 3.1, w: 90, h: 50, below: 50, size: 0.66, on: 'act', z: 0.4, in: '«exactly how her»+2.4', out: '«Things looked»' }))
     b.party({ odd: { x: -0.8, as: 'kneel', do: [['«Things looked»', 'guard']] }, samuel: -1.7, marigold: -1.3, chamel: -2.5 }, { later: true, armed: ['«Things looked»'] })
   })
   beat('«stole the voices»-1.4', (b) => {
@@ -176,7 +176,7 @@ export const build = follows('20-khemrath', ({ beat }) => {
     b.dark(0, '«pact running»', -1.6, 1.4, 1.2)
     // The map with his hair in the needle, dropped as they ran
     const drops = b.ramp([['«left Odds map»-0.6', 1, 1.6]])
-    b.set((c) => huntersMap(c, 1, 2.2), 1.95, { y: 2.2, w: 90, h: 50, below: 50, size: 0.46, on: 'act', z: 0.6, in: '«left Odds map»-0.9', takes: 0.5, move: (s, t) => [0.35 * Math.sin(5 * drops(t)), -1.78 * drops(t)], turn: (s, t) => 0.5 * Math.sin(6 * drops(t)) * (1 - drops(t)) })
+    b.set((c) => hairMap(c, 50, -1.2), 1.95, { y: 2.2, w: 90, h: 50, below: 50, size: 0.46, on: 'act', z: 0.6, in: '«left Odds map»-0.9', takes: 0.5, move: (s, t) => [0.35 * Math.sin(5 * drops(t)), -1.78 * drops(t)], turn: (s, t) => 0.5 * Math.sin(6 * drops(t)) * (1 - drops(t)) })
     b.light(1.95, 0.5, 0.6, 0.45, '«left Odds map»+0.6')
     const strike = b.ramp([['«It killed»', 1, 1.2], ['«It killed»+2.4', 0, 1.8]])
     b.set((c, t) => spiritDragon(c, t), -0.7, { y: 3.1, w: 280, h: 96, below: 66, hand: 0, on: 'act', z: -0.6, live: true, solid: true, dark: 0.95, in: 0.2, takes: 2.2, move: (s, t) => [2.2 * strike(t), -0.9 * strike(t) + 0.1 * Math.sin(s * 1.1)] })

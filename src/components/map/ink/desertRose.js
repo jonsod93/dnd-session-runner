@@ -1,12 +1,11 @@
 import { bed, blanket } from '../scenes/places'
-import { DECK, ash, sea, velzarath, vessel } from './sets'
+import { DECK, ash, place, sea, stands, velzarath, vessel } from './sets'
 import { follows } from './story'
 import { thing } from './things'
 
 const Y = DECK
 const coop = (c) => { c.fillStyle = '#110905'; c.fillRect(-26, -4, 52, 4); c.fillRect(-25, -28, 50, 2); c.beginPath(); c.moveTo(-28, -46); c.lineTo(-21, -57); c.lineTo(21, -57); c.lineTo(28, -46); c.fill(); for (let i = 0; i < 7; i++) c.fillRect(-24 + i * 7.7, -47, 1.8, 45) }
 const shroud = (c) => { c.fillStyle = '#5d482f'; c.beginPath(); c.moveTo(-28, 0); c.quadraticCurveTo(-32, -12, -18, -13); c.quadraticCurveTo(0, -9, 20, -11); c.quadraticCurveTo(32, -8, 28, 0); c.fill(); c.strokeStyle = '#110905'; c.lineWidth = 1.4; for (const x of [-14, 0, 13]) { c.beginPath(); c.moveTo(x, -11); c.lineTo(x + 1, 0); c.stroke() } }
-const hunter = (c, t) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-24, 0); c.bezierCurveTo(-22, -34, -20, -58, -9, -66); c.bezierCurveTo(-10, -84, 10, -84, 9, -66); c.bezierCurveTo(20, -58, 22, -34, 24 + Math.sin(t * 0.8) * 2, 0); c.fill() }
 
 export const build = follows('17-the-desert-rose', ({ beat }) => {
   // The ship is always there, and everything happens on board
@@ -90,7 +89,7 @@ export const build = follows('17-the-desert-rose', ({ beat }) => {
     b.shot(0.6, 1.8, 3.2).pan('«Someone on that»', -0.6, 2.2, 4.8)
     b.mood({ night: 0.4, dim: 0.12 })
     b.who('feral', { x: 1, y: Y, do: [[-9, 'dead']], face: -1, clean: false, to: '«Someone on that»+0.4' })
-    b.set(hunter, -2.5, { y: Y + 0.9, w: 60, h: 90, size: 0.95, on: 'act', z: -0.4, live: true, in: '«Someone on that»', takes: 2.6 })
+    b.who('morines', { x: -3.25, y: Y + 0.95, z: -0.4, light: true, from: '«Someone on that»', enter: 2.6, back: 0.45 })
     b.crowd(['sailors.0', 'sailors.1'], [1.2, 2], { y: Y, z: -0.4, face: 1, from: '«Someone on that»' })
   })
   // You set the table
@@ -98,18 +97,19 @@ export const build = follows('17-the-desert-rose', ({ beat }) => {
     aboard(b, { lit: 1 })
     b.shot(0.2, 2, 4.4).pan('«You set the»-0.4', 0.3, 1.8, 2.9).pan('«And it agreed»-0.8', 0, 1.8, 3.2)
     b.mood({ night: 0.4, dim: 0.08, red: 1 })
-    b.set((c) => { c.fillStyle = '#110905'; c.fillRect(-22, -23, 44, 3); c.fillRect(-19, -21, 2.4, 21); c.fillRect(16.6, -21, 2.4, 21); c.beginPath(); c.moveTo(-6, -37); c.lineTo(6, -37); c.lineTo(1.4, -28); c.lineTo(1.4, -24); c.lineTo(4, -23); c.lineTo(-4, -23); c.lineTo(-1.4, -24); c.lineTo(-1.4, -28); c.fill() }, 0.3, { y: Y, w: 60, h: 44, size: 1, on: 'act', z: 0.2, in: '«You set the»-0.6' })
+    stands(b, 0.3, { y: Y, w: 50, z: 0.2, in: '«You set the»-0.6' })
+    place(b, 'goblet', 0.3, 13, { y: Y + 0.85, on: 'act', z: 0.25, res: 12, in: '«You set the»-0.4' })
     const left = b.ramp([['«You set the»+0.6', 1, 1], ['«And it agreed»', 0.02, 1.8]])
-    b.set((c, t) => { const k = left(t); c.fillStyle = '#000'; c.beginPath(); c.moveTo(-5 * k, -36.4 + 6 * (1 - k)); c.lineTo(5 * k, -36.4 + 6 * (1 - k)); c.lineTo(0.9, -28.6); c.lineTo(-0.9, -28.6); c.fill() }, 0.3, { y: Y, w: 20, h: 44, size: 1, on: 'blaze', z: 0.4, live: true, in: '«You set the»' })
+    b.set((c, t) => { const k = left(t); c.fillStyle = '#000'; c.beginPath(); c.ellipse(-1.2, 0.6 - 1.5 * k, 4.9, 1.7 * k + 0.01, 0, Math.PI, 0); c.fill() }, 0.3, { y: Y + 0.85 + 13 / 31, w: 20, h: 8, below: 4, res: 14, hand: 0, on: 'blaze', z: 0.4, live: true, in: '«You set the»' })
     b.party({ odd: 2, samuel: 1.4, marigold: { x: 1.1 }, chamel: 2.7 }, { later: true, y: Y, face: -1, alone: true })
-    b.set(hunter, -2.6, { y: Y, w: 60, h: 90, size: 0.95, on: 'act', z: -0.1, live: true, in: '«if it would only»-1', takes: 2.4, move: (s, t) => [2 * Math.min(1, Math.max(0, (t - b.T('«And it agreed»') + 2) / 2)), 0], out: '«And it agreed»+2.2' })
+    b.who('morines', { x: -2.6, y: Y, z: -0.1, from: '«if it would only»-1', enter: 2.4, go: [['«And it agreed»-2', -0.75, 2, 'formal']] })
   })
   beat('«Think about that»', (b) => {
     aboard(b)
     b.shot(0.2, 2.4, 5.4).pan('«the things you let in»-0.4', -1, 2, 3.8)
     b.mood({ dim: 0.14 }).mood({ dim: 0.36 }, '«the things you let in»-0.4')
     b.party({ odd: 0.6, samuel: -0.4, marigold: 0.1, chamel: 1.6 }, { later: true, y: Y, alone: true })
-    b.set(hunter, -2.5, { y: Y + 0.9, w: 60, h: 90, size: 0.95, on: 'act', z: -0.4, live: true, in: '«the things you let in»-0.2', takes: 2 })
+    b.who('morines', { x: -3.25, y: Y + 0.95, z: -0.4, light: true, from: '«the things you let in»-0.2', enter: 2 })
   })
   beat('«And so the desert»', (b) => {
     velzarath(b, 2.6, { size: 0.75, y: 0.1, dark: 0.6 })

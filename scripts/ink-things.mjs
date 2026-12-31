@@ -45,6 +45,10 @@ export const THINGS = {
   rocks: { scale: 0.9, things: numbered('rock', [[44, 190, 256, 268], [303, 148, 530, 275], [587, 105, 864, 269], [927, 182, 1184, 273], [1204, 39, 1497, 274], [25, 365, 332, 595], [370, 331, 744, 595], [766, 405, 1192, 593], [1203, 304, 1519, 591], [16, 703, 532, 938], [495, 647, 1032, 969], [1036, 632, 1519, 967]]) },
   // nested: the pieces that float are not part of the rest
   arena: { scale: 1, black: true, nested: true, things: { arena: [2, 61, 1532, 964], ...numbered('adrift', [[380, 372, 560, 478], [1030, 462, 1207, 572], [922, 662, 1127, 786]]) } },
+  // What the Black Iron Pact carries, with a compass on it, the Fanged Helm and a tomb in the desert
+  'compass-map': { scale: 0.6, things: { map: [36, 20, 1480, 1002] } },
+  'helm-of-zengar': { scale: 0.4, things: { helm: [200, 136, 1000, 1196] } },
+  'tomb-of-orumai': { scale: 1, things: { tomb: [0, 30, 1536, 872] } },
   // One of many like it in the Hall of Voices
   'hall-of-voices': { scale: 0.8, things: { skulls: [110, 8, 1416, 1003] } },
   // What Aldric hid in his basement
