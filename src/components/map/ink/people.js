@@ -21,7 +21,7 @@ const BODIES = {
   BROTHER: { body: 'g1', k: 0.98 }, FAMOUS_BROTHER: { body: 'h1', k: 1.05, cape: 46 }, GALEHART: { body: 'e1', k: 1.03 }, BONESEEKER: { body: 'h6', head: 'h2', k: 1.02 },
   PIRATE_KING: { body: 'h3', ...HOOD, k: 1.08 }, VERADIS: { body: 'veradis', k: 1.02 }, TRAVELLER: { body: 'h2', head: 'h3' },
   CALITHA: { body: 'e6' }, WIDOW: { body: 'h6', head: 'h4' }, HIGH_MAGE: { body: 'e3', k: 1.02 }, CORBEN: { body: 't3', k: 1.08 }, VILLAGER: { body: 'h5' },
-  CULTIST: { body: 'h2', ...HOOD }, OLD_WOMAN: { body: 'h6', ...HOOD, k: 0.88 }, DRYAD: { body: 'dryad' }, SARETHA: { body: 'saretha', held: undefined },
+  CULTIST: { body: 'h2', ...HOOD }, OLD_WOMAN: { body: 'linsa' }, DRYAD: { body: 'dryad' }, SARETHA: { body: 'saretha', held: undefined },
   PEDDLER_REVEALED: { body: 'h6', ...HOOD, k: 1.25 }, PRINCE: { body: 'akram', k: 1.1, held: undefined }, GUARD_LOOK: { body: 'h2', ...HOOD, k: 1.03 },
   HIGH_PRIEST: { body: 'rhazim', k: 1.04, held: undefined }, PRIEST: { body: 'e2', ...HOOD }, FRIEND: { body: 'h1', head: 'h3' }, SPEAKER: { body: 'e2', ...HOOD },
   ARCHMAGE: { body: 'aeron', k: 0.94, held: undefined }, QAR: { body: 'qar', k: 1.1, held: undefined }, ATHENODORUS: { body: 'athenodorus', k: 1.05, held: undefined, shield: undefined }, AVALLA: { body: 'avalla', held: undefined }, CLOAK: { body: 'cloak' },

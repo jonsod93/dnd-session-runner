@@ -374,7 +374,7 @@ const lowered = (polygon, under) => { const low = Math.max(...polygon.map((p) =>
 const ROUND = { d: 50, g: 38 }
 // But not of those who only have this arm as they stand in their drawing, and move somebody
 // else's (LENT in src/components/map/ink/bodies.js): theirs is whole
-const WHOLE = new Set(['aldric.r', 'aldric.l', 'brecca.r', 'brecca.l', 'flay.r', 'flay.l', 'solan.r', 'solan.l', 'heir.r', 'anthracia.l', 'n5.l', 'saretha.l', 'veiled.l', 'lizard.l'])
+const WHOLE = new Set(['aldric.r', 'aldric.l', 'brecca.r', 'brecca.l', 'flay.r', 'flay.l', 'solan.r', 'solan.l', 'heir.r', 'anthracia.l', 'n5.l', 'linsa.l', 'saretha.l', 'veiled.l', 'lizard.l'])
 // scale: how large they are in their picture, compared to the humans in theirs. neck: how much
 // around the foot of the neck belongs to both the head and the chest
 export const partsOf = (people, scale = 1, neck = 0) => Object.fromEntries(Object.entries(people).flatMap(([who, parts]) => {
