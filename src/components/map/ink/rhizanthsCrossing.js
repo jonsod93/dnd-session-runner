@@ -22,7 +22,7 @@ export const build = follows('11-rhizanths-crossing', ({ beat }) => {
     b.shot(0.6, 1.2, 3)
     b.mood({ warm: 0.3 })
     tents(b, [[1.5, 2, 94], [5, 8, 86]])
-    b.who('peddler', { x: 1.2, face: -1, bow: [[0, 0.5], ['«perfectly fine»-0.8', -0.13, 1.8]], nod: [['«perfectly fine»', -0.1]], go: [['«perfectly fine»-0.6', -3, 3.4]] })
+    b.who('peddler', { x: 1.2, face: -1, bow: [[0, 0.16], ['«perfectly fine»-0.8', -0.06, 1.8]], nod: [[0, 0.4], ['«perfectly fine»', -0.1]], go: [['«perfectly fine»-0.6', -3, 3.4]] })
     b.party({ marigold: { x: -0.2, go: [['«perfectly fine»-1.6', -4, 3.4]] } }, { alone: true })
   }, { forms: 0.9 })
   // Someone else had been gardening
