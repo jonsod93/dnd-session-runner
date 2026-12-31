@@ -158,7 +158,7 @@ export function openStage(canvas, { width, height, ratio = 1 }) {
 
   let level = 0
   const resize = (w, h, r = ratio) => {
-    r = [r, Math.min(r, 1), Math.min(r, 0.75)][level]
+    r = [r, Math.min(r, 1), Math.min(r, 0.75), Math.min(r, 0.5)][level]
     renderer.setPixelRatio(r)
     renderer.setSize(w, h, false)
     camera.aspect = w / h
@@ -178,7 +178,7 @@ export function openStage(canvas, { width, height, ratio = 1 }) {
   const seen = (x, y, z = 0) => { at.set(x, y, z).project(camera); return [at.x / 2 + 0.5, at.y / 2 + 0.5] }
   return {
     camera, sheets, fires, renderer, resize, seen,
-    // A lighter picture for slower computers: 0, 1 or 2
+    // A lighter picture for slower computers: 0 to 3
     get level() { return level },
     setLevel(next, w, h) { level = next; resize(w, h) },
     // Prepares every material now, rather than when it first shows

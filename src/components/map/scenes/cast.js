@@ -25,8 +25,6 @@ export const SAMUEL = { height: 60, build: 0.92, seed: 2, hat: 'swept', robe: 0,
 export const MARIGOLD = { height: 41, build: 1.12, seed: 3, gnome: true, hat: 'scarf', robe: 0.9, apron: true, held: 'herbs' }
 // Chámel: half drow, lithe, with unruly curls, a coat with patterns along its hem, and his violin
 export const CHAMEL = { height: 58, build: 0.84, seed: 4, ears: true, hat: 'curls', robe: 0, coat: 0.72, pattern: true, sashes: true, violin: true, held: 'violin' }
-export const PARTY = [ODD, SAMUEL, MARIGOLD, CHAMEL]
-export const unarmed = (look) => ({ ...look, held: null, shield: null })
 
 const ORC = { build: 1.42, face: 'orc' }
 export const ORCS = [

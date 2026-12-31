@@ -10,8 +10,7 @@ export const saidAt = (recording, when) => {
 }
 
 // Ink scenes: told in ink dripped into water, over the whole screen, while the narrator
-// speaks. By the exact label on the travel path, one for each visit. Should one not work on
-// somebody's computer, its flat version is acted out on the map instead (see ../scenes).
+// speaks. By the exact label on the travel path, one for each visit.
 // The players see all of it: only show what the narrator tells.
 //
 // Each has the recording it follows, when everybody at the stop is shown in the corner (by
@@ -50,10 +49,12 @@ const FILMS = {
 }
 const ENDING = film('final-stop', 'none', () => import('./finale'))
 
-let refused = false // this computer cannot keep up, so do not ask it again
+// A browser that has never heard of WebGL 2 gets the text, like phones. One that has may still
+// fail now and then, but that passes.
+const able = typeof WebGL2RenderingContext !== 'undefined'
 
 export function filmFor(waypoints, index) {
-  if (refused) return null
+  if (!able) return null
   const { label, type } = waypoints[index]
   if (type !== 'event') return null
   // The last stop has an ending of its own until its story has been recorded
@@ -61,46 +62,75 @@ export function filmFor(waypoints, index) {
   return FILMS[label]?.[earlierVisits(waypoints, index)] ?? null
 }
 
-const canPlay = () => {
+// The small files with the scenes themselves, once there is time for it. Then a new version of
+// the site that goes live while somebody is listening does not leave them without.
+let fetched = false
+async function fetchAll() {
+  if (fetched) return
+  fetched = true
+  for (const { load } of [...Object.values(FILMS).flat(), ENDING]) await load().catch(() => {})
+}
+
+const PATIENCE = [300, 1000, 2500, 5000, 8000] // milliseconds before each new try
+const SETTLED = 10000 // after so long without trouble it may try as often again
+
+const hasGraphics = () => {
   try { return !!document.createElement('canvas').getContext('webgl2') } catch { return false }
 }
 
-// Opens one scene in a box on the page. It is ready some time later, or never:
-// onFail tells when it will not be, so that there can be something else instead.
+// Opens one scene in a box on the page. It is ready some time later. If it cannot be loaded,
+// or the graphics crash, it starts anew by itself and `ready` tells when it is back.
+// onFail: it will not be shown, whatever we do.
 export function openFilm(film, box, onFail) {
-  const canvas = document.createElement('canvas')
+  let canvas = null
   let play = null
   let closed = false
   let drawn = ''
+  let tries = 0
+  let since = 0
+  let played = false
+  let waiting
 
-  const fail = (error) => {
-    if (closed) return
-    console.warn('The ink scene cannot be shown:', error)
-    close()
-    onFail()
-  }
-  function close() {
-    closed = true
-    play?.close()
-    play = null
-    canvas.remove()
+  function clear() {
+    const [was, old] = [play, canvas]
+    play = canvas = null
+    drawn = ''
+    old?.remove()
+    try { was?.close() } catch { /* there is nothing left to clean up */ }
   }
 
-  if (!canPlay()) setTimeout(() => fail('no WebGL'))
-  else {
-    canvas.addEventListener('webglcontextlost', () => fail('lost the graphics context'))
-    canvas.style.visibility = 'hidden'
-    box.append(canvas)
+  function start() {
+    const mine = canvas = document.createElement('canvas')
+    const trouble = (error) => {
+      if (closed || canvas !== mine) return
+      if (play && performance.now() - since > SETTLED) tries = 0
+      clear()
+      console.warn('The ink scene stopped:', error)
+      // Without any graphics there is no use in going on, unless there were some a moment ago
+      const hopeless = !played && tries > 1 && !hasGraphics()
+      if (tries < PATIENCE.length && !hopeless) waiting = setTimeout(start, PATIENCE[tries++])
+      else {
+        closed = true
+        onFail()
+      }
+    }
+    mine.addEventListener('webglcontextlost', () => trouble('lost the graphics context'))
+    mine.style.visibility = 'hidden'
+    box.append(mine)
     Promise.all([import('./play'), film.load()]).then(([{ openPlay }, { build }]) => (
-      closed ? null : openPlay(canvas, build, { width: box.clientWidth, height: box.clientHeight, onStruggle: () => setTimeout(() => { refused = true; fail('too slow') }) })
+      closed || canvas !== mine ? null : openPlay(mine, build, { width: box.clientWidth, height: box.clientHeight })
     )).then((opened) => {
-      if (closed) return opened?.close()
-      play = opened
+      if (closed || canvas !== mine) return opened?.close()
       // The first picture takes the longest. Better now than when they get there.
-      play?.show(2.6, { reveal: 0 })
-      play?.show(0, { reveal: 0 })
-    }).catch(fail)
+      opened.show(2.6, { reveal: 0 })
+      opened.show(0, { reveal: 0 })
+      play = opened
+      played = true
+      since = performance.now()
+      setTimeout(fetchAll, 4000)
+    }).catch(trouble)
   }
+  start()
 
   return {
     film,
@@ -119,6 +149,10 @@ export function openFilm(film, box, onFail) {
       drawn = ''
       play?.resize(box.clientWidth, box.clientHeight)
     },
-    close,
+    close() {
+      closed = true
+      clearTimeout(waiting)
+      clear()
+    },
   }
 }

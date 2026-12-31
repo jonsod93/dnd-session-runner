@@ -24,6 +24,7 @@ export const FLOWS = {
 }
 
 const RIGHT = Math.PI / 2
+const LIGHTEST = 3 // see setLevel in stage.js
 const SLOW = 1000 / 38 // milliseconds. A picture that takes longer is a slow one.
 
 // Somebody's way along the stage: keys of [when, where], straight lines between them.
@@ -124,8 +125,7 @@ function follow(one, t) {
   one.cosmos.turn(k || 1)
 }
 
-// onStruggle: even the lightest picture is too much for this computer
-export async function openPlay(canvas, build, { width, height, onStruggle, flow: current = FLOWS.held }) {
+export async function openPlay(canvas, build, { width, height, flow: current = FLOWS.held }) {
   const [pack] = await Promise.all([loadFigures(), loadCutouts()])
   const stage = openStage(canvas, { width, height, ratio: Math.min(window.devicePixelRatio || 1, 1.5) })
   const people = []
@@ -241,7 +241,6 @@ export async function openPlay(canvas, build, { width, height, onStruggle, flow:
   let last = 0
   let slow = 0
   let shown = 0
-  let struggling = 0
 
   // The scene says what the ink should do, the current how readily it does. Falling drops
   // are heavy and make their own way.
@@ -330,15 +329,12 @@ export async function openPlay(canvas, build, { width, height, onStruggle, flow:
       water: steer({ drops, faces, elsewhere, burst: hit && [...seen(hit[1], hit[2]), 0.3 / span, hit[3]], stir: 0.5, sink: 0.15, fill: 6, town: 2.6 * formed, burn: 0, leave: 0.5, fade: 1.9, ...water }),
     })
 
-    // Too slow for a second or so? Then a lighter picture. Fewer than about ten pictures a
-    // second with nothing left to leave out? Then none.
+    // Too slow for a second or so? Then a lighter picture
     const clock = performance.now()
     const gap = clock - last
     if (last && gap < 4000 && !document.hidden && ++shown > 3) {
       slow = Math.max(0, slow + (gap > SLOW ? gap : -gap * 0.5))
-      if (slow > 1400 && stage.level < 2) { stage.setLevel(stage.level + 1, ...size); slow = 0; shown = 0 }
-      struggling = stage.level === 2 && gap > 95 ? struggling + gap : 0
-      if (struggling > 3000) { struggling = -Infinity; onStruggle?.() }
+      if (slow > 1400 && stage.level < LIGHTEST) { stage.setLevel(stage.level + 1, ...size); slow = 0; shown = 0 }
     }
     last = clock
   }

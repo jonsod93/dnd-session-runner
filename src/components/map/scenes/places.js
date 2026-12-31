@@ -1,6 +1,6 @@
 import { FAINT, INK, LIGHT, WASH, ink } from './figures'
 import { clamp, hash, lerp } from './motion'
-import { BLOOD, DARK, EMBER, GOLD, flames, glow, mist } from './props'
+import { BLOOD, DARK, GOLD, flames, glow, mist } from './props'
 
 // Rooms, buildings and landscape, in map units with the ground at 0,0
 
@@ -339,21 +339,6 @@ export function blanket(ctx) {
   }, { tone: '#b39c6e', gap: 0.8 })
 }
 
-export function hearth(ctx, t, fire = 1) {
-  ink(ctx, (p) => {
-    p.poly([[-26, 0], [-25, -46], [-30, -48], [-30, -54], [30, -54], [30, -48], [25, -46], [26, 0]])
-    p.poly([[-17, -52], [-14, -112], [14, -112], [17, -52]])
-  }, { tone: WASH, gap: 0.8 })
-  ctx.fillStyle = INK
-  ctx.beginPath()
-  ctx.moveTo(-16, 0)
-  ctx.lineTo(-16, -26)
-  ctx.quadraticCurveTo(0, -44, 16, -26)
-  ctx.lineTo(16, 0)
-  ctx.fill()
-  flames(ctx, 0, -2, 20, 32 * fire, t, 8)
-}
-
 // A stone set up to remember people by
 export function memorial(ctx, w, h, lit = 0) {
   ink(ctx, (p) => {
@@ -476,35 +461,6 @@ export function docks(ctx, w) {
   }, { gap: 0.8 })
 }
 
-// A city made of ships
-export function shipCity(ctx, w, seed, t, tone = WASH) {
-  ink(ctx, (p) => {
-    for (let i = 0; i < 7; i++) {
-      const x = (i / 6 - 0.5) * w * 0.86
-      const y = -hash(seed + i) * 34 - 2 + Math.sin(t * 0.8 + i) * 1.4
-      const l = 34 + hash(seed * 3 + i) * 22
-      const side = i % 2 ? 1 : -1
-      p.curve((path) => {
-        path.moveTo(x - l * side, y - 22)
-        path.quadraticCurveTo(x - l * 0.8 * side, y + 4, x, y + 6)
-        path.quadraticCurveTo(x + l * 0.7 * side, y + 4, x + l * 1.1 * side, y - 18)
-        path.quadraticCurveTo(x, y - 9, x - l * side, y - 22)
-      })
-      const mast = 62 + hash(seed + i * 5) * 60
-      p.limb([x, y - 8], [x + 1, y - mast], 1.7, 0.6)
-      for (const k of [0.5, 0.78]) p.limb([x - 17 * k, y - mast * k], [x + 17 * k, y - mast * k - 1], 0.8, 0.8)
-      // Shacks and walkways on deck
-      for (let j = 0; j < 3; j++) {
-        const hx = x + (j - 1) * 15
-        const hh = 12 + hash(seed + i * 7 + j) * 26
-        p.poly([[hx - 7, y - 8], [hx - 7, y - 8 - hh], [hx - 9, y - 9 - hh], [hx, y - 17 - hh], [hx + 9, y - 9 - hh], [hx + 7, y - 8 - hh], [hx + 7, y - 8]])
-        p.cut([[hx, y - 13 - hh * 0.4], [hx, y - 17 - hh * 0.4]], 3.2, '#ffc870', 0.8)
-      }
-      if (i) p.limb([x - w * 0.14, -40 - hash(i) * 22], [x, -44 - hash(i + 1) * 22], 0.6, 0.6)
-    }
-  }, { tone, gap: 0.8 })
-}
-
 export function poster(ctx, seed) {
   ctx.fillStyle = '#dcc695'
   ctx.strokeStyle = INK
@@ -560,74 +516,6 @@ export function skull(ctx, size, tone = '#e0cfa2') {
   ctx.lineWidth = 0.06
   ctx.stroke()
   ctx.restore()
-}
-
-export function skullWall(ctx, w, h, seed, t, awake = 0) {
-  ink(ctx, (p) => p.poly([[-w / 2, 0], [-w / 2, -h], [w / 2, -h], [w / 2, 0]]), { tone: '#33241a', gap: 0.8 })
-  const cols = Math.round(w / 15)
-  const rows = Math.round(h / 17)
-  for (let row = 0; row < rows; row++) {
-    const y = -6 - row * (h - 6) / rows
-    ctx.fillStyle = FAINT
-    ctx.fillRect(-w / 2, y + 1.2, w, 1.4)
-    for (let col = 0; col < cols; col++) {
-      const n = seed * 77 + row * 13 + col
-      if (hash(n) < 0.08) continue
-      ctx.save()
-      ctx.translate(-w / 2 + (col + 0.5) * w / cols, y - 5)
-      skull(ctx, 5 + hash(n + 1) * 1, '#b7a274')
-      const speaks = awake * clamp(Math.sin(t * 1.4 + n) * 3 - 2)
-      if (speaks) glow(ctx, 0, -1, 12, GOLD, speaks)
-      ctx.restore()
-    }
-  }
-}
-
-// A great iron door with a hanged man on it. open: 0 to 1, blood: how full its lines are.
-export function ironDoor(ctx, w, h, open, blood) {
-  ink(ctx, (p) => {
-    p.poly([[-w * 0.74, 0], [-w * 0.7, -h * 1.02], [-w * 0.3, -h * 1.22], [w * 0.3, -h * 1.22], [w * 0.7, -h * 1.02], [w * 0.74, 0]])
-  }, { tone: WASH, gap: 0.8 })
-  ctx.fillStyle = open > 0.02 ? '#050201' : INK
-  const arch = () => {
-    ctx.beginPath()
-    ctx.moveTo(-w / 2, 0)
-    ctx.lineTo(-w / 2, -h * 0.74)
-    ctx.quadraticCurveTo(0, -h * 1.28, w / 2, -h * 0.74)
-    ctx.lineTo(w / 2, 0)
-    ctx.closePath()
-  }
-  arch()
-  ctx.fill()
-  ctx.save()
-  arch()
-  ctx.clip()
-  for (const side of [-1, 1]) {
-    ctx.save()
-    ctx.translate(side * open * w * 0.46, 0)
-    ctx.fillStyle = '#2b1d13'
-    ctx.fillRect(side > 0 ? 0.4 : -w / 2, -h * 1.2, w / 2 - 0.4, h * 1.2)
-    ctx.restore()
-  }
-  const lines = new Path2D(`M0,${-h * 0.98} L0,${-h * 0.72} M${-w * 0.07},${-h * 0.64} A${w * 0.07},${w * 0.08} 0 1 1 ${w * 0.07},${-h * 0.64} A${w * 0.07},${w * 0.08} 0 1 1 ${-w * 0.07},${-h * 0.64} M0,${-h * 0.56} L0,${-h * 0.28} M0,${-h * 0.52} L${-w * 0.11},${-h * 0.36} M0,${-h * 0.52} L${w * 0.11},${-h * 0.36} M0,${-h * 0.28} L${-w * 0.07},${-h * 0.06} M0,${-h * 0.28} L${w * 0.07},${-h * 0.06}`)
-  ctx.lineWidth = 2.2
-  ctx.lineCap = 'round'
-  if (open < 0.4) {
-    ctx.strokeStyle = `rgba(232, 214, 171, ${0.45 * (1 - open * 2.5)})`
-    ctx.stroke(lines)
-    if (blood > 0) {
-      ctx.save()
-      ctx.beginPath()
-      ctx.rect(-w, -h * blood * 1.05, w * 2, h * 1.1)
-      ctx.clip()
-      ctx.strokeStyle = BLOOD
-      ctx.lineWidth = 2.8
-      ctx.stroke(lines)
-      ctx.restore()
-    }
-  }
-  ctx.restore()
-  mist(ctx, w * 0.8, h * 0.2, 0.5)
 }
 
 export function rope(ctx, length, t, seed) {
@@ -765,42 +653,6 @@ export function pillar(ctx, h, { broken = 0, tone = WASH, snake = false } = {}) 
 
 // ── Mírgorûn ─────────────────────────────────────────────────────────────────
 
-// Seen from the front: horns, brow, sockets, and teeth hanging over whoever sits there
-const DRAGON_SKULL = 'M0,-118 C14,-120 26,-116 34,-108 C52,-122 60,-146 56,-172 C78,-152 84,-122 70,-100 C88,-102 104,-114 112,-132 C118,-106 104,-84 80,-78 C82,-62 76,-50 66,-42 C72,-28 70,-12 60,2 L54,-14 L49,3 L43,-16 L37,-1 L32,-20 C26,-30 14,-33 0,-33 C-14,-33 -26,-30 -32,-20 L-37,-1 L-43,-16 L-49,3 L-54,-14 L-60,2 C-70,-12 -72,-28 -66,-42 C-76,-50 -82,-62 -80,-78 C-104,-84 -118,-106 -112,-132 C-104,-114 -88,-102 -70,-100 C-84,-122 -78,-152 -56,-172 C-60,-146 -52,-122 -34,-108 C-26,-116 -14,-120 0,-118 Z'
-
-// The throne in the jaws of a dragon
-export function dragonThrone(ctx) {
-  ctx.save()
-  ctx.scale(1.18, 1.18)
-  ctx.fillStyle = '#3a2b20'
-  ctx.fill(svg(DRAGON_SKULL))
-  const before = ctx.globalAlpha
-  ctx.globalAlpha = before * 0.72
-  ctx.fillStyle = LIGHT
-  ctx.fill(svg('M20,-76 C32,-90 52,-92 64,-84 C58,-70 42,-64 28,-66 Z M-20,-76 C-32,-90 -52,-92 -64,-84 C-58,-70 -42,-64 -28,-66 Z'))
-  ctx.fill(svg('M5,-50 C12,-54 16,-48 13,-41 C8,-40 5,-44 5,-50 Z M-5,-50 C-12,-54 -16,-48 -13,-41 C-8,-40 -5,-44 -5,-50 Z'))
-  ctx.globalAlpha = before * 0.3
-  ctx.strokeStyle = LIGHT
-  ctx.lineWidth = 1
-  ctx.stroke(svg('M0,-114 L0,-62 M14,-100 C10,-84 10,-72 16,-60 M-14,-100 C-10,-84 -10,-72 -16,-60 M58,-160 C62,-138 58,-118 46,-104 M-58,-160 C-62,-138 -58,-118 -46,-104'))
-  ctx.globalAlpha = before
-  ctx.restore()
-}
-
-// One of the giants of stone that hold the city together. Faces right.
-export function holdfast(ctx, h) {
-  ink(ctx, (p) => {
-    p.poly([[-46, 6], [-42, -h * 0.5], [-34, -h * 0.72], [-14, -h * 0.8], [6, -h * 0.76], [20, -h * 0.6], [24, -h * 0.3], [34, 6]])
-    p.poly([[-14, -h * 0.76], [-17, -h * 0.9], [-8, -h * 1.0], [5, -h * 0.98], [9, -h * 0.9], [13, -h * 0.86], [8, -h * 0.82], [5, -h * 0.76]])
-    // The arm, held out over the gap
-    p.poly([[0, -h * 0.74], [44, -h * 0.72], [96, -h * 0.63], [100, -h * 0.58], [92, -h * 0.55], [44, -h * 0.6], [2, -h * 0.6]])
-    p.poly([[92, -h * 0.65], [112, -h * 0.66], [128, -h * 0.62], [124, -h * 0.57], [104, -h * 0.55], [92, -h * 0.55]])
-    p.cut([[-30, -h * 0.5], [-8, -h * 0.44], [14, -h * 0.5]], 0.9, LIGHT, 0.3)
-    p.cut([[-34, -h * 0.26], [-4, -h * 0.2], [22, -h * 0.28]], 0.9, LIGHT, 0.25)
-  }, { tone: WASH, gap: 0.8 })
-  mist(ctx, 60, h * 0.4, 0.8)
-}
-
 export function chain(ctx, [ax, ay], [bx, by], sag, t) {
   const count = Math.round(Math.hypot(bx - ax, by - ay) / 6)
   ctx.strokeStyle = INK
@@ -839,49 +691,6 @@ export function blossom(ctx, size, open, t, seed) {
   ctx.beginPath()
   ctx.arc(0, 0, size * 0.16, 0, Math.PI * 2)
   ctx.fill()
-  ctx.restore()
-}
-
-// A map with a needle that always finds the one it is threaded for
-export function huntersMap(ctx, t, aim) {
-  ctx.fillStyle = '#dcc695'
-  ctx.strokeStyle = INK
-  ctx.lineWidth = 1.2
-  ctx.beginPath()
-  ctx.moveTo(-42, 26)
-  ctx.quadraticCurveTo(-46, 0, -41, -27)
-  ctx.quadraticCurveTo(0, -31, 42, -26)
-  ctx.quadraticCurveTo(46, 0, 41, 27)
-  ctx.quadraticCurveTo(0, 23, -42, 26)
-  ctx.fill()
-  ctx.stroke()
-  ctx.lineWidth = 0.8
-  ctx.beginPath()
-  ctx.moveTo(-34, -9)
-  ctx.bezierCurveTo(-20, -20, -8, -2, 6, -13)
-  ctx.bezierCurveTo(16, -21, 26, -14, 34, -17)
-  ctx.moveTo(-30, 15)
-  ctx.bezierCurveTo(-12, 6, 4, 19, 32, 9)
-  for (const x of [-24, -17, 17, 24]) {
-    ctx.moveTo(x - 4, 4)
-    ctx.lineTo(x, -4)
-    ctx.lineTo(x + 4, 4)
-  }
-  ctx.stroke()
-  ctx.save()
-  ctx.rotate(aim + Math.sin(t * 7) * 0.05)
-  ctx.fillStyle = INK
-  ctx.beginPath()
-  ctx.moveTo(23, 0)
-  ctx.lineTo(-13, 2.4)
-  ctx.lineTo(-13, -2.4)
-  ctx.fill()
-  ctx.strokeStyle = BLOOD
-  ctx.lineWidth = 0.9
-  ctx.beginPath()
-  ctx.moveTo(-13, 0)
-  ctx.quadraticCurveTo(-20, 5 + Math.sin(t * 3) * 2, -27, 1)
-  ctx.stroke()
   ctx.restore()
 }
 
@@ -968,30 +777,7 @@ export function bridge(ctx, w) {
   }, { tone: '#3a2a1c' })
 }
 
-export const fireGlow = (ctx, x, y, r, alpha) => glow(ctx, x, y, r, EMBER, alpha)
-
-// ── The theatre itself ───────────────────────────────────────────────────────
-
-// Curtains on both sides of the stage. open: 0 closed to 1.
-export function curtain(ctx, w, h, open, t) {
-  ink(ctx, (p) => {
-    for (const side of [-1, 1]) {
-      const inner = side * w * 0.5 * open
-      const outer = side * w * 0.62
-      p.curve((path) => {
-        path.moveTo(outer, -h)
-        path.lineTo(outer, 4)
-        for (let i = 0; i <= 6; i++) {
-          const x = lerp(outer, inner, i / 6)
-          path.quadraticCurveTo(x - side * 3, i % 2 ? 9 : 1, x, i % 2 ? 1 : 6)
-        }
-        path.bezierCurveTo(inner + side * (3 + Math.sin(t) * 2), -h * 0.3, inner + side * 26 * open, -h * 0.6, inner * 0.86, -h)
-      })
-      for (let i = 1; i < 6; i++) p.cut([[lerp(outer, inner * 0.9, i / 6), -h + 4], [lerp(outer, inner, i / 6) + side * 4 * Math.sin(i), -h * 0.45], [lerp(outer, inner, i / 6), -3]], 0.8, LIGHT, 0.22)
-    }
-    p.poly([[-w * 0.66, -h - 16], [w * 0.66, -h - 16], [w * 0.66, -h], ...Array.from({ length: 23 }, (_, i) => [w * 0.66 - (i + 0.5) * w * 1.32 / 23, -h + (i % 2 ? 0 : 11)]), [-w * 0.66, -h]])
-  }, { tone: '#2a1912', gap: 0 })
-}
+// ── Those who listen ────────────────────────────────────────────────────────
 
 // The backs of those who came to listen
 export function audience(ctx, w, t, seed = 1) {

@@ -149,11 +149,11 @@ export function createFluid({ renderer, print, smear }) {
   return {
     ink: () => ink.now.texture,
     water: () => vel.now.texture,
-    // level: 0 for the full picture, 2 for slow computers
+    // level: 0 for the full picture, 3 for the slowest computers
     resize(w, h, level = 0) {
       aspect.value = w / h
-      effort = [18, 14, 10][level]
-      const [y, fy] = [[160, 128, 96][level], Math.min([720, 540, 400][level], h)]
+      effort = [18, 14, 10, 7][level]
+      const [y, fy] = [[160, 128, 96, 72][level], Math.min([720, 540, 400, 280][level], h)]
       const [x, fx] = [Math.round(y * aspect.value), Math.round(fy * aspect.value)]
       coarse.value.set(1 / x, 1 / y)
       fine.value.set(1 / fx, 1 / fy)

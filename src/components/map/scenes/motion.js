@@ -28,35 +28,11 @@ export const STAND = {
 const pose = (changes) => ({ ...STAND, ...changes })
 
 export const GUARD = pose({ lean: 8, tF: 34, sF: 2, tB: -24, sB: -40, aF: 48, fF: 104, aB: 30, fB: 88, w: 150 })
-export const KNEEL = pose({ lean: 14, tF: 84, sF: 2, tB: -4, sB: -86, aF: 40, fF: 62, aB: 30, fB: 60, head: 14, w: 90 })
-export const BOWED = pose({ lean: 26, head: 30, tF: 60, sF: -84, tB: 50, sB: -88, aF: -34, fF: -14, aB: -34, fB: -14 })
-export const BOUND = pose({ lean: 10, head: 18, aF: -26, fF: 20, aB: -28, fB: 18 })
-export const CAST = pose({ lean: -4, tF: 16, tB: -18, sB: -24, aF: 118, fF: 150, aB: 60, fB: 96, w: 176 })
-export const REACH = pose({ lean: 10, tF: 18, tB: -14, sB: -22, aF: 74, fF: 88, aB: 10, fB: 30, w: 90 })
-export const FEAR = pose({ lean: -12, head: -8, tF: 12, tB: -20, sB: -26, aF: 96, fF: 150, aB: 84, fB: 140, w: 170 })
-export const LIE = pose({ fall: 1, aF: -12, fF: 4, aB: 14, fB: 18, tF: 3, tB: -3, sB: -3 })
-export const CARRY = pose({ lean: -6, aF: 62, fF: 92, aB: 58, fB: 90, w: 90 })
 
 export function blend(a, b, k) {
   const out = {}
   for (const key in STAND) out[key] = lerp(a[key], b[key], k)
   return out
-}
-
-export function walking(phase, energy = 1) {
-  const s = Math.sin(phase)
-  const c = Math.cos(phase)
-  const tF = 27 * s * energy
-  const tB = -27 * s * energy
-  return pose({
-    lean: 6 * energy,
-    wind: energy,
-    tF, sF: tF - 6 - 42 * Math.max(0, c) * energy,
-    tB, sB: tB - 6 - 42 * Math.max(0, -c) * energy,
-    aF: -22 * s * energy, fF: 20 - 16 * s * energy,
-    aB: 22 * s * energy, fB: 22 + 16 * s * energy,
-    w: 62 - 8 * s,
-  })
 }
 
 const WINDUP = pose({ lean: -10, tF: 10, tB: -20, sB: -30, aF: 170, fF: 222, aB: 40, fB: 80, w: 250 })
@@ -76,8 +52,3 @@ export const playing = (t) => {
   return pose({ lean: -3 + Math.sin(t * 1.1) * 4, head: 12, tF: 12, tB: -12, sB: -18, aB: 66, fB: 104, aF: 40 + s * 9, fF: 128 - s * 16, wind: 0.35 })
 }
 
-// Alive while standing still
-export function breathe(from, t, seed = 0) {
-  const s = Math.sin(t * 1.7 + seed * 5)
-  return { ...from, lean: from.lean + s * 1.2, aF: from.aF + s * 2, fF: from.fF + s * 2, head: from.head + s }
-}

@@ -157,7 +157,6 @@
 .journey3d-strip .ink-portrait:last-child { margin-right: auto; }
 .journey3d-strip ~ .journey3d-text { max-height: 20vh; }
 
-.staged .journey3d-strip ~ .journey3d-text { max-height: 15vh; }
 
 /* An ink scene covers everything */
 .journey3d-film,

@@ -206,82 +206,12 @@ export function flames(ctx, x, y, w, h, t, seed) {
   }
 }
 
-export function campfire(ctx, t, size = 1) {
-  if (size > 0.05) flames(ctx, 0, -3, 20, 34 * size, t, 5)
-  ink(ctx, (p) => {
-    p.limb([-12, -1], [10, -6], 1.9, 1.5)
-    p.limb([-10, -6.5], [12, -1], 1.6, 1.9)
-    p.limb([-3, -8], [2, -1], 1.4, 1.8)
-  }, { gap: 0 })
-}
-
 export function smoke(ctx, x, y, t, seed, { rise = 110, size = 20, alpha = 0.35, count = 11, color = DARK } = {}) {
   for (let i = 0; i < count; i++) {
     const k = (t * 0.13 + i / count + hash(seed + i)) % 1
     const drift = Math.sin(k * 4 + seed + i) * 8 + k * 30
     glow(ctx, x + drift, y - k * rise, size * (0.45 + k * 1.4), color, alpha * Math.sin(k * Math.PI))
   }
-}
-
-export function sparks(ctx, x, y, t, seed, { count = 10, spread = 40, rise = 100, color = `rgb(${EMBER})`, size = 1.1 } = {}) {
-  ctx.fillStyle = color
-  const before = ctx.globalAlpha
-  for (let i = 0; i < count; i++) {
-    const k = (t * (0.22 + 0.2 * hash(seed + i)) + hash(seed * 3 + i)) % 1
-    ctx.globalAlpha = before * (1 - k)
-    ctx.beginPath()
-    ctx.arc(x + (hash(i + seed * 5) - 0.5) * spread + Math.sin(t * 2 + i) * 6, y - k * rise, size * (1 - k * 0.5), 0, Math.PI * 2)
-    ctx.fill()
-  }
-  ctx.globalAlpha = before
-}
-
-// Steel meeting steel. k from 0 to 1.
-export function clash(ctx, x, y, k) {
-  if (k <= 0 || k >= 1) return
-  glow(ctx, x, y, 15 * (1 - k * 0.5), GOLD, 0.9 * (1 - k))
-  ctx.strokeStyle = '#ffe9b8'
-  ctx.lineWidth = 1.1 * (1 - k)
-  ctx.beginPath()
-  for (let i = 0; i < 9; i++) {
-    const a = hash(i) * Math.PI * 2
-    const from = 3 + k * 12
-    const to = from + 7 * (1 - k) * (0.4 + hash(i + 3))
-    ctx.moveTo(x + Math.cos(a) * from, y + Math.sin(a) * from + k * k * 9)
-    ctx.lineTo(x + Math.cos(a) * to, y + Math.sin(a) * to + k * k * 9)
-  }
-  ctx.stroke()
-}
-
-// Sun or moon: left bare, with the ink washed around it
-export function heavenly(ctx, y, kind, t) {
-  ctx.save()
-  ctx.translate(0, -y)
-  for (let i = 0; i < 7; i++) {
-    const a = i * 0.9 + t * 0.05
-    glow(ctx, Math.cos(a) * 17, Math.sin(a) * 12, 34, DARK, kind === 'sun' ? 0.24 : 0.3, 0.8)
-  }
-  const disc = (operation, color) => {
-    ctx.globalCompositeOperation = operation
-    ctx.fillStyle = color
-    ctx.beginPath()
-    if (kind === 'sun') ctx.arc(0, 0, 17, 0, Math.PI * 2)
-    else {
-      // A circle with another taken out of it
-      ctx.arc(0, 0, 17, 0.437, 4.808)
-      ctx.arc(7, -4, 14, -1.964, 0.926, true)
-    }
-    ctx.fill()
-  }
-  const alpha = ctx.globalAlpha
-  ctx.globalAlpha = 1
-  disc('destination-out', '#000')
-  ctx.globalAlpha = alpha
-  disc('source-over', '#f3e6c2')
-  ctx.globalCompositeOperation = 'source-over'
-  // A thread of cloud across it
-  for (let i = 0; i < 5; i++) glow(ctx, -26 + i * 12 + Math.sin(t * 0.12) * 12, 6 + Math.sin(i) * 1.6, 13, DARK, 0.4, 0.16)
-  ctx.restore()
 }
 
 export const DECK = 24 // height of the deck above the water, at the ship's own size

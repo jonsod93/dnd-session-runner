@@ -58,7 +58,6 @@ export function fur(c, outline, { long = 2.4, every = 1.1, lean = 0.9, droop = 0
   }
   c.fill()
 }
-const hairy = (c, points, how) => { const o = spline(points, { closed: true }); shape(c, o); fur(c, o, how); return o }
 
 // ── What grows ───────────────────────────────────────────────────────────────
 
@@ -131,33 +130,6 @@ export function fern(c, x, y, angle, long, { bow = 0.9, leaf = 0.24, seed = 1 } 
     }
   }
   c.fill()
-}
-
-// A large leaf with its edge torn into fingers
-export function monstera(c, x, y, angle, size, seed = 1) {
-  c.save()
-  c.translate(x, y)
-  c.rotate(angle)
-  c.beginPath()
-  c.moveTo(0, 0)
-  for (const side of [1, -1]) {
-    const n = 7
-    for (let i = side > 0 ? 0 : n; side > 0 ? i <= n : i >= 0; i -= -side) {
-      const k = i / n
-      const w = size * 0.52 * Math.sin(Math.PI * (0.1 + 0.88 * k) ** 0.75) * (0.9 + 0.2 * hash(seed + i))
-      const y0 = -size * k * 0.98 + size * 0.1 * (1 - k)
-      const tip = [side * w, y0 - size * 0.07]
-      const deep = [side * w * 0.3, y0 - size * 0.02]
-      if (side > 0) { c.lineTo(...deep); c.quadraticCurveTo(side * w * 0.9, y0 + size * 0.03, ...tip); c.quadraticCurveTo(side * w * 0.8, y0 - size * 0.1, side * w * 0.34, y0 - size * 0.07) }
-      else { c.lineTo(side * w * 0.34, y0 - size * 0.07); c.quadraticCurveTo(side * w * 0.8, y0 - size * 0.1, ...tip); c.quadraticCurveTo(side * w * 0.9, y0 + size * 0.03, ...deep) }
-    }
-    if (side > 0) c.lineTo(0, -size * 1.08)
-  }
-  c.closePath()
-  c.fill()
-  cut(c, () => { c.lineWidth = size * 0.014; line(c, [[0, 0], [0, -size * 0.95]]) }, 0.5)
-  c.restore()
-  limb(c, spline([[x, y], [x + size * 0.1 * Math.sign(angle || 1), y + size * 0.4], [x - size * 0.05, y + size * 0.9]]), () => size * 0.012 + 0.2)
 }
 
 // Leaves right in front of us. They are out of focus, so only their sweep matters

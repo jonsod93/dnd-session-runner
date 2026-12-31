@@ -43,32 +43,6 @@ export function useWalls(portraits) {
   return { cardHeight, sides: sides.map((s) => s.rows) }
 }
 
-// In a scene people are shown when the narrator gets to them, and only the latest
-// two, one on each side
-export function onStage(portraits, cue) {
-  const met = portraits.filter((p) => p.at <= cue).sort((a, b) => a.at - b.at)
-  const sides = [null, null]
-  met.forEach((p, i) => { sides[i % 2] = p })
-  return sides
-}
-
-export function StagePortraits({ portraits, cue }) {
-  const height = Math.min(window.innerHeight * MAX_HEIGHT, window.innerWidth * 0.19)
-  return onStage(portraits, cue).map((portrait, side) => portrait && (
-    <div
-      key={side}
-      className="journey3d-wall"
-      style={{ '--portrait-h': `${height}px`, [side ? 'right' : 'left']: MARGIN }}
-    >
-      <InkPortrait
-        key={portrait.name}
-        portrait={portrait}
-        style={{ width: ratioOf(portrait) * height, '--lean': side ? '1.5deg' : '-2deg' }}
-      />
-    </div>
-  ))
-}
-
 // Over an ink scene: one at a time, at the top, for a little while
 export function FilmPortraits({ portraits, cue }) {
   const height = Math.min(window.innerHeight * 0.3, 300)

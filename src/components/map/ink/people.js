@@ -49,6 +49,7 @@ export function called(name) {
   if (!made.has(name)) {
     const [key, i] = name.split('.')
     const NAME = key.toUpperCase()
+    if (!/^[hedtgoun][1-6]$/.test(key) && !SPECIAL[key] && !LOOKS[NAME]) throw new Error(`Nobody is called ${name}`)
     const base = /^[hedtgoun][1-6]$/.test(key) ? { body: key }
       : SPECIAL[key]?.(+i || 0) ?? (i === undefined ? look(NAME) : { ...plain(LOOKS[NAME][+i % LOOKS[NAME].length]), ...MORE[NAME], ...(SEVERAL[NAME] && { cape: 0, ...SEVERAL[NAME][+i % SEVERAL[NAME].length] }), seed: 40 + (+i) * 7 })
     made.set(name, dressed(base))
