@@ -1,27 +1,29 @@
-import { altar, skullWall } from '../scenes/places'
+import { altar } from '../scenes/places'
+import { portal } from './art'
 import { firstBeggar } from './creatures'
-import { cliffs, hollow, kingsDoor, minarets, nooses } from './sets'
+import { cliffs, hollow, kingsDoor, minarets, nooses, place } from './sets'
 import { follows } from './story'
 
-const wall = (b, x, seed, how = {}) => b.set((c) => skullWall(c, 130, 170, seed, 1, 0), x, { w: 150, h: 185, size: 1.05, dark: 1.5, ...how })
+// Shelf upon shelf, one row of vaults on top of the other
+const walls = (b, how = {}) => { for (const [row, xs] of [[0, [-8.6, -4.3, 0, 4.3, 8.6]], [1, [-6.45, -2.15, 2.15, 6.45]]]) for (const x of xs) place(b, 'skulls', x + 0.4, 104, { y: -0.1 + row * 3.28, size: 1, z: -8, dark: row ? 0.5 : 0.62, res: 3.4, ...how }) }
 
 export const build = follows('13-shavezkora', ({ beat }) => {
   beat('«The hall of»', (b) => {
     b.shot(0, 3, 7)
     b.mood({ night: 0.2 })
     cliffs(b, [[-4, 200, 210, 3], [3.6, 240, 240, 8]], { size: 1.1 })
-    b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-22, 0); c.lineTo(-22, -52); c.lineTo(0, -74); c.lineTo(22, -52); c.lineTo(22, 0); c.fill() }, 2.8, { y: 1.9, w: 60, h: 80, size: 0.9, on: 'act', z: -3, dark: 0.8 })
+    b.set((c) => portal(c, 44, 62, { seed: 9, pointed: true }), 2.8, { y: 1.9, w: 70, h: 84, hand: 0, size: 0.9, on: 'act', z: -3, dark: 0.8 })
     b.light(2.8, 2.6, 0.5, 0.6)
     b.party({ odd: 0.2, samuel: -0.7, marigold: -0.2, chamel: -1.5 }, { later: true, walk: 1, takes: 6 })
   })
   // Shelf upon shelf of people
   beat('«All of them»', (b) => {
-    ;[-4.6, 0, 4.6].forEach((x, i) => wall(b, x, i + 1))
+    walls(b)
     b.mood({ back: 1.6 }).mood({ dim: 0.2 }, '«ask for blood»-0.6')
     b.shot(0, 2.6, 5.4).pan('«One simply asks»', -0.6, 1.8, 4.2).pan('«who should greet»-0.4', 0.4, 1.6, 4).pan('«ask for blood»-1', 1.4, 1.6, 4).pan('«our investigator»-0.6', -0.8, 1.4, 2.9)
     b.party({ odd: { x: -1.7, nod: [[1, -0.3], ['«who should greet»', 0]] }, samuel: { x: -0.9, nod: [[1, -0.3], ['«who should greet»', 0], ['«our investigator»+0.6', 0.4]], go: [['«Samuel did not»-0.3', 0.3, 1.2], ['«our investigator»-0.2', -0.5, 1.6]] }, marigold: { x: -2.3 }, chamel: { x: -0.1, go: [['«chamel had it»-0.4', 2.5, 3.4]], back: [['«chamel had it»+3', 0.8]], to: '«our investigator»' } }, { later: true })
     b.who('boneseeker', { x: 5, enter: false, from: '«who should greet»-1', go: [['«who should greet»-0.8', 1.4, 2.8]], face: -1, turns: [], do: [['«putting questions»', 'talk'], ['«ask for blood»', 'stand'], ['«Samuel did not»', 'call']] })
-    b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-28, 0); c.lineTo(-28, -76); c.lineTo(0, -100); c.lineTo(28, -76); c.lineTo(28, 0); c.fill() }, 3.1, { w: 80, h: 110, on: 'mid', z: -7, dark: 1.6, in: '«ask for blood»-1.4' })
+    b.set((c) => portal(c, 58, 92, { seed: 4, pointed: true, planks: true }), 3.1, { w: 90, h: 116, hand: 0, on: 'mid', z: -6, dark: 1.3, in: '«ask for blood»-1.4' })
   })
   // Down, so far down
   beat('«So chamel went in»', (b) => {

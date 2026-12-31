@@ -38,6 +38,8 @@ export const THINGS = {
   // What Qar has on his skin
   'jackal-tattoos': { scale: 0.7, things: numbered('jackal', [[44, 55, 421, 655], [491, 36, 752, 680], [830, 36, 1132, 645], [57, 689, 370, 1266], [452, 710, 662, 1264], [751, 698, 1124, 1270]]) },
   archspire: { scale: 0.7, things: { archspire: [142, 96, 881, 1469] } },
+  // One of many like it in the Hall of Voices
+  'hall-of-voices': { scale: 0.8, things: { skulls: [110, 8, 1416, 1003] } },
   // What Aldric hid in his basement
   artifacts: { scale: 0.7, things: numbered('artifact', [[70, 30, 865, 410], [95, 455, 435, 980], [538, 434, 948, 988], [965, 62, 1508, 920]]) },
   // Old Graymire, a house, a hearth, a banner, a cart, arches and a well, and the memorial. black: only what
