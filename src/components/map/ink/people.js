@@ -64,7 +64,11 @@ const SPECIAL = {
   hanged_king: () => ({ body: 'king', k: 1.26 }),
   sandstrider: (i) => ({ body: SQUAD[i % SQUAD.length], k: SQUAD[i % SQUAD.length] === 'goliath' ? 1.14 : 1 }),
   ruler: () => ({ body: 'e3', head: 'king', k: 1.24, diadem: 1 }),
-  steward: () => ({ body: 'e3', head: 'own', k: 1.14, height: 66, build: 0.86, hat: 'hood', robe: 1, sleeves: true, seed: 260 }),
+  // Brothers and sisters, none like the other
+  steward: (i) => [
+    { body: 'e3', head: 'own', k: 1.14, height: 66, build: 0.86, hat: 'hood', robe: 1, sleeves: true, seed: 260 },
+    { body: 'e6', k: 1.12 }, { body: 'h3', k: 1.16 }, { body: 'e4', k: 1.1 },
+  ][i % 4],
   crowned_queen: () => ({ ...look('QUEEN'), diadem: 1 }),
   sister: () => ({ body: 'g5' }),
   corben: () => ({ ...look('CORBEN'), height: 60, held: undefined, behind: undefined }),

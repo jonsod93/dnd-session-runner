@@ -30,7 +30,7 @@ export const build = follows('14-zahraan-once-more', ({ beat }) => {
     palace(b)
     b.shot(0.2, 1.7, 4.4).pan('«new friends»', 1.2, 1.8, 4.6).pan('«The prince said»-0.4', 0.4, 1.6, 3.6).pan('«offered them a»-0.8', 0.6, 1.5, 3.8).pan('«And if not»-0.4', 0, 2.2, 4.8)
     b.mood({ dim: 0.2 }, '«Confess»-0.6')
-    b.who('prince', { x: -0.1, face: 1, do: [['«The prince said»', 'no'], ['«honored guests»+1', 'stand'], ['«honoured guests»+1', 'stand']] })
+    b.who('prince', { x: -0.1, face: 1, nod: [['«The prince said»-0.2', -0.12], ['«offered them a»-0.6', 0]] })
     b.party({ samuel: { x: -1.3, nod: [['«The people they»', -0.35]] }, marigold: { x: -0.8, nod: [['«The people they»', -0.4]] }, chamel: { x: -2.1, nod: [['«The people they»', -0.35]] } })
     b.who('archmage', { x: 1.9, face: -1, from: '«had a visitor»+1', enter: 2, do: [['«He asked for»', 'talk'], ['«The prince said»-0.6', 'stand'], ['«offered them a»', 'talk'], ['«And if not»', 'stand']], raised: [['«And if not»', 0.7]] })
     b.light(1.9, 1.1, 1.1, 0.35, '«had a visitor»+1')
@@ -89,7 +89,7 @@ export const build = follows('14-zahraan-once-more', ({ beat }) => {
     b.who('qar', { x: 2.7, face: -1, go: [['«killed him»-0.5', 1.9, 0.8]], do: [['«killed him»+0.2', 'slash'], ['«killed him»+1.6', 'stand']], armed: ['«already had his»-0.4'] })
     // What the Master of Jackals has on his skin
     place(b, 'jackal.2', 2.35, 44, { y: 1.72, z: -5, dark: 0.85, in: '«already had his»-0.6', out: '«killed him»-0.4', takes: 1.4 })
-    b.party({ odd: { x: -1.2, do: [['«killed him»+0.7', 'hit']] }, samuel: -2, marigold: -1.6 }, { later: true, walk: 1, takes: 2.6, from: '«So they went»-0.2', armed: true, alone: true })
+    b.party({ odd: { x: -1.2, do: [['«killed him»+0.7', 'hit']] }, samuel: -2, marigold: -1.6 }, { later: true, from: '«So they went»-0.4', enter: 1.8, armed: true, alone: true })
   })
   beat('«So another stone»', (b) => {
     b.shot(0.2, 1.7, 4.2).pan('«Two left»', 0.3, 1.5, 3.6)

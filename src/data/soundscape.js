@@ -7,7 +7,7 @@ import { earlierVisits } from './loginStops'
 // volume: every sound is brought to the loudness of the narrator first, so 1 is as
 // loud as he is, whatever the file is like. 0.2 is a background that he is easily
 // heard over, and while he speaks everything is lowered further.
-// loops:   heard all the time
+// loops:   heard all the time, or `until` he says «these words»
 // details: heard now and then, with [min, max] seconds of silence between
 // moments: heard once, when the narrator says «these words», or so many seconds before or
 //          after. Words that no ink scene waits for yet: run scripts/time-ink-scenes.mjs. Few and
@@ -119,7 +119,7 @@ const PLACES = {
   },
   "Solan's Caravan and Orumai's Tomb": {
     music: DESERT,
-    loops: [loop('sandstorm', 0.17)],
+    loops: [{ ...loop('sandstorm', 0.17), until: '«a little something»-1.4' }],
     details: [detail('caravan-bells', 0.13, [10, 25]), detail('stone-grind', 0.18, [22, 45])],
   },
   "Tir'al'kar": {

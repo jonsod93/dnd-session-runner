@@ -260,13 +260,14 @@ export async function tell(play, recording, write) {
         const asked = there.map(([, v]) => (typeof v === 'number' ? v : v.x))
         const lead = roomFor(there.map(([name, v], n) => ({ x: asked[n], y: Number(v.y ?? all.y) || 0, small: name === 'marigold' })))
         const together = there.every(([, v]) => v.go)
+        const starts = Math.max(0, (T2(begin, from) || from) - from)
         // Whoever is in front leaves first and arrives first, so that nobody walks through anybody
         const rank = lead.map((x) => lead.filter((o) => (walk < 0 ? o < x : o > x)).length)
         return Object.fromEntries(there.map(([name, own], n) => {
           const set = { ...(typeof own === 'number' ? {} : own), x: lead[n] }
           if (together) set.go = set.go.map(([at, x, ...how]) => [at, x + lead[n] - asked[n], ...how])
           const depth = { odd: 0.1, samuel: -0.25, marigold: 0.35, chamel: 0.05 }[name]
-          const coming = walk ? { x: set.x - walk * (Math.max(...lead) - Math.min(...lead) + 5.4), go: [[0.1 + rank[n] * 0.12, set.x, takes + rank[n] * 0.18, 'walk'], ...(set.go ?? [])], enter: false } : {}
+          const coming = walk ? { x: set.x - walk * (Math.max(...lead) - Math.min(...lead) + 5.4), go: [[starts + 0.1 + rank[n] * 0.12, set.x, takes + rank[n] * 0.18, 'walk'], ...(set.go ?? [])], enter: false } : {}
           return [name, b.who(name === 'odd' && later ? 'odd_later' : name, { z: depth, face, from: begin, late: [0, 0.24, 0.11, 0.36][n % 4], ...all, ...set, ...coming })]
         }))
       },

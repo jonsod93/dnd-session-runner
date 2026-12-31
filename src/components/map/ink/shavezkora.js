@@ -48,19 +48,19 @@ export const build = follows('13-shavezkora', ({ beat }) => {
   beat('«until eventually there»', (b) => {
     vault(b, { x: -4.6, enter: false, go: [[0, -0.4, 4]], nod: [['«for you»', 0.1]], do: [] }, '«The first time»')
     b.shot(0.6, 1.6, 4.2).pan('«The first time»-0.4', 1.2, 1.7, 2.9).pan('«I begged my»-0.6', -0.4, 1.7, 4.8)
-    seen(b, 'steward#1', -2.4, { from: '«I begged my»-0.4', as: 'kneel', do: [['«I begged my»+0.4', 'kneel']], nod: [['«I begged my»+1', -0.3]] })
-    ;[-3.4, -4.1].forEach((x, i) => seen(b, `steward#${i + 2}`, x, { from: '«I begged my»', face: 1 }))
+    seen(b, 'steward.0', -2.4, { from: '«I begged my»-0.4', as: 'kneel', do: [['«I begged my»+0.4', 'kneel']], nod: [['«I begged my»+1', -0.3]] })
+    ;[-3.4, -4.1].forEach((x, i) => seen(b, `steward.${i + 1}`, x, { from: '«I begged my»', face: 1 }))
   })
   // When you die, you go to him
   beat('«their father named»-1.4|«Father named us»-1.4', (b) => {
     vault(b, { x: -3.4, back: 0 })
     b.shot(-0.4, 1.9, 4.8).pan('«you go to him»-1', -0.6, 1.7, 4).pan('«Athonius»-1.6', -0.6, 1.6, 3.4).pan('«Athoneus»-1.6', -0.6, 1.6, 3.4).pan('«father was gone»-0.6', -0.4, 1.8, 4.6)
-    ;[-2.2, -1.4, 0.2].forEach((x, i) => seen(b, `steward#${i + 1}`, x, { from: 0.8 + i * 0.3, to: '«The beggars charge»+1', nod: -0.2, face: 1 }))
+    ;[-2.2, -1.4, 0.2].forEach((x, i) => seen(b, `steward.${i}`, x, { from: 0.8 + i * 0.3, to: '«The beggars charge»+1', nod: -0.2, face: 1 }))
     b.light(-0.6, 3.2, 1.2, 0.6, 1, '«father was gone»+0.6')
     b.who('hanged_king', { x: -0.6, face: -1, z: -0.4, back: 0.35, from: '«The beggars charge»+1.6', to: '«knew the name»-0.6', do: [['«you go to him»', 'hold']] })
     for (let n = 0; n < 5; n++) b.light((s, t) => { const u = ((t - b.T('«you go to him»')) * 0.11 + n / 5) % 1; return [-4 + 7 * u, 1.5 + 0.35 * Math.sin(u * 9 + n)] }, 0, 0.14, 0.7, '«you go to him»-0.4', '«knew the name»-1')
     b.who('ruler', { x: -0.6, face: -1, z: -0.4, from: '«knew the name»', enter: 1.6, to: '«father was gone»+1' })
-    ;[-2.6, -1.5, -0.4, 0.7].forEach((x, i) => seen(b, `steward#${i + 1}`, x, { from: '«father was gone»-0.2', face: i % 2 ? 1 : -1, nod: [['«father was gone»+1', 0.3]] }))
+    ;[-2.6, -1.5, -0.4, 0.7].forEach((x, i) => seen(b, `steward.${i}`, x, { from: '«father was gone»-0.2', face: i % 2 ? 1 : -1, nod: [['«father was gone»+1', 0.3]] }))
   })
   // Those who did not
   beat('«His brother believes»', (b) => {
@@ -68,7 +68,7 @@ export const build = follows('13-shavezkora', ({ beat }) => {
     b.shot(-0.6, 1.6, 4.2).pan('«the beggar was among»-0.6', -0.8, 1.5, 3.4)
     b.mood({ dim: 0.3 })
     b.who('ruler', { x: 0.1, face: -1, z: -0.4, back: 0.2, go: [['«the beggar was among»-0.8', -0.6, 1.4]], do: [['«the beggar was among»+0.4', 'hold'], ['«was sloppy»', 'stand']] })
-    ;[-1.4, -2.2, -2.9].forEach((x, i) => seen(b, `steward#${i + 1}`, x, { face: 1, back: i ? 0.75 : 0.4, turns: i === 1 ? [['«and some did not»-1', -1]] : [], do: i ? [] : [['«the beggar was among»+0.6', 'fall', { speed: 0.5 }]] }))
+    ;[-1.4, -2.2, -2.9].forEach((x, i) => seen(b, `steward.${i}`, x, { face: 1, back: i ? 0.75 : 0.4, turns: i === 1 ? [['«and some did not»-1', -1]] : [], do: i ? [] : [['«the beggar was among»+0.6', 'fall', { speed: 0.5 }]] }))
   })
   // And where would your souls go then?
   beat('«So why not simply»', (b) => {
@@ -89,10 +89,11 @@ export const build = follows('13-shavezkora', ({ beat }) => {
     b.who('ruler#h', { x: 0, y: 1.8, z: 0, from: '«A noose»+0.2', as: 'hang', limp: 0.45, nod: 0.5, face: -1, tilt: sway(0), clean: false })
     ;[-3.2, -1.7, 1.8, 3.3].forEach((x, i) => { b.who(`citizens.${1 + (i % 3)}#h${i}`, { x, y: 1.3, z: -2, light: true, from: `«his city»+${(0.4 + i * 0.3).toFixed(1)}`, as: 'hang', limp: 0.4, nod: 0.5, back: 0.5, tilt: sway(i + 1), clean: false }) })
   })
+  // Before the dinner in Zah'raan, so Odd still has both his hands
   beat('«and then a tomb»', (b) => {
     hollow(b, 12)
     kingsDoor(b, () => 0, () => 0)
     b.shot(0.4, 2.3, 5.4)
-    b.party({ odd: -1, samuel: -1.9, marigold: -1.4, chamel: -2.6 }, { later: true, walk: 1, takes: 3, from: '«helpful people»-2.6' })
+    b.party({ odd: -1, samuel: -1.9, marigold: -1.4, chamel: -2.6 }, { walk: 1, takes: 3, from: '«helpful people»-2.6' })
   })
 })

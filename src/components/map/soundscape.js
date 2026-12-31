@@ -7,6 +7,7 @@ const SCENE_FADE = 1.8 // seconds to cross from one place to the next
 const MUSIC_FADE = 2.5 // short enough for a new theme to be heard on the road there
 const DUCK_FADE = 0.8
 const DETAIL_FADE = 0.5 // many recordings end in the middle of the sound
+const HUSH_FADE = 2.5
 const LOOP_OVERLAP = 1.5 // the end of a loop is blended into its start
 const MUSIC_OVERLAP = 5
 const REFERENCE = 0.1 // the narrator's loudness (RMS), which every sound is brought to first
@@ -143,6 +144,8 @@ export function createSoundscape({ enabled = true, effects = [] } = {}) {
   function group(bus) {
     const out = gain(1, bus)
     const live = new Set()
+    const loops = new Map() // src -> its own volume
+    const hushed = new Set()
     let stopped = false
     return {
       out,
@@ -155,11 +158,19 @@ export function createSoundscape({ enabled = true, effects = [] } = {}) {
       repeat({ src, volume }, overlap, fadeIn, skipIntro = false) {
         load(src, overlap).then((sound) => {
           if (stopped || disposed) return
-          const node = source(sound, volume, out, fadeIn)
+          const own = gain(hushed.has(src) ? 0 : 1, out)
+          loops.set(src, own)
+          const node = source(sound, volume, own, fadeIn)
           node.loop = true
           // Past the blend, which can be faint
           this.add(node, 0, skipIntro ? Math.max(overlap, Math.min(sound.from, node.buffer.duration / 2)) : overlap)
         }).catch(() => {})
+      },
+      hush(src, on) {
+        if (on === hushed.has(src)) return
+        if (on) hushed.add(src)
+        else hushed.delete(src)
+        if (loops.has(src)) fade(loops.get(src), on ? 0 : 1, HUSH_FADE)
       },
       stop(fadeOut) {
         stopped = true
@@ -265,6 +276,9 @@ export function createSoundscape({ enabled = true, effects = [] } = {}) {
       const here = story ??= group(buses.effects)
       ready(src, (sound) => { if (!here.stopped) here.add(source(sound, volume, here.out)) })
     },
+
+    // One of the background sounds here is over, or back if he is rewound
+    hush(src, on) { playing.scene?.hush(src, on) },
 
     // Makes room for the voice
     setSpeaking(next) {

@@ -194,12 +194,14 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
 
     // Sounds that belong to something he says: [when, sound], and how far he has got
     let moments = []
+    let endings = [] // [when, src] of the background sounds that stop on the way
     let heard = 0
     function soundMoments() {
       if (narrator.status !== 'playing') return
       const now = narrator.time
       // Nothing is made up for after a leap, only heard when he gets there himself
       if (now > heard && now - heard < 1) for (const [at, sound] of moments) if (at > heard && at <= now) sounds.moment(sound)
+      for (const [at, src] of endings) sounds.hush(src, now >= at)
       heard = now
     }
 
@@ -335,6 +337,7 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
       sounds.setTravelling(false)
       sounds.setScene(scene)
       moments = (scene?.moments ?? []).map(([when, sound]) => [saidAt(recordingOf(waypoints, i), when), sound])
+      endings = (scene?.loops ?? []).filter((l) => l.until).map((l) => [saidAt(recordingOf(waypoints, i), l.until), l.src])
       heard = 0
       sounds.setMusic(music)
       if (travelled && wp.type === 'event') sounds.effect(EFFECTS.arrive)
