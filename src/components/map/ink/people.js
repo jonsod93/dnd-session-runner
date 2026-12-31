@@ -71,6 +71,8 @@ const SPECIAL = {
   aldric: () => ({ body: 'aldric' }),
   // He is around sixteen
   boy: () => ({ body: 'heir', k: 0.93 }),
+  // Hobgoblins who have put their weapons away
+  digger: (i) => ({ ...[{ body: 'u6' }, { body: 'u1' }, { body: 'u2', k: 0.97 }, { body: 'u1', head: 'u6' }][i % 4], held: 'pickaxe', seed: 50 + i * 7 }),
   illithid: () => ({ body: 'illithid', k: 1.06 }),
   calai: () => ({ body: 'calai', k: 0.97 }),
   // The princess of the Emerald Jungle

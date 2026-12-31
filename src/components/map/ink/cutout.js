@@ -505,6 +505,16 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
       const trail = spec.held?.trail // the way the blade points when the arm hangs as in the drawing
       const seated = showing(stay.acts, t, /^Sitting/)
       const hands = {}
+      // With both hands on a pickaxe: from 0, over the shoulder, to 1, in the ground
+      const dug = armed ? actor.digs?.(t) : undefined
+      const pick = dug === undefined ? 0 : lerp(2.2, -0.98, dug)
+      if (dug !== undefined) {
+        const [X, Y] = on(arms.r.at)
+        const arc = Math.sin(Math.PI * dug)
+        const grasp = [X + lerp(0.02, 0.4, dug) * size + 0.16 * arc * size, Y + lift + lerp(0.16, -0.42, dug) * size]
+        // The other one lower down the haft
+        actor.hands = { r: [...grasp, 1], l: [...go(grasp, pick + Math.PI, 0.2 * size), 1] }
+      }
       for (const s of ['r', 'l']) {
         const set = arms[s]
         // In their pockets, whatever the rest of them does
@@ -560,8 +570,8 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
           const e = actor.weapon.matrixWorld.elements
           const d = [(e[4] * Math.sign(f)) / Math.max(0.4, Math.abs(turned)), e[5]]
           const l = long(d)
-          const a = turnTo(turnTo(angle(d), 1.02, guard), trail ?? (held.lengths[0] > 0.95 * size ? -0.72 : -0.98), eased)
-          carry(held, up([hand, go(hand, a, held.lengths[0] * lerp(Math.max(0.5, Math.min(1, l)), 1, Math.max(guard, eased)))]), 1)
+          const a = dug !== undefined ? pick : turnTo(turnTo(angle(d), 1.02, guard), trail ?? (held.lengths[0] > 0.95 * size ? -0.72 : -0.98), eased)
+          carry(held, up([hand, go(hand, a, held.lengths[0] * lerp(Math.max(0.5, Math.min(1, l)), 1, Math.max(guard, eased, dug === undefined ? 0 : 1)))]), 1)
           if (twin) {
             const [, , V, G] = hands.l
             const other = G ? [lerp(V[0], G[0], 0.62), lerp(V[1], G[1], 0.62)] : V

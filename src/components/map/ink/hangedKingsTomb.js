@@ -22,8 +22,10 @@ export const build = follows('07-the-hanged-kings-tomb', ({ beat }) => {
     b.shot(0, 1.9, 4.8)
     b.mood({ back: 1.5, warm: 0.4 })
     tents(b, [[0, 11, 160]])
-    b.crowd(['hobgoblins.0', 'hobgoblins.1', 'hobgoblins.2', 'hobgoblins.3'], [-2.4, -0.9, 0.7, 2.3], { from: 0.4, z: 0, armed: true, each: (n) => ({ face: n % 2 ? -1 : 1, do: [[0.2 + n * 0.5, 'work', { start: n * 0.4 }]] }) })
-    ;[-1.7, 0.1, 1.5].forEach((x, i) => b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.ellipse(0, 2, 24, 11, 0, Math.PI, 0); c.fill() }, x, { w: 60, h: 20, on: 'act', z: 0.6 }))
+    // Up over the shoulder, and down into the ground
+    const swings = (n, [high, low]) => Array.from({ length: 7 }, (_, i) => 0.3 + n * 0.53 + i * (1.85 + 0.07 * n)).flatMap((at) => [[at, high, 0.95], [at + 1.02, low, 0.3]])
+    b.crowd(['digger.0', 'digger.1', 'digger.2', 'digger.3'], [-2.75, -0.8, 0.85, 2.8], { from: 0.4, z: 0, armed: true, each: (n) => ({ face: n % 2 ? -1 : 1, digs: b.ramp(swings(n, [0, 1])), bow: swings(n, [-0.08, 0.8]) }) })
+    ;[-1.8, 0, 1.85].forEach((x, i) => b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.ellipse(0, 2, 24, 11, 0, Math.PI, 0); c.fill() }, x, { w: 60, h: 20, on: 'act', z: 0.6 }))
   })
   // At the bottom of it all
   const [still, never] = [() => 0, () => 0]
