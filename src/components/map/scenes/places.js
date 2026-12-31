@@ -1,6 +1,6 @@
 import { FAINT, INK, LIGHT, WASH, ink } from './figures'
 import { clamp, hash, lerp } from './motion'
-import { BLOOD, DARK, GOLD, flames, glow, mist } from './props'
+import { DARK, GOLD, flames, glow, mist } from './props'
 
 // Rooms, buildings and landscape, in map units with the ground at 0,0
 
@@ -665,33 +665,6 @@ export function chain(ctx, [ax, ay], [bx, by], sag, t) {
     ctx.ellipse(x, y, 3.3, i % 2 ? 1 : 2.1, 0, 0, Math.PI * 2)
     ctx.stroke()
   }
-}
-
-// A flower that is fed on blood. open: 0 to 1.
-export function blossom(ctx, size, open, t, seed) {
-  if (open <= 0) return
-  const sway = Math.sin(t * 1.2 + seed) * 0.1
-  ctx.save()
-  ctx.rotate(sway)
-  for (let ring = 0; ring < 2; ring++) {
-    ctx.fillStyle = ring ? '#a82a1e' : BLOOD
-    for (let i = 0; i < 6; i++) {
-      ctx.save()
-      ctx.rotate((i / 6) * Math.PI * 2 + ring * 0.5)
-      ctx.beginPath()
-      ctx.moveTo(0, 0)
-      const l = size * open * (ring ? 0.66 : 1)
-      ctx.bezierCurveTo(l * 0.5, -l * 0.4, l * 0.4, -l, 0, -l)
-      ctx.bezierCurveTo(-l * 0.4, -l, -l * 0.5, -l * 0.4, 0, 0)
-      ctx.fill()
-      ctx.restore()
-    }
-  }
-  ctx.fillStyle = INK
-  ctx.beginPath()
-  ctx.arc(0, 0, size * 0.16, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.restore()
 }
 
 // Woven long ago: people on their knees before somebody

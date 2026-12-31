@@ -6,7 +6,7 @@ import { building, endeavor, skullThrone } from './creatures'
 import { follows } from './story'
 import { thing } from './things'
 
-const diadem = (c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-14, 2); [[-16, -8], [-8, -3], [-6, -13], [-1.6, -4.6], [0, -19], [1.6, -4.6], [6, -13], [8, -3], [16, -8], [14, 2]].forEach(([x, y]) => c.lineTo(x, y)); c.fill() }
+const diadem = (c) => { c.translate(0, 2); thing(c, 'tiara', 15) }
 
 // The Weaver's, around 0,0
 const mask = (c) => { c.translate(0, 45); thing(c, 'mask', 90) }
@@ -46,8 +46,8 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     b.mood({ dim: 0.24 })
     b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-19, 0); c.lineTo(-13, -5); c.lineTo(-11, -38); c.lineTo(-17, -43); c.lineTo(17, -43); c.lineTo(11, -38); c.lineTo(13, -5); c.lineTo(19, 0); c.fill() }, 1, { w: 50, h: 50, on: 'act', z: -0.4 })
     const swap = b.ramp([['«So they swapped»-0.2', 1, 1.2]])
-    b.set(diadem, 1, { y: 1.42, w: 40, h: 24, below: 6, size: 0.8, on: 'act', z: 0.4, move: (s, t) => [-0.75 * swap(t), 0.12 * Math.sin(Math.PI * swap(t))] })
-    b.set(diadem, 0.25, { y: 1.42, w: 40, h: 24, below: 6, size: 0.8, on: 'act', z: 0.6, in: '«So they swapped»-0.8', takes: 0.4, move: (s, t) => [0.75 * swap(t), -0.1 * Math.sin(Math.PI * swap(t))] })
+    b.set(diadem, 1, { y: 1.42, w: 40, h: 24, below: 6, size: 0.56, hand: 0, res: 18, on: 'act', z: 0.4, move: (s, t) => [-0.75 * swap(t), 0.12 * Math.sin(Math.PI * swap(t))] })
+    b.set(diadem, 0.25, { y: 1.42, w: 40, h: 24, below: 6, size: 0.56, hand: 0, res: 18, on: 'act', z: 0.6, in: '«So they swapped»-0.8', takes: 0.4, move: (s, t) => [0.75 * swap(t), -0.1 * Math.sin(Math.PI * swap(t))] })
     b.light(1, 1.6, 0.5, 0.5)
     b.party({ odd: { x: -1.8, face: -1 }, samuel: { x: -2.6 }, marigold: { x: 2.4, face: 1 }, chamel: { x: -2, go: [[1.2, 0.1, 2.4]], do: [['«So they swapped»-1', 'hold'], ['«No trace»', 'stand']] } }, { later: true })
   })

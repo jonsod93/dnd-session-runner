@@ -75,6 +75,31 @@ export function hairMap(c, high, needle) {
   c.restore()
 }
 
+// A blood blossom, around the middle of its flower. open: 0 to 1, turn: which way it leans
+const HEART = [1385, 690]
+export function blossom(c, size, open, turn = 0, tone = '#000') {
+  if (open <= 0) return
+  const [x, y, w, h] = boxes.blossom
+  const k = (size * 2.1 * (0.3 + 0.7 * open)) / h
+  c.save()
+  c.rotate(turn)
+  c.scale(k * (0.55 + 0.45 * open), k)
+  c.translate(x + w / 2 - HEART[0], y + h - HEART[1])
+  thing(c, 'blossom', h, { tone })
+  c.restore()
+}
+
+// A vine that hangs down from 0,0, so long
+export function vine(c, long, flip = false) {
+  const wide = long / wideAt('vine', 1)
+  c.save()
+  c.scale(flip ? -1 : 1, 1)
+  c.rotate(Math.PI / 2)
+  c.translate(long / 2, wide / 2)
+  thing(c, 'vine', wide)
+  c.restore()
+}
+
 // ── Pillars ──────────────────────────────────────────────────────────────────
 
 // Of its drawing: where the shaft begins and ends. Only that is stretched

@@ -38,7 +38,7 @@ const SEVERAL = {
   BLIGHTED: [{ body: 'h2', ...HOOD, k: 0.95 }, { body: 'h1', k: 0.95 }, { body: 'h4', k: 0.95 }],
   HOBGOBLINS: [{ body: 'u6', held: undefined }, { body: 'u1', held: undefined, shield: undefined }, { body: 'u3', held: 'axe', k: 1.03 }, { body: 'u2', held: 'sword', shield: undefined, k: 0.97 }],
   // Two girls and two boys. Kestrell is the one in red
-  CHILDREN: [{ body: 'kestrell', head: 'h4', k: 0.95 }, { body: 'kestrell', k: 0.88 }, { body: 'heir', head: 'h1', k: 0.66, grown: 1.3, tail: null }, { body: 'heir', head: 'ash', k: 0.6, tail: null }],
+  CHILDREN: [{ body: 'kestrell', head: 'h4', k: 0.95 }, { body: 'kestrell', k: 0.88 }, { body: 'lad' }, { body: 'tyke' }],
   CITIZENS: [{ body: 'h6', ...HOOD }, { body: 'h4' }, { body: 'h2' }, { body: 'h5' }],
 }
 const look = (name, more) => ({ ...plain(LOOKS[name]), ...MORE[name], woman: women.includes(name), ...(BODIES[name] && { cape: 0, ...BODIES[name] }), ...more })
@@ -57,7 +57,6 @@ export function called(name) {
   return made.get(name)
 }
 
-const DARK_ONES = { child: true }
 const SQUAD = ['hooded', 'veiled', 'goliath', 'lizard', 'panther', 'curls']
 const SPECIAL = {
   ash: () => ({ body: 'ash' }),
@@ -69,7 +68,7 @@ const SPECIAL = {
     { body: 'e3', head: 'own', k: 1.14, height: 66, build: 0.86, hat: 'hood', robe: 1, sleeves: true, seed: 260 },
     { body: 'e6', k: 1.12 }, { body: 'h3', k: 1.16 }, { body: 'e4', k: 1.1 },
   ][i % 4],
-  crowned_queen: () => ({ ...look('QUEEN'), diadem: 1 }),
+  crowned_queen: () => ({ ...look('QUEEN'), tiara: true }),
   sister: () => ({ body: 'g5' }),
   corben: () => ({ ...look('CORBEN'), height: 60, held: undefined, behind: undefined }),
   // Aldric Thornvale of Uronas, the son of Solan Varoth, and the first mate of Admiral Flay
@@ -97,7 +96,7 @@ const SPECIAL = {
   goblin: (i) => [{ body: 'n1', held: 'knife' }, { body: 'n3', held: 'axe', k: 1.04 }, { body: 'n6', k: 0.98 }][i % 3],
   goblin_queen: () => ({ body: 'n4', head: 'n5', k: 1.28, diadem: 0.8 }),
   servant: () => ({ body: 'h1', k: 0.94, height: 54, seed: 34, hat: 'short', robe: 0.3 }),
-  little_odd: () => ({ ...DARK_ONES, height: 36, seed: 7, hat: 'short', robe: 0.3 }),
+  little_odd: () => ({ body: 'tyke', k: 0.95 }),
   odds_mother: () => ({ body: 'h6', head: 'h4', k: 0.96, height: 54, seed: 232, hat: 'bun', robe: 0.95, woman: true }),
   raider: (i) => ({ ...[{ body: 'o2' }, { body: 'o1', head: 'o2' }, { body: 'o5', head: 'o4' }, { body: 'n3' }][i % 4], k: 1.08, held: 'sword', height: 66, seed: 61 }),
   friend_bard: () => ({ body: 'h1', height: 56, build: 0.9, seed: 231, hat: 'shaggy', robe: 0.2, coat: 0.6, violin: true }),

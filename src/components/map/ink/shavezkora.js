@@ -1,7 +1,7 @@
 import { altar } from '../scenes/places'
 import { portal } from './art'
 import { firstBeggar } from './creatures'
-import { cliffs, hollow, kingsDoor, minarets, nooses, place } from './sets'
+import { hollow, kingsDoor, minarets, nooses, place } from './sets'
 import { follows } from './story'
 
 // Shelf upon shelf, one row of vaults on top of the other
@@ -11,9 +11,9 @@ export const build = follows('13-shavezkora', ({ beat }) => {
   beat('«The hall of»', (b) => {
     b.shot(0, 3, 7)
     b.mood({ night: 0.2 })
-    cliffs(b, [[-4.6, 10, 180], [3.4, 11, 220]])
-    b.set((c) => portal(c, 44, 62, { seed: 9, pointed: true }), 2.8, { y: 1.9, w: 70, h: 84, hand: 0, size: 0.9, on: 'act', z: -3, dark: 0.8 })
-    b.light(2.8, 2.6, 0.5, 0.6)
+    // Cut into the mountain itself
+    place(b, 'voices', 1.3, 208, { y: -0.12, on: 'mid', z: -4, dark: 1.15, res: 4, in: -1 })
+    b.light(1.3, 2.1, 0.7, 0.5)
     b.party({ odd: 0.2, samuel: -0.7, marigold: -0.2, chamel: -1.5 }, { later: true, walk: 1, takes: 6 })
   })
   // Shelf upon shelf of people

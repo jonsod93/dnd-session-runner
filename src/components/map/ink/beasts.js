@@ -13,32 +13,6 @@ const line = (c, points) => { c.beginPath(); points.forEach(([x, y], i) => (i ? 
 const coat = (c, points, how) => { const o = spline(points, { closed: true }); shape(c, o); fur(c, o, how) }
 const eye = (c, x, y, r) => cut(c, () => { c.beginPath(); c.ellipse(x, y, r, r * 0.62, 0.3, 0, 7); c.fill() }, 0.95)
 
-// A cat that sits, and has done so for a very long time
-export function cat(c, t) {
-  c.fillStyle = c.strokeStyle = INK
-  c.lineCap = 'round'
-  const flick = Math.sin(t * 1.7)
-  const tail = spline([[-8, -2], [-14, -0.6], [-19.6, -3], [-21.6, -9], [-19 + flick * 0.6, -14.6], [-20.6 + flick * 2, -19.4], [-18.6 + flick * 2.6, -22.6]], { fine: 8 })
-  limb(c, tail, (k) => 1.75 - 0.5 * k - 0.6 * Math.max(0, k - 0.85) * 6)
-  fur(c, [...tail, ...[...tail].reverse().map(([x, y]) => [x + 0.02, y + 0.02])], { long: 1.7, every: 0.55, lean: 1, seed: 3 })
-  // Its back is a little too bony
-  coat(c, [[9.4, 0.2], [10.4, -0.8], [9.4, -2.2], [6.8, -2.6], [6.2, -7], [7, -11.4], [8.3, -15], [8, -18.4], [4.4, -21.6], [0.6, -20.6], [-3, -16.6], [-6.8, -11.6], [-9.8, -6.4], [-10.6, -2.4], [-8.4, 0.3], [0, 0.4]], { long: (k, x, y) => (y > -1.4 ? 0.2 : x > 5 && y < -9 ? 1.5 : 1.15), every: 0.5, lean: 1.2, droop: 0.5, seed: 5 })
-  for (let i = 0; i < 6; i++) { const k = i / 5; shape(c, [[lerp(-0.4, -8.6, k) - 0.8, lerp(-18.8, -8, k) + 0.7], [lerp(-0.4, -8.6, k) - 1.5, lerp(-18.8, -8, k) - 1], [lerp(-0.4, -8.6, k) + 0.6, lerp(-18.8, -8, k) - 0.8]]) }
-  // The head, with ears that listen in two directions
-  const turn = 0.05 * Math.sin(t * 0.6)
-  c.save(); c.translate(6, -20); c.rotate(turn); c.translate(-6, 20)
-  coat(c, [[1.2, -20], [0.8, -24], [3, -27.4], [6.4, -28.4], [9.4, -27.2], [11, -24.8], [13.1, -23.3], [13.3, -22.2], [12.2, -20.9], [10.2, -19.4], [6.6, -18.2], [3, -18.2]], { long: (k, x, y) => (x > 9.6 ? 0.25 : y > -21 ? 2 : 0.7), every: 0.5, lean: 1.1, droop: 0.4, seed: 8 })
-  shape(c, spline([[1, -25.4], [0.8, -29.4], [1.7, -33.4], [4, -30.4], [5.4, -27.4]], { fine: 5 }))
-  const ear = 0.12 * Math.max(0, Math.sin(t * 2.3)) ** 6
-  shape(c, [[6, -27.6], [7.2 - ear * 9, -31], [9 - ear * 9, -34], [10 - ear * 4, -30], [10.1, -26.4]])
-  c.lineWidth = 0.16
-  for (const [y, d] of [[-22, -1.4], [-21.7, 0.2], [-21.4, 1.8]]) { line(c, spline([[12.4, y], [15.4, y + d * 0.5 - 0.3], [18.8, y + d + 0.4]])); line(c, spline([[11.6, y], [9.4, y + d * 0.6 + 0.6], [5.4, y + d + 1.4]])) }
-  eye(c, 9.7, -24, 1.05)
-  c.beginPath(); c.ellipse(9.9, -24, 0.2, 0.62, 0, 0, 7); c.fill()
-  c.restore()
-  cut(c, () => { c.lineWidth = 0.42; for (let i = 0; i < 4; i++) line(c, spline([[-1.6 - i * 1.5, -15 + i * 2.2], [1 - i * 1, -12.8 + i * 2.2], [1.6 - i * 0.7, -9.6 + i * 1.9]])); c.lineWidth = 0.3; line(c, spline([[-8, -1], [-6.6, -5], [-2.6, -7], [1, -5], [1.8, -1]])); line(c, [[8.4, -0.2], [8.7, -1.6]]); line(c, [[7.2, -0.2], [7.4, -1.6]]) }, 0.6)
-}
-
 // A raven, on the wing or not. flying: 1 to 0
 export function raven(c, t, { flying = 1 } = {}) {
   c.fillStyle = c.strokeStyle = INK

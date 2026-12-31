@@ -1,6 +1,5 @@
 import { cage, cauldron } from '../scenes/places'
 import { hut } from './art'
-import { cat } from './beasts'
 import { chimera, nonna, nonnaRoused, trollAsleep } from './creatures'
 import { place, woods } from './sets'
 import { thing } from './things'
@@ -9,6 +8,9 @@ import { follows } from './story'
 // Shtriga Nonna, on her stick and as what she is, looking left
 const HERSELF = { w: 70, h: 56, below: 3, hand: 0, res: 9, on: 'act', live: true, fps: 30 }
 const ROUSED = { w: 110, h: 90, below: 5, hand: 0, res: 6, on: 'act', live: true, fps: 30 }
+
+// One of her cats, that sits (0) or sleeps (1), and hardly breathes
+const cat = (b, x, kind, how) => b.set((c, t) => { c.scale(1, 1 + (kind ? 0.018 : 0.006) * Math.sin(t * 0.9 + x)); thing(c, `cat.${kind}`, kind ? 18 : 31) }, x, { w: 46, h: 36, size: 1.05, on: 'act', z: 0.5, live: true, fps: 20, res: 9, hand: 0, ...how })
 
 export const build = follows('04-shtriga-nonnas-hut', ({ beat }) => {
   beat('«Now picture a cottage»', (b) => {
@@ -19,7 +21,7 @@ export const build = follows('04-shtriga-nonnas-hut', ({ beat }) => {
     b.smoke(2.1, 3.2, { begin: '«smoke curling»-0.6' })
     const rocks = (c, t, k) => { c.translate(0, -9); c.rotate(Math.sin(t * 1.3 + k) * 0.075); c.translate(0, 5); thing(c, 'chair', 44); c.strokeStyle = '#110905'; c.lineWidth = 1.7; c.lineCap = 'round'; c.beginPath(); c.arc(-1, -45, 47, 1.14, 2.06); c.stroke() }
     for (const [x, k] of [[-1.55, 0], [-2.55, 1]]) b.set((c, t) => rocks(c, t, k), x, { w: 80, h: 80, below: 12, hand: 0, res: 5, on: 'act', z: -1, live: true, fps: 30, in: '«A few rocking chairs»-0.6', flip: true })
-    ;[[-3.5, 0, 0], [-2.55, 1, 0.94], [-1.35, 1, 0]].forEach(([x, k, y], n) => b.set((c, t) => cat(c, t * 0.4 + n * 3), x, { w: 60, h: 40, size: 1.05, on: 'act', z: 0.5, live: true, fps: 24, res: 5, hand: 0, flip: !!k, y, in: `«Be kind to the cats»${n ? '+' : '-'}${n ? n * 0.6 - 0.4 : 0.6}` }))
+    ;[[-3.5, 0, 0], [-2.6, 1, 0.75], [-1.62, 0, 0.75]].forEach(([x, k, y], n) => cat(b, x, k, { flip: n === 2, y, in: `«Be kind to the cats»${n ? '+' : '-'}${n ? n * 0.6 - 0.4 : 0.6}` }))
   })
   // It gets up
   beat('«It walks»', (b) => {
@@ -38,7 +40,8 @@ export const build = follows('04-shtriga-nonnas-hut', ({ beat }) => {
     place(b, 'shelf.3', -0.9, 104, { dark: 0.7 })
     b.set((c, t) => cauldron(c, t * 0.6), 0.9, { w: 90, h: 90, size: 1.3, on: 'act', z: -1, live: true, fps: 15 })
     b.set((c, t) => trollAsleep(c, t), 3.6, { size: 0.88, w: 136, h: 72, below: 5, on: 'act', z: 0.3, live: true, fps: 20, res: 3.4, hand: 0, in: '«sleeping trolls»-0.5' })
-    b.set((c, t) => cat(c, t * 0.3), -1.4, { w: 60, h: 40, size: 1.05, on: 'act', z: 0.6, live: true, fps: 24, res: 5, hand: 0, in: '«not entirely alive»-1' })
+    cat(b, -1.2, 0, { in: '«not entirely alive»-1' })
+    cat(b, -2.15, 1, { in: '«not entirely alive»-0.5' })
     b.set((c, t) => chimera(c, t), 0.2, { y: 3.25, w: 524, h: 84, below: 14, hand: 0, res: 4, on: 'act', z: -0.5, live: true, fps: 24, in: '«something with far too»', takes: 2.2 })
   })
   const kitchen = (b) => {

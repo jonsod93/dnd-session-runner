@@ -391,25 +391,6 @@ export function buttress(c, w, deep, seed, tone = INK) {
   shape(c, crag([[-w * 0.52, 2], [-w * 0.3, -1], [w * 0.34, 0], [w * 0.52, 3], [w * 0.62, deep * 0.3], [w * 0.86, deep * 0.62], [w * 0.96, deep], [-w * 0.9, deep], [-w * 0.74, deep * 0.55], [-w * 0.62, deep * 0.24]], 0.16, seed))
 }
 
-// A flower with torn petals. open: 0 to 1
-export function blossom(c, size, open, t, seed) {
-  if (open <= 0) return
-  c.fillStyle = INK
-  for (const [n, far, wide] of [[7, 1, 0.42], [6, 0.68, 0.36], [5, 0.4, 0.26]]) for (let i = 0; i < n; i++) {
-    const a = (i / n) * TAU + seed + far * 2 + 0.05 * Math.sin(t + i)
-    const l = size * far * (0.35 + 0.65 * open) * (0.88 + 0.24 * hash(seed + i * 3 + far))
-    const w = size * wide * (0.25 + 0.75 * open)
-    const at = (u, v) => [Math.cos(a) * u - Math.sin(a) * v, Math.sin(a) * u + Math.cos(a) * v]
-    c.globalAlpha = 0.72
-    shape(c, spline([at(0, 0), at(l * 0.4, -w * 0.72), at(l * 0.82, -w * 0.8), at(l * 1.02, -w * 0.3), at(l * 0.93, 0), at(l * 1.04, w * 0.34), at(l * 0.8, w * 0.82), at(l * 0.38, w * 0.68)], { closed: true, fine: 5 }))
-    c.strokeStyle = LIGHT
-    cut(c, () => { c.lineWidth = size * 0.018; for (const v of [-0.3, 0, 0.3]) line(c, [at(l * 0.25, w * v * 0.5), at(l * 0.8, w * v)]) }, 0.4)
-  }
-  c.globalAlpha = 1
-  c.beginPath(); c.arc(0, 0, size * 0.13, 0, 7); c.fill()
-  for (let i = 0; i < 7; i++) { const a = i * 0.9 + seed; const l = size * 0.34 * open; limb(c, [[0, 0], [Math.cos(a) * l, Math.sin(a) * l]], () => size * 0.012 + 0.1); c.beginPath(); c.arc(Math.cos(a) * l, Math.sin(a) * l, size * 0.03, 0, 7); c.fill() }
-}
-
 // ── Stone, bone and letters ──────────────────────────────────────────────────
 
 // A wall of stones within an outline. row: how high they are. open: how much light gets
