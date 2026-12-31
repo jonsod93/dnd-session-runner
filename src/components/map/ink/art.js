@@ -515,3 +515,20 @@ export function lily(c, size) {
   }
 }
 
+// An anvil on its stump, the horn to the right. As high as the hips of whoever stands at it.
+export function anvil(c, seed = 1) {
+  const knock = (n) => (hash(seed * 9 + n) - 0.5) * 0.7
+  c.fillStyle = '#110905'
+  c.beginPath()
+  spline([[-8.4, 1], [-7.6, -4], [-7.9, -11], [-6.6, -12.6], [0, -12.2], [6.8, -12.7], [7.7, -10.6], [7.3, -4], [8.8, 1]].map(([x, y], n) => [x + knock(n), y]), { closed: true, fine: 5 }).forEach(([x, y], n) => c[n ? 'lineTo' : 'moveTo'](x, y))
+  c.fill()
+  c.beginPath()
+  ;[[-6.4, -12], [-6, -14.2], [-3.4, -15.4], [-2.7, -18.2], [-4.4, -20.2], [-9.2, -21], [-9.6, -24.6], [4.6, -24.9], [4.9, -24]].forEach(([x, y], n) => c[n ? 'lineTo' : 'moveTo'](x, y))
+  c.quadraticCurveTo(10, -24.2, 14.4, -22.6)
+  c.quadraticCurveTo(9.4, -19.6, 3.9, -19.4)
+  c.lineTo(2.7, -17.8)
+  c.lineTo(3.6, -15.3)
+  c.lineTo(6.2, -14.1)
+  c.lineTo(6.6, -12)
+  c.fill()
+}

@@ -33,7 +33,7 @@ const BODIES = {
 }
 const SEVERAL = {
   PIRATES: [{ body: 'h2', ...HOOD }, { body: 'h5' }, { body: 'd3', held: 'axe' }],
-  SAILORS: [{ body: 'h2', head: 'h1', k: 0.96 }, { body: 'd3', k: 0.98 }],
+  SAILORS: [{ body: 'h2', head: 'h1', k: 0.96 }, { body: 'd3', k: 0.98 }, { body: 'h1', head: 'h3', k: 0.98 }],
   VAMPIRES: [{ body: 'h1', ...HOOD }, { body: 'e4', head: 'h5' }],
   BLIGHTED: [{ body: 'h2', ...HOOD, k: 0.95 }, { body: 'h1', k: 0.95 }, { body: 'h4', k: 0.95 }],
   HOBGOBLINS: [{ body: 'u6', held: undefined }, { body: 'u1', held: undefined, shield: undefined }, { body: 'u3', held: 'axe', k: 1.03 }, { body: 'u2', held: 'sword', shield: undefined, k: 0.97 }],
@@ -78,6 +78,7 @@ const SPECIAL = {
   boy: () => ({ body: 'heir', k: 0.93 }),
   // Hobgoblins who have put their weapons away
   digger: (i) => ({ ...[{ body: 'u6' }, { body: 'u1' }, { body: 'u2', k: 0.97 }, { body: 'u1', head: 'u6' }][i % 4], held: 'pickaxe', seed: 50 + i * 7 }),
+  smith: (i) => ({ body: ['u6', 'u1'][i % 2], held: 'hammer', seed: 50 + i * 7 }),
   illithid: () => ({ body: 'illithid', k: 1.06 }),
   calai: () => ({ body: 'calai', k: 0.97 }),
   // The princess of the Emerald Jungle

@@ -1,5 +1,5 @@
 import { cage } from '../scenes/places'
-import { gateway } from './art'
+import { anvil, gateway } from './art'
 import { blaze, cliffs, chamber, columns, hollow, pier, place, sea, stands, tiralkar, vessel } from './sets'
 import { barbedDevil, boneDevil } from './creatures'
 import { follows } from './story'
@@ -53,7 +53,15 @@ export const build = follows('16-tiralkar', ({ beat }) => {
     b.light(0, 1, 1.4, 0.4)
     b.set((c) => cage(c, 66, 84, 0), 0, { w: 90, h: 110, size: 1.05, on: 'act', z: 0.6, in: '«locked him up»-0.2', takes: 0.2, move: (s, t) => [0, Math.max(0, 3.6 - Math.max(0, t - b.T('«locked him up»')) ** 2 * 5)] })
     b.hit('«locked him up»+0.85', 0, 0.1, 8)
-    ;[[-1.95, 1], [1.95, -1]].forEach(([x, face], n) => b.who(`hobgoblins.${n}#smith`, { x, face, light: true, do: [[1 + n * 0.7, 'work', { start: n }], ['«locked him up»-0.6', 'stand']], armed: [0, '«locked him up»-0.6'] }))
+    // Two of them at the forge, until there is something else to do. Then the hammers rest.
+    ;[[-2.26, 1], [2.26, -1]].forEach(([x, face], n) => {
+      const pace = 1.5 + 0.13 * n
+      const blows = Array.from({ length: Math.floor((b.T('«locked him up»') - 1.4 - b.from - n * 0.6) / pace) }, (_, i) => 0.5 + n * 0.6 + i * pace)
+      const k = (rest, high) => blows.flatMap((at) => [[at, high, 0.8], [at + 0.86, rest, 0.22]])
+      b.who(`smith.${n}`, { x, face, light: true, armed: true, hammers: b.ramp([[-1, 1, 0.01], ...k(1, 0)]), bow: [[-1, 0.18 + 0.2 * n, 0.01], ...k(0.18 + 0.2 * n, -0.02)] })
+      b.set((c) => anvil(c, n + 3), x + face * 0.86, { w: 40, h: 34, below: 4, res: 8, size: 1 + 0.12 * n, on: 'act', z: 0.3, flip: face > 0 })
+      b.light(x + face * 0.8, 0.86, 0.22, 0.7)
+    })
   })
   beat('«Now he cooks»', (b) => {
     cookery(b)

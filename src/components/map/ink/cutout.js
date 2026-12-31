@@ -507,7 +507,14 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
       const hands = {}
       // With both hands on a pickaxe: from 0, over the shoulder, to 1, in the ground
       const dug = armed ? actor.digs?.(t) : undefined
-      const pick = dug === undefined ? 0 : lerp(2.2, -0.98, dug)
+      // With one hand on a hammer: from 0, above the head, to 1, on the anvil. The other holds what lies there.
+      const struck = armed ? actor.hammers?.(t) : undefined
+      const pick = dug !== undefined ? lerp(2.2, -0.98, dug) : struck !== undefined ? lerp(1.62, -0.13, struck) : undefined
+      if (struck !== undefined) {
+        const [X, Y] = on(arms.r.at)
+        const arc = Math.sin(Math.PI * struck)
+        actor.hands = { r: [X + lerp(0.12, 0.34, struck) * size + 0.12 * arc * size, Y + lift + lerp(0.3, -0.5, struck) * size, 1], l: [X + 0.5 * size, Y + lift - 0.5 * size, 1] }
+      }
       if (dug !== undefined) {
         const [X, Y] = on(arms.r.at)
         const arc = Math.sin(Math.PI * dug)
@@ -570,8 +577,8 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
           const e = actor.weapon.matrixWorld.elements
           const d = [(e[4] * Math.sign(f)) / Math.max(0.4, Math.abs(turned)), e[5]]
           const l = long(d)
-          const a = dug !== undefined ? pick : turnTo(turnTo(angle(d), 1.02, guard), trail ?? (held.lengths[0] > 0.95 * size ? -0.72 : -0.98), eased)
-          carry(held, up([hand, go(hand, a, held.lengths[0] * lerp(Math.max(0.5, Math.min(1, l)), 1, Math.max(guard, eased, dug === undefined ? 0 : 1)))]), 1)
+          const a = pick !== undefined ? pick : turnTo(turnTo(angle(d), 1.02, guard), trail ?? (held.lengths[0] > 0.95 * size ? -0.72 : -0.98), eased)
+          carry(held, up([hand, go(hand, a, held.lengths[0] * lerp(Math.max(0.5, Math.min(1, l)), 1, Math.max(guard, eased, pick === undefined ? 0 : 1)))]), 1)
           if (twin) {
             const [, , V, G] = hands.l
             const other = G ? [lerp(V[0], G[0], 0.62), lerp(V[1], G[1], 0.62)] : V
