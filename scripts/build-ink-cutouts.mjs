@@ -14,6 +14,7 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { BEASTS, LEADERS, RACES } from './ink-more-people.mjs'
 import { LEFT, PEOPLE, partsOf } from './ink-people.mjs'
+import { THINGS } from './ink-things.mjs'
 
 const CHROME = process.env.CHROME ?? ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find(existsSync)
 const OUT = 'src/components/map/ink/cutouts.json'
@@ -117,12 +118,15 @@ const LARGE = { orcs: [1, 34], hobgoblins: [0.75, 25], goblins: [0.8, 26] }
 for (const [name, people] of Object.entries(RACES)) SHEETS[name] = { picture: `${name}.webp`, scale: 1.2, quality: 0.8, parts: partsOf(people, ...LARGE[name]) }
 // ink: what is filled in, where something they carry, or a hand, has left its outline on
 // them. bare: the parts that are cut from the picture as it was
-for (const [name, { ink, flip, bare = [], scale = 0.9, faint, ...people }] of Object.entries(LEADERS)) {
-  const parts = partsOf(people, 1.4, 44)
+for (const [name, { ink, flip, bare = [], scale = 0.9, faint, fine = [1.4, 44], ...people }] of Object.entries(LEADERS)) {
+  const parts = partsOf(people, ...fine)
   for (const who of Object.keys(people)) for (const part of bare) { const cut = parts[`${who}.${part}`]; cut[2] = { ...cut[2], bare: true } }
   SHEETS[name] = { picture: `${name}.webp`, scale, quality: 0.8, ink, flip, faint, parts }
 }
 for (const [name, parts] of Object.entries(BEASTS)) SHEETS[name] = { picture: `${name}.webp`, scale: 0.9, quality: 0.8, parts }
+SHEETS.treant.picture = 'dryad-treant.webp'
+// Whole things: apart keeps what belongs to their neighbours out
+for (const [name, { scale, things }] of Object.entries(THINGS)) SHEETS[name] = { picture: `${name}.webp`, scale, quality: 0.8, apart: true, parts: Object.fromEntries(Object.entries(things).map(([thing, [l, t, r, b]]) => [thing, [[[l, t], [r, t], [r, b], [l, b]], [[(l + r) / 2, b], [(l + r) / 2, t]]]])) }
 // It looks to the left, and is drawn on a canvas instead (see traced.js). The joint is what a
 // piece turns around.
 SHEETS.beast = {
@@ -162,6 +166,20 @@ const i=new Image();i.onload=()=>{
   c.width=wide;c.height=py+row
   const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,c.width,c.height)
   const t=document.createElement('canvas'),m=document.createElement('canvas')
+  // Which drawing on the sheet every pixel belongs to, with a little around it
+  let which=null
+  if(S.apart){
+    const H=i.naturalHeight;t.width=W;t.height=H;const f=t.getContext('2d');f.drawImage(i,0,0)
+    const q=f.getImageData(0,0,W,H).data;let ink=new Uint8Array(W*H)
+    for(let n=0;n<ink.length;n++)ink[n]=q[n*4]<150?1:0
+    for(const s of [1,W]){const wider=ink.slice();for(let n=s;n<ink.length-s;n++)if(ink[n-s]||ink[n+s])wider[n]=1;ink=wider}
+    which=new Int32Array(W*H);const boxes=[]
+    for(let n=0;n<ink.length;n++){if(!ink[n]||which[n])continue
+      const all=[n];which[n]=boxes.length+1
+      for(let j=0;j<all.length;j++){const u=all[j]%W;for(const [v,ok] of [[all[j]-1,u>0],[all[j]+1,u<W-1],[all[j]-W,all[j]>=W],[all[j]+W,all[j]<W*(H-1)]])if(ok&&ink[v]&&!which[v]){which[v]=boxes.length+1;all.push(v)}}
+      boxes.push(all)}
+    for(const p of all){const [[l,u],,[r,d]]=p.poly;p.mine=new Set(boxes.flatMap((b,n)=>b.filter(v=>{const x=v%W,y=(v-x)/W;return x>=l-2&&x<=r+2&&y>=u-2&&y<=d+2}).length>b.length*.6?[n+1]:[]))}
+  }
   for(const p of all){
     const w=Math.ceil(p.w*k),h=Math.ceil(p.h*k)
     t.width=m.width=w;t.height=m.height=h
@@ -188,6 +206,7 @@ const i=new Image();i.onload=()=>{
       const q=within(c.from,c.to,c.round,false);for(let n=3;n<q.data.length;n+=4)e.data[n]=Math.max(e.data[n],q.data[n])}
     if(p.disc)for(let y=0;y<h;y++)for(let x=0;x<w;x++){const n=(y*w+x)*4+3;e.data[n]=Math.max(e.data[n],255*Math.min(1,Math.max(0,(p.disc.r-Math.hypot(x/k+p.x-p.disc.at[0],y/k+p.y-p.disc.at[1]))/3)))}
     const d=a.getImageData(0,0,w,h)
+    if(p.mine)for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!p.mine.has(which[Math.min(i.naturalHeight-1,Math.max(0,Math.round(y/k+p.y)))*W+Math.min(W-1,Math.max(0,Math.round(x/k+p.x)))]))e.data[(y*w+x)*4+3]=0
     for(let n=0;n<d.data.length;n+=4){
       const l=(d.data[n]+d.data[n+1]+d.data[n+2])/3
       let v=Math.min(1,Math.max(0,(218-l)/92))

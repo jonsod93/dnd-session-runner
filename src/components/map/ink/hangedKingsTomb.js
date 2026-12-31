@@ -1,7 +1,6 @@
-import { crates } from '../scenes/props'
 import { raven } from './beasts'
 import { khraff } from './creatures'
-import { hollow, kingsDoor as door, nooses, sea, spears, tents, vessel, woods } from './sets'
+import { hollow, kingsDoor as door, nooses, place, sea, spears, tents, vessel, woods } from './sets'
 import { follows } from './story'
 
 const wood = (b, how) => woods(b, [[-4.8, 71, 170, 1.2], [-3.1, 72, 200, 1.2], [-1.2, 73, 180, 1.2], [0.7, 74, 210, 1.2], [2.5, 75, 185, 1.2], [4.4, 76, 200, 1.2]], how)
@@ -139,7 +138,7 @@ export const build = follows('07-the-hanged-kings-tomb', ({ beat }) => {
     b.mood({ dim: 0.1 }).grass(6)
     woods(b, [[-4.4, 71, 170, 1.2], [-2.6, 73, 190, 1.2]])
     b.party({ odd: { x: -0.6, as: 'kneel', nod: 0.2 }, samuel: { x: -1.7, as: 'kneel', nod: 0.3 }, marigold: { x: 0.1, gap: -0.62, nod: [['«stolen a library»', 0.35]] }, chamel: { x: -2.6, as: 'kneel', nod: 0.4 } })
-    b.set((c) => crates(c, 2), 1.7, { w: 80, h: 60, size: 1.2, on: 'act', z: -0.4 })
+    place(b, 'crates', 1.7, 42, { on: 'act', z: -0.4, res: 6 })
     const land = b.ramp([['«talking raven»-0.8', 1, 2.6]])
     const sits = b.ramp([['«talking raven»+0.7', 1, 0.7]])
     b.set((c, t) => raven(c, t, { flying: 1 - 0.7 * land(t) }), 1.7, { w: 100, h: 60, below: 24, size: 0.72, on: 'act', z: 0.2, live: true, hand: 0, res: 5, flip: true, in: '«talking raven»-0.9', takes: 0.5, k: (s, t) => 1 - sits(t), move: (s, t) => [(1 - land(t)) * 3, 0.95 + (1 - land(t)) * 2.2] })

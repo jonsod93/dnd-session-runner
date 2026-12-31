@@ -1,6 +1,6 @@
-import { treant } from './beasts'
+import { butterfly, treant } from './creatures'
 import { nightmare, shard } from './props'
-import { creeping, greens, minarets, palms, stands } from './sets'
+import { creeping, greens, minarets, palms, place, stands } from './sets'
 import { follows } from './story'
 
 const LIES = [2.75, 0.3, 0.3] // where it fell, with its head towards them
@@ -27,8 +27,10 @@ export const build = follows('10-the-corpse-of-a-nightmare', ({ beat }) => {
     b.shot(0, 1.6, 4.2).pan('«turn on a treant»-1', 0.8, 1.9, 4.8).pan('«Sister why do»-0.6', 0.8, 1.5, 3.4).pan('«She killed it»-0.4', 0.7, 1.8, 4.6, 2).pan('«in her flesh»-0.6', 0.1, 1.1, 2.8)
     b.mood({ dim: 0.1 }).mood({ dim: 0.3 }, '«She killed it»-0.4')
     const down = b.ramp([['«She killed it»+1', 1, 1.6]])
-    b.set((c, t) => treant(c, t * 0.3, { down: down(t) }), 2.4, { w: 200, h: 200, size: 0.95, on: 'act', z: -0.6, live: true, hand: 0, fps: 24, res: 3, flip: true, in: '«turn on a treant»-1.2', takes: 1.8 })
+    b.set((c, t) => treant(c, t * 0.6, { down: down(t) }), 2.6, { w: 270, h: 150, below: 40, on: 'act', z: -0.6, live: true, hand: 0, fps: 24, res: 4, flip: true, in: '«turn on a treant»-1.2', takes: 1.8 })
     b.who('dryad', { x: -0.4, face: 1, go: [['«She killed it»', 0.9, 0.9, 'jog']], do: [['«She killed it»+0.6', 'claw'], ['«put her down»+0.4', 'fall']], turns: [['«put her down»-0.6', -1]], nod: [['«Sister why do»', 0.15]] })
+    // Until then something still trusted her
+    b.set(butterfly, 0.04, { y: 1.7, w: 8, h: 6, below: 4, hand: 0, size: 1.5, res: 40, on: 'act', z: 0.2, live: true, fps: 40, out: '«turn on a treant»-1', takes: 0.8, move: (s, t) => { const off = Math.max(0, t - b.T('«turn on a treant»') + 2); return [0.35 * off + 0.03 * Math.sin(s * 1.3), 0.5 * off + 0.03 * Math.sin(s * 2.1)] } })
     b.smoke(-0.4, 0.1, { size: 0.7, begin: 1.5, until: '«Sister why do»', k: 0.9 })
     b.party({ odd: { x: -1.5, go: [['«put her down»-0.4', -0.2, 0.9]], do: [['«put her down»+0.2', 'slash'], ['«in her flesh»', 'stand']] }, samuel: { x: -2.4, do: [['«put her down»', 'shoot'], ['«in her flesh»', 'stand']] }, marigold: -1.9, chamel: -3.1 }, { from: '«She killed it»-3', alone: true, armed: ['«put her down»-0.8', '«in her flesh»'] })
     const it = shard(0.2)
@@ -60,8 +62,9 @@ export const build = follows('10-the-corpse-of-a-nightmare', ({ beat }) => {
   beat('«even offered them»', (b) => {
     greens(b, 57)
     b.shot(0.6, 1.2, 3)
-    stands(b, 1.1, { w: 46 })
-    b.set((c) => { c.fillStyle = '#110905'; for (const x of [-14, 0, 13]) { c.beginPath(); c.moveTo(x - 4, -6); c.lineTo(x + 4, -6); c.lineTo(x + 3, 0); c.lineTo(x - 3, 0); c.fill() } }, 1.1, { y: 0.84, w: 50, h: 12, size: 1.2, on: 'act', z: 0.6 })
+    stands(b, 1.1, { w: 40, kind: 'roundtable' })
+    // Excellent tea
+    ;[['teapot', 1.14, 11.5], ['cup.0', 0.74, 5.2], ['cup.1', 1.5, 5.2]].forEach(([name, x, high]) => place(b, name, x, high, { y: 0.84, on: 'act', z: 0.6, res: 14 }))
     b.smoke(1.1, 1, { size: 0.35, k: 0.7 })
     b.who('old_woman', { x: 2.2, face: -1, do: [[0.8, 'hold']] })
     b.party({ odd: { x: -0.9, do: [['«would not drink»-0.6', 'fold']] }, samuel: { x: -0.2, do: [['«would not drink»', 'no']] }, marigold: { x: 0.3, do: [[1.4, 'drink']] } }, { alone: true })
@@ -79,7 +82,8 @@ export const build = follows('10-the-corpse-of-a-nightmare', ({ beat }) => {
     b.shot(0, 2, 5.4)
     b.mood({ warm: 0.5 }).mood({ dim: 0.24 }, '«Doesnt that sound»-0.6')
     minarets(b, [[-4.2, 44, 62, 1], [-2.4, 38, 88, 2], [2.8, 42, 76, 4], [4.6, 40, 60, 5]])
-    palms(b, [[-1, 100, 4], [1.6, 116, 9]])
+    palms(b, [[-1, 100, 4]], { wild: true })
+    palms(b, [[1.6, 116, 5]])
     b.party({ odd: 0.2, samuel: -0.8, marigold: -0.2, chamel: -1.6 }, { walk: 1, takes: 6 })
     b.crowd(['citizens.0', 't1'], [2.2, 3.4], { face: -1 })
     dreamt(b, 0.6, { begin: '«Doesnt that sound»-0.6', size: 1.4, back: 0.4 })

@@ -1,6 +1,6 @@
 import { cage } from '../scenes/places'
 import { gateway, rocks } from './art'
-import { cliffs, chamber, columns, hollow, minarets, pier, sea, stands, vessel } from './sets'
+import { blaze, cliffs, chamber, columns, hollow, minarets, pier, place, sea, stands, vessel } from './sets'
 import { barbedDevil, boneDevil } from './creatures'
 import { follows } from './story'
 
@@ -8,7 +8,7 @@ const mountain = (b, how = {}) => {
   cliffs(b, [[-1.8, 330, 190, 14], [3.6, 280, 160, 21]], { size: 1.1, ...how })
   ;[[-4.2, 34, 50, 1, 1.1], [-3, 30, 70, 2, 2.2], [-1.7, 38, 56, 4, 3], [-0.4, 30, 78, 5, 2.1], [1, 36, 54, 7, 1.2], [2.6, 32, 70, 8, 1.8], [4.2, 36, 52, 10, 0.9]].forEach(([x, w, h, n, y]) => minarets(b, [[x, w, h, n]], { y, size: 1, dark: 1.5, ...how }))
 }
-const cookery = (b) => { chamber(b, 55); stands(b, 1.5, { w: 70 }); b.mood({ warm: 0.5 }) }
+const cookery = (b) => { chamber(b, 55); stands(b, 1.5, { w: 70 }); place(b, 'barrels', 4, 42, { on: 'act', z: -1.6, dark: 0.8, res: 6 }); b.mood({ warm: 0.5 }) }
 
 // Old Bloodbones
 const BONES = { w: 190, h: 142, below: 14, hand: 0, res: 5, on: 'act', z: -0.6, live: true, fps: 30 }
@@ -21,7 +21,8 @@ export const build = follows('16-tiralkar', ({ beat }) => {
   })
   // A curse that had been weighing on him
   beat('«a visit to the temple»-0.6', (b) => {
-    columns(b, [-3.8, -2.5, 2.5, 3.8])
+    columns(b, [-3.9, -2.6, 2.7, 4])
+    place(b, 'shrine', 0, 96, { dark: 0.6 })
     b.shot(0.1, 1.5, 3.8)
     b.who('chamel', { x: 0, face: 1, as: 'kneel', nod: [[-1, 0.4], ['«weighing on him»', -0.1]], do: [['«weighing on him»+0.4', 'stand']] })
     b.who('priest', { x: 1.2, face: -1, do: [[0.8, 'hold'], ['«weighing on him»', 'stand']] })
@@ -41,7 +42,7 @@ export const build = follows('16-tiralkar', ({ beat }) => {
     cookery(b)
     b.shot(0.2, 1.6, 4.2).pan('«name was blaze»-0.4', 1.2, 1.5, 2.9)
     b.party({ odd: -0.6, samuel: -1.5, marigold: { x: -0.1, gap: 0.8 }, chamel: -2.3 }, { later: true })
-    b.who('servant', { x: 1.6, face: -1, sheet: 'blaze', from: '«name was blaze»-0.4', enter: 1.4, do: [['«made of fire»', 'tend', { speed: 0.3 }], ['«made of fire»+2.4', 'stand']], make: undefined, z: -0.4 })
+    blaze(b, 1.6, { flip: true, in: '«name was blaze»-0.4', takes: 1.4 })
     b.light(1.6, 1.3, 1.2, 0.35, '«name was blaze»')
   })
   // A living thing, and seeing fuel
@@ -50,7 +51,8 @@ export const build = follows('16-tiralkar', ({ beat }) => {
     b.shot(0, 1.8, 4.6).pan('«locked him up»-0.6', 0, 1.6, 3.9).pan('«Mortals do have»', 0, 1.6, 3.8)
     b.mood({ warm: 0.6 })
     b.set((c) => gateway(c, 206, 136, { thick: 24, seed: 6 }), 0, { hand: 0, w: 250, h: 160, size: 1.05, on: 'act', z: -3, dark: 0.8 })
-    b.who('servant', { x: 0, face: 1, sheet: 'blaze', nod: [['«locked him up»', 0.45]], do: [['«locked him up»+0.6', 'kneel']] })
+    const bows = b.ramp([['«locked him up»+0.5', 1, 1.6]])
+    blaze(b, 0, { low: bows })
     b.light(0, 1, 1.4, 0.4)
     b.set((c) => cage(c, 66, 84, 0), 0, { w: 90, h: 110, size: 1.05, on: 'act', z: 0.6, in: '«locked him up»-0.2', takes: 0.2, move: (s, t) => [0, Math.max(0, 3.6 - Math.max(0, t - b.T('«locked him up»')) ** 2 * 5)] })
     b.hit('«locked him up»+0.85', 0, 0.1, 8)
@@ -59,7 +61,7 @@ export const build = follows('16-tiralkar', ({ beat }) => {
   beat('«Now he cooks»', (b) => {
     cookery(b)
     b.shot(0.9, 1.4, 3.2)
-    b.who('servant', { x: 1.6, face: -1, sheet: 'blaze', do: [[0.4, 'tend', { speed: 0.25 }], ['«remember his»-1', 'stand']], z: -0.4 })
+    blaze(b, 1.6, { flip: true })
     b.light(1.6, 1.3, 1.2, 0.35)
     b.party({ odd: -0.4, marigold: { x: 0.2, gap: 0.8 }, samuel: -1.3 }, { later: true })
   })

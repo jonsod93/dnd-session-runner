@@ -1,6 +1,6 @@
 import { paste } from './cutout'
 import { INK } from '../scenes/figures'
-import { fur, limb, shape, spline, tree } from './art'
+import { fur, limb, shape, spline } from './art'
 import { hash } from './hash'
 
 // Animals and things, drawn for a whole screen. In the units of the flat scenes, with the
@@ -88,43 +88,6 @@ export function raven(c, t, { flying = 1 } = {}) {
     for (let i = 0; i < 8; i++) limb(c, spline([[4 - i * 1.6, -9 + i * 0.5], [-8 - i * 1.6, -5.6 + i * 0.7], [-21 - i * 1.1, 0.4 + i * 0.1]], { fine: 5 }), (k) => 1.8 * Math.sin(Math.PI * (0.15 + 0.8 * k)))
     cut(c, () => { c.lineWidth = 0.34; for (let i = 0; i < 6; i++) line(c, spline([[3 - i * 1.8, -8 + i], [-7 - i * 1.7, -4.6 + i * 0.9], [-17 - i * 1.4, -0.4 + i * 0.4]])) }, 0.55)
   }
-  c.restore()
-}
-
-// A treant, once a tree like any other. down: 0 to 1, falling
-export function treant(c, t, { down = 0 } = {}) {
-  c.save()
-  c.rotate(down * -1.35)
-  c.fillStyle = c.strokeStyle = '#1f150d'
-  c.lineCap = 'round'
-  const sway = Math.sin(t * 0.9)
-  // Its crown is three old trees
-  for (const [x, y, a, h, s] of [[-13, -88, -0.62, 56, 5], [2, -92, 0.05 + sway * 0.01, 62, 8], [14, -84, 0.7, 52, 11]]) { c.save(); c.translate(x, y); c.rotate(a + sway * 0.012); tree(c, h, s, { gnarl: 1.2, tone: '#1f150d' }); c.restore() }
-  const side = (s) => Array.from({ length: 16 }, (_, i) => { const k = i / 15; return [s * (13 + 5 * Math.abs(k - 0.45) * 2.2 + 1.5 * Math.sin(i * 2.3 + s)) + 1.4 * Math.sin(k * 5), -12 - 86 * k] })
-  shape(c, spline([...side(-1), [-6, -104], [2, -99], [9, -105], ...side(1).reverse()], { fine: 4 }))
-  // It walks on its roots
-  for (const [x, far, w] of [[-12, -34, 6], [-8, -20, 5], [-2, -6, 4.4], [4, 8, 4.4], [9, 22, 5], [12, 37, 6]]) { limb(c, spline([[x, -20], [lerp(x, far, 0.4), -13], [lerp(x, far, 0.78), -4], [far, 1.4], [far * 1.16, 3]], { fine: 8 }), (k) => w * (1 - 0.85 * k) + 0.4 * Math.sin(k * 24)); limb(c, spline([[lerp(x, far, 0.7), -6], [far * 0.9 + 3, 0], [far * 0.9 + 7, 3]]), (k) => 1.6 * (1 - k)) }
-  // Arms, and hands of twigs
-  for (const [way, bob] of [[[[-13, -66], [-28, -60], [-38, -46], [-35, -28], [-33, -20]], 0], [[[13, -66], [28, -62], [40, -54], [50, -64], [56, -70]], 1]]) {
-    const arm = spline(way.map(([x, y], i) => [x, y + Math.sin(t + bob) * i * 0.7]), { fine: 9 })
-    limb(c, arm, (k) => 5.8 - 3.4 * k + 0.6 * Math.sin(k * 26))
-    const [hx, hy] = arm.at(-1)
-    const [px, py] = arm.at(-6)
-    const a = Math.atan2(hx - px, -(hy - py))
-    for (const f of [-0.8, -0.35, 0.1, 0.6]) limb(c, spline([[hx, hy], [hx + Math.sin(a + f) * 8, hy - Math.cos(a + f) * 8], [hx + Math.sin(a + f * 1.5) * 16, hy - Math.cos(a + f * 1.5) * 15]]), (k) => 1.6 * (1 - k) + 0.15)
-    for (const k of [0.3, 0.55]) { const [x, y] = arm[Math.floor(k * arm.length)]; limb(c, spline([[x, y], [x + 3, y - 7], [x + 1, y - 13]]), (u) => 1.1 * (1 - u)) }
-  }
-  // Moss that hangs like a beard, and a face that was always there
-  const beard = spline([[-9, -66], [-6, -60], [2, -58], [9, -60], [11, -67], [6, -63], [0, -62], [-5, -63]], { closed: true })
-  fur(c, beard, { long: 9, every: 0.8, lean: 0.1, droop: 1.3, seed: 71 })
-  cut(c, () => {
-    for (const s of [-1, 1]) shape(c, spline([[s * 9 + 1, -82 - s], [s * 5 + 1, -84], [s * 1.6 + 1, -79], [s * 5 + 1, -77], [s * 8.4 + 1, -78.6]], { closed: true, fine: 5 }))
-    shape(c, spline([[-6, -67], [-1, -70], [5, -69.4], [9, -66.4], [4, -65], [-2, -64.4]], { closed: true, fine: 5 }))
-    c.lineWidth = 0.55
-    c.globalAlpha = 0.45
-    for (let i = 0; i < 24; i++) { const x = (hash(i) - 0.5) * 24; const y = -14 - 46 * hash(i * 3); line(c, spline([[x, y], [x + hash(i * 5) * 2 - 1, y - 6], [x + hash(i * 7) * 3 - 1.5, y - 12]])) }
-    line(c, spline([[-10, -87], [-4, -88], [0, -84]])); line(c, spline([[12, -86], [6, -88], [2, -84]]))
-  }, 0.9)
   c.restore()
 }
 

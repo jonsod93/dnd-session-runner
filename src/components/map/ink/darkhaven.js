@@ -1,8 +1,8 @@
-import { cage, chair, memorial } from '../scenes/places'
+import { cage, memorial } from '../scenes/places'
 import { banner, spire } from '../scenes/props'
 import { colossus, portal } from './art'
-import { ash, capital, chamber, columns, hollow, moths, stands, umbral } from './sets'
-import { building, skullThrone, vesselDrawn } from './creatures'
+import { ash, capital, chamber, columns, hollow, moths, place, stands, umbrial } from './sets'
+import { building, endeavor, skullThrone } from './creatures'
 import { follows } from './story'
 
 const diadem = (c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-14, 2); [[-16, -8], [-8, -3], [-6, -13], [-1.6, -4.6], [0, -19], [1.6, -4.6], [6, -13], [8, -3], [16, -8], [14, 2]].forEach(([x, y]) => c.lineTo(x, y)); c.fill() }
@@ -19,7 +19,7 @@ const mask = (c) => {
   c.globalCompositeOperation = 'source-over'
 }
 
-const court = (b) => { columns(b, [-4.4, -3, 3.2, 4.6]); b.mood({ back: 1.3 }) }
+const court = (b) => { columns(b, [-4.4, -3, 3.2, 4.6], { kind: 3 }); b.mood({ back: 1.3 }) }
 // In the jaws of a dragon
 const throne = (b, { queen = 'queen', face = -1, ...how } = {}) => {
   b.set((c) => skullThrone(c), 1.3, { y: 0, w: 272, h: 174, below: 6, hand: 0, res: 4, on: 'act', z: -3, dark: 0.6 })
@@ -49,7 +49,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
   // Just a diadem to be swapped
   beat('«A security test»-0.4', (b) => {
     chamber(b, 5, { shelves: false })
-    columns(b, [-3.8, 3.8])
+    columns(b, [-3.8, 3.8], { kind: 3 })
     b.shot(0, 1.7, 4.4).pan('«So they swapped»-1.4', 0.7, 1.4, 2.4, 2).pan('«so proud»-1', 0, 1.8, 4.6)
     b.mood({ dim: 0.24 })
     b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-19, 0); c.lineTo(-13, -5); c.lineTo(-11, -38); c.lineTo(-17, -43); c.lineTo(17, -43); c.lineTo(11, -38); c.lineTo(13, -5); c.lineTo(19, 0); c.fill() }, 1, { w: 50, h: 50, on: 'act', z: -0.4 })
@@ -85,7 +85,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     b.shot(0.6, 2.4, 5.4).pan('«on the throne seraphine»-0.6', 1, 1.8, 3.4).pan('«They told her»-0.4', -0.2, 1.8, 4.8).pan('«She did not kill»-0.4', 1.4, 1.7, 3.4)
     b.party({ odd: { x: -1.2, do: [['«on the throne seraphine»+0.6', 'kneel'], ['«They told her»-0.4', 'stand']] }, samuel: { x: -2.1, do: [['«on the throne seraphine»+0.8', 'kneel'], ['«They told her»-0.4', 'talk'], ['«She did not kill»-0.6', 'stand']] }, marigold: { x: -1.7 }, chamel: { x: -2.9, do: [['«on the throne seraphine»+1', 'kneel'], ['«They told her»-0.4', 'stand']] } }, { later: true, walk: 1, takes: 4 })
     // What they told her about
-    ;[0, 1].forEach((n) => b.set((c, t) => umbral(c, t * 0.6, n * 2), -2.6 + n * 0.8, { y: 2.6, w: 90, h: 124, below: 26, size: 0.42, on: 'act', z: -1, live: true, dark: 0.7, in: '«living spells were»-0.6', out: '«lit the first»-0.6' }))
+    ;[6, 1].forEach((kind, n) => umbrial(b, kind, -2.7 + n * 1.1, 42, { y: 2.3, dark: 0.85, in: '«living spells were»-0.6', out: '«lit the first»-0.6' }))
     b.set((c) => building(c, 80, 0), -2.1, { y: 2.6, w: 130, h: 90, hand: 0, size: 0.6, on: 'act', z: -1, dark: 0.9, in: '«lit the first»-0.4', out: '«She did not kill»-0.6' })
     b.fire(-2.1, 3.3, 0.4, 0.8, { in: '«lit the first»-0.2', out: '«She did not kill»-0.4', tongues: 2 })
     b.who('quenlin', { x: 2.7, face: -1, z: 0.2, from: '«She did not kill»', do: [['«Her wit had»', 'talk'], ['«Sensible man»', 'stand']] })
@@ -106,14 +106,15 @@ export const build = follows('19-darkhaven', ({ beat }) => {
   }, { forms: 0.9, melts: 0.7 })
   lesson('«Amara mistress of»', 'amara', (b) => b.who('calai', { x: 2.7, face: -1, from: 0.8, z: -0.3 }))
   lesson('«Aemon blackthorn»', 'blackthorn', (b) => {
-    b.shot(0.4, 1.9, 4.4)
-    b.set((c) => vesselDrawn(c, 1), -1.6, { y: 2.6, w: 420, h: 256, below: 16, hand: 0, size: 0.3, on: 'act', z: -2, dark: 0.7, in: '«Ebonhold»-0.4', move: (s, t) => [Math.max(0, t - b.T('«Ebonhold»')) * 0.22, 0] })
-    b.set((c) => spire(c, 28, 60, 3, 0), 2.7, { y: 2.3, w: 70, h: 120, size: 0.7, on: 'act', z: -2, dark: 0.7, in: '«Ebonhold»-0.4' })
-    b.fire(2.7, 3.7, 0.3, 0.7, { in: '«Ebonhold»+1', tongues: 2 })
+    b.shot(0.4, 2.05, 4.7)
+    // The Endeavor
+    b.set((c) => endeavor(c, 112), -1.5, { y: 2.3, w: 116, h: 60, hand: 0, res: 9, on: 'act', z: -2, dark: 0.9, in: '«Ebonhold»-0.4', move: (s, t) => [Math.max(0, t - b.T('«Ebonhold»')) * 0.22, 0] })
+    b.set((c) => spire(c, 28, 60, 3, 0), 2.45, { y: 2.35, w: 70, h: 120, size: 0.66, on: 'act', z: -2, dark: 1, in: '«Ebonhold»-0.4' })
+    b.fire(2.45, 3.55, 0.3, 0.7, { in: '«Ebonhold»+1', tongues: 2 })
   })
   lesson('«The matriarch told»', 'matriarch')
   lesson('«Mistress of coin»-2', 'fellcrest', (b) => {
-    stands(b, 0.55, { w: 40 })
+    stands(b, 0.55, { w: 44, kind: 'roundtable' })
     b.set((c) => { c.fillStyle = '#110905'; [3, 5, 2, 6, 4].forEach((n, i) => { for (let k = 0; k < n; k++) c.fillRect(-16 + i * 7, -2 - k * 2.4, 5.4, 1.7) }) }, 0.55, { y: 0.84, w: 40, h: 18, on: 'act', z: 0.6 })
     b.crowd(['vampires.0', 'vampires.1'], [2.5, 3.3], { from: '«the court of blood»-0.8', face: -1, back: 0.3 })
   })
@@ -122,10 +123,10 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     chamber(b, 61)
     b.mood({ red: 1 }, 0, undefined, 0.1)
     b.shot(0.2, 1.5, 3.8)
-    stands(b, 0.4, { w: 62, cloth: true })
-    b.set((c) => { c.fillStyle = '#110905'; for (const x of [-18, 2, 18]) { c.beginPath(); c.moveTo(x - 4, -6); c.lineTo(x + 4, -6); c.lineTo(x + 3, 0); c.lineTo(x - 3, 0); c.fill() } }, 0.4, { y: 0.84, w: 60, h: 12, on: 'act', z: 0.6 })
+    stands(b, 0.4, { w: 62 })
+    ;[['goblet', -0.2, 7], ['kettle', 0.35, 12], ['cup.2', 0.95, 6]].forEach(([name, x, high]) => place(b, name, x, high, { y: 0.84, on: 'act', z: 0.6, res: 14 }))
     b.party({ odd: -1.85, samuel: { x: -0.7, as: 'sit' }, marigold: -1.3, chamel: -2.5 }, { later: true })
-    b.set((c) => chair(c), -0.85, { w: 60, h: 80, on: 'act', z: -0.6 })
+    place(b, 'armchair', -0.9, 38, { on: 'act', z: -0.6, res: 8 })
     moths(b, 1.5, 1.4, { count: 14, wide: 44, size: 3.6, in: '«kestrells name»', gather: b.ramp([['«kestrells name»+0.6', 0.7, 2]]) })
     b.who('kestrell', { x: 1.5, face: -1, sheet: 'blaze', from: '«kestrells name»+1', enter: 1.6, z: 0.3 })
   })

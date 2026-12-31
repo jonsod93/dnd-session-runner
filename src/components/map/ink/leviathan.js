@@ -1,7 +1,6 @@
-import { crates } from '../scenes/props'
 import { captainsChair, compass, poster } from './beasts'
 import { sword } from './props'
-import { bones, cliffs, chamber, homes, land, sea, stands, vessel, woods } from './sets'
+import { bones, cliffs, chamber, homes, land, place, sea, stands, vessel, woods } from './sets'
 import { cityNet, floatingCity, vesselDrawn } from './creatures'
 import { follows } from './story'
 
@@ -24,14 +23,15 @@ export const build = follows('06-leviathan', ({ beat }) => {
     b.shot(0.2, 1.7, 4.3).pan('«A single case of»-0.5', -0.4, 1.5, 3.8).pan('«odd had to be»-1', -1.4, 1.3, 3)
     decks(b, 14)
     b.crowd(['pirates.0', 'pirates.1', 'pirates.2'], [1.8, 2.7, 3.6], { face: -1, armed: true })
-    b.set((c) => crates(c, 1), -2.2, { w: 80, h: 60, size: 1.6, on: 'act', z: 0.8 })
+    place(b, 'crates', -2.3, 46, { on: 'act', z: 0.8, res: 6 })
+    place(b, 'barrels', 4.5, 40, { on: 'act', z: -1.6, dark: 0.85, res: 6 })
     b.party({ odd: { x: 0.2, go: [['«odd had to be»-1.4', -2.3, 2.6]], do: [['«odd had to be»+1.4', 'crouch']], nod: [['«odd had to be»+1.6', 0.4]] }, samuel: { x: -0.5, turns: [['«odd had to be»-0.6', -1]] }, marigold: { x: 0.7 }, chamel: { x: -1.1, face: 1 } })
   })
   // Behind a ledger sat their brother
   beat('«And then marigold»', (b) => {
     chamber(b, 21)
     b.shot(0, 1.4, 3.9).pan('«sat their brother»-0.6', 0.8, 1.15, 2.7)
-    stands(b, 1.6, { w: 56 })
+    stands(b, 1.6, { w: 54, kind: 'desk', laid: true })
     b.who('brother', { x: 2.35, y: 0.18, face: -1, z: 0.2, nod: [[0, 0.4], ['«sat their brother»+1.4', -0.1, 1.4]], bow: [[0, 0.2], ['«sat their brother»+1.4', 0]] })
     b.party({ samuel: -2.4, marigold: { x: 0.1, nod: [['«sat their brother»', -0.1]] }, chamel: -3 }, { walk: 1, takes: 3.2 })
   })
@@ -56,7 +56,8 @@ export const build = follows('06-leviathan', ({ beat }) => {
   beat('«At the head of the»', (b) => {
     chamber(b, 25)
     b.shot(0.4, 1.6, 4).pan('«For a price»', 0.8, 1.85, 4).pan('«at his side stood»-0.4', 1.5, 1.6, 3.6)
-    stands(b, 1.4, { w: 74 })
+    stands(b, 1.4, { w: 60, kind: 'desk' })
+    for (const [name, x, high] of [['bundle.1', 0.9, 8], ['inkwell', 1.45, 7]]) place(b, name, x, high, { y: 0.84, on: 'act', z: 0.6, res: 14 })
     b.who('galehart', { x: 2.1, face: -1, z: 0.2, do: [['«He was happy»', 'talk'], ['«For a price»', 'stand']] })
     b.who('boneseeker', { x: 5, enter: false, from: '«at his side stood»-1.4', go: [['«at his side stood»-1.2', 3.1, 2.4]], turns: [], do: [['«small request»', 'talk'], ['«While they were there»+4', 'stand']] })
     b.party({ odd: -0.4, samuel: -1.3, marigold: -0.9, chamel: -2.2 })

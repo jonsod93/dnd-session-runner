@@ -1,5 +1,5 @@
-import { crates, warehouse } from '../scenes/props'
-import { ash, columns, moths, sea, spires, vessel } from './sets'
+import { warehouse } from '../scenes/props'
+import { ash, columns, moths, place, sea, spires, vessel } from './sets'
 import { follows } from './story'
 
 const sign = (c) => { c.fillStyle = c.strokeStyle = '#110905'; c.fillRect(-21, -76, 3.4, 76); c.fillRect(-24, -72, 36, 3); c.fillRect(-13, -64, 27, 26); c.globalCompositeOperation = 'destination-out'; c.lineWidth = 1.9; c.beginPath(); c.moveTo(-5, -60); c.lineTo(-5, -43); c.moveTo(-9, -56); c.lineTo(-1, -56); c.moveTo(-11, -48); c.quadraticCurveTo(-5, -40, 1, -48); c.stroke(); c.beginPath(); c.moveTo(8, -57); c.quadraticCurveTo(4, -49, 8, -47); c.quadraticCurveTo(12, -49, 8, -57); c.fill(); c.globalCompositeOperation = 'source-over' }
@@ -48,7 +48,7 @@ export const build = follows('18-velzarath', ({ beat }) => {
   // Waiting in the dark
   const inside = (b) => {
     b.set((c) => warehouse(c, 340, 170), 0, { w: 400, h: 240, size: 1.15, dark: 1.2 })
-    ;[-4.2, -3, 3.1, 4.3].forEach((x, i) => b.set((c) => crates(c, i), x, { w: 80, h: 70, size: 1.5, on: 'act', z: -1.4, dark: 0.8 }))
+    ;[[-4.4, 'crates', 58], [-2.9, 'barrels', 38], [3.1, 'crates', 48], [4.6, 'barrels', 44]].forEach(([x, name, high], i) => place(b, name, x, high, { on: 'act', z: -1.4, dark: 0.8, res: 6, flip: i > 1 }))
     b.mood({ night: 0.35, dim: 0.26, back: 1.6 })
   }
   beat('«When night fell»-0.4', (b) => {

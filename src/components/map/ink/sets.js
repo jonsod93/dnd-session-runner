@@ -1,14 +1,18 @@
-import { arena, docks, dunes as sandhills, pillar, room, rope, table } from '../scenes/places'
+import { arena, docks, dunes as sandhills, room, rope } from '../scenes/places'
 import { spire, waves } from '../scenes/props'
-import { bookshelf, domes, island, jungle, palm, ridge, rocks, ruin, tent, tree, undergrowth, skull as drawSkull } from './art'
-import { building, caveMouth, darkhavenDrawn, deadTree, mountainDrawn, sundrel, vesselDrawn, zahraanDrawn } from './creatures'
+import { domes, island, ridge, rocks, ruin, tent, undergrowth, skull as drawSkull } from './art'
+import { building, caveMouth, darkhavenDrawn, deadTree, mountainDrawn, sandLizard, sundrel, vesselDrawn, zahraanDrawn } from './creatures'
 import { ease, lerp, turning } from './figure'
-import { HARNESS, sandLizard, skimmer } from './skimmers'
+import { HARNESS, skimmer } from './skimmers'
 import { hash } from './hash'
+import { moth, pillar, rainforest, rippling, tables, thing, wideAt } from './things'
 import { KING, floatingSpear } from './traced'
 
 // Places that come back in many stories, put together from the drawings of the flat scenes.
 // b: the beat they belong to.
+
+// Anything from the sheets with trees, furniture and tea (see things.js), high units high
+export const place = (b, name, x, high, { wide = 1, ...how } = {}) => b.set((c) => thing(c, name, high, { wide }), x, { w: wideAt(name, high) * wide + 8, h: high + 4, below: 4, hand: 0, ...how })
 
 // burn: they are on fire from `in` on, one after the other. In the roof, wherever that is.
 export const homes = (b, list, { burn, ...how } = {}) => list.forEach(([x, seed, size = 1.3, w = 54, h = 46], i) => {
@@ -24,15 +28,17 @@ export const homes = (b, list, { burn, ...how } = {}) => list.forEach(([x, seed,
   at(seed % 2 ? -0.26 : 0.26, h * 1.04, 0.42, 0.85, 1)
 })
 export const ruins = (b, list, how = {}) => list.forEach(([x, seed, size = 1.4, w = 92, h = 60]) => b.set((c) => ruin(c, w, h, seed), x, { w: w * 1.5, h: h * 1.75, size, hand: 0, ...how }))
-export const woods = (b, list, how = {}) => list.forEach(([x, seed, h = 170, gnarl = 1.1]) => b.set((c) => (gnarl < 0.8 ? tree(c, h, seed, { gnarl }) : deadTree(c, h, [0, 2, 5, 6, 1][seed % 5], { flip: seed % 3 === 0 })), x, { w: h * 2.4, h: h * 1.15, below: 12, size: 1, hand: 0, ...how }))
+export const woods = (b, list, how = {}) => list.forEach(([x, seed, h = 170]) => b.set((c) => deadTree(c, h, [0, 2, 5, 6, 1][seed % 5], { flip: seed % 3 === 0 }), x, { w: h * 2.4, h: h * 1.15, below: 12, size: 1, hand: 0, ...how }))
 export const greens = (b, seed, { x = 0, ...how } = {}) => {
-  b.set((c) => jungle(c, 440, 176, seed), x, { w: 520, h: 215, size: 1.1, hand: 0, ...how })
+  b.set((c) => rainforest(c, seed), x, { w: 640, h: 250, size: 1.1, hand: 0, dark: 0.42, z: -12, ...how })
+  b.set((c) => rainforest(c, seed, true), x, { w: 640, h: 250, size: 1.1, hand: 0, dark: 0.66, ...how })
   // Leaves close by, in the corners
   for (const [side, n] of [[-1, 2], [1, 5]]) b.set((c) => undergrowth(c, 70, 62, seed + n), side * 3.5, { on: 'near', y: -1, w: 260, h: 130, size: 0.95, dark: 1.1, hand: 0, res: 2 })
 }
 export const hollow = (b, seed, { x = 0, size = 1.05, back = 2.8, w = 380, h = 170, ...how } = {}) => { b.set((c) => { if (seed % 2) c.scale(-1, 1); caveMouth(c, 0.0105 * (h / 170)) }, x, { w: w * 2, h: h * 1.55, size, hand: 0, dark: 0.72, ...how }); b.mood({ back, dim: 0.22 }) }
-export const chamber = (b, seed, { x = 0, size = 1.15, w = 280, h = 130, shelves = true, window = true, back = 1.5 } = {}) => { b.set((c) => room(c, w, h, { seed, shelves: false, window }), x, { w: w + 20, h: h + 16, size }); if (shelves) for (const side of [-1, 1]) b.set((c) => bookshelf(c, w * 0.24, h * 0.84, seed + side), x + (side * w * 0.34 * size) / 31, { w: w * 0.3, h: h * 0.96, size, z: -8.6, hand: 0, dark: 1.25 }); b.mood({ back }) }
-export const columns = (b, xs, how = {}) => xs.forEach((x, i) => b.set((c) => pillar(c, 150, { broken: how.broken?.includes(i) ? 1 : 0, snake: how.snake }), x, { w: 60, h: 190, size: how.size ?? 1.1, y: -0.1, in: how.in, k: how.k }))
+export const chamber = (b, seed, { x = 0, size = 1.15, w = 280, h = 130, shelves = true, window = true, back = 1.5 } = {}) => { b.set((c) => room(c, w, h, { seed, shelves: false, window }), x, { w: w + 20, h: h + 16, size }); if (shelves) for (const side of [-1, 1]) place(b, `shelf.${(seed + side + 1) % 4}`, x + (side * w * 0.34 * size) / 31, h * 0.84, { size, z: -8.6, dark: 0.84 }); b.mood({ back }) }
+// kind: 0 plain, 1 cracked, 2 with vines, 3 for a palace
+export const columns = (b, xs, { kind = 0, broken, snake, ...how } = {}) => xs.forEach((x, i) => b.set((c) => pillar(c, 156, broken?.includes(i) ? 1 : kind, { broken: broken?.includes(i), snake }), x, { w: 60, h: 164, size: 1.1, y: -0.1, hand: 0, dark: 0.7, ...how }))
 export const sands = (b, seed, { x = 0, h = 62, size = 1.2 } = {}) => b.set((c) => sandhills(c, 520, h, seed, 1), x, { w: 760, h: h * 1.6, size })
 export const minarets = (b, list, how = {}) => list.forEach(([x, w, h, seed]) => b.set((c) => domes(c, w, h, seed), x, { w: w * 2.4, h: h + w * 1.6, size: 1.35, hand: 0, ...how }))
 // Zah'raan, and Sundrel high above it. above: how high its middle hovers, in metres
@@ -53,12 +59,14 @@ export const dunefarer = (b, x, { size = 1, sail = 1, lizards = [], goes = true,
   const k = 0.62 * size
   const set = (t) => (typeof sail === 'function' ? sail(t) : sail)
   b.set((c, t) => skimmer(c, t, { sail: set(t), seed, reins: goes ? lizards.map(([at]) => [((at - x) * 31) / size + HARNESS[0] * 0.62, HARNESS[1] * 0.62 + 2]) : [] }), x, { size, y, w: 420, h: 196, below: 8, hand: 0, res: 5, on: 'act', z: -1.2, live: true, fps: 40, dark, ...how })
-  lizards.forEach(([at, back = 0], n) => b.set((c, t) => sandLizard(c, t + n * 3, { gait: goes ? t * 5.2 + n * 1.9 : null, seed: n + seed }), at, { size: k, y: y + 0.05 + back * 0.16, w: 270, h: 78, below: 6, hand: 0, res: 7, on: 'act', z: -0.9 - back, live: true, fps: goes ? 60 : 30, dark: 0.95 - 0.25 * back, flip: !goes, ...how, turn: undefined, move: how.move }))
+  lizards.forEach(([at, back = 0], n) => b.set((c, t) => sandLizard(c, t + n * 3, { gait: goes ? t * 5.2 + n * 1.9 : null, seed: n + seed }), at, { size: k, y: y + 0.05 + back * 0.16, w: 296, h: 84, below: 6, hand: 0, res: 7, on: 'act', z: -0.9 - back, live: true, fps: goes ? 60 : 30, dark: 0.95 - 0.25 * back, flip: !goes, ...how, turn: undefined, move: how.move }))
 }
-export const palms = (b, list) => list.forEach(([x, h, seed]) => b.set((c) => palm(c, h, seed), x, { w: h * 1.7, h: h * 1.5, hand: 0 }))
+// In the desert or, wild, where the jungle begins
+export const palms = (b, list, { wild = false, ...how } = {}) => list.forEach(([x, h, seed]) => place(b, wild ? `jungle.${[1, 9][seed % 2]}` : `desert.${[0, 3, 1, 10, 2][seed % 5]}`, x, h * 1.25, { flip: seed % 3 === 0, dark: 0.72, ...how }))
 export const cliffs = (b, list, how = {}) => list.forEach(([x, w, h, seed]) => b.set((c) => rocks(c, w, h, seed), x, { w: w * 1.25, h: h * 1.5, hand: 0, ...how }))
-export const shelves = (b, xs) => xs.forEach((x, i) => b.set((c) => bookshelf(c, 62, 126, i + 3), x, { w: 76, h: 140, size: 1.1, hand: 0 }))
-export const stands = (b, x, { w = 60, cloth = false, z = 0.45, ...how } = {}) => b.set((c) => table(c, w, { cloth }), x, { w: w + 20, h: 40, on: 'act', z, ...how })
+export const shelves = (b, xs, { kinds = [2, 0], high = 126, ...how } = {}) => xs.forEach((x, i) => place(b, `shelf.${kinds[i % kinds.length]}`, x, high, { size: 1.1, dark: 0.74, ...how }))
+// A table. Things on it stand at 0.84. kind: table, desk or roundtable, laid: see things.js
+export const stands = (b, x, { w = 60, kind, laid, z = 0.45, flip, ...how } = {}) => b.set((c) => tables(c, w, { kind, laid, flip }), x, { w: w + 20, h: 48, on: 'act', z, hand: 0, res: 5, ...how })
 export const pier = (b, x, w = 260, how = {}) => b.set((c) => docks(c, w), x, { w: w + 30, h: 40, below: 40, on: 'act', z: -1.4, y: 0, ...how })
 export const land = (b, x, w, h, seed, how = {}) => b.set((c) => island(c, w, h, seed), x, { w: w * 1.2, h: h * 1.6, below: 14, hand: 0, ...how })
 export const tents = (b, list) => list.forEach(([x, w, h, size = 1.2]) => b.set((c) => tent(c, w, h), x, { w: w * 1.5, h: h * 1.4 + 8, size, hand: 0 }))
@@ -156,34 +164,27 @@ export const creeping = (c, k, reach = 190) => {
   }
 }
 
-// A spell that lives: hardly more than a ripple with a hole for a face
-export const umbral = (c, t, n) => {
-  c.fillStyle = '#110905'
-  c.beginPath(); c.moveTo(0, -112)
-  for (let i = 1; i <= 10; i++) c.lineTo((8 + i * 2.1) + Math.sin(t * 0.9 + i * 0.8 + n) * (1 + i * 0.5), -112 + i * 8.4)
-  for (let k = 0; k < 6; k++) { const x = 26 - k * 10; c.quadraticCurveTo(x - 1, 6 + 12 * Math.sin(t * 0.7 + k + n), x - 5, -22 - 9 * Math.sin(t * 0.6 + k * 2)) }
-  for (let i = 10; i >= 1; i--) c.lineTo(-(8 + i * 2.1) + Math.sin(t * 0.9 + i * 0.8 + n + 1) * (1 + i * 0.5), -112 + i * 8.4)
-  c.fill()
-  c.globalCompositeOperation = 'destination-out'
-  c.beginPath(); c.ellipse(0, -92, 4.4, 7.5, 0, 0, 7); c.fill()
-  c.lineWidth = 1.8
-  for (const r of [17, 24]) { c.beginPath(); c.arc(0, -64, r * 0.55, 0.4 + n, 4.6 + n); c.stroke() }
-  c.globalCompositeOperation = 'source-over'
-}
+// A spell that lives, hovering a little over the ground. There are ten of them: 0 of light,
+// 1 smoke, 2 of the mind, 3 crystal, 4 wind, 5 of the green, 6 lightning, 7 time, 8 of books and 9
+// night
+export const umbrial = (b, kind, x, high, { y = 0.12, ...how } = {}) => b.set((c, t) => rippling(c, `umbrial.${kind}`, high, t * 0.8, { much: 2.6 * (high / 80), flip: true }), x, { y, w: wideAt(`umbrial.${kind}`, high) + 12, h: high + 6, below: 6, hand: 0, res: 6, on: 'act', z: -1, live: true, fps: 30, move: (s) => [0, 0.05 * Math.sin(s * 0.9 + kind)], ...how })
+// Blaze, a chef made of fire. low: how far he is bowed down, a function of time, 0 to 1
+export const blaze = (b, x, { low = () => 0, high = 66, flip = false, ...how } = {}) => b.set((c, t) => { const k = low(t); c.scale(1 + 0.12 * k, 1 - 0.36 * k); rippling(c, 'blaze', high, t, { much: 2.2, burns: true, flip, tone: '#000' }) }, x, { w: 62, h: 74, below: 4, hand: 0, res: 8, on: 'blaze', z: -0.4, live: true, fps: 40, ...how })
 // Red moths, on the sheet of fire: with mood({ red: 1 }). k: how close they gather around
 // the point they circle.
 export const moths = (b, x, y, { count = 26, wide = 60, size = 4, gather = () => 0, seed = 1, ...how } = {}) => b.set((c, t) => {
-  c.fillStyle = '#000'
   const k = gather(t)
   for (let i = 0; i < count; i++) {
     const a = t * (0.35 + 0.4 * hash(seed + i)) + i * 2.4
     const r = wide * (0.25 + 0.75 * hash(seed * 3 + i)) * (1 - k * 0.88)
     const [px, py] = [Math.cos(a) * r, Math.sin(a * 1.6 + i) * r * 0.62]
-    const s = size * (0.7 + 0.6 * hash(i * 7))
-    const open = 0.25 + 0.75 * Math.abs(Math.sin(t * 7 + i))
-    for (const side of [-1, 1]) { c.beginPath(); c.moveTo(px, py); c.quadraticCurveTo(px + side * s * 0.5 * open, py - s, px + side * s * 1.1 * open, py - s * 0.7); c.quadraticCurveTo(px + side * s * open, py, px + side * s * 0.5 * open, py + s * 0.1); c.quadraticCurveTo(px + side * s * 0.7 * open, py + s * 0.6, px, py + s * 0.3); c.fill() }
+    c.save()
+    c.translate(px, py)
+    c.rotate(0.7 * Math.sin(a * 1.3 + i * 5))
+    moth(c, size * 2.7 * (0.7 + 0.6 * hash(i * 7)), Math.abs(Math.sin(t * 7 + i)), i + seed)
+    c.restore()
   }
-}, x, { y, w: wide * 2.3 + size * 3, h: wide * 0.75 + size * 1.5, below: wide * 0.75 + size * 1.5, on: 'blaze', live: true, res: 3, ...how })
+}, x, { y, w: wide * 2.3 + size * 3, h: wide * 0.75 + size * 1.5, below: wide * 0.75 + size * 1.5, on: 'blaze', live: true, res: 3, hand: 0, ...how })
 // Ash that falls all the time
 export const ash = (b, k = 0.5) => b.set((c, t) => { c.fillStyle = '#110905'; for (let i = 0; i < 90; i++) { const u = (t * (0.035 + 0.03 * hash(i)) + hash(i + 40)) % 1; c.beginPath(); c.ellipse((hash(i + 90) - 0.5) * 300 + Math.sin(t * 0.7 + i) * 6, -170 * (1 - u), 0.9 + hash(i * 3), 0.6, i, 0, 7); c.fill() } }, 0, { w: 320, h: 176, on: 'act', z: -5, live: true, fps: 30, size: 1.1, k })
 

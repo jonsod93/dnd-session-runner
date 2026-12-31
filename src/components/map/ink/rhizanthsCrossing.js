@@ -1,10 +1,10 @@
 import { rubble, wagon } from '../scenes/places'
 import { lily, stones } from './art'
-import { HARNESS, sandLizard } from './skimmers'
-import { minarets, palms, sands, stool, tents } from './sets'
+import { sandLizard } from './creatures'
+import { HARNESS } from './skimmers'
+import { minarets, palms, place, sands, stool, tents } from './sets'
 import { follows } from './story'
 
-const mushroom = (h) => (c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-h * 0.09, 0); c.lineTo(-h * 0.06, -h * 0.7); c.lineTo(h * 0.06, -h * 0.7); c.lineTo(h * 0.1, 0); c.fill(); c.beginPath(); c.moveTo(-h * 0.46, -h * 0.62); c.quadraticCurveTo(-h * 0.3, -h * 1.12, 0, -h * 1.08); c.quadraticCurveTo(h * 0.3, -h * 1.12, h * 0.46, -h * 0.62); c.quadraticCurveTo(0, -h * 0.76, -h * 0.46, -h * 0.62); c.fill() }
 const gallows = (c) => { c.strokeStyle = '#110905'; c.lineCap = 'round'; c.lineWidth = 3.6; c.beginPath(); c.moveTo(-20, 0); c.lineTo(-20, -112); c.lineTo(12, -110); c.moveTo(-20, -92); c.lineTo(-4, -110); c.stroke() }
 
 export const build = follows('11-rhizanths-crossing', ({ beat }) => {
@@ -28,10 +28,12 @@ export const build = follows('11-rhizanths-crossing', ({ beat }) => {
   // Someone else had been gardening
   beat('«for a flower and»-1.6', (b) => {
     sands(b, 3)
-    palms(b, [[-4.4, 110, 2], [3.6, 118, 7], [5, 92, 1]])
+    palms(b, [[-4.4, 110, 3], [-2.9, 84, 2], [3.7, 118, 5], [5.2, 96, 1]])
     b.shot(0, 1.7, 4.6).pan('«someone else had»-0.4', 0.6, 1.5, 4).pan('«very much did not»', 0, 1.7, 4.4)
     b.mood({ night: 0.2 }).mood({ dim: 0.16 }, '«someone else had»')
-    ;[[0.4, 46], [1.1, 34], [1.7, 58], [2.3, 38], [2.9, 50], [0.8, 24]].forEach(([x, h], n) => b.set(mushroom(h), x, { w: h * 1.2, h: h * 1.25, on: 'act', z: -0.8 + (n % 2) * 1.5, in: `«someone else had»+${(n * 0.25).toFixed(2)}`, takes: 1.8 }))
+    // Fungus, of the sort that makes people see things
+    // The large ones stand behind the others, so that people are still seen in front of them
+    ;[[0, 78, 0], [1.2, 17, 7], [1.3, 112, 5], [2.35, 20, 9], [2.7, 88, 8], [-0.05, 13, 6], [4.5, 124, 4], [3.15, 14, 1], [-1.6, 58, 3]].forEach(([x, h, kind], n) => place(b, `mushroom.${kind}`, x, h, { ...(h < 40 ? { on: 'act', z: 0.7, res: 8 } : { dark: 0.86, z: -7 }), flip: n % 3 === 1, in: `«someone else had»+${(n * 0.25).toFixed(2)}`, takes: 1.8 }))
     b.set((c) => lily(c, 14), 3.5, { hand: 0, w: 50, h: 44, size: 1.1, on: 'act', z: 0.4 })
     b.light(3.5, 0.85, 0.5, 0.5, 0.5)
     b.crowd(['priest'], [0.5, 1.9, 2.8], { from: '«tended by people»-0.6', face: 1, turns: [['«very much did not»-0.2', -1]], do: [['«very much did not»+0.6', 'guard']] })

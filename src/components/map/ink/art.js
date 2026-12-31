@@ -1,4 +1,4 @@
-import { FAINT, INK, LIGHT, WASH } from '../scenes/figures'
+import { INK, LIGHT, WASH } from '../scenes/figures'
 import { hash } from './hash'
 import { limb, shape, spline } from './shapes'
 
@@ -160,45 +160,6 @@ export function monstera(c, x, y, angle, size, seed = 1) {
   limb(c, spline([[x, y], [x + size * 0.1 * Math.sign(angle || 1), y + size * 0.4], [x - size * 0.05, y + size * 0.9]]), () => size * 0.012 + 0.2)
 }
 
-// Old rainforest: trunks on walls of root, vines, and leaves against the sky
-export function jungle(c, w, h, seed, tone = FAINT) {
-  let n = seed * 17
-  const rnd = () => hash(n++ * 1.91)
-  for (const far of [1, 0]) {
-    c.fillStyle = c.strokeStyle = far ? '#a8936c' : tone
-    const count = far ? 7 : 5
-    for (let i = 0; i < count; i++) {
-      const x = ((i + 0.5 + (rnd() - 0.5) * 0.7) / count - 0.5) * w
-      const r = (far ? 3 : 5.5) + rnd() * (far ? 3 : 6)
-      const bend = (rnd() - 0.5) * 16
-      const trunk = spline([[x, 2], [x + bend * 0.2, -h * 0.25], [x + bend, -h * 0.6], [x + bend * 0.6, -h * 1.12]])
-      limb(c, trunk, (k) => r * (1 - 0.35 * k) * (1 + 0.06 * Math.sin(k * 30 + i)))
-      // Roots like walls
-      for (let j = 0; j < 5; j++) { const s = j % 2 ? 1 : -1; const out = r * (2 + 2.4 * rnd()); shape(c, spline([[x + s * r * 0.3, -h * (0.14 + 0.14 * rnd())], [x + s * r * 0.95, -h * 0.07], [x + s * out * 0.6, -h * 0.022], [x + s * out, 2.6], [x, 3]], { fine: 5 })) }
-      // A creeper that winds up around it
-      const wind = Array.from({ length: 40 }, (_, k) => { const u = k / 39; return [x + bend * u + Math.sin(u * 17 + i) * (r * 1.25), -h * u] })
-      limb(c, wind, () => 0.55)
-      for (let k = 2; k < 40; k += 2) if (rnd() < 0.6) { const [vx, vy] = wind[k]; const a = rnd() * TAU; const l = 2 + rnd() * 3; shape(c, [[vx, vy], [vx + Math.cos(a - 0.4) * l, vy + Math.sin(a - 0.4) * l], [vx + Math.cos(a) * l * 1.7, vy + Math.sin(a) * l * 1.7], [vx + Math.cos(a + 0.4) * l, vy + Math.sin(a + 0.4) * l]]) }
-      // Branches with their own small forests
-      for (let j = 0; j < 3; j++) { const s = rnd() < 0.5 ? -1 : 1; const y = -h * (0.5 + 0.4 * rnd()); const l = 18 + rnd() * 30; const b = spline([[x + bend * 0.8, y], [x + bend + s * l * 0.5, y - 7 - rnd() * 8], [x + bend + s * l, y - 6 - rnd() * 16]]); limb(c, b, (k) => r * 0.26 * (1 - k) + 0.5); for (let q = 0; q < 4; q++) { const p = b[Math.floor((0.3 + 0.7 * rnd()) * (b.length - 1))]; fern(c, p[0], p[1], (rnd() - 0.5) * 3, 9 + rnd() * 9, { seed: q + j, leaf: 0.3 }) } }
-    }
-    // Lianas, some of them with leaves
-    for (let i = 0; i < 8; i++) {
-      const [a, b] = [(rnd() - 0.5) * w, 0]
-      const reach = a + (rnd() - 0.5) * 90
-      const low = -h * (0.42 + 0.4 * rnd())
-      const v = spline([[a, -h * 1.1], [lerp(a, reach, 0.3), lerp(-h, low, 0.8)], [lerp(a, reach, 0.55), low], [reach, -h * (0.9 + b)]], { fine: 14 })
-      limb(c, v, () => 0.45 + 0.4 * (i % 2))
-      if (i % 2) for (let k = 3; k < v.length; k += 3) { const l = 2 + 3 * rnd(); const s = rnd() - 0.5; shape(c, [v[k], [v[k][0] + s * 3 - 1, v[k][1] + l * 0.7], [v[k][0] + s * 4, v[k][1] + l * 1.7], [v[k][0] + s * 3 + 1.2, v[k][1] + l * 0.7]]) }
-    }
-    // The roof
-    for (let i = 0; i < 46; i++) { const x = (rnd() - 0.5) * w * 1.04; const y = -h * (0.97 + 0.16 * rnd()); if (rnd() < 0.45) fern(c, x, y, Math.PI * (rnd() < 0.5 ? 0.72 : -0.72) + rnd() * 0.6, 26 + rnd() * 22, { bow: 0.4, seed: i }); else monstera(c, x, y, Math.PI + (rnd() - 0.5) * 1.5, 13 + rnd() * 15, i) }
-  }
-  // It thins out towards the ground, in the damp
-  const damp = c.createLinearGradient(0, -h * 0.5, 0, 0)
-  damp.addColorStop(0, 'rgba(0,0,0,0)'); damp.addColorStop(1, 'rgba(0,0,0,.4)')
-  cut(c, () => { c.fillStyle = damp; c.fillRect(-w, -h * 0.5, w * 2, h * 0.5 + 10) })
-}
 // Leaves right in front of us. They are out of focus, so only their sweep matters
 export function undergrowth(c, w, h, seed) {
   c.fillStyle = INK
@@ -217,29 +178,6 @@ export function undergrowth(c, w, h, seed) {
     fern(c, x + 8 - i * 16, 14, (i ? -1 : 1) * 0.5, h * 0.8, { seed: seed + i })
   }
 }
-export function palm(c, h, seed, tone = WASH) {
-  c.fillStyle = c.strokeStyle = tone
-  const lean = (hash(seed) - 0.5) * h * 0.42
-  const trunk = spline([[0, 2], [lean * 0.1, -h * 0.35], [lean * 0.55, -h * 0.72], [lean, -h]], { fine: 12 })
-  limb(c, trunk, (k) => (h * 0.026 * (1 - 0.45 * k) + (k < 0.06 ? 1.8 : 0)) * (1 + 0.09 * Math.sin(k * h * 0.9)))
-  for (let i = 0; i < 13; i++) {
-    const a = lerp(-2.25, 2.25, i / 12) + (hash(seed + i) - 0.5) * 0.28
-    const l = h * (0.36 + 0.13 * hash(seed * 3 + i))
-    const rib = spline([[lean, -h], [lean + Math.sin(a) * l * 0.45, -h - Math.cos(a) * l * 0.42 - l * 0.13], [lean + Math.sin(a) * l * 0.82, -h - Math.cos(a) * l * 0.42 + l * 0.1], [lean + Math.sin(a) * l, -h - Math.cos(a) * l * 0.2 + l * 0.42]], { fine: 9 })
-    limb(c, rib, (k) => 0.8 * (1 - k) + 0.25)
-    c.beginPath()
-    for (let j = 2; j < rib.length - 1; j++) {
-      const [x, y] = rib[j]
-      const way = Math.atan2(rib[j + 1][1] - y, rib[j + 1][0] - x)
-      const k = j / rib.length
-      const m = l * 0.3 * Math.sin(Math.PI * (0.14 + 0.84 * k)) * (0.75 + 0.5 * hash(j + i * 9))
-      for (const s of [-1, 1]) { const b = way + s * (1.05 - 0.4 * k); const [ex, ey] = [x + Math.cos(b) * m, y + Math.sin(b) * m + m * 0.42]; c.moveTo(x - 0.5, y); c.quadraticCurveTo((x + ex) / 2, (y + ey) / 2 - m * 0.12, ex, ey); c.quadraticCurveTo((x + ex) / 2 + 0.7, (y + ey) / 2 + 0.4, x + 0.6, y) }
-    }
-    c.fill()
-  }
-  for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(lean + (i - 1.5) * 2.4, -h + 2.6 + (i % 2) * 1.6, 1.9, 0, 7); c.fill() }
-}
-
 // ── What is built ────────────────────────────────────────────────────────────
 
 // A roof of shingles, by its outline: left edge, ridge, right edge. Loose and missing ones
@@ -570,30 +508,6 @@ export function buttress(c, w, deep, seed, tone = INK) {
   shape(c, crag([[-w * 0.52, 2], [-w * 0.3, -1], [w * 0.34, 0], [w * 0.52, 3], [w * 0.62, deep * 0.3], [w * 0.86, deep * 0.62], [w * 0.96, deep], [-w * 0.9, deep], [-w * 0.74, deep * 0.55], [-w * 0.62, deep * 0.24]], 0.16, seed))
 }
 
-// Books, jars and skulls. Nobody has put them back in order.
-export function bookshelf(c, w, h, seed) {
-  c.fillStyle = c.strokeStyle = WASH
-  let n = seed * 41
-  const rnd = () => hash(n++ * 1.29)
-  shape(c, [[-w * 0.5, 2], [-w * 0.5, -h], [-w * 0.54, -h - 3], [-w * 0.46, -h - 6], [0, -h - 9], [w * 0.46, -h - 6], [w * 0.54, -h - 3], [w * 0.5, -h], [w * 0.5, 2]])
-  const rows = Math.round(h / 18)
-  for (let r = 0; r < rows; r++) {
-    const [top, floor] = [-h + (r * h) / rows + 2, -h + ((r + 1) * h) / rows - 1]
-    cut(c, () => c.fillRect(-w * 0.46, top, w * 0.92, floor - top), 0.62)
-    let x = -w * 0.46
-    while (x < w * 0.45) {
-      const kind = rnd()
-      const high = (floor - top) * (0.6 + 0.32 * rnd())
-      const wide = Math.min(1.6 + 2.4 * rnd(), w * 0.46 - x)
-      if (kind < 0.08) x += 3
-      else if (kind < 0.13) { c.beginPath(); c.arc(x + 3.4, floor - 3.8, 3.3, 0, 7); c.fill(); c.fillRect(x + 1.6, floor - 2, 3.6, 2); x += 7.4 }
-      else if (kind < 0.19) { shape(c, spline([[x + 0.6, floor], [x, floor - 5], [x + 1.8, floor - 8], [x + 1.8, floor - 10.6], [x + 4.2, floor - 10.6], [x + 4.2, floor - 8], [x + 6, floor - 5], [x + 5.4, floor]], { fine: 4 })); x += 6.8 }
-      else if (kind < 0.27 && wide > 1) { c.save(); c.translate(x, floor); c.rotate(0.24); c.fillRect(0, -high, wide, high); c.restore(); x += wide + high * 0.22 }
-      else { c.fillRect(x, floor - high, wide - 0.35, high); cut(c, () => c.fillRect(x + 0.4, floor - high * 0.8, Math.max(0.3, wide - 1.2), 0.5), 0.4); x += wide }
-    }
-  }
-}
-
 // A flower with torn petals. open: 0 to 1
 export function blossom(c, size, open, t, seed) {
   if (open <= 0) return
@@ -704,17 +618,6 @@ export function skull(c, size, { tone = INK, seed = 1 } = {}) {
     for (const s of [-1, 1]) { line(c, spline([[s * 0.8, -0.42], [s * 0.7, -0.3], [s * 0.72, -0.12]])); line(c, spline([[s * 0.6, 0.18], [s * 0.42, 0.24], [s * 0.34, 0.42]])); line(c, spline([[s * 0.16, -0.46], [s * 0.36, -0.53], [s * 0.6, -0.45]])) }
   }, 0.6)
   c.restore()
-}
-// A letter with a seal, from behind
-export function letter(c, w, h) {
-  c.fillStyle = INK
-  shape(c, crag([[-w / 2, -h / 2], [w / 2, -h / 2 + 0.6], [w / 2 - 0.5, h / 2], [-w / 2 + 0.3, h / 2 - 0.4], [-w / 2, -h / 2]], 0.03, 3))
-  c.lineCap = 'round'
-  cut(c, () => { c.lineWidth = 0.7; line(c, spline([[-w / 2 + 1, -h / 2 + 1], [-w * 0.2, -h * 0.08], [0, h * 0.13], [w * 0.2, -h * 0.08], [w / 2 - 1, -h / 2 + 1]])); c.lineWidth = 0.5; line(c, [[-w / 2 + 1, h / 2 - 1], [-w * 0.12, h * 0.02]]); line(c, [[w / 2 - 1, h / 2 - 1], [w * 0.12, h * 0.02]]) }, 0.7)
-  const seal = spline(Array.from({ length: 15 }, (_, i) => { const a = (i / 15) * TAU; const r = h * (0.17 + 0.035 * hash(i * 3)); return [Math.cos(a) * r, h * 0.12 + Math.sin(a) * r] }), { closed: true, fine: 5 })
-  cut(c, () => shape(c, seal.map(([x, y]) => [x * 1.12, h * 0.12 + (y - h * 0.12) * 1.12])), 0.6)
-  shape(c, seal)
-  cut(c, () => { c.lineWidth = 0.45; c.beginPath(); c.arc(0, h * 0.12, h * 0.115, 0, 7); c.stroke(); for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU - Math.PI / 2; line(c, [[0, h * 0.12], [Math.cos(a) * h * 0.09, h * 0.12 + Math.sin(a) * h * 0.09]]) } }, 0.7)
 }
 // A water lily that opened on land
 export function lily(c, size) {

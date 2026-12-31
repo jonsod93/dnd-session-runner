@@ -1,0 +1,42 @@
+// What does not move by itself, from sheets with many drawings beside each other: trees,
+// treehouses, furniture, things to drink tea from, letters, mushrooms, moths and the
+// Endeavor. And living spells and a chef of fire, who are all of a piece. For each of them the box around it in the pixels of its sheet, [left, top, right, bottom].
+// Only what is mostly inside the box comes along, so leaves may reach into a neighbour's.
+// Used by build-ink-cutouts.mjs, and drawn by src/components/map/ink/things.js.
+const numbered = (name, boxes) => Object.fromEntries(boxes.map((box, i) => [`${name}.${i}`, box]))
+
+export const THINGS = {
+  endeavor: { scale: 1, things: { endeavor: [0, 0, 1774, 887] } },
+  // From left to right, the upper row first
+  'jungle-trees': { scale: 0.9, things: numbered('jungle', [[9, 13, 491, 417], [483, 30, 749, 417], [704, 79, 1121, 416], [1082, 9, 1384, 417], [1313, 105, 1764, 418], [12, 454, 298, 852], [291, 449, 741, 855], [751, 451, 1037, 855], [1030, 451, 1466, 855], [1447, 529, 1754, 855]]) },
+  'desert-trees': { scale: 0.9, things: numbered('desert', [[24, 10, 360, 440], [303, 61, 564, 439], [570, 52, 885, 439], [893, 55, 1206, 439], [1190, 137, 1467, 438], [1377, 61, 1766, 438], [20, 492, 295, 853], [271, 486, 494, 854], [492, 548, 908, 851], [864, 509, 1205, 853], [1188, 515, 1513, 854], [1484, 510, 1756, 856]]) },
+  treehouses: { scale: 0.95, things: numbered('treehouse', [[11, 8, 437, 430], [415, 8, 950, 426], [943, 9, 1431, 430], [1435, 6, 1764, 424], [21, 454, 480, 866], [497, 463, 931, 865], [947, 452, 1297, 867], [1298, 453, 1762, 867]]) },
+  mushrooms: { scale: 0.7, things: numbered('mushroom', [[37, 23, 357, 421], [390, 22, 687, 422], [761, 25, 1057, 421], [1069, 33, 1445, 422], [1455, 20, 1744, 424], [24, 461, 358, 854], [387, 452, 698, 851], [702, 472, 1024, 853], [1063, 455, 1327, 853], [1351, 455, 1747, 852]]) },
+  moths: { scale: 0.5, things: numbered('moth', [[31, 13, 436, 317], [456, 32, 899, 274], [913, 10, 1339, 318], [1331, 34, 1757, 276], [16, 342, 451, 545], [449, 326, 865, 569], [872, 329, 1320, 580], [1311, 342, 1768, 550], [11, 610, 434, 863], [448, 591, 862, 877], [874, 634, 1302, 840], [1303, 603, 1764, 872]]) },
+  furniture: {
+    scale: 0.9, things: {
+      ...numbered('pillar', [[15, 23, 106, 310], [129, 23, 226, 310], [241, 20, 367, 314], [386, 19, 525, 316]]),
+      ...numbered('shelf', [[562, 8, 787, 329], [811, 12, 1054, 325], [1076, 13, 1341, 318], [1359, 16, 1572, 321]]),
+      ladder: [1583, 42, 1698, 325], armchair: [215, 395, 378, 582], chair: [394, 383, 499, 574], stool: [519, 470, 595, 571], bench: [622, 486, 777, 571],
+      table: [787, 349, 1124, 569], roundtable: [1138, 414, 1304, 571], desk: [1325, 345, 1582, 572], lectern: [1601, 378, 1745, 576],
+      fireplace: [10, 614, 282, 858], shrine: [315, 595, 589, 858], altar: [627, 641, 840, 858],
+      chest: [1142, 700, 1313, 834], crates: [1337, 656, 1499, 837], barrels: [1512, 648, 1767, 855],
+    },
+  },
+  teaware: {
+    scale: 0.6, things: {
+      ...numbered('cup', [[13, 88, 216, 232], [473, 93, 676, 232], [694, 67, 885, 233]]), mug: [1121, 64, 1318, 237], goblet: [1330, 32, 1524, 236],
+      teapot: [20, 314, 334, 560], kettle: [579, 293, 834, 561], tray: [29, 602, 432, 860], cakes: [465, 575, 709, 861], jar: [1242, 621, 1439, 860],
+    },
+  },
+  umbrials: { scale: 0.9, things: numbered('umbrial', [[0, 0, 316, 497], [318, 0, 618, 497], [622, 0, 926, 497], [930, 0, 1202, 497], [1212, 0, 1536, 497], [0, 500, 296, 1020], [290, 500, 606, 1020], [604, 500, 916, 1020], [918, 500, 1206, 1020], [1210, 495, 1536, 1020]]) },
+  'fire-elemental': { scale: 0.7, things: { blaze: [20, 5, 1000, 1520] } },
+  letters: {
+    scale: 0.6, things: {
+      ...numbered('writ', [[24, 22, 308, 400], [340, 12, 692, 448], [714, 22, 1000, 430], [1038, 20, 1310, 430]]),
+      ...numbered('envelope', [[24, 464, 280, 626], [322, 462, 574, 622], [612, 472, 865, 626], [908, 472, 1174, 622]]),
+      ...numbered('bundle', [[1205, 420, 1478, 630], [1512, 446, 1756, 642]]),
+      page: [660, 650, 950, 872], inkwell: [1044, 632, 1240, 868],
+    },
+  },
+}

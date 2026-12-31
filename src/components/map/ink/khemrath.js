@@ -3,7 +3,7 @@ import { chain, huntersMap } from '../scenes/places'
 import { blossom, colossus, portal, tree } from './art'
 import { tattoos } from './beasts'
 import { hash } from './hash'
-import { cliffs, columns, minarets, shelves, spires, stands } from './sets'
+import { cliffs, columns, minarets, place, shelves, spires, stands } from './sets'
 import { follows } from './story'
 
 const giants = (b, y = 0) => {
@@ -78,7 +78,7 @@ export const build = follows('20-khemrath', ({ beat }) => {
     b.mood({ back: 1.5, dim: 0.12 }).mood({ dim: 0.36 }, '«Every spell every»', undefined, 14)
     stands(b, 0.9, { w: 76 })
     b.shot(0, 1.6, 4.4).pan('«final confession»-1', 0.3, 1.45, 3).pan('«takes the lives»-0.6', 0, 1.7, 4.4).pan('«Every spell every»', 0, 2, 5).pan('«Go on count»', -0.2, 1.4, 3)
-    b.set((c) => { c.fillStyle = '#110905'; c.fillRect(-9, -13, 18, 24) }, 0.35, { y: 1.42, w: 30, h: 16, below: 14, size: 0.62, on: 'act', z: 0.7, in: '«final confession»-0.4', turn: () => -0.2, dark: 0.7 })
+    place(b, 'writ.0', 0.4, 17, { y: 1.16, res: 16, on: 'act', z: 0.7, in: '«final confession»-0.4', turn: () => -0.14, dark: 0.85 })
     b.light(0.4, 1.5, 0.7, 0.4, '«final confession»-0.4', '«Every spell every»')
     b.party({ samuel: { x: -0.2, do: [['«final confession»-0.4', 'hold'], ['«Every spell every»+2', 'stand']], nod: [['«final confession»', 0.25], ['«Go on count»', 0.45]] }, odd: { x: 2.2, face: -1, nod: [['«that something is»', 0.4]] }, marigold: { x: -1.1, nod: [['«that something is»+0.6', 0.3]] }, chamel: { x: -2, nod: [['«that something is»+0.9', 0.35]] } }, { later: true })
     // Every little light to read by, and what each of them costs

@@ -1,7 +1,7 @@
 import { altar, crystal, rubble, sandstorm } from '../scenes/places'
 import { stones } from './art'
-import { crates } from '../scenes/props'
-import { cliffs, columns, dunefarer, hollow, minarets, sands, tents } from './sets'
+import { orumai } from './creatures'
+import { cliffs, columns, dunefarer, hollow, minarets, place, sands, tents } from './sets'
 import { PLATFORM } from './skimmers'
 import { follows } from './story'
 
@@ -14,7 +14,7 @@ export const build = follows('15-solans-caravan', ({ beat }) => {
     const lean = { bow: [['«a sandstorm»', 0.45], ['«a little something»-0.6', 0]], nod: [['«a sandstorm»', 0.2], ['«a little something»-0.6', 0]] }
     b.party({ odd: { x: -0.4, ...lean }, samuel: { x: 0.2, ...lean, go: [['«a crate stamped»-1.6', 0.7, 1.6]], do: [['«a crate stamped»+0.4', 'tend'], ['«miners from home»+1', 'stand']] }, marigold: { x: -1, ...lean }, chamel: { x: -1.8, ...lean } }, { later: true, walk: 1, takes: 3.6 })
     b.set((c, t) => sandstorm(c, 340, 180, t, 1), 0, { w: 420, h: 220, size: 1.1, on: 'mid', z: -2, live: true, fps: 30, res: 1, glows: true, in: '«a sandstorm»-0.8', out: '«a little something»-1.4', takes: 1.4 })
-    b.set((c) => { c.rotate(-0.12); crates(c, 2) }, 1.75, { w: 80, h: 70, size: 0.95, on: 'act', z: -0.3, in: '«a little something»-0.6' })
+    place(b, 'crates', 1.75, 36, { on: 'act', z: -0.3, res: 6, in: '«a little something»-0.6' })
   })
   // Missing one son
   beat('«Then came the»', (b) => {
@@ -37,15 +37,18 @@ export const build = follows('15-solans-caravan', ({ beat }) => {
   // So thoroughly forgotten
   const tomb = (b, stones = () => 1) => {
     hollow(b, 31, { w: 420, h: 190 })
-    columns(b, [-4.2, -2.9, 4.4], { broken: [1] })
+    columns(b, [-4.2, -2.9, 4.4], { kind: 1, broken: [1] })
     b.set((c) => altar(c, 92), 1.2, { w: 130, h: 60, size: 1, on: 'act', z: -1, dark: 0.9 })
     ;[[-0.4, 46, 0], [0.5, 62, 1], [2, 64, 2], [2.9, 48, 3]].forEach(([x, h, n]) => { b.set((c) => crystal(c, h, 1, n, 0), x, { w: h * 1.2, h: h * 1.1, on: 'act', z: n % 2 ? -1.6 : 0.4, dark: 0.85, k: (s, t) => stones(t) }); b.light((s, t) => { const u = (s * 0.35 + n * 0.25) % 1; return [1.3 + (x - 1.3) * u, 1.2 + (h / 60 - 0.5) * u] }, 0, 0.13, 0.7 * stones(b.from + 3)) })
   }
+  // Orumai, who has waited long enough
+  const king = (b, reach, how) => b.set((c, t) => orumai(c, t, { reach: reach(t) }), 3.35, { w: 72, h: 90, below: 8, hand: 0, res: 8, on: 'act', z: -0.7, live: true, fps: 30, ...how })
   beat('«So down went»', (b) => {
     tomb(b)
     b.shot(-1, 1.7, 4.4).pan('«There lay the»-0.6', 1.2, 1.4, 3.2).pan('«waited»-1', 1.6, 1.8, 4.2)
     b.who('boy', { x: 1.6, y: 1, do: [[-9, 'lie']], face: 1, clean: false, z: -0.4 })
-    b.who('forgotten_king', { x: 3.3, face: -1, from: '«waited»-1.2', enter: 2.4, raised: [['«someone elses body»-1', 0.7, 2]] })
+    const wants = b.ramp([['«someone elses body»-1', 1, 2]])
+    king(b, (t) => wants(t), { in: '«waited»-1.2', takes: 2.4 })
     b.party({ odd: -0.9, samuel: -1.9, marigold: -1.4, chamel: -2.7 }, { later: true, walk: 1, takes: 5 })
   })
   beat('«They broke the»', (b) => {
@@ -54,7 +57,8 @@ export const build = follows('15-solans-caravan', ({ beat }) => {
     b.shot(0.9, 1.7, 4.4)
     b.party({ odd: { x: -0.6, go: [[0, 0.1, 0.8]], do: [['«shattered the»-0.8', 'strike'], ['«pulled diego»', 'hold']], strikes: [['«shattered the»-0.8', 1.6]], armed: [0, '«pulled diego»-0.2'] }, samuel: { x: -1.7, do: [['«shattered the»-0.4', 'shoot']] }, marigold: -1.2, chamel: -2.6 }, { later: true, as: 'guard' })
     b.who('boy', { x: 1.6, y: [[-1, 1, 0.01], ['«pulled diego»', 0, 1]], go: [['«pulled diego»', 0.6, 1.2]], do: [[-9, 'lie'], ['«pulled diego»-0.2', 'rise', { speed: 1.2 }]], face: 1, clean: false, z: -0.4 })
-    b.who('forgotten_king', { x: 3.3, face: -1, to: '«pulled diego»+0.6', leave: 1.8, do: [['«shattered the»+0.2', 'blown']] })
+    const falls = b.ramp([['«shattered the»+0.1', 1, 1.4]])
+    king(b, () => 1, { out: '«shattered the»+0.9', takes: 1.8, move: (s, t) => [0.7 * falls(t), 0], turn: (s, t) => -0.3 * falls(t) })
     b.set((c, t) => rubble(c, 190, 90, t, 3, 0.7), 1.3, { w: 210, h: 100, on: 'act', z: 0.8, live: true, in: '«shattered the»', out: '«shattered the»+1.6', takes: 0.3 })
     b.hit('«shattered the»+0.1', 1, 1, 12)
   }, { forms: 0.7 })
@@ -66,7 +70,7 @@ export const build = follows('15-solans-caravan', ({ beat }) => {
     b.who('solan', { x: 1.6, face: -1, do: [[0.8, 'kneel'], ['«grateful princes»', 'stand'], ['«He paid in»', 'hold'], ['«lightbender fur»', 'stand']] })
     b.who('boy', { x: 2.5, face: -1, z: 0.3 })
     b.party({ odd: -0.6, samuel: -1.5, marigold: { x: -0.1, gap: 0.8 }, chamel: -2.3 }, { later: true })
-    b.set((c) => { c.fillStyle = '#110905'; c.fillRect(-20, -17, 40, 17); c.beginPath(); c.moveTo(-20, -19); c.lineTo(-23, -34); c.quadraticCurveTo(0, -44, 22, -36); c.lineTo(20, -19); c.fill() }, 0.55, { w: 60, h: 50, on: 'act', z: 0.7, in: '«He paid in»-0.4' })
+    place(b, 'chest', 0.55, 25, { on: 'act', z: 0.7, res: 10, in: '«He paid in»-0.4' })
     b.light(0.55, 0.62, 0.45, 0.8, '«He paid in»-0.2')
   })
   // For once, nothing went wrong

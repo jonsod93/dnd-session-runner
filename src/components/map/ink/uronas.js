@@ -1,9 +1,10 @@
-import { chair, room, table } from '../scenes/places'
+import { room } from '../scenes/places'
 import { house as home, ruin } from './art'
 import { caveMouth } from './creatures'
 import { ease, lerp } from './figure'
 import { ribbon } from './props'
 import { conducting, height, raise } from './puppets'
+import { place, stands } from './sets'
 import { follows } from './story'
 
 // Uronas. The narrator himself: first as he is, then behind the stage with the puppets he
@@ -86,8 +87,13 @@ export const build = follows('01-uronas', ({ beat }) => {
   beat('«They came for a simple reading»', (b) => {
     b.shot(0.2, 1.65, 4.1).pan('«What they got instead»', 0.7, 1.5, 3.5)
     b.mood({ back: 1.5, dim: 0.1 })
-    b.set((c) => room(c, 270, 132, { seed: 5 }), 0.2, { w: 300, h: 150, size: 1.15 })
-    b.set((c) => table(c, 58), 1.75, { w: 90, h: 40, on: 'act', z: 0.4 })
+    b.set((c) => room(c, 270, 132, { seed: 5, shelves: false }), 0.2, { w: 300, h: 150, size: 1.15 })
+    stands(b, 1.75, { w: 60 })
+    // The will
+    place(b, 'inkwell', 1.2, 7, { y: 0.84, on: 'act', z: 0.6, res: 14 })
+    place(b, 'bundle.0', 2.25, 7, { y: 0.84, on: 'act', z: 0.2, res: 14 })
+    place(b, 'writ.3', 1.87, 13, { y: 0.97, on: 'act', z: 0.6, res: 16, in: 1.4, out: '«What they got instead»-0.4', takes: 0.6 })
+    for (const [x, n] of [[-3.1, 0], [3.7, 2]]) place(b, `shelf.${n}`, x, 118, { z: -8.6, dark: 0.82 })
     b.who('notary', { x: 2.55, face: -1, do: [[1, 'hold'], ['«What they got instead»', 'stand']], armed: true, nod: [[0.4, 0.3], ['«What they got instead»', 0]] })
     b.party({ odd: 0.5, samuel: { x: -0.4, nod: [['«What they got instead»+0.6', -0.15]] }, marigold: -1.1, chamel: -2 })
   })
@@ -104,9 +110,10 @@ export const build = follows('01-uronas', ({ beat }) => {
   beat('«found out that»', (b) => {
     b.shot(-0.4, 1.35, 3.2).pan('«saw no other way»', -0.3, 1.2, 2.6, 5)
     b.mood({ back: 1.7, dim: 0.25, warm: 0.3 })
-    b.set((c) => room(c, 230, 124, { seed: 3 }), -0.2, { w: 260, h: 145, size: 1.15 })
-    b.set((c) => chair(c), -0.95, { w: 60, h: 80, on: 'act', z: -0.5 })
-    b.set((c) => table(c, 60), 0.4, { w: 90, h: 40, on: 'act', z: 0.4 })
+    b.set((c) => room(c, 230, 124, { seed: 3, shelves: false }), -0.2, { w: 260, h: 145, size: 1.15 })
+    place(b, 'armchair', -0.95, 38, { on: 'act', z: -0.5, res: 8 })
+    for (const [x, n] of [[-2.9, 2], [2.7, 3]]) place(b, `shelf.${n}`, x, 116, { z: -8.6, dark: 0.82 })
+    stands(b, 0.42, { w: 50, kind: 'desk', laid: true, flip: true })
     b.who('aldric', { x: -0.75, as: 'sit', bow: [[1.5, 0.35], ['«saw no other way»+3', 0.75, 2.4]], nod: [['«saw no other way»+3', 0.3]] })
     b.light(0.75, 0.98, 0.55, 0.7, 0.4, '«saw no other way»+3.4')
     b.smoke(0.75, 0.95, { size: 0.35, begin: '«saw no other way»+3', until: '«saw no other way»+6' })

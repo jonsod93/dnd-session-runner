@@ -1,13 +1,12 @@
 import { huntersMap, tapestry } from '../scenes/places'
-import { bookshelf, letter } from './art'
 import { sword } from './props'
-import { columns, dunefarer, palms, sands, secondSun, stands, umbral } from './sets'
+import { columns, dunefarer, palms, sands, place, secondSun, shelves, stands, umbrial } from './sets'
 import { cloakSits, erasmusSits, skullThrone } from './creatures'
 import { follows } from './story'
 
 
 export const build = follows('14-zahraan-once-more', ({ beat }) => {
-  const palace = (b) => columns(b, [-4.4, -2.9, 2.9, 4.4])
+  const palace = (b) => columns(b, [-4.4, -2.9, 2.9, 4.4], { kind: 3 })
   beat('«Back from the»', (b) => {
     palace(b)
     b.shot(0.2, 1.7, 4.4)
@@ -35,7 +34,8 @@ export const build = follows('14-zahraan-once-more', ({ beat }) => {
     b.party({ samuel: { x: -1.3, nod: [['«The people they»', -0.35]] }, marigold: { x: -0.8, nod: [['«The people they»', -0.4]] }, chamel: { x: -2.1, nod: [['«The people they»', -0.35]] } })
     b.who('archmage', { x: 1.9, face: -1, from: '«had a visitor»+1', enter: 2, do: [['«He asked for»', 'talk'], ['«The prince said»-0.6', 'stand'], ['«offered them a»', 'talk'], ['«And if not»', 'stand']], raised: [['«And if not»', 0.7]] })
     b.light(1.9, 1.1, 1.1, 0.35, '«had a visitor»+1')
-    ;[[2.9, 0], [3.6, 1], [4.2, 2]].forEach(([x, n]) => b.set((c, t) => umbral(c, t * 0.6, n * 2), x, { y: 0.1, w: 90, h: 124, below: 26, size: 0.95, on: 'act', z: -1, live: true, dark: 0.62, in: `«new friends»+${(n * 0.4).toFixed(1)}`, takes: 1.6 }))
+    // Lightning, smoke and night
+    ;[[2.95, 6, 64], [4.05, 1, 68], [5.2, 9, 72]].forEach(([x, kind, high], n) => umbrial(b, kind, x, high, { dark: 0.85, in: `«new friends»+${(n * 0.4).toFixed(1)}`, takes: 1.6 }))
     // Shining in the air, one by one
     ;['widow', 'children.0', 'children.1', 'brother', 'odds_mother'].forEach((name, n) => {
       const x = -2.9 + n * 1.35
@@ -54,7 +54,7 @@ export const build = follows('14-zahraan-once-more', ({ beat }) => {
   beat('«At its school»', (b) => old(b))
   function old(b) {
     b.mood({ back: 1.5, dim: 0.16 }).mood({ dim: 0.36 }, '«someone found him»-0.6')
-    ;[-3.8, 4].forEach((x, i) => b.set((c) => bookshelf(c, 84, 124, 4 + i * 5), x, { w: 100, h: 140, hand: 0, size: 1.15 }))
+    shelves(b, [-3.8, 4.1], { high: 128, size: 1.15 })
     b.shot(0, 1.8, 4.4).pan('«Kneeling»-0.8', 0.9, 1.9, 3.2).pan('«someone found him»-0.6', -0.4, 1.7, 4.4, 1.6)
     b.set((c) => tapestry(c, 150, 122), 1, { y: 0.8, w: 170, h: 136, on: 'act', z: -2, dark: 0.75 })
     b.set((c) => skullThrone(c), 1.05, { y: 1.35, w: 272, h: 174, below: 6, hand: 0, res: 4, size: 0.42, on: 'act', z: -1.6, dark: 1.2, in: '«the skeletal jaws»-0.6' })
@@ -136,7 +136,7 @@ export const build = follows('14-zahraan-once-more', ({ beat }) => {
     b.mood({ dim: 0.2 }, '«Might»')
     b.who('prince', { x: 1.7, face: -1, do: [[0.8, 'talk'], ['«Delivered to the»', 'stand']], nod: [['«Im sure it says»', 0.12]] })
     b.party({ odd: { x: -1.8 }, samuel: { x: -0.3, do: [['«Delivered to the»-0.6', 'hold'], ['«Might»+0.6', 'stand']] }, marigold: -1, chamel: -2.5 }, { later: true })
-    b.set((c) => letter(c, 64, 42), 0.7, { hand: 0, y: 2.5, w: 80, h: 30, below: 30, size: 0.62, on: 'act', z: 0.5, in: '«Delivered to the»-0.6', dark: 0.85 })
+    place(b, 'envelope.3', 0.7, 27, { y: 2.08, res: 12, on: 'act', z: 0.5, in: '«Delivered to the»-0.6', dark: 0.85 })
     b.light(0.7, 2.5, 0.8, 0.4, '«Delivered to the»-0.4')
   })
 })

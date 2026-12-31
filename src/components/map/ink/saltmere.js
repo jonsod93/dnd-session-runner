@@ -1,6 +1,6 @@
 import { werewolf } from './creatures'
 import { bed, blanket, fog, mill, rain } from '../scenes/places'
-import { DECK, chamber, homes, pier, sea, stands, vessel } from './sets'
+import { DECK, chamber, homes, pier, place, sea, stands, vessel } from './sets'
 import { follows } from './story'
 
 const pour = (b) => b.set((c, t) => rain(c, 330, 170, t * 0.8, 0.5), 0, { w: 340, h: 180, on: 'mid', size: 1.15, live: true, fps: 24, res: 1.6 })
@@ -42,6 +42,8 @@ export const build = follows('05-saltmere', ({ beat }) => {
     chamber(b, 11)
     b.shot(0.2, 1.7, 4.2).pan('«rather loud in»-0.6', 0.4, 1.7, 3.6).pan('«the Stray Wolf»-1.2', 1.5, 1.6, 3.6)
     stands(b, 0.5, { w: 78 })
+    for (const x of [-0.45, 1.5]) place(b, 'mug', x, 6.4, { y: 0.84, on: 'act', z: 0.6, res: 14, flip: x < 0 })
+    place(b, 'barrels', 4.1, 42, { on: 'act', z: -1.6, dark: 0.8, res: 6 })
     b.who('kira', { x: 0.5, y: 0.82, z: 0.3, do: [['«rather loud in»-0.4', 'talk', { speed: 0.9 }], ['«the Stray Wolf»-0.6', 'stand']], from: '«rather loud in»-1.6' })
     b.party({ odd: -1, samuel: -1.9, marigold: -1.4, chamel: { x: -2.7, playing: [['«rather loud in»-1', '«the Stray Wolf»-1']] } }, { alone: true })
     b.crowd(['sailors.0', 'citizens.2'], [2.2, 3.3], { face: -1, to: '«the Stray Wolf»-0.8' })

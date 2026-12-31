@@ -7,7 +7,7 @@ import { tailor } from './tailor'
 // drawing of their own, by name: king, akram, everybody at the court of Mírgorûn, idris, who
 // tells the story, and aldric, brecca, merrick, solan and his heir, flay and the illithid at
 // her side, veradis and aeron, and the Black Iron Pact: anthracia, athenodorus, avalla,
-// erasmus, cloak and qar. And rhazim. Where to cut them: scripts/ink-people.mjs and
+// erasmus, cloak and qar. And rhazim and the dryad. Where to cut them: scripts/ink-people.mjs and
 // scripts/ink-more-people.mjs.
 
 // Metres to a pixel, how tall that makes them compared to somebody of 57 in the flat cast
@@ -15,10 +15,10 @@ const KINDS = { h: [0.00228, 1], e: [0.00228, 1], t: [0.0023, 1], d: [0.00248, 0
   amara: [0.00135, 1], blackthorn: [0.00137, 1], calai: [0.00133, 1], eldrina: [0.00115, 0.8], kestrell: [0.0009, 0.68], fellcrest: [0.00125, 1], seraphine: [0.00118, 1], quenlin: [0.00126, 1], vaiel: [0.00128, 1], matriarch: [0.0013, 1],
   idris: [0.00126, 1],
   aldric: [0.00122, 1], brecca: [0.00123, 1], merrick: [0.00121, 1], solan: [0.00122, 1], heir: [0.00122, 1], flay: [0.0012, 1], illithid: [0.0012, 1], veradis: [0.00103, 0.74], aeron: [0.00104, 0.74],
-  anthracia: [0.00121, 1], athenodorus: [0.00128, 1], avalla: [0.00122, 1], erasmus: [0.00128, 1], cloak: [0.00118, 1], qar: [0.0012, 1], rhazim: [0.00121, 1],
+  anthracia: [0.00121, 1], athenodorus: [0.00128, 1], avalla: [0.00122, 1], erasmus: [0.00128, 1], cloak: [0.00118, 1], qar: [0.0012, 1], rhazim: [0.00121, 1], dryad: [0.00218, 1],
 }
 const kindOf = (who) => KINDS[who] ?? KINDS[who[0]]
-const WOMEN = new Set(['h4', 'h5', 'h6', 'e4', 'e5', 'e6', 'd4', 'd5', 'd6', 't4', 't5', 't6', 'g4', 'g5', 'g6', 'o4', 'o5', 'o6', 'u4', 'n5', 'amara', 'calai', 'eldrina', 'kestrell', 'fellcrest', 'seraphine', 'matriarch', 'flay', 'anthracia', 'avalla'])
+const WOMEN = new Set(['h4', 'h5', 'h6', 'e4', 'e5', 'e6', 'd4', 'd5', 'd6', 't4', 't5', 't6', 'g4', 'g5', 'g6', 'o4', 'o5', 'o6', 'u4', 'n5', 'amara', 'calai', 'eldrina', 'kestrell', 'fellcrest', 'seraphine', 'matriarch', 'flay', 'anthracia', 'avalla', 'dryad'])
 const WIDE = new Set(['h6', 'e6', 't6', 'o6']) // sleeves so wide that the far one only looks right as it hangs
 // Whose hands are in their pockets, folded or busy in the drawing. They stand like that, and
 // use the arms of somebody dressed much like them for everything else: [r, l]

@@ -3,6 +3,7 @@ import { buttress, mountainside } from './art'
 import { paste } from './cutout'
 import { drawn } from './drawn'
 import { ease } from './figure'
+import { HARNESS } from './skimmers'
 
 // Beasts, monsters and whoever else is not built like the rest of us, from the drawings in
 // assets/silhouettes/: cut into as few pieces as their joints call for (see BEASTS in
@@ -109,6 +110,88 @@ export function trollAsleep(c, t) {
   c.save()
   c.scale(1 + 0.008 * breath, 1 + 0.022 * breath)
   drawnAt(c, 0.0026, [750, 925], () => paste(c, ['troll'], INKED))
+  c.restore()
+}
+
+// ── Orumai ───────────────────────────────────────────────────────────────────
+
+// The forgotten king, wrapped for his grave. He reaches to the left, and there he looks too.
+// reach: 0 to 1
+export function orumai(c, t, { reach = 0 } = {}) {
+  c.save()
+  // His rags are never quite still
+  c.transform(1, 0, 0.008 * wave(t, 0.7), 1, 0, 0)
+  drawnAt(c, 0.0018, [560, 1490], () => {
+    c.save(); c.translate(1060, 0); c.scale(-1, 1); piece(c, 'or.head', [530, 330], 0.03 * wave(t, 0.6) - 0.06 * reach); c.restore()
+    piece(c, 'or.arm', [385, 390], -0.42 * (1 - reach) + 0.03 * wave(t, 0.9))
+    paste(c, ['or.body'], INKED)
+  })
+  c.restore()
+}
+
+// ── Sand lizards ─────────────────────────────────────────────────────────────
+
+// They draw the platforms of the caravan (see skimmers.js). For each: where its harness is
+// tied, how far down the ground is, and where its tail and its legs turn
+const LIZARDS = [
+  { strap: [330, 298], tail: [605, 185], ff: [215, 190], fh: [460, 215], nf: [290, 175], nh: [555, 190] },
+  { strap: [1200, 300], tail: [1440, 190], ff: [1105, 195], fh: [1310, 215], nf: [1175, 185], nh: [1400, 195] },
+  { strap: [300, 573], tail: [580, 450], ff: [180, 485], fh: [415, 508], nf: [285, 475], nh: [480, 470] },
+]
+// It heads right, with its harness at HARNESS. gait: where it is in its stride, or null at rest
+export function sandLizard(c, t, { gait = null, seed = 0 } = {}) {
+  const n = seed % LIZARDS.length
+  const { strap: [x, ground], ...at } = LIZARDS[n]
+  const walks = gait !== null
+  const leg = (name, phase) => {
+    const lift = walks ? 9 * Math.max(0, Math.cos(gait + phase)) : 0
+    c.save(); c.translate(0, -lift); piece(c, `sl${n}.${name}`, at[name], walks ? 0.24 * Math.sin(gait + phase) : 0); c.restore()
+  }
+  const bob = walks ? 2.5 * Math.sin(gait * 2) : 1.4 * wave(t, 1.3, seed)
+  c.save()
+  c.translate(HARNESS[0], 0)
+  c.scale(-0.26, 0.26)
+  c.translate(-x, -ground)
+  leg('ff', Math.PI); leg('fh', 0)
+  c.save(); c.translate(0, bob)
+  piece(c, `sl${n}.tail`, at.tail, walks ? 0.035 * Math.sin(gait) : 0.02 * wave(t, 0.8, seed))
+  paste(c, [`sl${n}.body`], INKED)
+  c.restore()
+  leg('nh', Math.PI); leg('nf', 0)
+  c.restore()
+}
+
+// ── A treant ─────────────────────────────────────────────────────────────────
+
+// Once a tree like any other. down: 0 to 1, falling to the left
+export function treant(c, t, { down = 0 } = {}) {
+  c.save()
+  c.rotate(-1.3 * down)
+  drawnAt(c, 0.0044, [1050, 985], () => {
+    piece(c, 'treant.left', [850, 435], 0.05 * wave(t, 0.8) + 0.35 * down)
+    piece(c, 'treant.right', [1275, 460], -0.05 * wave(t, 0.8, 1) - 0.5 * down)
+    paste(c, ['treant.body'], INKED)
+  })
+  c.restore()
+}
+
+// The butterfly at the dryad's fingertips, around 0,0
+export function butterfly(c, t) {
+  const open = 0.35 + 0.65 * Math.abs(wave(t, 5) * wave(t, 0.7, 1))
+  c.save()
+  c.scale(open, 1)
+  drawnAt(c, 0.0021, [501, 250], () => paste(c, ['butterfly'], INKED))
+  c.restore()
+}
+
+// ── The Endeavor ─────────────────────────────────────────────────────────────
+
+// Valhedria's skyship, with its keel at 0,0, bound to the right. wide: in units
+export function endeavor(c, wide) {
+  c.save()
+  c.scale(-wide / 1774, wide / 1774)
+  c.translate(-880, -887)
+  paste(c, ['endeavor'], INKED)
   c.restore()
 }
 

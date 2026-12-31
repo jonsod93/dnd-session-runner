@@ -1,23 +1,19 @@
-import { chamber, cliffs, greens, nooses, palms, sea, woods } from './sets'
+import { chamber, cliffs, greens, nooses, palms, place, sea } from './sets'
 import { follows } from './story'
 
 const boat = (c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-32, -13); c.quadraticCurveTo(-24, 3, 0, 3); c.quadraticCurveTo(24, 3, 34, -15); c.quadraticCurveTo(12, -6, -32, -13); c.fill() }
-const stall = (c) => {
-  c.fillStyle = '#110905'
-  for (const [x, w, h] of [[-26, 34, 42], [26, 34, 38]]) { c.fillRect(x - w / 2, -4, w, 4); c.fillRect(x - w / 2 + 2, -h + 8, 2, h - 8); c.fillRect(x + w / 2 - 4, -h + 8, 2, h - 8); c.beginPath(); c.moveTo(x - w / 2 - 6, -h + 9); c.lineTo(x, -h - 6); c.lineTo(x + w / 2 + 6, -h + 9); c.fill(); for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(x - 10 + i * 5, -7, 2.4, 0, 7); c.fill() } }
-  c.fillRect(-48, 0, 96, 5)
-  for (const x of [-34, 34]) { c.beginPath(); c.moveTo(x, 4); c.lineTo(x * 0.3, 32); c.lineTo(x * 0.3 + 3, 32); c.lineTo(x + 4, 4); c.fill() }
-}
 
 export const build = follows('08-shadaras-cove', ({ beat }) => {
   // The jungle comes all the way down to the water
   beat('«Hot green»-1.6', (b) => {
     b.shot(0, 2.3, 5.8).pan('«Markets on platforms»-0.6', 0.8, 3, 5).pan('«merchants who swear»', 0.8, 1.8, 4.4)
     b.mood({ warm: 0.5 })
-    greens(b, 4)
-    woods(b, [[1.8, 82, 230, 0.4]], { dark: 1.5 })
-    palms(b, [[-3.8, 118, 3], [4.6, 104, 8]])
-    b.set(stall, 1.8, { y: 2.9, w: 120, h: 70, below: 40, size: 1.05, on: 'act', z: -2, dark: 0.85, in: '«Markets on platforms»-0.8' })
+    greens(b, 4, { dark: 0.34 })
+    palms(b, [[-3.9, 118, 1]], { wild: true })
+    // A town in the trees
+    place(b, 'treehouse.1', 1.7, 178, { z: -6, dark: 1.2, in: '«Markets on platforms»-1.6', takes: 2.4 })
+    place(b, 'treehouse.2', 5.4, 168, { z: -8, dark: 0.95, in: '«Markets on platforms»-1.2', takes: 2.4 })
+    place(b, 'treehouse.6', -2, 150, { z: -10, dark: 0.8, in: '«Markets on platforms»-0.8', takes: 2.4 })
     b.crowd(['t4', 't2', 'citizens.0'], [1, 2, 3.2], { face: -1, from: 1.6, each: (n) => (n ? {} : { do: [['«merchants who swear»', 'talk'], ['«merchants who swear»+4', 'stand']] }) })
     b.party({ odd: -0.4, samuel: -1.4, marigold: -0.8, chamel: -2.1 }, { walk: 1, takes: 5 })
     sea(b, { y: -0.25, x: -1 })

@@ -1,7 +1,7 @@
 import { glassTomb } from '../scenes/places'
 import { gateway, stones } from './art'
 import { shard } from './props'
-import { columns, hollow, ring, sands, secondSun, stands } from './sets'
+import { columns, hollow, place, ring, sands, secondSun, stands } from './sets'
 import { oddsHand, rhazimTurned, soup } from './creatures'
 import { follows } from './story'
 import { lightbender as beast, ygzereth } from './traced'
@@ -99,10 +99,10 @@ export const build = follows('12-zahraan', ({ beat }) => {
   })
   // Seven hands between them
   const hall = (b) => {
-    columns(b, [-4.4, -2.9, 2.9, 4.4])
+    columns(b, [-4.4, -2.9, 2.9, 4.4], { kind: 3 })
     b.mood({ back: 1.4, warm: 0.4 })
-    stands(b, 0.2, { w: 200, cloth: true, z: 0.6 })
-    b.set((c) => { c.fillStyle = '#110905'; for (const x of [-78, -40, 44, 84]) { c.beginPath(); c.ellipse(x, 0, 9, 3.6, 0, Math.PI, 0); c.fill(); c.fillRect(x + 13, -10, 1.6, 10); c.beginPath(); c.moveTo(x + 10, -16); c.lineTo(x + 17.6, -16); c.lineTo(x + 13.8, -8); c.fill() } }, 0.2, { y: 0.85, w: 200, h: 20, below: 4, on: 'act', z: 0.7 })
+    stands(b, 0.2, { w: 200, laid: [true, false, true], z: 0.6 })
+    ;[['goblet', -0.55, 8], ['cakes', 0.2, 15], ['goblet', -1.2, 8]].forEach(([name, x, high]) => place(b, name, x, high, { y: 0.84, on: 'act', z: 0.7, res: 12, flip: x < 0 }))
   }
   beat('«And so a dinner»', (b) => {
     hall(b)
