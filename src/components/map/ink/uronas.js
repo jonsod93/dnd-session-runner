@@ -126,7 +126,7 @@ export const build = follows('01-uronas', ({ beat }) => {
       place(b, `artifact.${kind}`, x, high, { y, on: 'act', z: 0.6, res: 14, move: kind === 3 ? undefined : (s) => [0, 0.02 * Math.sin(s * 0.9 + n * 2)] })
       b.light(x, y + high / 62, 0.42, 0.5, `«collection of illegal»+${(n * 0.35 - 0.3).toFixed(2)}`.replace('+-', '-'))
     })
-    place(b, 'page', 0.98, 8.5, { y: 1.13, on: 'act', z: 0.7, res: 16, in: '«a letter to them»-0.1', takes: 0.6 })
+    place(b, 'page', 0.98, 8.5, { y: 1.13, on: 'act', z: 0.7, res: 16, in: '«a letter to them»+0.75', takes: 0.5 })
     b.party({ odd: -1.1, samuel: { x: 0.35, do: [['«a letter to them»', 'hold']], nod: [['«a letter to them»+0.6', 0.3]] }, marigold: -0.5, chamel: { x: -1.9, turns: [['«his books»', -1]] } }, { walk: 1, takes: 3, face: 1 })
   })
   // He was desperate, and saw no other way
