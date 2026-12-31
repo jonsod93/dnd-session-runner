@@ -6,7 +6,7 @@ import { INK, createMotes, drawMotes, drawRoad, drawStop } from '../tilted/ink'
 import { createStage } from '../tilted/stage'
 import TiltedPlane, { preloadImages, preloadTiles } from '../tilted/TiltedPlane'
 import { portraitsFor } from '../../data/loginStops'
-import { narrationFor } from '../../data/narration'
+import { narrationFor, recordingOf } from '../../data/narration'
 import { EFFECTS, soundsFor } from '../../data/soundscape'
 import { JourneyControls } from './JourneyControls'
 import { ListenerControls } from './ListenerControls'
@@ -14,7 +14,7 @@ import { FilmPortraits, PortraitGallery, PortraitStrip, PortraitWalls, StagePort
 import { createNarrator } from './narrator'
 import { createSoundscape, saveSounds, savedSounds } from './soundscape'
 import { arriveTimeline, departTimeline, prefersReducedMotion, sigilHtml } from './teleportEffects'
-import { filmFor, openFilm } from './ink'
+import { filmFor, openFilm, saidAt } from './ink'
 import { ashAt, sceneFor } from './scenes'
 import { ease } from './scenes/motion'
 import { createVoyage } from './scenes/voyage'
@@ -196,6 +196,17 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
     // How long a scene takes to go away
     const fallTime = () => (act?.film ? 1.4 : 0.6)
 
+    // Sounds that belong to something he says: [when, sound], and how far he has got
+    let moments = []
+    let heard = 0
+    function soundMoments() {
+      if (narrator.status !== 'playing') return
+      const now = narrator.time
+      // Nothing is made up for after a leap, only heard when he gets there himself
+      if (now > heard && now - heard < 1) for (const [at, sound] of moments) if (at > heard && at <= now) sounds.moment(sound)
+      heard = now
+    }
+
     // Acts out the moment that the narrator has got to
     function drawScene(project, dt) {
       // A page of ink takes its time, and waits until it is ready
@@ -309,6 +320,7 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
       const follow = reduced ? 1 : 1 - Math.exp(-dt * 3)
       camera.x += (target.x - camera.x) * follow
       camera.y += (target.y - camera.y) * follow
+      soundMoments()
       streamTiles()
       render(dt)
     }
@@ -342,6 +354,8 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
       const { scene, music } = soundsFor(waypoints, i)
       sounds.setTravelling(false)
       sounds.setScene(scene)
+      moments = (scene?.moments ?? []).map(([when, sound]) => [saidAt(recordingOf(waypoints, i), when), sound])
+      heard = 0
       sounds.setMusic(music)
       if (travelled && wp.type === 'event') sounds.effect(EFFECTS.arrive)
       setProgress(Math.round((i / Math.max(1, last)) * 100))

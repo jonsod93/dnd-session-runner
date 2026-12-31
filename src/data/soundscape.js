@@ -9,6 +9,9 @@ import { earlierVisits } from './loginStops'
 // heard over, and while he speaks everything is lowered further.
 // loops:   heard all the time
 // details: heard now and then, with [min, max] seconds of silence between
+// moments: heard once, when the narrator says «these words», or so many seconds before or
+//          after. Words that no ink scene waits for yet: run scripts/time-ink-scenes.mjs. Few and
+//          far between, for what matters most: no footsteps, no clashing swords.
 const file = (name) => `/sounds/${name}.mp3`
 const loop = (name, volume) => ({ src: file(name), volume })
 const detail = (name, volume, every) => ({ src: file(name), volume, every })
@@ -19,6 +22,9 @@ const SEA = loop('theme-sea', 0.3)
 const JUNGLE = loop('theme-jungle', 0.3)
 const DESERT = loop('theme-desert', 0.3)
 const COURT = loop('theme-court', 0.3)
+
+// The same every time one of the five is spent
+const STONE = loop('crystal-tone', 0.4)
 
 const HARBOUR_TOWN = {
   music: COURT,
@@ -43,6 +49,7 @@ const PLACES = {
     music: HEARTLAND,
     loops: [loop('spring-water', 0.17)],
     details: [detail('war-horn', 0.16, [25, 55])],
+    moments: [['«The first of five»-1.3', STONE]],
   },
   'Graymire': {
     music: HEARTLAND,
@@ -68,6 +75,7 @@ const PLACES = {
     music: HEARTLAND,
     loops: [loop('dead-wood-wind', 0.2)],
     details: [detail('crow', 0.16, [20, 45])],
+    moments: [['«Bare feet on»-1.4', loop('iron-door', 0.5)]],
   },
   "Shadara's Cove": {
     music: JUNGLE,
@@ -78,6 +86,7 @@ const PLACES = {
     music: JUNGLE,
     loops: [loop('stone-halls', 0.2)],
     details: [detail('stone-grind', 0.2, [18, 40]), detail('tunnel-drips', 0.16, [8, 20])],
+    moments: [['«Now came the second»+1.2', STONE]],
   },
   'The corpse of a Nightmare': {
     music: JUNGLE,
@@ -94,11 +103,13 @@ const PLACES = {
       music: DESERT,
       loops: [loop('desert-wind', 0.18)],
       details: [detail('glass-chimes', 0.14, [10, 25]), detail('bazaar', 0.14, [8, 20])],
+      moments: [['«great beast»+0.8', loop('beast-roar', 0.4)]],
     },
     {
       music: DESERT,
       loops: [loop('desert-wind', 0.18)],
       details: [detail('dice', 0.16, [14, 32]), detail('bazaar', 0.14, [8, 20])],
+      moments: [['«That makes three»+1', STONE]],
     },
   ],
   "Sha'vezkora": {
@@ -127,6 +138,7 @@ const PLACES = {
     music: COURT,
     loops: [loop('gorge-wind', 0.19)],
     details: [detail('chain-groan', 0.19, [14, 32]), detail('chains', 0.15, [18, 40])],
+    moments: [['«came a dragon»+0.5', loop('deep-roar', 0.55)]],
   },
 }
 

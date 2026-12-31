@@ -114,6 +114,149 @@
 .journey-start-main p button:hover { color: #fff; }
 .journey-start-main p button:focus-visible { outline: 2px solid #ffb44a; outline-offset: 3px; }
 
+/* Every stop, on the same parchment as the cards in the journey */
+.journey-stops {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(580px, 100%);
+}
+.journey-stops-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 20px;
+  font-family: Cinzel, serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #ecd6a4;
+  background: rgba(23, 17, 11, 0.75);
+  border: 1px solid rgba(220, 192, 140, 0.25);
+  border-radius: 22px;
+  transition: color 0.2s, background 0.2s;
+}
+.journey-stops-toggle:hover { color: #fff2d0; background: rgba(23, 17, 11, 0.92); }
+.journey-stops-toggle:focus-visible { outline: 2px solid #ffb44a; outline-offset: 3px; }
+.journey-stops-toggle svg {
+  width: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.45s ease;
+}
+.journey-stops.open .journey-stops-toggle svg { transform: rotate(180deg); }
+
+.journey-stops-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  width: 100%;
+  opacity: 0;
+  visibility: hidden;
+  transition: grid-template-rows 0.55s cubic-bezier(0.3, 0.8, 0.3, 1), opacity 0.35s, visibility 0s 0.55s;
+}
+.journey-stops.open .journey-stops-fold {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.journey-stops-fold > div { min-height: 0; overflow: hidden; }
+.journey-stops-card {
+  margin: 14px 14px 24px; /* room for its shadow, which would be cut off */
+  padding: 14px 12px;
+  color: #2f1a0c;
+  background: #dcc08c;
+  border: 2px solid #4a2612;
+  outline: 1px solid #4a2612;
+  outline-offset: -7px;
+  box-shadow: 0 6px 16px -2px rgba(0, 0, 0, 0.55);
+}
+.journey-stops-card ol {
+  position: relative;
+  max-height: min(400px, calc(100dvh - 390px));
+  min-height: 132px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #a27a45 transparent;
+  text-align: left;
+  mask: linear-gradient(transparent, #000 12px calc(100% - 22px), transparent);
+}
+.journey-stops-card li { position: relative; }
+/* The route from each stop to the next, as on the map */
+.journey-stops-card li::before {
+  content: '';
+  position: absolute;
+  left: 57px;
+  top: 0;
+  bottom: 0;
+  border-left: 2px dashed #9a6a35;
+}
+.journey-stops-card li:first-child::before { top: 50%; }
+.journey-stops-card li:last-child::before { bottom: 50%; }
+.journey-stops-card li button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 5px 14px 5px 4px;
+  text-align: left;
+  transition: background 0.2s;
+}
+.journey-stops-card li button::before {
+  content: '';
+  position: absolute;
+  left: 52px;
+  width: 12px;
+  height: 12px;
+  background: #dcc08c;
+  border: 2px solid #4a2612;
+  border-radius: 50%;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.journey-stops-card li button:hover { background: rgba(74, 38, 18, 0.1); }
+.journey-stops-card li button:hover::before { background: #c98a35; }
+.journey-stops-card li button:focus-visible { outline: 2px solid #8a3610; outline-offset: -3px; }
+.journey-stops-card li button[aria-current]::before {
+  background: #a3401a;
+  box-shadow: 0 0 0 3px #dcc08c, 0 0 0 4px #a3401a;
+}
+.journey-stop-number {
+  flex: none;
+  width: 42px;
+  margin-right: 32px;
+  font-family: Cinzel, serif;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right;
+  color: #6b3d1c;
+}
+.journey-stop-name {
+  flex: 1;
+  font-family: Cinzel, serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.journey-stop-name small {
+  display: block;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  color: #8a3610;
+}
+.journey-stop-session {
+  flex: none;
+  margin-left: 12px;
+  font-size: 12.5px;
+  color: #6b3d1c;
+}
+
 .journey-start-music {
   position: absolute;
   bottom: max(20px, env(safe-area-inset-bottom));
@@ -151,9 +294,18 @@
   from { opacity: 0; }
 }
 
+/* A phone on its side */
+@media (max-height: 560px) {
+  .journey-start-main { justify-content: safe center; overflow-y: auto; padding-top: 44px; }
+  .journey-start-main > * { flex-shrink: 0; }
+  .journey-start-music { position: static; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .journey-start-main { animation-duration: 0.01s; animation-delay: 0s; }
   .journey-start-button,
-  .journey-start-star { transition: none; }
+  .journey-start-star,
+  .journey-stops-toggle svg,
+  .journey-stops-fold { transition: none; }
   .journey-start-label { animation: none; }
 }

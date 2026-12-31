@@ -86,6 +86,7 @@ export function createSoundscape({ enabled = true, effects = [] } = {}) {
   let travelling = false
   let disposed = false
   let muted = false
+  let story = null // what was heard at a moment of it, and may still ring
 
   const gain = (value, to) => {
     const node = context.createGain()
@@ -125,6 +126,7 @@ export function createSoundscape({ enabled = true, effects = [] } = {}) {
   const loadScene = (scene) => [
     ...(scene.loops ?? []).map((l) => load(l.src, LOOP_OVERLAP)),
     ...(scene.details ?? []).map((d) => load(d.src)),
+    ...(scene.moments ?? []).map(([, sound]) => load(sound.src)),
   ]
 
   function source({ buffer, level }, volume, to, fadeIn = 0) {
@@ -212,10 +214,19 @@ export function createSoundscape({ enabled = true, effects = [] } = {}) {
 
   // Decoded sounds are large, so forget the ones that are not needed any more
   function forget(coming) {
-    const keep = new Set([wanted.scene, coming].flatMap((s) => [...(s?.loops ?? []), ...(s?.details ?? [])]).map((s) => s.src))
+    const keep = new Set([wanted.scene, coming].flatMap((s) => [...(s?.loops ?? []), ...(s?.details ?? []), ...(s?.moments ?? []).map(([, sound]) => sound)]).map((s) => s.src))
     keep.add(wanted.music?.src)
     effects.forEach((e) => keep.add(e.src))
     for (const src of sounds.keys()) if (!keep.has(src)) sounds.delete(src)
+  }
+
+  function ready(src, start) {
+    if (!on) return
+    const asked = context.currentTime
+    load(src).then((sound) => {
+      // Too late to belong to what is seen
+      if (!disposed && on && context.currentTime - asked <= 0.5) start(sound)
+    }).catch(() => {})
   }
 
   function balance() {
@@ -231,7 +242,11 @@ export function createSoundscape({ enabled = true, effects = [] } = {}) {
     get enabled() { return on },
     get muted() { return muted },
 
-    setScene(scene, seconds = SCENE_FADE) { change('scene', scene, startScene, seconds) },
+    setScene(scene, seconds = SCENE_FADE) {
+      story?.stop(0.6)
+      story = null
+      change('scene', scene, startScene, seconds)
+    },
     setMusic(music, seconds = MUSIC_FADE) { change('music', music, startMusic, seconds) },
 
     // Fetches what the next place needs
@@ -242,13 +257,13 @@ export function createSoundscape({ enabled = true, effects = [] } = {}) {
     },
 
     effect({ src, volume }) {
-      if (!on) return
-      const asked = context.currentTime
-      load(src).then((sound) => {
-        // Too late to belong to what is seen
-        if (disposed || !on || context.currentTime - asked > 0.5) return
-        source(sound, volume, buses.effects).start()
-      }).catch(() => {})
+      ready(src, (sound) => source(sound, volume, buses.effects).start())
+    },
+
+    // The same, but it belongs to the story told here and ends with it
+    moment({ src, volume }) {
+      const here = story ??= group(buses.effects)
+      ready(src, (sound) => { if (!here.stopped) here.add(source(sound, volume, here.out)) })
     },
 
     // Makes room for the voice
@@ -270,6 +285,9 @@ export function createSoundscape({ enabled = true, effects = [] } = {}) {
         playing[kind]?.stop(0.4)
         playing[kind] = on && wanted[kind] ? start(wanted[kind]) : null
       }
+      story?.stop(0.4)
+      story = null
+      if (on && wanted.scene) loadScene(wanted.scene).forEach((p) => p.catch(() => {}))
     },
 
     hold(held) {

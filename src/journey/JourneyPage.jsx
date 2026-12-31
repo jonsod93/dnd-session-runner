@@ -7,6 +7,7 @@ import { createSoundscape, saveSounds, savedSounds, unlockSounds } from '../comp
 import { EFFECTS, soundsFor } from '../data/soundscape'
 import { loadTravelPath } from '../data/loadTravelPath'
 import { isTold } from '../data/narration'
+import StopList from './StopList'
 import './JourneyPage.css'
 
 // Both hold the id of a stop, which survives stops being added to the path
@@ -229,6 +230,7 @@ export default function JourneyPage() {
               <button type="button" onClick={() => begin(firstEvent)}>Start from the beginning</button>
             </p>
           )}
+          <StopList waypoints={waypoints} at={resume && resume.after < 0 ? resume.at : -1} onPick={begin} />
           <button type="button" className="journey-start-music" aria-pressed={heard} onClick={toggle}>
             <ControlIcon icon={heard ? 'music' : 'noMusic'} />
             {heard ? 'Music on' : 'Play music'}

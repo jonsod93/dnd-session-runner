@@ -2,6 +2,13 @@ import { earlierVisits } from '../../../data/loginStops'
 import { isTold } from '../../../data/narration'
 import { TIMING } from './timing'
 
+// When he says «these words» in a recording, or so many seconds before or after. Infinity if
+// he does not.
+export const saidAt = (recording, when) => {
+  const [, words, more] = /^«([^»]+)»([+-][\d.]+)?$/.exec(when)
+  return (TIMING[recording]?.[words] ?? Infinity) + +(more ?? 0)
+}
+
 // Ink scenes: told in ink dripped into water, over the whole screen, while the narrator
 // speaks. By the exact label on the travel path, one for each visit. Should one not work on
 // somebody's computer, its flat version is acted out on the map instead (see ../scenes).
@@ -12,8 +19,7 @@ import { TIMING } from './timing'
 // itself. Three.js and the figures come along with that, so never import anything else from
 // this folder outside of it.
 const film = (recording, portraits, load) => {
-  const cues = TIMING[recording] ?? {}
-  const at = (when) => { const [, words, more] = /^«([^»]+)»([+-][\d.]+)?$/.exec(when); return (cues[words] ?? Infinity) + +(more ?? 0) }
+  const at = (when) => saidAt(recording, when)
   return { portraits: portraits === 'none' ? 'none' : Object.fromEntries(Object.entries(portraits).map(([name, when]) => [name, Math.max(0, at(when))])), load }
 }
 

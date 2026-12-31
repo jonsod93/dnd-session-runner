@@ -132,6 +132,7 @@ export function find(words, phrase) {
 // ── Every scene ──────────────────────────────────────────────────────────────
 
 const timing = {}
+const moments = [...readFileSync('src/data/soundscape.js', 'utf8').matchAll(/\['«([^»]+)»/g)]
 for (const name of readdirSync(INK).filter((f) => f.endsWith('.js'))) {
   const scene = readFileSync(join(INK, name), 'utf8')
   const recording = /(?:follows|retold)\('([^']+)'/.exec(scene)?.[1]
@@ -145,6 +146,8 @@ for (const name of readdirSync(INK).filter((f) => f.endsWith('.js'))) {
   const listed = readFileSync(join(INK, 'index.js'), 'utf8').split('\n').find((line) => line.includes(`film('${recording}'`)) ?? ''
   // «a few of his words», wherever they stand in the scene
   for (const [, phrase] of (scene + listed).matchAll(/«([^»]+)»/g)) { const at = find(words, phrase); if (at === null) lost.push(phrase); else cues[phrase] = at }
+  // And of the sounds that are heard at a moment, whichever recording that is in
+  for (const [, phrase] of moments) { const at = find(words, phrase); if (at !== null) cues[phrase] ??= at }
   timing[recording] = cues
   if (process.env.WORDS) writeFileSync(join(process.env.WORDS, `${recording}.json`), JSON.stringify(words.map((w) => [w.word, w.at])))
   console.log(`${recording}: ${Object.keys(cues).length - 1} moments found${lost.length ? `, not said: ${[...new Set(lost)].join(' | ')}` : ''}`)
