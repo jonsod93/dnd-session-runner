@@ -20,7 +20,7 @@ export const build = follows('05-saltmere', ({ beat }) => {
   beat('«A woman remembered»', (b) => {
     chamber(b, 3, { shelves: false })
     b.shot(0.2, 1.5, 3.9).pan('«while awake»', 1.1, 1.1, 2.7)
-    place(b, 'bed.0', 1.45, 50, { res: 8, on: 'act', z: 0.3 })
+    place(b, 'bed.0', 1.45, 50, { res: 8, on: 'act', z: 0.3, dark: 0.55 })
     b.who('merrick', { x: 1.8, y: 0.82, tilt: () => -0.24, z: 0, do: [[-9, 'lie']], face: 1, nod: [['«Asleep he was»', -0.2], ['«Asleep he was»+1.6', 0.1]], clean: false })
     b.who('citizens.3', { x: -0.5, face: 1, z: 0.3, do: [[1, 'talk'], ['«while awake»', 'stand']] })
     b.party({ samuel: { x: -1.6, nod: 0.05 }, marigold: -2.3 })
@@ -65,7 +65,7 @@ export const build = follows('05-saltmere', ({ beat }) => {
     b.mood({ night: 0.4 })
     sea(b, { y: -0.35 })
     pier(b, -2.6, 220)
-    vessel(b, 4.6, { sail: 0, y: -0.35, dark: 0.6 })
+    vessel(b, 4.6, { sail: 0, y: -0.35, dark: 0.42 })
     b.crowd(['soldier'], [-2.9, -2], { from: '«The guards on the»-1', as: 'sit', bow: 0.15, nod: 0.5, z: -0.5, y: -0.24, asleep: true, each: (n) => ({ face: n ? -1 : 1, limp: 0.15 }) })
     for (const x of [-2.95, -1.95]) place(b, 'chest', x, 17, { on: 'act', z: -0.55, res: 8, in: '«The guards on the»-1' })
     b.crowd(['soldier'], [-7.9, -8.8, -9.6], { from: '«as soldiers came»-0.6', enter: false, face: 1, armed: true, each: (n, x) => ({ go: [[`«as soldiers came»+${n * 0.2}`, x + 4.2, 2.2, 'jog']], do: [['«as soldiers came»+2.6', 'call']] }) })

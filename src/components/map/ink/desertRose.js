@@ -44,10 +44,10 @@ export const build = follows('17-the-desert-rose', ({ beat }) => {
     b.mood({ dim: 0.16 }).mood({ dim: 0.34 }, '«whispering one word»+0.6')
     // Under the blanket, all but the head
     b.who('tilo', { x: 0.92, y: Y + 0.7, z: -0.3, do: [[-9, 'lie']], face: 1, size: 0.9, tilt: () => -0.24, from: 0.8, clean: false })
-    place(b, 'bed.0', 0.8, 41, { y: Y, res: 9, on: 'act', z: 0, in: 0.8 })
+    place(b, 'bed.0', 0.8, 41, { y: Y, res: 9, on: 'act', z: 0, dark: 0.55, in: 0.8 })
     // Lord Edric has something better to lie on
     b.who('noble', { x: -1.2, y: Y + 0.56, z: 0.1, do: [[-9, 'lie']], face: 1, size: 0.92, tilt: () => -0.14, from: '«lord edric»-0.8', clean: false })
-    place(b, 'bed.3', -1.45, 31, { y: Y, res: 9, on: 'act', z: 0, in: '«lord edric»-0.8' })
+    place(b, 'bed.3', -1.45, 31, { y: Y, res: 9, on: 'act', z: 0, dark: 0.55, in: '«lord edric»-0.8' })
     b.party({ marigold: { x: -0.4, go: [['«helped the healer»-0.8', 0.1, 0.9]], do: [['«helped the healer»+0.3', 'tend'], ['«whispering one word»', 'stand']] }, odd: { x: 2.2, face: -1 }, samuel: -2.6 }, { later: true, y: Y, alone: true })
     for (const x of [-1, 0.9]) b.smoke(x, Y + 0.4, { size: 0.8, begin: '«whispering one word»+0.6', k: 0.9 })
   })

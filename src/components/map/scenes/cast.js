@@ -183,6 +183,7 @@ export const PEDDLER = { height: 47, build: 1.05, seed: 91, hat: 'hood', robe: 1
 export const PEDDLER_REVEALED = { height: 70, build: 0.88, seed: 92, hat: 'long', hair: 42, robe: 1, sleeves: true }
 export const PRINCE = { height: 61, build: 1.04, seed: 93, hat: 'short', robe: 0, coat: 0.78, cape: 52, sashes: true, held: 'sword' }
 export const GUARD_LOOK = { height: 58, build: 1.15, seed: 94, hat: 'helm', pads: true, robe: 0.5, held: 'spear' }
+export const GUARD_BLADE = { ...GUARD_LOOK, held: 'scimitar' } // indoors
 export const SOUP = { height: 33, build: 1.25, seed: 95, face: 'kobold', robe: 0.1, pack: true, behind: tail(24) }
 export const HIGH_PRIEST = {
   height: 60, build: 1.1, seed: 96, robe: 1, sleeves: true, held: 'rod',

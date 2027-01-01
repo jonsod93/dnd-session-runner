@@ -5,12 +5,12 @@
 }
 .story-bar span {
   flex: none;
-  min-width: 74px;
+  min-width: 30px;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-  text-align: right;
   opacity: 0.75;
 }
+.story-bar span:last-child { text-align: right; }
 .story-bar input {
   flex: 1;
   min-width: 0;

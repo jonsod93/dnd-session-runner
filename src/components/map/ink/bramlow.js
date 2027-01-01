@@ -13,6 +13,7 @@ import { cutOut, eyes, flame, grass, gem, logs, palisade, pediment, shard } from
 
 const FIRE = 8.6 // "Sadly, Bramlow was on fire"
 const CAMP = 47.2
+const HEARTH = 1.3 // where the fire in the camp burns: clear of the girl, who falls to the left of it
 const NIGHT = 99.2
 const SPRING = 104.4
 const AFTER = 150.6
@@ -99,7 +100,7 @@ function town(play) {
     it.rotation.z = 0.01 * Math.sin(t * 0.9) - 0.016 * step * Math.sin(t * 2)
     it.scale.set(1, 1 + 0.01 * Math.sin(t * 1.2), 1)
     // Thinner than those who run in front of her
-    return 0.86 * ease((t - FIRE - 0.4) / 1.6) * (1 - ease((t - 21.6) / 2))
+    return 0.4 * ease((t - FIRE - 0.4) / 1.6) * (1 - ease((t - 21.6) / 2))
   }, { sharp: false })
 }
 
@@ -134,8 +135,8 @@ function camp(play) {
       put(mid, pitched(10, 3.1), -4.1)
       put(mid, pitched(4, 2.5), 4.4)
       put(mid, pitched(8, 1.9), -1.9, 0, -10)
-      put(mid, logs(), 0, 0, -8)
-      for (let i = 0; i < 3; i++) put(fires, flame(70 + i, 0.55, 0.95 + 0.3 * hash(i), 1.1), (i - 1) * 0.16, 0.08)
+      put(mid, logs(), HEARTH, 0, -8)
+      for (let i = 0; i < 3; i++) put(fires, flame(70 + i, 0.55, 0.95 + 0.3 * hash(i), 1.1), HEARTH + (i - 1) * 0.16, 0.08)
     },
   })
   play.drops.push([CAMP - 0.6, 1.1, -2.2, null, 0.045, 5.2], [CAMP - 0.3, 1.1, 1.3, null, 0.055, 5.4], [CAMP + 0.1, 1.1, 3.1, null, 0.045, 5])
@@ -188,6 +189,7 @@ function camp(play) {
       const away = ease((t - 79.6) / 1.6)
       const row = [(2 - i) * 0.52, 2.62 + 0.14 * Math.sin((i / 4) * Math.PI)]
       stone.position.set(i ? row[0] : lerp(0.18, row[0], away), (i ? row[1] : lerp(0.62 + 0.22 * during(t, 76.3, 79.6, 1), row[1], away)) + 0.02 * Math.sin(t * 1.6 + i), 0.5)
+      stone.material.uniforms.uLit.value = i ? 1 : 1 - ease((t - 80.4) / 1.4)
       return i ? during(t, 80.2 + i * 0.3, 86.6, 0.8) : during(t, 75.9, 86.6, 0.6)
     })
   }
@@ -333,9 +335,9 @@ function scene(play) {
     const wet = 1 - ease((t - 115.4) / 1.4)
     return [
       // The campfire, the stone, and those that are left
-      [0, 0.5, 1.3, 0.34 * during(t, CAMP, 98.6, 1.5)],
+      [HEARTH, 0.5, 1.3, 0.34 * during(t, CAMP, 98.6, 1.5)],
       [0.18, 0.86, 0.42 + 0.5 * ease((t - 77) / 2.4), 0.55 * during(t, 76.2, 81, 1.4, 1.8)],
-      ...[1, 2, 3, 4].map((i) => [(2 - i) * 0.52, 2.62 + 0.14 * Math.sin((i / 4) * Math.PI) + 0.02 * Math.sin(t * 1.6 + i), 0.27, (0.6 + 0.08 * Math.sin(t * 2 + i)) * during(t, 80.2 + i * 0.3, 86.6, 0.8)]),
+      ...[1, 2, 3, 4].map((i) => [(2 - i) * 0.52, 2.62 + 0.14 * Math.sin((i / 4) * Math.PI) + 0.02 * Math.sin(t * 1.6 + i), 0.24, (0.42 + 0.06 * Math.sin(t * 2 + i)) * during(t, 80.2 + i * 0.3, 86.6, 0.8)]),
       // The healing spring
       [0, 0.22, 1.35, 0.62 * during(t, SPRING, 150, 1.6) * wet],
       // Behind the shard
@@ -362,6 +364,8 @@ function scene(play) {
         // Where somebody or something takes shape, the ink may stay a little longer
         ...((t > 32.8 && t < 35.4) || (t > 101 && t < SPRING) || (t > FIRE && t < 13) || (t > 115 && t < 120) || t > 150 ? { fade: 0.75, fill: 9 } : {}),
         burn: 7 * (inTown ? burning : 1),
+        // It keeps its shape, and only smoulders at the edges
+        ...(t > 133 && t < 141 ? { rise: 0.1, cool: 7 } : {}),
         // The bird and the eyes would drift apart in water that is on its way somewhere
         hush: Math.max(bird, during(t, 133, 140.4, 0.6), she),
       },

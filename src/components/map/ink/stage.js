@@ -25,7 +25,7 @@ const BLUR = `
 
 // Ink on wet paper: everything takes light away from the page, nothing gives any
 const FINAL = `
-  uniform sampler2D tFar, tMid, tAct, tArms, tGlow, tBlaze, tNear, tInk, tWater; uniform vec3 uForm, uMoon; uniform vec4 uDark, uDawn; uniform vec4 uLights[${LIGHTS}]; uniform vec2 uHeart; uniform float uReveal, uNight, uGroundInk, uRed, uBack, uStill, uLeaving;
+  uniform sampler2D tFar, tMid, tAct, tArms, tGlow, tBlaze, tNear, tInk, tWater; uniform vec3 uForm, uMoon; uniform vec4 uDark, uDawn; uniform vec4 uLights[${LIGHTS}]; uniform vec2 uHeart; uniform float uReveal, uNight, uGroundInk, uRed, uBack, uStill, uLeaving, uDeep;
   uniform vec2 uSun; uniform float uTime, uAspect, uWarm, uDim, uFade, uFire, uGround, uSpan;
   varying vec2 vUv;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
@@ -45,6 +45,8 @@ const FINAL = `
     return from.w >= 1. ? 1. : smoothstep(0., .2, from.w * 2.6 - .25 - wide);
   }
   vec3 stain(float d) { return exp(-d * vec3(1.75, 2.15, 2.75)); }
+  // A shadow is never quite black: what is pale stays as it is, and nothing gets darker than uDeep
+  float shade(float d) { float k = d / uDeep; return d * pow(1. + k * k * k, -.3333); }
   void main() {
     vec2 p = vec2(vUv.x * uAspect, vUv.y), sun = vec2(uSun.x * uAspect, uSun.y);
     float stains = fbm(p * 2.2 + 3.), clouds = fbm(p * vec2(1.3, 2.) + vec2(uTime * .02, 0.)), fibres = noise(p * vec2(90., 60.) + stains * 9.) * .5 + noise(p * vec2(230., 38.) + clouds * 14.) * .5;
@@ -70,7 +72,7 @@ const FINAL = `
     // The town: pale ink in the same water, with just enough of an outline left to know it by
     vec2 q0 = vUv - drift * .09 + (vec2(noise(p * 7. + uTime * .09 * uStill), noise(p * 7. + 31. - uTime * .07 * uStill)) - .5) * .014 + (vec2(noise(p * 27.), noise(p * 27. + 17.)) - .5) * .004;
     float bones = max(texture2D(tMid, q0).r, texture2D(tFar, q0).r * .5) * formed(uForm.y, p + 1.3);
-    through *= stain((inks.b * .27 + bones * (.03 + .1 * noise(p * 5. + 3.))) * uBack);
+    float town = (inks.b * .27 + bones * (.03 + .1 * noise(p * 5. + 3.))) * uBack;
     // Fire: orange ink, red where it is thin, with a little light of its own
     float blaze = texture2D(tBlaze, vUv - drift * .03).r;
     float ember = (inks.g + blaze * mix(.3 * noise(p * 9. + 4.), .95, uRed)) * uFire;
@@ -94,19 +96,25 @@ const FINAL = `
     float loose = inks.r * mix(.62, 1.25, smoothstep(.25, .95, inks.r)) * mix(1., .8, uFire);
     // Weapons keep their edge
     float arms = texture2D(tArms, vUv - drift * .004).r;
-    float ink = max(loose, max(core, smoothstep(.2, .6, arms) * formed(uForm.z, p)) * (1.05 + .5 * min(inks.r, 1.)));
-    through *= stain(ink + stroke);
     // Close to us, dark and out of focus
     float close = texture2D(tNear, vUv).r;
-    through *= stain(close * 1.9);
+    float ink = max(loose, max(core, smoothstep(.2, .6, arms) * formed(uForm.z, p)) * (1.05 + .5 * min(inks.r, 1.)));
+    // What is behind them does not shine through them
+    vec3 whole = stain(town + ink + stroke + close * 1.9);
+    through = stain(town * (1. - .7 * min(1., ink)) + shade(ink) + stroke);
+    through *= stain(close * 1.4);
+    // A stone that still has its light is white: on the sheet it is only in the green
+    vec2 kept = texture2D(tArms, vUv - drift * .004).rg;
+    float gem = clamp(kept.g - kept.r, 0., 1.);
     c = (page0 * burnt + flare) * through;
     // In the darkest moments it is the other way around: light on black
     float dark = spread(uDark, p) * (1. - spread(uDawn, p));
     if (dark > 0.) {
-      float lit = 1. - dot(through, vec3(.34, .33, .33));
+      float lit = 1. - dot(whole, vec3(.34, .33, .33));
       vec3 night = (unlit + (page0 - unlit) * .3) * vec3(1., .97, .86) * (.035 + .98 * pow(lit, 1.25)) * (1. - close * .9) + vec3(1., .47, .12) * smoothstep(.12, 1.1, ember) * .8 + vec3(1., .84, .52) * bright * .55;
       c = mix(c, night, dark);
     }
+    c = mix(c, vec3(1.18, 1.14, 1.04), gem);
 
     vec2 q = vUv - .5; c *= 1. - .6 * smoothstep(.38, .9, length(q * vec2(1.05, 1.1)));
     c += (hash(gl_FragCoord.xy + fract(uTime) * 91.7) - .5) * .02;
@@ -141,7 +149,7 @@ export function openStage(canvas, { width, height, ratio = 1 }) {
   const blur = pass(BLUR, { tMap: { value: null }, uStep: { value: new Vector2() } })
   const final = pass(FINAL, {
     ...maps(), tGlow: { value: glowB.texture }, tBlaze: { value: soft.blaze.texture }, tNear: { value: soft.near.texture }, uDark: { value: new Vector4() }, uDawn: { value: new Vector4() }, tInk: { value: null }, tWater: { value: null }, uForm: { value: new Vector3(1, 1, 1) }, uSun: { value: new Vector2() },
-    uTime: air.uTime, uAspect: { value: 1 }, uWarm: { value: 0 }, uDim: { value: 1 }, uFade: { value: 1 }, uFire: { value: 1 }, uGround: { value: 0.1 }, uSpan: { value: 3 }, uGroundInk: { value: 1 }, uNight: { value: 0 }, uRed: { value: 0 }, uBack: { value: 1 }, uStill: { value: 1 }, uLeaving: { value: 0 }, uMoon: { value: new Vector3() }, uReveal: { value: 1 }, uHeart: { value: new Vector2(0.5, 0.35) },
+    uTime: air.uTime, uAspect: { value: 1 }, uWarm: { value: 0 }, uDim: { value: 1 }, uFade: { value: 1 }, uDeep: { value: 0.72 }, uFire: { value: 1 }, uGround: { value: 0.1 }, uSpan: { value: 3 }, uGroundInk: { value: 1 }, uNight: { value: 0 }, uRed: { value: 0 }, uBack: { value: 1 }, uStill: { value: 1 }, uLeaving: { value: 0 }, uMoon: { value: new Vector3() }, uReveal: { value: 1 }, uHeart: { value: new Vector2(0.5, 0.35) },
     uLights: { value: Array.from({ length: LIGHTS }, () => new Vector4(0, 0, 1, 0)) },
   })
   const print = (material, to) => { quad.material = material; renderer.setRenderTarget(to); renderer.render(page, flat) }
@@ -206,7 +214,7 @@ export function openStage(canvas, { width, height, ratio = 1 }) {
     // map, heart: [x, y] from where, water: see fluid.js }
     render(t, look) {
       air.uTime.value = t
-      for (const [key, value] of Object.entries({ uWarm: look.warm ?? 0, uDim: look.dim ?? 1, uFade: look.fade ?? 1, uFire: look.fire ?? 1, uNight: look.night ?? 0, uRed: look.red ?? 0, uBack: look.back ?? 1, uStill: look.still ?? 1, uGroundInk: look.ground ?? 1, uReveal: look.reveal ?? 1, uLeaving: look.leaving ? 1 : 0 })) final.uniforms[key].value = value
+      for (const [key, value] of Object.entries({ uWarm: look.warm ?? 0, uDim: look.dim ?? 1, uFade: look.fade ?? 1, uDeep: look.deep ?? 0.72, uFire: look.fire ?? 1, uNight: look.night ?? 0, uRed: look.red ?? 0, uBack: look.back ?? 1, uStill: look.still ?? 1, uGroundInk: look.ground ?? 1, uReveal: look.reveal ?? 1, uLeaving: look.leaving ? 1 : 0 })) final.uniforms[key].value = value
       final.uniforms.uSun.value.fromArray(look.sun ?? [0.5, 0.55])
       final.uniforms.uMoon.value.fromArray(look.moon ?? [0, 0, 0])
       final.uniforms.uDark.value.fromArray(look.dark ?? [0, 0, 0, 0])

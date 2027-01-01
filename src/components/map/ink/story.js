@@ -188,7 +188,7 @@ export async function tell(play, recording, write) {
       // they are out of the picture anyway. y: a number, [[when, y, takes]],
       // or a function of the seconds into the beat. unravel: [when, takes, towards], they come apart into
       // threads of ink, that are drawn up and towards there.
-      who(name, { x = 0, go = [], face, turns = [], late = 0, do: does = [], as = 'stand', from: begin, to: until, enter = 'ink', leave = 'ink', y = 0, z = 0, back = 0, armed, strikes = [], bow, nod, limp, size = 1, playing, raised, tilt, light = false, alone = false, gait, make, shift, unravel, ...more } = {}) {
+      who(name, { x = 0, go = [], face, turns = [], late = 0, do: does = [], as = 'stand', from: begin, to: until, enter = 'ink', leave = 'ink', y = 0, z = 0, back = 0, armed, strikes = [], bow, nod, limp, size = 1, playing, rests, raised, tilt, light = false, alone = false, gait, make, shift, unravel, ...more } = {}) {
         const [a, c] = [T2(begin, i ? from : from), T2(until, to)]
         if (Number.isNaN(a)) return null
         // The rope somebody hangs from, up out of the picture
@@ -253,7 +253,7 @@ export async function tell(play, recording, write) {
           armed: armed ? (armed === true ? [from - 1, to] : [T2(armed[0], from), T2(armed[1], to)]) : undefined,
           strikes: known(strikes).map(([when, long = 1.6]) => [T(when), T(when) + long]), bow: curve(bow), nod: curve(nod), limp: curve(limp),
           recede: back ? (typeof back === 'number' ? () => back : ramp(back, 1.4)) : undefined, alone, clean: more.clean ?? (!light && name !== 'hanged_king'),
-          ...(playing ? { playing: (t) => (known(playing).some(([p, q]) => t >= T(p) && t < T2(q, to)) ? 1 : 0) } : {}), ...(raised ? { raised: ramp(raised, 0.8) } : {}), ...(unravel ? { unravel: { at: T(unravel[0]), takes: unravel[1] ?? 3, x: unravel[2] ?? x } } : {}), ...more,
+          ...(rests ? { rests } : {}), ...(playing ? { playing: (t) => (known(playing).some(([p, q]) => t >= T(p) && t < T2(q, to)) ? 1 : 0) } : {}), ...(raised ? { raised: ramp(raised, 0.8) } : {}), ...(unravel ? { unravel: { at: T(unravel[0]), takes: unravel[1] ?? 3, x: unravel[2] ?? x } } : {}), ...more,
         }
         if (!stay.strikes.length) delete stay.strikes
         const key = `${name}${light ? '~' : ''}${size}`
@@ -329,8 +329,8 @@ export async function tell(play, recording, write) {
             const goal = gone ?? [x, 0.95]
             return [0, 1].map((k) => lerp(lerp(home[k], goal[k], down), home[k], gone ? 0 : up))
           }
-          play.thing(stone, (t) => { const [px, py] = place2(t); stone.position.set(px, py, 0.6); return t < from || t >= to ? 0 : during(t, a + n * 0.18, c, 0.6) * (n < spent ? 0.6 : 1) * (gone && used ? 1 - ease((t - at - 1.4) / 1) : 1) })
-          if (n >= spent) lights.push((t) => { if (t < a || t > c || t < from || t >= to) return null; const [px, py] = place2(t); const k = during(t, a + n * 0.18, c, 0.6); const flare = used && t > at ? (gone ? 1 - ease((t - at - 1) / 1) : during(t, at + 0.8, at + long + 1.4, 1, 0.8) * (1.2 + 0.7 * ease((t - at - long + 1.6) / 1.6)) + (1 - ease((t - at - long - 0.6) / 0.6))) : 1; return [px, py, used && t > at + 1 && !gone ? 0.3 + (0.45 + 0.5 * ease((t - at - long + 1.6) / 1.6)) * during(t, at + 0.9, at + long + 1.2, 1.2, 0.8) : 0.27, 0.6 * k * Math.max(0, flare)] })
+          play.thing(stone, (t) => { const [px, py] = place2(t); stone.position.set(px, py, 0.6); stone.material.uniforms.uLit.value = n < spent ? 0 : used ? 1 - ease((t - at - long - 0.4) / 1.2) : 1; return t < from || t >= to ? 0 : during(t, a + n * 0.18, c, 0.6) * (n < spent ? 0.8 : 1) * (gone && used ? 1 - ease((t - at - 1.4) / 1) : 1) })
+          if (n >= spent) lights.push((t) => { if (t < a || t > c || t < from || t >= to) return null; const [px, py] = place2(t); const k = during(t, a + n * 0.18, c, 0.6); const flare = used && t > at ? (gone ? 1 - ease((t - at - 1) / 1) : during(t, at + 0.8, at + long + 1.4, 1, 0.8) * (1.2 + 0.7 * ease((t - at - long + 1.6) / 1.6)) + (1 - ease((t - at - long - 0.6) / 0.6))) : 1; return [px, py, used && t > at + 1 && !gone ? 0.3 + (0.45 + 0.5 * ease((t - at - long + 1.6) / 1.6)) * during(t, at + 0.9, at + long + 1.2, 1.2, 0.8) : 0.24, 0.45 * k * Math.max(0, flare)] })
         }
         return b
       },

@@ -4,7 +4,7 @@
   bottom: max(16px, env(safe-area-inset-bottom));
   z-index: 2000;
   width: min(362px, calc(100vw - 24px));
-  padding: 10px 14px 6px;
+  padding: 12px 16px 8px;
   transform: translateX(-50%);
   color: #e6d3a8;
   background: rgba(23, 17, 11, 0.88);
@@ -12,43 +12,37 @@
   border-radius: 14px;
   box-shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
 }
-.listener-place { font-size: 14px; }
+.listener-place {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
 .listener-place span {
-  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.listener-journey {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 1px;
+.listener-place small {
+  flex: none;
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
   opacity: 0.75;
 }
-.listener-progress {
-  height: 3px;
-  margin-top: 4px;
-  overflow: hidden;
-  background: rgba(220, 192, 140, 0.18);
-  border-radius: 2px;
-}
-.listener-progress div {
-  height: 100%;
-  background: #d8a24a;
-  transition: width 0.6s ease-out;
-}
+/* The middle stays in the middle, however much there is beside it */
 .listener-buttons {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  margin-top: 2px;
 }
+.listener-buttons div { display: flex; gap: 4px; }
+.listener-buttons div:first-child { margin-left: -10px; }
+.listener-buttons div:last-child { justify-content: flex-end; margin-right: -10px; }
 .listener-buttons button {
   display: grid;
   place-items: center;
-  flex: 0 1 44px;
-  min-width: 0;
+  width: 44px;
   height: 44px;
   border-radius: 50%;
   transition: background 0.2s, color 0.2s;

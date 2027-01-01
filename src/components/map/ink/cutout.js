@@ -609,10 +609,12 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
           }
           // The hand on a staff stays there, until it is needed for something else
           const leads = led[s]?.[2] ?? 0
-          const still = set.still ? (staff && actor.hands && s === spec.staff.side && !leads ? 1 : rest * (1 - read2)) * (1 - clamp(leads * 1.4)) : 0
+          // Somebody who plays in their drawing, but not now: without the instrument, arms down
+          const rests = stay.rests && set.still ? 1 : 0
+          const still = rests ? 0 : set.still ? (staff && actor.hands && s === spec.staff.side && !leads ? 1 : rest * (1 - read2)) * (1 - clamp(leads * 1.4)) : 0
           if (set.still) { const mine = led[s]; if (mine) delete led[s]; lay(set.still, Math.max(rest, 0.001), still * 2); if (mine) led[s] = mine }
           if (set.other) lay(set.other, Math.max(rest, read2), read2 * 2)
-          hands[s] = lay(set.moves, set.still ? rest : Math.max(rest, 0), set.still ? (1 - still) * 2 * (1 - read2) : (1 - read2) * 2)
+          hands[s] = lay(set.moves, rests ? 0 : set.still ? rest : Math.max(rest, 0), set.still ? (1 - still) * 2 * (1 - read2) : (1 - read2) * 2)
         }
       }
 

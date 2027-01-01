@@ -44,7 +44,7 @@ export const build = follows('16-tiralkar', ({ beat }) => {
   })
   // A living thing, and seeing fuel
   beat('«once people who»', (b) => {
-    hollow(b, 9, { back: 2.4 })
+    hollow(b, 9, { back: 1.7 })
     b.shot(0, 1.8, 4.6).pan('«locked him up»-0.6', 0, 1.6, 3.9).pan('«Mortals do have»', 0, 1.6, 3.8)
     b.mood({ warm: 0.6 })
     b.set((c) => gateway(c, 206, 136, { thick: 24, seed: 6 }), 0, { hand: 0, w: 250, h: 160, size: 1.05, on: 'act', z: -3, dark: 0.8 })
@@ -133,7 +133,7 @@ export const build = follows('16-tiralkar', ({ beat }) => {
     b.shot(0, 2.3, 5.8)
     sea(b, { y: -0.3 })
     pier(b, -3, 220)
-    vessel(b, 2.8, { y: -0.3, dark: 0.6, sail: (t) => Math.min(0.8, Math.max(0, (t - b.from - 2) / 6)) })
+    vessel(b, 2.8, { y: -0.3, dark: 0.42, sail: (t) => Math.min(0.8, Math.max(0, (t - b.from - 2) / 6)) })
     b.party({ odd: -1, samuel: -2, marigold: -1.5, chamel: -2.8 }, { later: true, walk: 1, takes: 4, alone: true })
   })
 })

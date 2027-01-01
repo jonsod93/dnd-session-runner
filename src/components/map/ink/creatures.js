@@ -196,13 +196,15 @@ export function endeavor(c, wide) {
 
 // ── The spirit dragon ────────────────────────────────────────────────────────
 
-// In the air, with its shoulders at 0,0. It looks right
+// In full flight, with its shoulders at 0,0. It looks right
 export function spiritDragon(c, t) {
-  const beat = wave(t, 1.5)
-  drawnAt(c, 0.0038, [900, 600], () => {
-    piece(c, 'sd.far', [1240, 580], 0.09 * beat)
+  const beat = wave(t, 1.9)
+  drawnAt(c, 0.0036, [770, 460], () => {
+    c.translate(0, -14 * wave(t, 1.9, -1.2)) // every stroke of the wings lifts it
+    piece(c, 'sd.far', [885, 480], 0.13 * beat)
+    piece(c, 'sd.tail', [590, 620], 0.07 * wave(t, 1.1, 2))
+    piece(c, 'sd.wing', [690, 440], -0.13 * beat)
     paste(c, ['sd.body'], INKED)
-    piece(c, 'sd.wing', [880, 470], -0.1 * beat - 0.02)
   })
 }
 

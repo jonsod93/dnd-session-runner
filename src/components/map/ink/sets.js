@@ -36,7 +36,7 @@ export const greens = (b, seed, { x = 0, ...how } = {}) => {
   // Leaves close by, in the corners
   for (const [side, n] of [[-1, 2], [1, 5]]) b.set((c) => undergrowth(c, 70, 62, seed + n), side * 3.5, { on: 'near', y: -1, w: 260, h: 130, size: 0.95, dark: 1.1, hand: 0, res: 2 })
 }
-export const hollow = (b, seed, { x = 0, size = 1.05, back = 2.8, w = 380, h = 170, ...how } = {}) => { b.set((c) => { if (seed % 2) c.scale(-1, 1); caveMouth(c, 0.0105 * (h / 170)) }, x, { w: w * 2, h: h * 1.55, size, hand: 0, dark: 0.72, ...how }); b.mood({ back, dim: 0.22 }) }
+export const hollow = (b, seed, { x = 0, size = 1.05, back = 2, w = 380, h = 170, ...how } = {}) => { b.set((c) => { if (seed % 2) c.scale(-1, 1); caveMouth(c, 0.0105 * (h / 170)) }, x, { w: w * 2, h: h * 1.55, size, hand: 0, dark: 0.72, ...how }); b.mood({ back, dim: 0.22 }) }
 export const chamber = (b, seed, { x = 0, size = 1.15, w = 280, h = 130, shelves = true, window = true, back = 1.5 } = {}) => { b.set((c) => room(c, w, h, { seed, shelves: false, window }), x, { w: w + 20, h: h + 16, size }); if (shelves) for (const side of [-1, 1]) place(b, `shelf.${(seed + side + 1) % 4}`, x + (side * w * 0.34 * size) / 31, h * 0.84, { size, z: -8.6, dark: 0.84 }); b.mood({ back }) }
 // kind: 0 plain, 1 cracked, 2 with vines, 3 for a palace
 export const columns = (b, xs, { kind = 0, broken, snake, ...how } = {}) => xs.forEach((x, i) => b.set((c) => pillar(c, 156, broken?.includes(i) ? 1 : kind, { broken: broken?.includes(i), snake }), x, { w: 60, h: 164, size: 1.1, y: -0.1, hand: 0, dark: 0.7, ...how }))
@@ -136,7 +136,7 @@ export const kingsDoor = (b, open, blood, how = {}) => b.set((c, t) => {
   }
   c.fillStyle = '#110905'
   if (gap < 1) c.fillRect(-0.7, -210, 1.4, 214)
-}, 0.9, { w: 200, h: 250, size: 0.68, on: 'act', z: -4, dark: 0.62, live: true, fps: 15, res: 2.6, ...how })
+}, 0.9, { w: 200, h: 250, size: 0.68, on: 'act', z: -4, dark: 0.5, live: true, fps: 15, res: 2.6, ...how })
 // Three spears that hover behind somebody, and do what they want. strike: when they fly at
 // somebody, and at: where that is.
 export const spears = (b, one, { strike, at, ...how } = {}) => {
@@ -220,4 +220,4 @@ export const sea = (b, { y = 0, rows = 3, body = 0.5, front = 1, x = 0, half = 2
 // all of them. With people on board it has to be larger, `aboard`: then its deck is at DECK,
 // and it is painted in thinner ink, or nobody would be seen in front of it.
 export const DECK = 1.08
-export const vessel = (b, x, { size = 1.4, sail = 1, aboard = false, y = 0, ...how } = {}) => b.set((c, t) => vesselDrawn(c, t, { sail: typeof sail === 'function' ? sail(t) : sail }), x, { size: aboard ? 2.07 : size * 0.8, y: aboard ? -0.31 : y, w: 420, h: 256, below: 16, hand: 0, on: 'act', z: -1.2, dark: aboard ? 0.56 : 1, live: true, fps: 20, res: 4, ...how })
+export const vessel = (b, x, { size = 1.4, sail = 1, aboard = false, y = 0, ...how } = {}) => b.set((c, t) => vesselDrawn(c, t, { sail: typeof sail === 'function' ? sail(t) : sail }), x, { size: aboard ? 2.07 : size * 0.8, y: aboard ? -0.31 : y, w: 420, h: 256, below: 16, hand: 0, on: 'act', z: -1.2, dark: aboard ? 0.4 : 1, live: true, fps: 20, res: 4, ...how })

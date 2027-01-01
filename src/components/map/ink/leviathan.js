@@ -71,7 +71,7 @@ export const build = follows('06-leviathan', ({ beat }) => {
   beat('«the Ruthless»-0.8', (b) => {
     b.shot(0.5, 1.6, 4.2).pan('«his children cursed»', 0.6, 1.4, 3.5)
     b.mood({ night: 0.35, dim: 0.2 })
-    place(b, 'highchair', 1.22, 66, { on: 'act', z: -0.6, res: 7, flip: true })
+    place(b, 'highchair', 1.22, 66, { on: 'act', z: -0.6, res: 7, flip: true, dark: 0.42 })
     b.who('pirate_king', { x: 1.05, as: 'sit', face: -1, limp: [['«as he died»-0.4', 0.7, 1.6]] })
     ;[[-0.4, 0, 1], [-1.2, 1, 1], [-1.9, 2, 1], [2.6, 3, -1]].forEach(([x, n, face]) => b.who(`children.${n}`, { x, face, light: true, z: -0.3 * (n % 2), do: [['«his children cursed»-0.4', 'call'], ['«as he died»+1', 'stand']] }))
   })

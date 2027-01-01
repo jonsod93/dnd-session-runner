@@ -191,7 +191,13 @@ export default function JourneyPage() {
     remember(PLACE_KEY, begun ? waypoints[index].id : null)
   }, [waypoints])
 
-  // The only way out for a listener is past the last stop
+  // Back to the list, to begin somewhere else
+  const handleLeave = useCallback(() => {
+    setResume(findResume(waypoints))
+    setPhase('start')
+  }, [waypoints])
+
+  // Past the last stop
   const handleStop = useCallback(() => {
     remember(PLACE_KEY, null)
     const last = waypoints.filter((wp) => wp.type === 'event').pop()
@@ -205,7 +211,7 @@ export default function JourneyPage() {
       <Journey3D
         waypoints={waypoints}
         onStop={handleStop}
-        listener={{ ...sessionRef.current, onArrive: handleArrive }}
+        listener={{ ...sessionRef.current, onArrive: handleArrive, onLeave: handleLeave }}
       />
     )
   }

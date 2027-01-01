@@ -22,17 +22,23 @@ export default function StoryBar({ now, onSeek }) {
     })
     look()
     const timer = setInterval(look, 250)
-    // React calls every movement a change. The real one comes when they let go.
+    // The browser's own change comes once, when they let go. React's onChange also hears that one,
+    // after this, so what they drag is followed with onInput instead.
     const input = inputRef.current
     const letGo = () => {
       seekRef.current(+input.value)
       setHeld(null)
       look()
     }
+    // Let go where they began: no change, but not held any more either
+    const drop = () => setTimeout(() => setHeld(null))
+    const gone = ['pointerup', 'pointercancel', 'blur']
     input.addEventListener('change', letGo)
+    gone.forEach((name) => input.addEventListener(name, drop))
     return () => {
       clearInterval(timer)
       input.removeEventListener('change', letGo)
+      gone.forEach((name) => input.removeEventListener(name, drop))
     }
   }, [])
 
@@ -40,6 +46,7 @@ export default function StoryBar({ now, onSeek }) {
   const time = Math.min(held ?? at?.time ?? 0, length)
   return (
     <div className={`story-bar${at ? '' : ' empty'}`}>
+      <span>{at ? clock(time) : '\u00A0'}</span>
       <input
         ref={inputRef}
         type="range"
@@ -51,7 +58,8 @@ export default function StoryBar({ now, onSeek }) {
         aria-label="How far the story has got"
         aria-valuetext={`${clock(time)} of ${clock(length)}`}
         style={{ '--at': `${length ? (time / length) * 100 : 0}%` }}
-        onChange={(e) => setHeld(+e.target.value)}
+        onInput={(e) => setHeld(+e.target.value)}
+        onChange={() => {}}
         onKeyDown={(e) => {
           const step = { ArrowLeft: -5, ArrowRight: 5, ArrowDown: -5, ArrowUp: 5 }[e.key]
           if (!step) return
@@ -59,7 +67,7 @@ export default function StoryBar({ now, onSeek }) {
           onSeek(Math.max(0, Math.min(length, (nowRef.current()?.time ?? 0) + step)))
         }}
       />
-      <span>{at ? `${clock(time)} / ${clock(length)}` : '\u00A0'}</span>
+      <span>{at ? clock(length) : '\u00A0'}</span>
     </div>
   )
 }

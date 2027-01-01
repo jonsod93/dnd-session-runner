@@ -124,7 +124,7 @@ export const build = follows('20-khemrath', ({ beat }) => {
     b.who('flame_keeper', { x: 3.2, face: -1, from: '«I suggested they»-1', do: [['«about the temples»', 'talk'], ['«his skill with»-0.6', 'stand']] })
     b.party({ odd: -1, samuel: -1.9, marigold: { x: -0.5, gap: 0.8 }, chamel: -2.6 }, { later: true })
     // The one it was first raised for
-    b.who('quenlin', { x: -0.4, face: -1, size: 2.1, z: -3.2, back: 0.6, clean: false, from: '«the storyteller»-0.4', enter: 2.4, to: '«his skill with»', leave: 1.8, playing: [['«the storyteller»']] })
+    b.who('quenlin', { x: -0.4, face: -1, size: 2.1, z: -3.2, back: 0.6, clean: false, from: '«the storyteller»-0.4', enter: 2.4, to: '«his skill with»', leave: 1.8, rests: true })
   })
   // The Blooming
   beat('«brought the blooming»-1.4', (b) => {
@@ -253,7 +253,7 @@ export const build = follows('20-khemrath', ({ beat }) => {
     b.set((c) => hairMap(c, 50, -1.2), 1.95, { y: 2.2, w: 90, h: 50, below: 50, size: 0.46, on: 'act', z: 0.6, in: '«left Odds map»-0.9', takes: 0.5, move: (s, t) => [0.35 * Math.sin(5 * drops(t)), -1.78 * drops(t)], turn: (s, t) => 0.5 * Math.sin(6 * drops(t)) * (1 - drops(t)) })
     b.light(1.95, 0.5, 0.6, 0.45, '«left Odds map»+0.6')
     const strike = b.ramp([['«It killed»', 1, 1.2], ['«It killed»+2.4', 0, 1.8]])
-    b.set((c, t) => spiritDragon(c, t), -0.7, { y: 3.1, w: 280, h: 96, below: 66, hand: 0, on: 'act', z: -0.6, live: true, solid: true, dark: 0.95, in: 0.2, takes: 2.2, move: (s, t) => [2.2 * strike(t), -0.9 * strike(t) + 0.1 * Math.sin(s * 1.1)] })
+    b.set((c, t) => spiritDragon(c, t), -0.7, { y: 3.55, w: 290, h: 100, below: 84, hand: 0, on: 'act', z: -0.6, live: true, solid: true, dark: 0.95, in: 0.2, takes: 2.2, move: (s, t) => [2.2 * strike(t), -1.25 * strike(t) + 0.1 * Math.sin(s * 1.1)] })
     stone(b)
     b.party({ marigold: { x: -1.7, do: [[1, 'cast']], nod: -0.2 }, samuel: { x: -2.6, nod: -0.2 }, chamel: { x: -3.3, nod: -0.2 } }, { later: true, alone: true })
     const flee = (n) => ({ do: [[1 + n * 0.1, 'crouch'], ['«rest of the»-0.6', 'stand']], go: [[`«rest of the»+${(n * 0.15).toFixed(2)}`, 7, 2.4, 'run']] })

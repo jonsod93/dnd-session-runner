@@ -14,7 +14,7 @@ const mask = (c) => { c.translate(0, 45); thing(c, 'mask', 90) }
 const court = (b) => { columns(b, [-4.4, -3, 3.2, 4.6], { kind: 3 }); b.mood({ back: 1.3 }) }
 // In the jaws of a dragon
 const throne = (b, { queen = 'queen', face = -1, ...how } = {}) => {
-  b.set((c) => skullThrone(c), 1.3, { y: 0, w: 272, h: 174, below: 6, hand: 0, res: 4, on: 'act', z: -3, dark: 0.6 })
+  b.set((c) => skullThrone(c), 1.3, { y: 0, w: 272, h: 174, below: 6, hand: 0, res: 4, on: 'act', z: -3, dark: 0.36 })
   b.mood({ back: 1.6, dim: 0.2 })
   if (queen) b.who(queen, { x: 1.3, y: 0.7, z: -1, face, as: 'sit', ...how })
 }
@@ -182,7 +182,6 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     b.mood({ red: 1 }, 0, undefined, 0.1)
     b.shot(-0.2, 1.6, 4.4).pan('«to a print»-0.6', 0.9, 0.9, 2.4).pan('«with help from»-0.4', 1, 1.6, 4.2)
     // On the wall, and what came down from it
-    place(b, 'liquid.6', 1.3, 24, { y: 0.62, res: 10, on: 'blaze', z: 0.6, in: '«to a print»-0.8' })
     place(b, 'liquid.14', 1.35, 9, { y: -0.02, res: 8, on: 'blaze', z: 0.6, in: '«to a print»-0.4' })
     b.party({ odd: { x: 0.1, do: [['«to a print»+0.6', 'kneel'], ['«with help from»', 'stand']] }, samuel: -0.9, marigold: -0.4, chamel: -1.8 }, { later: true, walk: 1, takes: 3 })
     b.who('matriarch', { x: 2.1, face: -1, from: '«with help from»-0.4', z: -0.4 })

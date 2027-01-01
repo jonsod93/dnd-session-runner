@@ -550,8 +550,6 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
         if (phase === 'halted') advance()
         else if (phase === 'moving') jumpTo(haltIdx)
       },
-      first: () => { if (!['ending', 'intro'].includes(phase)) jumpTo(0) },
-      last: () => { if (!['ending', 'intro'].includes(phase)) jumpTo(halts.length - 1) },
       // Auto waits for the voice, otherwise it moves on at once
       autoOn: () => { if (phase === 'halted' && narrator.status !== 'playing') advance() },
       seek: (seconds) => {
@@ -759,8 +757,7 @@ export function Journey3D({ waypoints, pois, onStop, listener = null }) {
           onMute={() => setMuted(!muted)}
           onBack={() => run('back')}
           onNext={() => run('next')}
-          onFirst={() => run('first')}
-          onLast={() => run('last')}
+          onStops={listener.onLeave}
           storyNow={storyNow}
           onSeek={seek}
         />
