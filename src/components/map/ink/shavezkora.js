@@ -1,4 +1,3 @@
-import { altar } from '../scenes/places'
 import { portal } from './art'
 import { firstBeggar } from './creatures'
 import { hollow, kingsDoor, minarets, nooses, place } from './sets'
@@ -34,19 +33,22 @@ export const build = follows('13-shavezkora', ({ beat }) => {
     ;[[-3, 4.8], [-0.4, 3.7], [2.2, 2.6]].forEach(([x, y]) => b.light(x, y, 0.3, 0.6))
   })
   // The oldest of them all
-  const vault = (b, how = {}, begins = -1) => {
-    const speaks = b.ramp([[begins, 1, 0.4]])
+  // wakes: when it leaves the floor. Before that it is only an old skull
+  const UP = 1.2
+  const vault = (b, how = {}, wakes) => {
+    const up = wakes ? b.ramp([[wakes, 1, 2.6]]) : () => 1
+    const speaks = wakes ? b.ramp([[wakes.replace('-3.2', '-0.1'), 1, 0.4]]) : () => 1
+    const high = (t) => 0.07 + up(t) * (UP - 0.07 + 0.045 * Math.sin(t * 1.1))
     hollow(b, 23, { w: 400, h: 180 })
-    b.set((c) => altar(c, 60), 1.8, { w: 90, h: 60, size: 1.1, on: 'act', z: -1, dark: 0.85 })
-    b.set((c, t) => firstBeggar(c, t, { speaks: speaks(t) }), 1.8, { y: 0.96, w: 40, h: 38, below: 8, hand: 0, res: 13, on: 'act', z: -0.6, live: true, fps: 40, flip: true })
-    ;[[1.77, 0.15], [1.45, 0.1]].forEach(([x, size]) => b.light(x, 1.67, size, 0.75))
-    b.light(1.7, 1.67, 1.1, 0.24)
+    b.set((c, t) => firstBeggar(c, t, { speaks: speaks(t), size: 0.00066 }), 1.8, { y: 0, w: 24, h: 22, below: 5, hand: 0, res: 24, on: 'act', z: -0.1, live: true, fps: 40, flip: true, move: (s, t) => [0, high(t)], turn: (s, t) => up(t) * 0.05 * Math.sin(t * 0.7) + 0.16 * (1 - up(t)) })
+    // The light behind its eyes
+    ;[[1.785, 0.09, 0.75], [1.615, 0.06, 0.75], [1.74, 0.75, 0.26]].forEach(([x, size, strength]) => b.light((s, t) => [x, 0.375 + high(t)], 0, size, strength, wakes, undefined, 1.6))
     b.who('chamel', { x: -0.4, face: 1, z: 0.2, ...how })
   }
   // What it remembers is seen above, further away
   const seen = (b, name, x, how) => b.who(name, { x, z: -1.4, back: 0.75, ...how })
   beat('«until eventually there»', (b) => {
-    vault(b, { x: -4.6, enter: false, go: [[0, -0.4, 4]], nod: [['«for you»', 0.1]], do: [] }, '«The first time»')
+    vault(b, { x: -4.6, enter: false, go: [[0, -0.4, 4]], nod: [['«for you»', 0.1]], do: [] }, '«The first time»-3.2')
     b.shot(0.6, 1.6, 4.2).pan('«The first time»-0.4', 1.2, 1.7, 2.9).pan('«I begged my»-0.6', -0.4, 1.7, 4.8)
     seen(b, 'steward.0', -2.4, { from: '«I begged my»-0.4', as: 'kneel', do: [['«I begged my»+0.4', 'kneel']], nod: [['«I begged my»+1', -0.3]] })
     ;[-3.4, -4.1].forEach((x, i) => seen(b, `steward.${i + 1}`, x, { from: '«I begged my»', face: 1 }))

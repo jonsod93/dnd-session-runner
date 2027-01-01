@@ -78,7 +78,10 @@ const FLOW = `${COMMON}
     vec2 e = uCell, o = old(from);
     vec3 n1 = texture2D(tInk, o + e).rgb, n2 = texture2D(tInk, o - e).rgb, n3 = texture2D(tInk, o + vec2(e.x, -e.y)).rgb, n4 = texture2D(tInk, o + vec2(-e.x, e.y)).rgb;
     vec3 inks = clamp(a + .5 * (here - back), min(a, min(min(n1, n2), min(n3, n4))), max(a, max(max(n1, n2), max(n3, n4))));
-    float ink = inks.r, ember = inks.g, pale = inks.b;
+    // What only now has come into the picture is still clean: nothing from its edge is drawn out over it
+    vec2 was = old(vUv), in2 = step(vec2(-.002), was) * step(was, vec2(1.002));
+    float known = in2.x * in2.y;
+    float ink = inks.r * known, ember = inks.g * known, pale = inks.b;
     float now = texture2D(tNow, vUv).r;
     vec2 p = vec2(vUv.x * uAspect, vUv.y);
     ink *= exp(-uDt * uFade * (.6 + 1.2 * (1. - smoothstep(0., .5, ink))) * (1. - now));
@@ -86,7 +89,7 @@ const FLOW = `${COMMON}
     float rush = length(v), left = 0.;
     vec2 trail = v / max(rush, 1e-3) * vec2(1. / uAspect, 1.) * .011;
     for (int i = 0; i < 5; i++) { vec2 q = vUv - trail * (float(i) / 2. - 1.); left += max(0., texture2D(tWas, old(q)).r - texture2D(tNow, q).r); }
-    left *= uLeave * .42 * (1. - now);
+    left *= uLeave * .42 * (1. - now) * known;
     ink = max(ink, min(1., ink * .6 + left) * step(.004, left) * smoothstep(.12, .8, noise(p * vec2(9., 12.) + uTime * .8) * .7 + noise(p * 26. - uTime) * .3 + .2));
     // The shapes are ink themselves: it wells up inside them, thicker here and thinner there
     float well = now * (.5 + 1.15 * noise(p * 7. + vec2(uTime * .3, uTime * .5)) * noise(p * 17. - uTime * .4) + .25);

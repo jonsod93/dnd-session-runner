@@ -75,7 +75,7 @@ export const build = follows('14-zahraan-once-more', ({ beat }) => {
     columns(b, [-4.2, 4.6], { broken: [0, 1] })
     ;[['athenodorus', -2.2], ['qar', -0.65], ['avalla', 2.05]].forEach(([name, x], n) => b.who(name, { x, face: 1, from: 0.3 + n * 0.25, z: -0.3 * (n % 2), armed: true }))
     b.set((c, t) => erasmusSits(c, t), 0.75, { w: 60, h: 56, below: 4, hand: 0, res: 9, on: 'act', z: -0.3, live: true, fps: 24, in: 1.1 })
-    b.set((c, t) => cloakSits(c, t), 3.35, { w: 60, h: 48, below: 4, hand: 0, res: 9, on: 'act', z: 0.1, live: true, fps: 24, in: 1.5 })
+    b.who('cloak', { x: 3.3, face: 1, from: 1.2 })
     for (let i = 0; i < 4; i++) b.set((c, t) => hairMap(c, 50, -0.6 + 2.2 * Math.exp(-Math.max(0, t - b.T('«they carried maps»')) * 0.5) * Math.cos(t * 2 + i)), (i - 1.5) * 1.55, { y: 2.75, w: 90, h: 30, below: 30, res: 8, size: 0.62, on: 'act', z: 0.4, live: true, in: `«they carried maps»+${(i * 0.25).toFixed(2)}` })
   })
   // The Pact had their bard
@@ -128,7 +128,7 @@ export const build = follows('14-zahraan-once-more', ({ beat }) => {
     palms(b, [[4, 108, 6]])
     b.shot(0, 1.9, 5)
     b.mood({ night: 0.7 }).moon(-2.6, 3.6, 0.42)
-    dunefarer(b, 5.7, { size: 0.85, sail: 0, goes: false, lizards: [[4.2, 0.6]], z: -1.6, dark: 0.7, in: '«a caravan waiting»-1' })
+    dunefarer(b, 5.7, { size: 0.85, sail: 0, goes: false, z: -1.6, dark: 0.7, in: '«a caravan waiting»-1' })
     const on = (x) => ({ x, go: [[0, x + 3.4, 6.6]] })
     b.party({ odd: on(-1.6), samuel: on(-2.5), marigold: on(-2), chamel: on(-3.2) }, { later: true })
   })

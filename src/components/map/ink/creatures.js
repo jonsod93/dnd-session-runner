@@ -254,10 +254,10 @@ export function spiritDragon(c, t) {
 
 // The oldest of all skulls, with its chin at 0,0 and light behind its eyes. It looks right.
 // speaks: 0 to 1
-export function firstBeggar(c, t, { speaks = 0 } = {}) {
+export function firstBeggar(c, t, { speaks = 0, size = 0.00125 } = {}) {
   const word = Math.max(0, Math.sin(t * 8.3) * Math.sin(t * 2.9 + 1)) + 0.4 * Math.max(0, Math.sin(t * 5.1))
   const says = speaks * (Math.sin(t * 0.83) > -0.75 ? 1 : 0.15)
-  drawnAt(c, 0.00125, [750, 905], () => {
+  drawnAt(c, size, [750, 905], () => {
     piece(c, 'fb.jaw', [625, 570], -0.13 + 0.16 * Math.min(1, word * says) + 0.01 * wave(t, 0.7))
     paste(c, ['fb.skull'], INKED)
     c.globalCompositeOperation = 'destination-out'
@@ -420,10 +420,10 @@ export function caveMouth(c, size = 0.0105) {
 // they turn their head
 const seated = (who, size, at) => (c, t, { nod = 0 } = {}) => drawnAt(c, size, at, () => {
   paste(c, [`${who}.whole`], INKED)
-  piece(c, `${who}.head`, who === 'cloak' ? [610, 470] : [615, 405], nod + 0.018 * wave(t, 0.9))
+  piece(c, `${who}.head`, who === 'crouching' ? [610, 470] : [615, 405], nod + 0.018 * wave(t, 0.9))
 })
 export const erasmusSits = seated('erasmus', 0.00112, [545, 1470])
-export const cloakSits = seated('cloak', 0.001, [420, 1400])
+export const cloakSits = seated('crouching', 0.001, [420, 1400])
 
 // Darkhaven on its rock, with the foot of it at 0,0. To both sides its hills go on as in a
 // mirror, and are lost in the haze

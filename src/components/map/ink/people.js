@@ -24,7 +24,7 @@ const BODIES = {
   CULTIST: { body: 'h2', ...HOOD }, OLD_WOMAN: { body: 'linsa' }, DRYAD: { body: 'dryad' }, SARETHA: { body: 'saretha', held: undefined },
   PEDDLER: { body: 'h6', held: undefined, k: 0.96 }, PRINCE: { body: 'akram', k: 1.1, held: undefined }, GUARD_LOOK: { body: 'h2', ...HOOD, k: 1.03 }, GUARD_BLADE: { body: 'h2', ...HOOD, k: 1.03 },
   HIGH_PRIEST: { body: 'rhazim', k: 1.04, held: undefined }, PRIEST: { body: 'e2', ...HOOD }, FRIEND: { body: 'h1', head: 'h3' }, SPEAKER: { body: 'e2', ...HOOD },
-  ARCHMAGE: { body: 'aeron', k: 0.94, held: undefined }, QAR: { body: 'qar', k: 1.1, held: undefined }, ATHENODORUS: { body: 'athenodorus', k: 1.05, held: undefined, shield: undefined }, AVALLA: { body: 'avalla', held: undefined }, CLOAK: { body: 'cloak', k: 0.9 },
+  ARCHMAGE: { body: 'aeron', k: 0.94, held: undefined }, QAR: { body: 'qar', k: 1.1, held: undefined }, ATHENODORUS: { body: 'athenodorus', k: 1.05, held: undefined, shield: undefined }, AVALLA: { body: 'avalla', held: undefined }, CLOAK: { body: 'cloak', k: 0.97 },
   ERASMUS: { body: 'erasmus', k: 1.08, held: undefined }, ANTHRACIA: { body: 'anthracia', k: 1.02, held: undefined }, SOLAN: { body: 'solan', k: 1.1, held: undefined },
   MATRIARCH: { body: 'matriarch', k: 1.12, held: undefined }, SCARRED: { body: 'vaiel', k: 1.02 }, QUENLIN: { body: 'quenlin', violin: undefined, held: undefined }, QUEEN: { body: 'seraphine', k: 1.07 }, AMARA: { body: 'amara', k: 1.05, held: undefined },
   BLACKTHORN: { body: 'blackthorn', k: 1.26, held: undefined }, FELLCREST: { body: 'fellcrest' }, KESTRELL: { body: 'kestrell' }, KEEPER: { body: 'h6', ...HOOD }, BLADE: { body: 'blade', k: 1.14, held: undefined }, ELDRINA: { body: 'eldrina', k: 1.02, held: undefined },
@@ -66,7 +66,7 @@ const SPECIAL = {
   ruler: () => ({ body: 'e3', head: 'king', k: 1.24, diadem: 1 }),
   // Brothers and sisters, none like the other
   steward: (i) => [
-    { body: 'e3', head: 'own', k: 1.14, height: 66, build: 0.86, hat: 'hood', robe: 1, sleeves: true, seed: 260 },
+    { body: 'e2', head: 'h1', k: 1.14 },
     { body: 'e6', k: 1.12 }, { body: 'h3', k: 1.16 }, { body: 'e4', k: 1.1 },
   ][i % 4],
   crowned_queen: () => ({ ...look('QUEEN'), head: 'crowned' }),

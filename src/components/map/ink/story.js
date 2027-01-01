@@ -6,7 +6,7 @@ import { smoke } from '../scenes/props'
 import { called } from './people'
 import { during, level } from './play'
 import { eyes, flame, gem, grass } from './props'
-import { thing } from './things'
+import { noose, thing } from './things'
 import { TIMING } from './timing'
 
 // How a stop is told. A story is a row of beats, each in a place of its own, and what
@@ -65,11 +65,13 @@ const SUDDEN = new Set(['fall', 'blown', 'dead', 'block', 'float', 'hang'])
 const ONCE = { slash: 1, strike: 1, heavy: 1, dash: 1, hit: 1, head: 1, shoot: 0, claw: 0, throw: 0, reach: 0, drink: 0 }
 // The rope that somebody hangs from, twisted, with the noose around their neck
 function hanging(c) {
-  c.strokeStyle = c.fillStyle = '#110905'; c.lineCap = 'round'
-  c.lineWidth = 1.1; c.beginPath(); c.moveTo(0, -170); c.lineTo(0, -1); c.stroke()
-  c.lineWidth = 0.8; c.beginPath(); for (let y = -168; y < -2; y += 1.7) { c.moveTo(-0.45, y + 0.9); c.lineTo(0.45, y - 0.5) } c.stroke()
-  // The knot, wound a few times
-  c.beginPath(); for (let i = 0; i < 4; i++) c.ellipse(0, -1.5 - i * 1.7, 1.75, 1.05, -0.2, 0, 7); c.fill()
+  // Only the rope and its knot: the rest is around their neck
+  c.save()
+  c.beginPath(); c.rect(-20, -200, 40, 203); c.clip()
+  c.translate(0, 3 - 166)
+  c.scale(1.45, 1.45)
+  noose(c, 160 / 1.45 - 2, 0)
+  c.restore()
 }
 const GAITS = { walk: ['Walk_Loop', 1.19], formal: ['Walk_Formal_Loop', 1.19], jog: ['Jog_Fwd_Loop', 2.9], run: ['Sprint_Loop', 5], carry: ['Walk_Carry_Loop', 1.1], shamble: ['Zombie_Walk_Fwd_Loop', 0.8] }
 const FORMAL = new Set(['samuel', 'queen', 'prince', 'matriarch', 'galehart', 'hanged_king', 'ruler', 'quenlin', 'chamel'])

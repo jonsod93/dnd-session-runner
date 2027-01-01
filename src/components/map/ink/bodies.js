@@ -18,7 +18,7 @@ const KINDS = { h: [0.00228, 1], e: [0.00228, 1], t: [0.0023, 1], d: [0.00248, 0
   amara: [0.00135, 1], blackthorn: [0.00137, 1], calai: [0.00133, 1], eldrina: [0.00115, 0.8], kestrell: [0.0009, 0.68], fellcrest: [0.00125, 1], seraphine: [0.00118, 1], crowned: [0.00118, 1], quenlin: [0.00126, 1], vaiel: [0.00128, 1], matriarch: [0.0013, 1],
   idris: [0.00126, 1],
   aldric: [0.00122, 1], brecca: [0.00123, 1], merrick: [0.00121, 1], solan: [0.00122, 1], heir: [0.00122, 1], flay: [0.0012, 1], illithid: [0.0012, 1], veradis: [0.00103, 0.74], aeron: [0.00104, 0.74],
-  anthracia: [0.00121, 1], athenodorus: [0.00128, 1], avalla: [0.00122, 1], erasmus: [0.00128, 1], cloak: [0.00118, 1], qar: [0.0012, 1], rhazim: [0.00121, 1], dryad: [0.00218, 1],
+  anthracia: [0.00121, 1], athenodorus: [0.00128, 1], avalla: [0.00122, 1], erasmus: [0.00128, 1], cloak: [0.00187, 1], qar: [0.0012, 1], rhazim: [0.00121, 1], dryad: [0.00218, 1],
   saretha: [0.00325, 1], goliath: [0.00325, 1], hooded: [0.00325, 1], veiled: [0.00325, 1], panther: [0.00325, 1], lizard: [0.00325, 1], curls: [0.00325, 1], feral: [0.00162, 1], linsa: [0.00115, 0.9], morines: [0.0013, 1], cilanthe: [0.0012, 1], ash: [0.00104, 0.84],
   lizardfolk: [0.00385, 1],
   lad: [0.0019, 0.735], tyke: [0.0019, 0.69], younger: [0.0016, 0.62], elder: [0.0017, 0.71], tilo: [0.0018, 0.93],
@@ -28,7 +28,7 @@ const WOMEN = new Set(['h4', 'h5', 'h6', 'e4', 'e5', 'e6', 'd4', 'd5', 'd6', 't4
 const WIDE = new Set(['h6', 'e6', 't6', 'o6']) // sleeves so wide that the far one only looks right as it hangs
 // Whose hands are in their pockets, folded or busy in the drawing. They stand like that, and
 // use the arms of somebody dressed much like them for everything else: [r, l]
-const LENT = { e4: [null, 'e4.r'], e5: [null, 'e5.r'], lad: ['lad.l'], tyke: ['lad.l', 'lad.l'], ash: ['merrick.r', 'merrick.l'], brecca: ['merrick.r', 'merrick.l'], flay: ['merrick.r', 'merrick.l'], solan: ['heir.l', 'heir.l'], heir: ['heir.l'], anthracia: [null, 'anthracia.r'], cloak: ['athenodorus.r', 'athenodorus.r'], qar: ['qar.l'], saretha: [null, 'saretha.r'], linsa: [null, 'linsa.r'], veiled: [null, 'veiled.r'], lizard: [null, 'lizard.r'] }
+const LENT = { e4: [null, 'e4.r'], e5: [null, 'e5.r'], lad: ['lad.l'], tyke: ['lad.l', 'lad.l'], ash: ['merrick.r', 'merrick.l'], brecca: ['merrick.r', 'merrick.l'], flay: ['merrick.r', 'merrick.l'], solan: ['heir.l', 'heir.l'], heir: ['heir.l'], anthracia: [null, 'anthracia.r'], qar: ['qar.l'], saretha: [null, 'saretha.r'], linsa: [null, 'linsa.r'], veiled: [null, 'veiled.r'], lizard: [null, 'lizard.r'] }
 // Who never takes their hands out of their pockets, for nobody else's arms look right on them. Give
 // them nothing to hold, and nothing to do but to stand and walk
 const POCKETED = new Set(['aldric'])
@@ -36,7 +36,6 @@ const POCKETED = new Set(['aldric'])
 const BOOTS = { saretha: 'veiled', hooded: 'veiled' }
 // Who hold their arms away from their body in the drawing, and let them hang when nothing is going on
 const SPREAD = new Set(['younger', 'elder', 'tilo'])
-const UNSEEN = new Set(['cloak.r', 'cloak.l']) // leaning on a knee, or behind it
 const CROSSED = { d2: 'd3', g2: 'g1', n2: 'n3' } // arms over their chest, and whose they borrow to measure by
 
 const partOf = (name) => { for (const sheet of Object.values(CUTOUTS)) if (sheet.parts[name]) return sheet.parts[name]; return null }
@@ -48,7 +47,7 @@ const HANGING = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'e1', 'e2', 'e3', 'e4', '
 const OTHER = new Set(['akram', 'u6', 'n4', 'blackthorn'])
 // Whose gown hides their legs even in the drawing, or who sits in it, and where the ground is
 // when they stand. They walk on somebody else's: [ground, whose, how far apart]
-const GOWNS = { fellcrest: [1506], seraphine: [1506], matriarch: [1512], cilanthe: [1498], erasmus: [1520, 'athenodorus', 62], cloak: [1700, 'athenodorus', 46] }
+const GOWNS = { fellcrest: [1506], seraphine: [1506], matriarch: [1512], cilanthe: [1498], erasmus: [1520, 'athenodorus', 62] }
 const SOLES = { h6: 862, athenodorus: 1505 } // where the ground is in their drawing
 
 // looms: larger than life behind the stage, with both hands free. The rest of the look is
@@ -76,7 +75,7 @@ export function bodied(look, scene, fine) {
   // He tells with the open hand that he holds out behind him in the drawing. In front of
   // him it is turned over
   const lent = (side) => LENT[body]?.[side === 'r' ? 0 : 1]
-  const limbs = (side) => (POCKETED.has(body) ? { moves: part(side), pocketed: true } : lent(side) ? { still: UNSEEN.has(`${body}.${side}`) ? undefined : part(side), moves: lent(side), reach: kindOf(lent(side).split('.')[0])[0] / metres, tells: side === 'r' } : body === 'idris' ? { still: look.looms && side === 'l' ? undefined : part(side), moves: part('arm'), turned: true, tells: side === 'r', led: look.looms && side === 'l' } : body === 'quenlin' ? { r: { still: part('bow'), moves: part('r'), bows: true }, l: { still: part('violin'), moves: part('l') } }[side] : arms ? { moves: `${arms}.${side}`, hidden: true } : side === 'l' && WIDE.has(body) ? { still: made.staff ? undefined : part('l'), moves: part('r') } : { moves: part(side), rest: SPREAD.has(body) ? partOf(part(side)).joints.slice(1).map(([x, y], i) => { const [a, b] = partOf(part(side)).joints[i]; return -Math.PI / 2 + 0.34 * (Math.atan2(b - y, x - a) + Math.PI / 2) }) : undefined })
+  const limbs = (side) => (POCKETED.has(body) ? { moves: part(side), pocketed: true } : lent(side) ? { still: part(side), moves: lent(side), reach: kindOf(lent(side).split('.')[0])[0] / metres, tells: side === 'r' } : body === 'idris' ? { still: look.looms && side === 'l' ? undefined : part(side), moves: part('arm'), turned: true, tells: side === 'r', led: look.looms && side === 'l' } : body === 'quenlin' ? { r: { still: part('bow'), moves: part('r'), bows: true }, l: { still: part('violin'), moves: part('l') } }[side] : arms ? { moves: `${arms}.${side}`, hidden: true } : side === 'l' && WIDE.has(body) ? { still: made.staff ? undefined : part('l'), moves: part('r') } : { moves: part(side), rest: SPREAD.has(body) ? partOf(part(side)).joints.slice(1).map(([x, y], i) => { const [a, b] = partOf(part(side)).joints[i]; return -Math.PI / 2 + 0.34 * (Math.atan2(b - y, x - a) + Math.PI / 2) }) : undefined })
   const shoulder = (side) => partOf(arms ? part('torso') : part(side)).joints[arms ? 1 : 0]
   const skirt = part('skirt') && partOf(part('skirt'))
   const [hx, hy] = [torso.joints[0][0], torso.joints[0][1] + 50]
