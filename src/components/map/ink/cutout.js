@@ -456,8 +456,10 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
       const go = ([x, y], a, l) => [x + Math.cos(a) * l, y + Math.sin(a) * l]
 
       const P = [0, hangs ? figure.root.position.y - 0.3 * size : base[1]]
-      const C = go(P, way('back', torso.angles[0], calm), torso.lengths[0])
-      const N = go(C, way('chest', torso.angles[1], calm), torso.lengths[1])
+      // Whoever stands there for long may breathe: the shoulders go up and down, and a little back
+      const breath = stay.breathes ? calm * Math.sin(t * 1.5 + stay.breathes) : 0
+      const C = go(P, way('back', torso.angles[0], calm), torso.lengths[0] * (1 + 0.012 * breath))
+      const N = go(C, way('chest', torso.angles[1], calm) + 0.014 * breath, torso.lengths[1] * (1 + 0.03 * breath))
       const spine = [P, C, N]
       const nod = now.head.angle - idle.head.angle
       const lean = turnTo(now.chest.angle, torso.angles[1], calm) - torso.angles[1]

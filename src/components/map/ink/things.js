@@ -114,6 +114,70 @@ export function vine(c, long, kind = 3, flip = false) {
   c.restore()
 }
 
+// The rings around a drop that fell in water, and what leaps up in the middle of them (liquid.2
+// on the sheet), so that they can move. wide: half the width. flat: how much of a circle is left
+// of them, seen from the side. The waves travel outwards with `at`, much: how high they go, as a
+// part of the width. Only the near side is used, twice: the leap hides the far one. So does the
+// left end of the outermost ring, for it is open on the right
+const RINGS = [978, 157, 45]
+let aside
+export function rings(c, wide, flat, { at = 0, much = 0.03 } = {}) {
+  if (wide < 0.5) return
+  const [x, rx, ry] = RINGS
+  const [steps, fine] = [40, 7]
+  aside ??= document.createElement('canvas')
+  const [w, h] = [wide * 1.06, wide * flat * 1.1]
+  // All of it is painted first, and made paler as a whole
+  aside.width = Math.ceil(w * 2 * fine)
+  aside.height = Math.ceil(h * 2 * fine)
+  const g = aside.getContext('2d')
+  for (let i = 0; i < steps; i++) {
+    const [r0, r1] = [(i / steps) * 1.04, ((i + 1.3) / steps) * 1.04]
+    const r = (r0 + r1) / 2
+    const from = Math.max(0.02, r - much * Math.min(1, r * 4) * Math.sin(r * 15 - at))
+    for (const side of [1, -1]) for (const half of [1, -1]) {
+      const left = side < 0 || r > 0.8
+      g.setTransform(fine * side, 0, 0, fine * half, w * fine, h * fine)
+      g.beginPath()
+      g.ellipse(0, 0, wide * r1, wide * flat * r1, 0, -0.03, Math.PI / 2 + 0.03)
+      g.ellipse(0, 0, wide * r0, wide * flat * r0, 0, Math.PI / 2 + 0.03, -0.03, true)
+      g.closePath()
+      g.save()
+      g.clip()
+      g.scale((((left ? -1 : 1) * wide) / rx) * (r / from), (((wide * flat) / ry) * r) / from)
+      // Each ring in the drawing lies a little lower than the one inside it
+      g.translate(-x, -(177 + 10 * r))
+      paste(g, ['liquid.2'], '#000')
+      g.restore()
+    }
+  }
+  CanvasRenderingContext2D.prototype.drawImage.call(c, aside, -w, -h, w * 2, h * 2)
+}
+// One ring on its way outwards, thin and open at one end, as if with a brush
+export function ring(c, wide, flat, thick, turn = 0) {
+  c.beginPath()
+  c.ellipse(0, 0, wide, wide * flat, 0, 0, Math.PI * 2)
+  c.ellipse(Math.cos(turn) * thick * 0.5, Math.sin(turn) * thick * 0.5 * flat - thick * 0.1, Math.max(0.1, wide - thick * 0.5), Math.max(0.1, (wide - thick * 0.5) * flat), 0, 0, Math.PI * 2)
+  c.fill('evenodd')
+}
+// high: how high it leaps. up: 0 to 1, how far it has come. drops: how far the two drops are above it, 1 as drawn
+export function leap(c, high, up, drops = 1, tone = '#000') {
+  const k = high / 160
+  const part = (corners, tall, lift) => {
+    c.save()
+    c.translate(0, -lift * k)
+    c.scale(k, k * tall)
+    c.translate(-984, -190)
+    c.beginPath()
+    corners.forEach((p) => (p.length > 2 ? c.quadraticCurveTo(...p) : c.lineTo(...p)))
+    c.clip()
+    paste(c, ['liquid.2'], tone)
+    c.restore()
+  }
+  if (up > 0.02) part([[970, 101], [996, 101], [996, 140], [1000, 152], [1002, 161], [1016, 172], [1032, 178], [1020, 193, 984, 193], [946, 193, 936, 178], [948, 172], [962, 162], [968, 152], [972, 140]], up, 0)
+  if (drops > 0) { part([[958, 64], [992, 64], [992, 99], [958, 99]], 1, 92 * (drops - 1)); part([[970, 28], [996, 28], [996, 60], [970, 60]], 1, 130 * (drops - 1)) }
+}
+
 // The swords, held by the grip with the point up: where the hand is, and the point
 const STEEL = [[[134, 235], [134, 960]], [[312, 241], [241, 914]], [[497, 268], [496, 936]], [[680, 227], [679, 956]], [[889, 268], [810, 939]], [[1063, 279], [1060, 926]], [[1214, 246], [1271, 939]], [[1403, 195], [1403, 971]]]
 export function steel(c, kind, long, tone = INKED) {

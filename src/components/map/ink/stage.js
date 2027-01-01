@@ -25,7 +25,7 @@ const BLUR = `
 
 // Ink on wet paper: everything takes light away from the page, nothing gives any
 const FINAL = `
-  uniform sampler2D tFar, tMid, tAct, tArms, tGlow, tBlaze, tNear, tInk, tWater; uniform vec3 uForm, uMoon; uniform vec4 uDark, uDawn; uniform vec4 uLights[${LIGHTS}]; uniform vec2 uHeart; uniform float uReveal, uNight, uGroundInk, uRed, uBack, uStill, uLeaving, uDeep;
+  uniform sampler2D tFar, tMid, tAct, tArms, tGlow, tBlaze, tNear, tInk, tWater; uniform vec3 uForm, uMoon; uniform vec4 uDark, uDawn; uniform vec4 uLights[${LIGHTS}]; uniform vec2 uHeart; uniform float uReveal, uNight, uGroundInk, uRed, uBack, uStill, uLeaving, uDeep, uPooled; uniform vec4 uPool;
   uniform vec2 uSun; uniform float uTime, uAspect, uWarm, uDim, uFade, uFire, uGround, uSpan;
   varying vec2 vUv;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
@@ -84,6 +84,9 @@ const FINAL = `
     float bristles = noise(vec2(p.x * 1.7, vUv.y * 150.)) * .6 + noise(vec2(p.x * 5., vUv.y * 60.)) * .4;
     float stroke = smoothstep(-.012, .03, under) * (exp(-max(0., under) * 4.2) * 1.25 + .16 * smoothstep(.5, .75, bristles) * exp(-max(0., under) * 1.6)) * (.7 + .5 * noise(p * vec2(3., 11.)));
     stroke *= smoothstep(-.05, .12, vUv.x + .1 * bristles) * smoothstep(-.05, .12, 1. - vUv.x + .1 * bristles) * uGroundInk;
+    // A pool in it, where the page shows again
+    vec2 pool = (vUv - uPool.xy + flow * vec2(0., .006)) / uPool.zw;
+    stroke *= 1. - .94 * uPooled * (1. - smoothstep(.9, 1.03, length(pool) + (noise(p * 7. + 3.) - .5) * .12));
 
     // The figures: a core that keeps its shape, in ink that does not quite
     float ragged = (noise(p * 46. + flow * 2.) - .5) * .3 + (noise(p * 110.) - .5) * .18;
@@ -149,7 +152,7 @@ export function openStage(canvas, { width, height, ratio = 1 }) {
   const blur = pass(BLUR, { tMap: { value: null }, uStep: { value: new Vector2() } })
   const final = pass(FINAL, {
     ...maps(), tGlow: { value: glowB.texture }, tBlaze: { value: soft.blaze.texture }, tNear: { value: soft.near.texture }, uDark: { value: new Vector4() }, uDawn: { value: new Vector4() }, tInk: { value: null }, tWater: { value: null }, uForm: { value: new Vector3(1, 1, 1) }, uSun: { value: new Vector2() },
-    uTime: air.uTime, uAspect: { value: 1 }, uWarm: { value: 0 }, uDim: { value: 1 }, uFade: { value: 1 }, uDeep: { value: 0.72 }, uFire: { value: 1 }, uGround: { value: 0.1 }, uSpan: { value: 3 }, uGroundInk: { value: 1 }, uNight: { value: 0 }, uRed: { value: 0 }, uBack: { value: 1 }, uStill: { value: 1 }, uLeaving: { value: 0 }, uMoon: { value: new Vector3() }, uReveal: { value: 1 }, uHeart: { value: new Vector2(0.5, 0.35) },
+    uTime: air.uTime, uAspect: { value: 1 }, uWarm: { value: 0 }, uDim: { value: 1 }, uFade: { value: 1 }, uDeep: { value: 0.72 }, uFire: { value: 1 }, uGround: { value: 0.1 }, uSpan: { value: 3 }, uGroundInk: { value: 1 }, uNight: { value: 0 }, uRed: { value: 0 }, uBack: { value: 1 }, uStill: { value: 1 }, uLeaving: { value: 0 }, uMoon: { value: new Vector3() }, uReveal: { value: 1 }, uHeart: { value: new Vector2(0.5, 0.35) }, uPool: { value: new Vector4(0, 0, 1, 1) }, uPooled: { value: 0 },
     uLights: { value: Array.from({ length: LIGHTS }, () => new Vector4(0, 0, 1, 0)) },
   })
   const print = (material, to) => { quad.material = material; renderer.setRenderTarget(to); renderer.render(page, flat) }
@@ -210,6 +213,7 @@ export function openStage(canvas, { width, height, ratio = 1 }) {
     // backdrop is, still: how restless the page is, 1 or less, fade, fire, sun: [x, y] in the picture, moon: [x, y, size], dark, dawn: [x, y, 0,
     // how far] light on black, and back, spreading from a point, eye: [x, y, size,
     // strength],
+    // pool: [x, y, half its width, half its height, how open it is] an opening in the ground,
     // lights: [[x, y, size, strength]], ground, form, reveal: how far the page covers the
     // map, heart: [x, y] from where, water: see fluid.js }
     render(t, look) {
@@ -217,6 +221,8 @@ export function openStage(canvas, { width, height, ratio = 1 }) {
       for (const [key, value] of Object.entries({ uWarm: look.warm ?? 0, uDim: look.dim ?? 1, uFade: look.fade ?? 1, uDeep: look.deep ?? 0.72, uFire: look.fire ?? 1, uNight: look.night ?? 0, uRed: look.red ?? 0, uBack: look.back ?? 1, uStill: look.still ?? 1, uGroundInk: look.ground ?? 1, uReveal: look.reveal ?? 1, uLeaving: look.leaving ? 1 : 0 })) final.uniforms[key].value = value
       final.uniforms.uSun.value.fromArray(look.sun ?? [0.5, 0.55])
       final.uniforms.uMoon.value.fromArray(look.moon ?? [0, 0, 0])
+      final.uniforms.uPool.value.fromArray(look.pool ?? [0, 0, 1, 1])
+      final.uniforms.uPooled.value = look.pool?.[4] ?? 0
       final.uniforms.uDark.value.fromArray(look.dark ?? [0, 0, 0, 0])
       final.uniforms.uDawn.value.fromArray(look.dawn ?? [0, 0, 0, 0])
       final.uniforms.uHeart.value.fromArray(look.heart ?? [0.5, 0.35])

@@ -329,9 +329,11 @@ export async function openPlay(canvas, build, { width, height, flow: current = F
     const lights = play.lights(t).slice(0, LIGHTS).map(([x, y, wide, strength]) => [...seen(x, y), wide / span, strength])
     const moon = play.moon(t)
     const [dark, dawn] = [play.dark(t), play.dawn(t)].map((at) => at && [...seen(at[0], at[1]), 0, at[2]])
-    const { water, ...look } = play.look(t)
+    const { water, pool, ...look } = play.look(t)
+    // In metres there, in the picture here
+    const open = pool && [...seen(pool[0], pool[1]), seen(pool[2], 0)[0] - seen(0, 0)[0], seen(0, pool[3])[1] - seen(0, 0)[1], pool[4]]
     stage.render(t, {
-      sun: [0.55, 0.6], form: [formed, formed, 1], ground: formed, lights, dark: dark ?? undefined, dawn: dawn ?? undefined, moon: moon ? [...seen(moon[0], moon[1]), moon[2] / span] : undefined, ...look,
+      sun: [0.55, 0.6], form: [formed, formed, 1], ground: formed, lights, dark: dark ?? undefined, dawn: dawn ?? undefined, moon: moon ? [...seen(moon[0], moon[1]), moon[2] / span] : undefined, pool: open, ...look,
       reveal, leaving, heart, fade: fade * (look.fade ?? 1),
       water: steer({ drops, faces, elsewhere, burst: hit && [...seen(hit[1], hit[2]), 0.3 / span, hit[3]], stir: 0.5, sink: 0.15, fill: 6, town: 2.6 * formed, burn: 0, leave: 0.5, fade: 1.9, ...water }),
     })

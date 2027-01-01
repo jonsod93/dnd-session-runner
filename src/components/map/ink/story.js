@@ -187,7 +187,8 @@ export async function tell(play, recording, write) {
       // they do nothing. from, to: when they are here. enter, leave: 'ink', or false when
       // they are out of the picture anyway. y: a number, [[when, y, takes]],
       // or a function of the seconds into the beat. unravel: [when, takes, towards], they come apart into
-      // threads of ink, that are drawn up and towards there.
+      // threads of ink, that are drawn up and towards there. breathes: another number for each of them,
+      // for those who only stand there, for long.
       who(name, { x = 0, go = [], face, turns = [], late = 0, do: does = [], as = 'stand', from: begin, to: until, enter = 'ink', leave = 'ink', y = 0, z = 0, back = 0, armed, strikes = [], bow, nod, limp, size = 1, playing, rests, raised, tilt, light = false, alone = false, gait, make, shift, unravel, ...more } = {}) {
         const [a, c] = [T2(begin, i ? from : from), T2(until, to)]
         if (Number.isNaN(a)) return null
