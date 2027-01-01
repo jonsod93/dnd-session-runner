@@ -62,6 +62,8 @@ export const THINGS = {
   // Point down: an arming sword, a scimitar, a rapier, a battered blade, one grown like a branch, a kris, a katana, a
   // blackguard's. How they are held: STEEL in tailor.js
   swords: { scale: 0.8, things: numbered('steel', [[27, 109, 244, 963], [238, 166, 383, 918], [412, 187, 567, 940], [584, 97, 778, 961], [807, 136, 956, 944], [1001, 203, 1126, 932], [1157, 152, 1278, 944], [1285, 51, 1522, 975]]) },
+  // Eight spears, the fourth of which is the Hanged King's
+  spears: { scale: 0.8, things: numbered('spear', [[80, 82, 146, 984], [212, 52, 370, 990], [424, 28, 508, 990], [572, 54, 736, 990], [744, 56, 872, 990], [922, 4, 1162, 1020], [1186, 60, 1298, 988], [1356, 58, 1500, 986]]) },
   ravens: { scale: 0.7, things: numbered('raven', [[16, 10, 764, 510], [815, 8, 1528, 457], [449, 414, 1223, 778], [27, 532, 496, 1006], [752, 485, 1520, 1008]]) },
   // The Nightmare: 0 as in its portrait, 5 leaps, 7 lies down
   nightmares: { scale: 0.9, things: numbered('nightmare', [[10, 23, 553, 391], [489, 49, 1118, 354], [1110, 12, 1516, 371], [10, 412, 520, 666], [516, 373, 1034, 692], [1022, 387, 1526, 676], [20, 682, 487, 1012], [504, 778, 1044, 989], [1071, 660, 1524, 1006]]) },

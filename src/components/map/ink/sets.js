@@ -5,8 +5,8 @@ import { building, caveMouth, darkhavenDrawn, deadTree, khemrathDrawn, mountainD
 import { ease, lerp, turning } from './figure'
 import { HARNESS, skimmer } from './skimmers'
 import { hash } from './hash'
-import { moth, pillar, rainforest, rippling, tables, thing, wideAt } from './things'
-import { KING, floatingSpear } from './traced'
+import { moth, pillar, rainforest, rippling, spear, tables, thing, wideAt } from './things'
+import { KING } from './traced'
 
 // Places that come back in many stories, put together from the drawings of the flat scenes.
 // b: the beat they belong to.
@@ -137,9 +137,11 @@ export const kingsDoor = (b, open, blood, how = {}) => b.set((c, t) => {
   c.fillStyle = '#110905'
   if (gap < 1) c.fillRect(-0.7, -210, 1.4, 214)
 }, 0.9, { w: 200, h: 250, size: 0.68, on: 'act', z: -4, dark: 0.5, live: true, fps: 15, res: 2.6, ...how })
-// Three spears that hover behind somebody, and do what they want. strike: when they fly at
-// somebody, and at: where that is.
-export const spears = (b, one, { strike, at, ...how } = {}) => {
+// The Hanged King's three spears, all alike. They hover behind him wherever he goes, and do what he
+// wants. strike: when they fly at somebody, and at: where that is. size, z: his own, if he is larger
+// than usual or further back
+export const spears = (b, one, { strike, at, size = 1, z = 0, ...how } = {}) => {
+  if (!one) return
   const { path } = one.stays.at(-1)
   const when = strike === undefined ? Infinity : b.T(strike)
   const pose = (t, n) => {
@@ -148,18 +150,18 @@ export const spears = (b, one, { strike, at, ...how } = {}) => {
     const { dir, since } = path.looks ? turning(path.looks, t) : { dir: Math.sin(turn), since: Infinity }
     const way = dir * lerp(-1, 1, ease((since - 0.15 * n) / 1.5))
     const bob = Math.sin(t * 0.9 + n * 1.7)
-    const waits = [x - way * (0.5 + 0.27 * n), y + 1.5 + 0.17 * n + 0.04 * bob, way * (0.1 + 0.13 * n) + 0.015 * bob]
+    const waits = [x - way * (0.56 + 0.33 * n) * size, y + (1.5 + 0.17 * n + 0.04 * bob) * size, way * (0.1 + 0.13 * n) + 0.015 * bob]
     const s = t - when - n * 0.17
     if (s <= 0) return waits
-    // They lie down in the air, wait for a heartbeat, and are gone
+    // They lie down in the air above his head, wait for a heartbeat, and strike down past him
     const side = Math.sign(way) || 1
-    const aimed = [x - side * (0.15 + 0.2 * n), y + 1.75 - 0.2 * n, -side * Math.PI * 0.5 - side * 0.08 * (n - 1)]
+    const aimed = [x - side * (0.05 + 0.16 * n), y + 2.5 + 0.2 * n, -side * (Math.PI * 0.5 + 0.3)]
     const k = ease(s / 0.7)
     const f = Math.min(1, Math.max(0, (s - 0.95) / 0.13)) ** 1.6
-    const hit = [at[0] - side * 0.35, at[1] - 0.16 * n, aimed[2] + side * 0.05 * (1 - n)]
+    const hit = [at[0] + side * 0.17 * (n - 1), at[1] + 0.13 * (n - 1), -side * (Math.PI * 0.5 + 0.95 - 0.07 * (n - 1))]
     return waits.map((v, i) => { const lying = v + (aimed[i] - v) * k; return lying + (hit[i] - lying) * f })
   }
-  for (let n = 0; n < 3; n++) b.set(floatingSpear, 0, { w: 26, h: 48, below: 42, size: 0.95, on: 'act', z: 0.55 + 0.05 * n, hand: 0, glows: true, res: 6, move: (s, t) => pose(t, n).slice(0, 2), turn: (s, t) => pose(t, n)[2], ...how })
+  for (let n = 0; n < 3; n++) b.set((c) => spear(c, 3, 82), 0, { w: 26, h: 46, below: 46, size: 0.95 * size, on: 'act', z: z + 0.55 + 0.05 * n, hand: 0, res: 8, move: (s, t) => pose(t, n).slice(0, 2), turn: (s, t) => pose(t, n)[2], ...how })
 }
 // A skull, black against the light
 export const bones = (c, size) => drawSkull(c, size)

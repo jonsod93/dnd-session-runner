@@ -150,21 +150,6 @@ export function ygzereth(c, t, { heal = 0 } = {}) {
   c.restore()
 }
 
-// ── The spears of the Hanged King ────────────────────────────────────────────
-
-// One of three that no hand holds. Its middle at 0,0, its point upwards
-export function floatingSpear(c) {
-  c.save()
-  c.translate(0, 38)
-  c.rotate(-Math.PI / 2)
-  c.scale(0.162, 0.162)
-  // Laid along the x axis, from the end of its shaft
-  c.rotate(Math.atan2(255 - 11, 1112 - 695))
-  c.translate(-695, -255)
-  paste(c, ['king.spear'], INKED)
-  c.restore()
-}
-
 // ── The one on the iron door ─────────────────────────────────────────────────
 
 // 268 wide and 200 high, the middle of his foot at 0,0

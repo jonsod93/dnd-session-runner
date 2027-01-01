@@ -103,7 +103,7 @@ export const build = follows('07-the-hanged-kings-tomb', ({ beat }) => {
     b.who('marigold', { x: -0.7, face: 1, z: 0.2, nod: [[0, 0.2], ['«felt joy»', -0.4, 2]], alone: true })
     b.light(-0.7, 1.3, 1, 0.4, '«felt joy»-0.4')
     const king = b.who('hanged_king', { x: 1, face: -1, z: 0, nod: [['«As he looked at»', 0.45]], do: [['«called her sister»-0.4', 'hold'], ['«called her sister»+2.4', 'stand']], from: '«The trouble was»-1.5' })
-    if (king) spears(b, king, { in: '«The trouble was»-1.2' })
+    spears(b, king, { in: '«The trouble was»-1.2' })
   })
   // It made no difference
   beat('«a sword of ice»-1.6', (b) => {

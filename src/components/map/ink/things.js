@@ -131,6 +131,10 @@ export function steelBox(kind, long) {
   return [Math.min(...all.map((p) => p[0])) - 6, Math.min(...all.map((p) => p[1])) - 6, Math.max(...all.map((p) => p[0])) + 6, Math.max(...all.map((p) => p[1])) + 6]
 }
 
+// The spears, with the middle of the shaft at 0,0 and the point up. 3 is the Hanged King's
+const SPEARS = [[113, 534], [297, 522], [475, 508], [653, 522], [845, 523], [1045, 512], [1252, 524], [1429, 522]]
+export function spear(c, kind, long, tone = INKED) { pinned(c, `spear.${kind}`, long / boxes[`spear.${kind}`][3], SPEARS[kind], { tone }) }
+
 // ── Pillars ──────────────────────────────────────────────────────────────────
 
 // Of its drawing: where the shaft begins and ends. Only that is stretched

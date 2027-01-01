@@ -2,7 +2,7 @@ import { rubble, wagon } from '../scenes/places'
 import { lily, stones } from './art'
 import { sandLizard } from './creatures'
 import { HARNESS } from './skimmers'
-import { minarets, palms, place, sands, stool, tents } from './sets'
+import { minarets, palms, place, sands, spears, stool, tents } from './sets'
 import { follows } from './story'
 
 const gallows = (c) => { c.strokeStyle = '#110905'; c.lineCap = 'round'; c.lineWidth = 3.6; c.beginPath(); c.moveTo(-20, 0); c.lineTo(-20, -112); c.lineTo(12, -110); c.moveTo(-20, -92); c.lineTo(-4, -110); c.stroke() }
@@ -65,7 +65,8 @@ export const build = follows('11-rhizanths-crossing', ({ beat }) => {
     dawn(b)
     b.shot(1.4, 1.8, 4.8).pan('«Sister said the»-0.6', 1.2, 1.7, 3.8).pan('«She told him»-0.4', 0.9, 1.6, 3.2).pan('«How had he»-0.4', 1.6, 1.8, 4.2).pan('«Then he killed»-0.6', 1.2, 1.6, 3)
     b.mood({ dim: 0.24 }).mood({ dim: 0.42 }, '«Then he killed»-0.6', undefined, 2.4)
-    b.who('hanged_king', { x: 5.6, enter: false, go: [[0, 2.4, 6, 'formal'], ['«Then he killed»-0.5', 1.75, 1.6, 'formal']], face: -1, turns: [], do: [['«Then he killed»+0.8', 'hold'], ['«going quite»-2', 'stand']], nod: [['«Sister said the»', 0.12]] })
+    const king = b.who('hanged_king', { x: 5.6, enter: false, go: [[0, 2.4, 6, 'formal'], ['«Then he killed»-0.5', 1.75, 1.6, 'formal']], face: -1, turns: [], do: [['«Then he killed»+0.8', 'hold'], ['«going quite»-2', 'stand']], nod: [['«Sister said the»', 0.12]] })
+    spears(b, king)
     b.who('peddler_revealed', { x: 0.5, face: 1, do: [['«She told him»', 'talk'], ['«How had he»-0.4', 'stand']], bow: [['«Then he killed»+1', -0.4]], y: [['«Then he killed»+1.2', 0.45, 2.4]], to: '«going quite»-3.4', leave: 3 })
     b.light(0.5, 1.5, 1.2, 0.35, 0, '«going quite»-3')
     b.light((s, t) => { const k = Math.min(1, Math.max(0, (t - b.T('«Then he killed»') - 2) / 3)); return [0.6 + 1.1 * k, 1.9 - 0.4 * k] }, 0, 0.3, 0.7, '«Then he killed»+1.8', '«going quite»-2.2')
@@ -76,7 +77,8 @@ export const build = follows('11-rhizanths-crossing', ({ beat }) => {
     dawn(b)
     b.shot(0.2, 1.2, 3.2).pan('«and left»-0.4', 0.6, 1.8, 4.4)
     b.mood({ dim: 0.3 })
-    b.who('hanged_king', { x: 1.2, face: -1, tilt: undefined, nod: [[0.8, 0.5, 1.6], ['«and left»-0.4', 0]], turns: [['«and left»-0.3', 1]], go: [['«and left»', 5.6, 4.6, 'formal']] })
+    const king = b.who('hanged_king', { x: 1.2, face: -1, tilt: undefined, nod: [[0.8, 0.5, 1.6], ['«and left»-0.4', 0]], turns: [['«and left»-0.3', 1]], go: [['«and left»', 5.6, 4.6, 'formal']] })
+    spears(b, king)
     b.party({ marigold: { x: -0.4, nod: [[0.8, -0.35, 1.6]] }, odd: -1.7, samuel: -2.5 }, { alone: true })
   }, { forms: 0.9 })
   // A story worth telling to a prince
