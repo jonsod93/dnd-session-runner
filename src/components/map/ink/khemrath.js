@@ -17,16 +17,29 @@ const HEROES = ['odd_later', 'marigold', 'samuel', 'chamel']
 const gardens = (b, open) => {
   // From the very top, as wide as can be seen, and never down to the same height: how high they begin, how far
   // down they hang, how many there are and how far apart
-  const ROWS = [[-188, 76, 160, 17, 22], [-136, 44, 104, 9, 42]]
+  const ROWS = [[-188, 70, 162, 29, 13], [-136, 40, 106, 15, 25]]
   const wall = { w: 390, h: 236, size: 1.05 }
   b.set((c) => { c.fillStyle = '#5d482f'; for (let i = 0; i < 5; i++) { const [wide, y] = [190 - i * 4, -i * 46]; c.beginPath(); c.moveTo(-wide, y); c.lineTo(-wide + 3, y - 44); c.lineTo(wide - 3, y - 44); c.lineTo(wide, y); c.fill() } }, 0.3, wall)
   const all = ROWS.flatMap(([y, short, long, count, apart], row) => Array.from({ length: count }, (_, n) => {
     const seed = row * 31 + n
-    return { seed, x: (n - (count - 1) / 2) * apart + 10 * (hash(seed + 3) - 0.5), y, l: short + (long - short) * hash(seed * 5 + 2), kind: [3, 2, 1, 3, 0, 3, 2, 3, 1][(n * 2 + row * 3) % 9] }
+    return { seed, x: (n - (count - 1) / 2) * apart + 7 * (hash(seed + 3) - 0.5), y, l: short + (long - short) * hash(seed * 5 + 2) }
   }))
+  // However long one is, it is small vines that grow out of each other, so that no leaf gets near the size of a
+  // flower: a tuft at the ledge, and then mostly the thinnest, 3
+  const SMALL = [0, 27, 34, 62] // how long each kind is then
+  const sprigs = all.flatMap(({ seed, x, y, l }) => {
+    const grown = [{ x, y, kind: 2, long: SMALL[2] * (0.85 + 0.3 * hash(seed + 11)), flip: seed % 2 === 0 }]
+    for (let down = 4, n = 0; down < l - 12; n++) {
+      const kind = [3, 3, 1, 3, 3][(seed * 2 + n * 3) % 5]
+      const size = Math.min(1.1, Math.max(0.7, (l - down) / SMALL[kind])) // the last one is no longer than what is left
+      grown.push({ x: x + 3 * (hash(seed * 7 + n) - 0.5), y: y + down, kind, long: SMALL[kind] * size, flip: (seed + n) % 2 === 1 })
+      down += SMALL[kind] * size * 0.9
+    }
+    return grown
+  })
   const flowers = (c, t) => {
     const k = open(t)
-    for (const { seed, x, y, l } of all) for (let n = 0, many = Math.round(l / 30); n < many; n++) {
+    for (const { seed, x, y, l } of all) for (let n = 0, many = Math.round(l / 48); n < many; n++) {
       const kind = (seed * 3 + n * 2) % 7
       c.save()
       c.translate(x + 8 * (hash(seed * 9 + n) - 0.5), y + (l * (n + 0.3 + 0.5 * hash(seed + n * 5))) / many)
@@ -35,7 +48,7 @@ const gardens = (b, open) => {
     }
   }
   // Ink cannot be painted over, so the vines make way for the flowers in front of them
-  b.set((c, t) => { for (const { seed, x, y, l, kind } of all) { c.save(); c.translate(x, y); vine(c, l, kind, seed % 2 === 1); c.restore() } c.globalCompositeOperation = 'destination-out'; for (const d of [-0.25, 0.25]) { c.save(); c.translate(d, d); flowers(c, t); c.restore() } }, 0.3, { ...wall, on: 'act', z: -4, dark: 0.5, live: true, fps: 20 })
+  b.set((c, t) => { for (const { x, y, kind, long, flip } of sprigs) { c.save(); c.translate(x, y); vine(c, long, kind, flip); c.restore() } c.globalCompositeOperation = 'destination-out'; for (const d of [-0.25, 0.25]) { c.save(); c.translate(d, d); flowers(c, t); c.restore() } }, 0.3, { ...wall, on: 'act', z: -4, dark: 0.5, live: true, fps: 20 })
   b.set((c, t) => flowers(c, t), 0.3, { ...wall, on: 'blaze', z: -4, live: true, fps: 20, dark: 2.2 })
 }
 
