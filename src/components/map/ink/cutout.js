@@ -237,10 +237,14 @@ const SPRING = [0, 95, 52, 30, 20]
 class Tail {
   constructor(part, stiff = 1) { this.part = part; this.stiff = stiff; this.at = part.joints.map(() => [0, 0]); this.speed = part.joints.map(() => [0, 0]); this.last = null }
 
-  step(t, goal, floor) {
+  // size: of whoever wears it. Wind and speed are in metres, and would be a storm to somebody as small
+  // as a thumb, seen from far away: they get no more of it than their share
+  step(t, goal, floor, size = 1) {
+    const share = size < 0.5 ? size : 1
     const far = this.last === null || t < this.last || t > this.last + 0.4 || long(sub(goal[0], this.at[0])) > 0.45
     if (far) { this.at = goal.map((g) => [...g]); this.speed = goal.map(() => [0, 0]); this.last = t; return }
     const was = this.at[0]
+    if (share < 1) for (let i = 1; i < goal.length; i++) for (let k = 0; k < 2; k++) this.at[i][k] += (1 - share) * (goal[0][k] - was[k])
     const n = Math.max(1, Math.ceil((t - this.last) / (1 / 90)))
     const h = (t - this.last) / n
     this.last = t
@@ -249,7 +253,7 @@ class Tail {
       const [p, v] = [this.at[i], this.speed[i]]
       const lag = (1 - s / n) * 1
       const wind = breezeAt(p[0], p[1], t)
-      for (let k = 0; k < 2; k++) { const g = goal[i][k] - (goal[0][k] - was[k]) * lag; v[k] += (SPRING[i] * this.stiff * (g - p[k]) - 7.5 * (v[k] - wind[k] * i * 0.5)) * h; p[k] += v[k] * h }
+      for (let k = 0; k < 2; k++) { const g = goal[i][k] - (goal[0][k] - was[k]) * lag * share; v[k] += (SPRING[i] * this.stiff * (g - p[k]) - 7.5 * (v[k] - wind[k] * share * i * 0.5)) * h; p[k] += v[k] * h }
       if (p[1] < floor) { p[1] = floor; v[1] = 0; v[0] *= 0.7 }
     }
     this.at[0] = [...goal[0]]
@@ -672,7 +676,7 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
         const falls = gone < 1 ? 0.85 * Math.sqrt(1 - (2 * round - 1) ** 2) : 0
         // Somebody who rises out of the ground, or looms behind the stage, brings it along
         const floor = Math.min(FLOOR, figure.root.position.y + 0.3)
-        tail.step(t, up(goal).map(([x, y]) => [gone < 1 ? swung(x) : out(x), Math.max(floor, y - falls * Math.abs(x - goal[0][0]))]), floor)
+        tail.step(t, up(goal).map(([x, y]) => [gone < 1 ? swung(x) : out(x), Math.max(floor, y - falls * Math.abs(x - goal[0][0]))]), floor, size)
         cloth.lay(tail.at.map(([x, y]) => [back(x), y]), out, z - 0.01, 1, wide, hangs ? -99 : steady < 0.3 ? bed : figure.root.position.y - 0.03, true)
       }
       for (const { mesh, twin } of about.parts) if (twin && !mesh.visible) twin.visible = false

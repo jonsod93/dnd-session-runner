@@ -97,14 +97,15 @@ export const build = follows('20-khemrath', ({ beat }) => {
     city(b, { z: -0.8 })
     const [palm, temple] = [at(826, 505), at(760, 440)]
     b.shot(0, 4.7, 9.6).pan('«They walked out»-1', ...temple, 4.6, 5).pan('«the oldest temple»-2', ...palm, 2.5, 4.5)
-    b.wind(0.4)
+    b.wind(0.4).water({ leave: 0.12 }).water({ leave: 0.12, fade: 4 }, '«They walked out»-1.6')
+    // They go no faster than a stroll for somebody of that size, or the ink streams out behind them.
     // As small as people are up there: along the arm of the one, and into the palm of the other
-    const long = b.T('«the oldest temple»') - b.T('«They walked out»') - 0.9
+    const long = b.T('«the oldest temple»') - b.T('«They walked out»') + 0.1
     HEROES.forEach((name, n) => {
-      const [first, last] = [650 - n * 13, 846 - n * 15]
-      const begin = b.T('«They walked out»') - 0.6 + n * 0.15
+      const [first, last] = [724 - n * 13, 838 - n * 14]
+      const begin = b.T('«They walked out»') - 1.6 + n * 0.15
       const px = (t) => first + (last - first) * Math.min(1, Math.max(0, (t - begin) / long))
-      b.who(`${name}#arm`, { x: at(first, 0)[0], y: (s) => at(0, onArm(px(s + b.from)))[1], z: -0.2, size: 0.14, face: 1, alone: true, clean: false, go: [[`«They walked out»-${(0.6 - n * 0.15).toFixed(2)}`, at(last, 0)[0], long, 'walk']], to: '«the oldest temple»-1' })
+      b.who(`${name}#arm`, { x: at(first, 0)[0], y: (s) => at(0, onArm(px(s + b.from)))[1], z: -0.2, size: 0.14, face: 1, alone: true, clean: false, go: [[`«They walked out»-${(1.6 - n * 0.15).toFixed(2)}`, at(last, 0)[0], long, 'walk']], to: '«the oldest temple»-1' })
       const [x, y] = [[848, 534], [857, 533], [866, 530], [876, 528]][n]
       b.who(`${name}#palm`, { x: at(x, 0)[0], y: at(0, y)[1], z: -0.2, size: 0.14, face: -1, alone: true, clean: false, from: '«the oldest temple»-1' })
     })
