@@ -71,12 +71,12 @@ const gardens = (b, open, fresh, grown) => {
     }
   }
   const flowers = (c, t) => {
-    for (const { seed, x, y, l, fresh: young, from } of all) for (let n = 0, many = Math.max(1, Math.round(l / (young ? 34 : 48))); n < many; n++) {
+    // Never on the bodies, only on what hangs outside the cages
+    for (const { seed, x, y, l, fresh: young } of all.filter((one) => !one.from || one.fresh)) for (let n = 0, many = Math.max(1, Math.round(l / (young ? 34 : 48))); n < many; n++) {
       const kind = (seed * 3 + n * 2) % 7
       const k = (young ? fresh : open)(t)
       c.save()
-      if (from && n === 0) c.translate(...(seed % 5 === 1 ? from : [x, y - 1]))
-      else c.translate(x + 8 * (hash(seed * 9 + n) - 0.5), y + (l * (n + 0.3 + 0.5 * hash(seed + n * 5))) / many)
+      c.translate(x + 8 * (hash(seed * 9 + n) - 0.5), y + Math.max(17, (l * (n + 0.3 + 0.5 * hash(seed + n * 5))) / many))
       blossom(c, 5 + 3.6 * hash(seed * 3 + n), Math.max(0, Math.min(1, k * 2.2 - hash(seed + n * 7) * 1.1)), (1.7 * hash(seed * 5 + n) - 0.85) * (kind === 6 ? 0.5 : 1), kind)
       c.restore()
     }
