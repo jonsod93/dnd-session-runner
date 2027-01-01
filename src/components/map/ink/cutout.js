@@ -84,9 +84,9 @@ const NOISE = 'float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) 
 // uStiff: a blade or a staff, that is carried round. uCloth: hangs loose, and changes over all at once while it swings past the body.
 const material = (map) => new ShaderMaterial({
   side: DoubleSide, transparent: true, depthWrite: false, depthTest: false, blending: CustomBlending, blendEquation: MaxEquation, blendSrc: OneFactor, blendDst: OneFactor,
-  uniforms: { ...air, uFoot: { value: new Vector2(-99, 0.1) }, uDensity: { value: 1 }, uShown: { value: 1 }, tMap: { value: map }, uTurn: { value: new Vector4() }, uSide: { value: 0 }, uStiff: { value: 0 }, uCloth: { value: 0 }, uLow: { value: 0 }, uGone: { value: new Vector4(0, 0, 1, 0) } },
+  uniforms: { ...air, uFoot: { value: new Vector2(-99, 0.1) }, uDensity: { value: 1 }, uShown: { value: 1 }, tMap: { value: map }, uTurn: { value: new Vector4() }, uSide: { value: 0 }, uStiff: { value: 0 }, uCloth: { value: 0 }, uLow: { value: 0 }, uGone: { value: new Vector4(0, 0, 1, 0) }, uDrawn: { value: new Vector2() } },
   vertexShader: `
-    uniform vec4 uTurn, uGone; uniform float uSide, uStiff, uCloth, uLow, uTime; varying vec2 vUv, vRest; varying vec3 vV; varying float vFront, vSeed, vGone;
+    uniform vec4 uTurn, uGone; uniform vec2 uDrawn; uniform float uSide, uStiff, uCloth, uLow, uTime; varying vec2 vUv, vRest; varying vec3 vV; varying float vFront, vSeed, vGone;
     ${NOISE}
     void main() {
       vUv = uv; vec3 p = position; vFront = 0.; vSeed = 0.;
@@ -106,11 +106,14 @@ const material = (map) => new ShaderMaterial({
       }
       vRest = p.xy; vGone = 0.;
       if (uGone.x > 0.) {
-        float high = clamp((p.y - uGone.y) / (1.8 * uGone.z), 0., 1.);
+        vec2 into = vec2(uGone.w, uDrawn.x);
+        // From the head down, or whatever is nearest to where they are drawn
+        float high = mix(clamp((p.y - uGone.y) / (1.8 * uGone.z), 0., 1.), 1. - clamp(distance(p.xy, into) / (1.7 * uGone.z), 0., 1.), uDrawn.y);
         vGone = clamp(uGone.x * 1.7 - .7 * (1. - high), 0., 1.);
         float g = vGone * vGone;
         p.x += g * ((uGone.w - p.x) * .2 + .6 * (noise(vec2(p.y * 3. + uTime * .25, p.x * 5.)) - .5) + .14 * sin(p.y * 7. - vGone * 5. + p.x * 9.));
-        p.y += g * uGone.z * (.5 + .8 * noise(vec2(p.x * 9., p.y * 2. + 4.)));
+        p.y += g * uGone.z * (.5 + .8 * noise(vec2(p.x * 9., p.y * 2. + 4.))) * (1. - uDrawn.y);
+        p.xy = mix(p.xy, into, uDrawn.y * smoothstep(.1, 1., vGone) * .96);
       }
       vec4 mv = modelViewMatrix * vec4(p, 1.); vV = -mv.xyz; gl_Position = projectionMatrix * mv;
     }`,

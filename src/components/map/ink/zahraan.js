@@ -67,21 +67,21 @@ export const build = follows('12-zahraan', ({ beat }) => {
   })
   beat('«Flowers gone wrong»', (b) => {
     deep(b)
-    b.shot(0, 1.7, 4.6).pan('«part way to»-1', 0.6, 1.5, 3.8).pan('«partway to»-1', 0.6, 1.5, 3.8).pan('«own spirit was»-1.6', 1.3, 2.1, 5.2).pan('«about it upstairs»-1.4', 1, 2.9, 6.4)
-    b.set((c, t) => ygzereth(c, t, { heal: 0 }), 3, { hand: 0, glows: true, w: 270, h: 200, size: 0.76, on: 'act', z: -3, dark: 0.86, live: true, res: 3.4, in: '«own spirit was»-0.8', takes: 2 })
+    b.shot(0, 1.7, 4.6).pan('«partway to»-1', 0.8, 1.6, 4.2).pan('«own spirit was»-1.6', 0.9, 1.8, 4.6).pan('«about it upstairs»-2.6', 0.5, 2.5, 5.8)
+    // What the shards make of those who pray to them
+    const claw = b.ramp([['«partway to»+1.2', 1, 0.7], ['«partway to»+2.3', 0, 1.2]])
+    b.set((c, t) => rhazimTurned(c, t, { claw: claw(t) }), 3.1, { w: 190, h: 112, below: 6, hand: 0, res: 4, on: 'act', z: -1, live: true, fps: 30, in: '«partway to»-0.2', takes: 1.4, out: '«own spirit was»+1.4' })
     ;[[-2.8, 0.7], [-1.6, 1], [3.8, 1.2]].forEach(([x, y], n) => { const it = shard(0.16 + 0.03 * n); b.thing(it, (s, o, t) => { o.position.set(x, y + 0.05 * Math.sin(t * 0.8 + n), -1); o.rotation.y = t * 0.3 + n }, { in: `«black shards»+${(n * 0.3).toFixed(1)}` }) })
-    b.crowd(['priest'], [0.7, 1.6], { from: '«part way to»-1.4', face: -1, as: 'slump', bow: 0.3 })
-    b.who('high_priest', { x: 1, y: 3.35, z: -4, size: 1, from: '«about it upstairs»-1', back: 0.5, face: -1, nod: 0.1 })
-    b.party({ odd: { x: -0.6, do: [['«part way to»', 'guard']] }, samuel: -1.5, marigold: -1, chamel: -2.4 }, { walk: 1, takes: 3, armed: ['«part way to»'] })
+    b.crowd(['priest', 'e6'], [0.9, 1.75], { from: '«black shards»+0.4', to: '«partway to»+0.9', leave: 1.4, face: -1, as: 'slump', bow: 0.3 })
+    // Only his face, as large as the vault
+    b.who('high_priest', { x: 1.3, y: -16.9, z: -4, size: 12, foot: [1.2, 1.5], clean: false, from: '«about it upstairs»-2.6', enter: 1.6, face: -1, nod: [[0, 0.02], ['«about it upstairs»', 0.1, 1.6]] })
+    b.party({ odd: { x: -0.6, do: [['«partway to»+0.2', 'guard'], ['«own spirit was»+2', 'stand']] }, samuel: -1.5, marigold: -1, chamel: -2.4 }, { walk: 1, takes: 3, armed: ['«partway to»+0.2', '«own spirit was»+2'] })
   })
   beat('«tunnels beneath the»-1', (b) => {
     deep(b)
-    b.shot(0.9, 2, 5.4).pan('«ended its agony»-1', 1, 2.1, 5.2).pan('«cleansed what»-0.4', 1.4, 2.1, 4.8)
+    b.shot(-0.3, 1.3, 3.8).pan('«did not save»-1.4', 0.9, 2, 5.4, 2).pan('«ended its agony»-1', 1, 2.1, 5.2).pan('«cleansed what»-0.4', 1.4, 2.1, 4.8)
     b.mood({ dim: 0.34 }).mood({ dim: 0 }, '«cleansed what»-0.4')
     b.who('friend', { x: 0.3, do: [[-9, 'dead']], face: -1, clean: false })
-    // What had been smiling upstairs
-    const claw = b.ramp([['«tunnels beneath the»+1.6', 1, 0.6], ['«tunnels beneath the»+2.6', 0, 1]])
-    b.set((c, t) => rhazimTurned(c, t, { claw: claw(t) }), 2.8, { w: 190, h: 112, below: 6, hand: 0, res: 4, on: 'act', z: -1, live: true, fps: 30, in: '«tunnels beneath the»-0.8', takes: 1, out: '«did not save»-1' })
     const heal = b.ramp([['«cleansed what»-0.3', 1, 2.2]])
     b.set((c, t) => ygzereth(c, t, { heal: heal(t) }), 2.9, { hand: 0, glows: true, w: 270, h: 200, size: 0.76, on: 'act', z: -3, dark: 0.86, live: true, res: 3.4, in: '«did not save»-0.8', takes: 2 })
     b.party({ odd: { x: -0.6, nod: [[0.6, 0.35]], do: [['«ended its agony»-0.4', 'strike'], ['«cleansed what»-0.6', 'stand']], armed: ['«ended its agony»-1', '«cleansed what»-0.6'] }, samuel: { x: -1.5, nod: 0.3 }, marigold: { x: -1, go: [['«cleansed what»-1', 1.2, 2.2]], nod: [['«cleansed what»+1', -0.2]] }, chamel: { x: -2.3, nod: 0.3 } })

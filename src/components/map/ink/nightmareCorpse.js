@@ -86,6 +86,7 @@ export const build = follows('10-the-corpse-of-a-nightmare', ({ beat }) => {
     palms(b, [[1.6, 116, 5]])
     b.party({ odd: 0.2, samuel: -0.8, marigold: -0.2, chamel: -1.6 }, { walk: 1, takes: 6 })
     b.crowd(['citizens.0', 't1'], [2.2, 3.4], { face: -1 })
-    dreamt(b, 0.6, { begin: '«Doesnt that sound»-0.6', size: 1.4, back: 0.4 })
+    // Somebody else is on his way there
+    b.who('hanged_king', { x: 1.1, face: -1, size: 1.75, z: -3, back: 0.3, from: '«Doesnt that sound»-0.8', enter: 1.8 })
   })
 })

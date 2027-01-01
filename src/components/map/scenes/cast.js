@@ -180,7 +180,6 @@ export const DRYAD = {
 export const SARETHA = { height: 57, build: 1.02, seed: 89, hat: 'bun', collar: true, pads: true, robe: 0.5, cape: 40, held: 'spear' }
 export const SANDSTRIDER = { height: 56, build: 1.05, seed: 90, hat: 'hood', robe: 0.5, held: 'spear' }
 export const PEDDLER = { height: 47, build: 1.05, seed: 91, hat: 'hood', robe: 1, pack: true, held: 'staff' }
-export const PEDDLER_REVEALED = { height: 70, build: 0.88, seed: 92, hat: 'long', hair: 42, robe: 1, sleeves: true }
 export const PRINCE = { height: 61, build: 1.04, seed: 93, hat: 'short', robe: 0, coat: 0.78, cape: 52, sashes: true, held: 'sword' }
 export const GUARD_LOOK = { height: 58, build: 1.15, seed: 94, hat: 'helm', pads: true, robe: 0.5, held: 'spear' }
 export const GUARD_BLADE = { ...GUARD_LOOK, held: 'scimitar' } // indoors

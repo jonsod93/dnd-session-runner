@@ -530,33 +530,6 @@ export function arena(ctx, w, h) {
   mist(ctx, w * 0.55, h * 0.5, 0.8)
 }
 
-export function wagon(ctx, t, rolling = 0) {
-  const turn = t * 3 * rolling
-  ink(ctx, (p) => {
-    p.poly([[-36, -14], [-38, -24], [38, -24], [35, -14]])
-    p.curve((path) => {
-      path.moveTo(-34, -23)
-      path.bezierCurveTo(-42, -66, -20, -62, 0, -60)
-      path.bezierCurveTo(20, -62, 42, -66, 34, -23)
-    })
-    for (const x of [-17, 0, 17]) p.cut([[x, -25], [x * 1.08, -60]], 0.7, LIGHT, 0.35)
-    p.limb([36, -19], [56, -12], 1.2, 1)
-  }, { tone: '#33241a' })
-  ctx.strokeStyle = INK
-  ctx.lineWidth = 2
-  for (const x of [-23, 23]) {
-    ctx.beginPath()
-    ctx.arc(x, -10, 10, 0, Math.PI * 2)
-    for (let i = 0; i < 4; i++) {
-      const a = turn + (i * Math.PI) / 4
-      ctx.moveTo(x - Math.cos(a) * 10, -10 - Math.sin(a) * 10)
-      ctx.lineTo(x + Math.cos(a) * 10, -10 + Math.sin(a) * 10)
-    }
-    ctx.stroke()
-    ctx.lineWidth = 1.4
-  }
-}
-
 // Steps and a low block of stone, with something on it
 export function altar(ctx, w) {
   ink(ctx, (p) => {

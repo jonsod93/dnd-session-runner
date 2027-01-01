@@ -167,9 +167,6 @@ export const spears = (b, one, { strike, at, size = 1, z = 0, ...how } = {}) => 
 }
 // A skull, black against the light
 
-// Something low to sit on
-export const stool = (c) => { c.fillStyle = '#110905'; c.fillRect(-9, -15, 18, 3); c.fillRect(-8, -13, 2.6, 13); c.fillRect(5.4, -13, 2.6, 13); c.fillRect(-7, -7, 14, 1.6) }
-
 // Something that creeps along the ground from a point, k from 0 to 1
 export const creeping = (c, k, reach = 190) => {
   c.fillStyle = '#110905'

@@ -6,7 +6,7 @@ import { dressed } from './dressed'
 // makes shadow puppets of them (see tailor.js).
 // The players see these: no spoilers in names or comments.
 
-const women = ['NOTARY', 'SURVIVOR', 'KIRA', 'FLAY', 'BONESEEKER', 'CALITHA', 'WIDOW', 'SARETHA', 'PEDDLER', 'PEDDLER_REVEALED', 'DRYAD', 'OLD_WOMAN', 'QUEEN', 'MATRIARCH', 'AMARA', 'FELLCREST', 'ELDRINA', 'ANTHRACIA', 'AVALLA', 'LOVER', 'SHIPPER', 'SCOUT', 'RESEARCHER', 'KEEPER', 'KESTRELL', 'NONNA', 'NONNA_ROUSED', 'CAPTAIN']
+const women = ['NOTARY', 'SURVIVOR', 'KIRA', 'FLAY', 'BONESEEKER', 'CALITHA', 'WIDOW', 'SARETHA', 'PEDDLER', 'DRYAD', 'OLD_WOMAN', 'QUEEN', 'MATRIARCH', 'AMARA', 'FELLCREST', 'ELDRINA', 'ANTHRACIA', 'AVALLA', 'LOVER', 'SHIPPER', 'SCOUT', 'RESEARCHER', 'KEEPER', 'KESTRELL', 'NONNA', 'NONNA_ROUSED', 'CAPTAIN']
 // Their stiff collars stick out like plates when they are seen this close
 const plain = (look) => ({ ...look, tone: undefined, collar: undefined })
 // Horns that curl, and tails that sway
@@ -22,7 +22,7 @@ const BODIES = {
   PIRATE_KING: { body: 'h3', ...HOOD, k: 1.08 }, VERADIS: { body: 'veradis', k: 0.78 }, TRAVELLER: { body: 'h2', head: 'h3' },
   CALITHA: { body: 'e6' }, WIDOW: { body: 'h6', head: 'h4' }, HIGH_MAGE: { body: 'e3', k: 1.02 }, CORBEN: { body: 't3', k: 1.08 }, VILLAGER: { body: 'h5' },
   CULTIST: { body: 'h2', ...HOOD }, OLD_WOMAN: { body: 'linsa' }, DRYAD: { body: 'dryad' }, SARETHA: { body: 'saretha', held: undefined },
-  PEDDLER: { body: 'h6', held: undefined, k: 0.96 }, PEDDLER_REVEALED: { body: 'h6', ...HOOD, k: 1.25 }, PRINCE: { body: 'akram', k: 1.1, held: undefined }, GUARD_LOOK: { body: 'h2', ...HOOD, k: 1.03 }, GUARD_BLADE: { body: 'h2', ...HOOD, k: 1.03 },
+  PEDDLER: { body: 'h6', held: undefined, k: 0.96 }, PRINCE: { body: 'akram', k: 1.1, held: undefined }, GUARD_LOOK: { body: 'h2', ...HOOD, k: 1.03 }, GUARD_BLADE: { body: 'h2', ...HOOD, k: 1.03 },
   HIGH_PRIEST: { body: 'rhazim', k: 1.04, held: undefined }, PRIEST: { body: 'e2', ...HOOD }, FRIEND: { body: 'h1', head: 'h3' }, SPEAKER: { body: 'e2', ...HOOD },
   ARCHMAGE: { body: 'aeron', k: 0.94, held: undefined }, QAR: { body: 'qar', k: 1.1, held: undefined }, ATHENODORUS: { body: 'athenodorus', k: 1.05, held: undefined, shield: undefined }, AVALLA: { body: 'avalla', held: undefined }, CLOAK: { body: 'cloak', k: 0.9 },
   ERASMUS: { body: 'erasmus', k: 1.08, held: undefined }, ANTHRACIA: { body: 'anthracia', k: 1.02, held: undefined }, SOLAN: { body: 'solan', k: 1.1, held: undefined },
@@ -82,6 +82,8 @@ const SPECIAL = {
   first_keeper: () => ({ body: 'e6', k: 1.05 }),
   flame_keeper: () => ({ body: 'e4', k: 1.03 }),
   // Sent to silence them
+  // Who did not want visitors, none like the other
+  bandit: (i) => ({ ...[{ body: 'h3', held: 'scimitar' }, { body: 'd3', held: 'axe' }, { body: 'o5', held: 'sword', k: 0.97 }][i % 3], height: 58, seed: 71 + i }),
   cutthroat: () => ({ ...look('SCOUT'), body: 'h2', head: 'h2', k: 1, cape: 0, held: 'kris', woman: false }),
   smith: (i) => ({ body: ['u6', 'u1'][i % 2], held: 'hammer', seed: 50 + i * 7 }),
   illithid: () => ({ body: 'illithid', k: 1.06 }),

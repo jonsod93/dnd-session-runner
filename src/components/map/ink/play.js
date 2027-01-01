@@ -297,7 +297,8 @@ export async function openPlay(canvas, build, { width, height, flow: current = F
       one.fade(solid * (1 - 0.56 * (one.recede?.(t) ?? 0)))
       if (one.unravel || one.undone) {
         const k = one.unravel ? clamp((t - one.unravel.at) / one.unravel.takes) : 0
-        for (const ink of inksOf.get(one)) ink.uniforms.uGone?.value.set(k, figure.root.position.y, figure.size, one.unravel?.x ?? 0)
+        const { x = 0, y } = one.unravel ?? {}
+        for (const ink of inksOf.get(one)) { ink.uniforms.uGone?.value.set(k, figure.root.position.y, figure.size, x); ink.uniforms.uDrawn?.value.set(y ?? 0, y === undefined ? 0 : 1) }
         one.undone = k > 0
       }
       // What they hold is gone before they are
