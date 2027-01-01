@@ -1,6 +1,7 @@
 import { spiritDragon } from './creatures'
 import { blossom, hairMap, thing, vine } from './things'
 import { portal, tree } from './art'
+import { PER_UNIT } from './drawn'
 import { tattoos } from './beasts'
 import { hash } from './hash'
 import { cliffs, columns, khemrath as city, place, shelves } from './sets'
@@ -13,43 +14,81 @@ const at = (px, py) => [(px - 768) * M, (1024 - py) * M - 0.1]
 const ARM = [[600, 352], [640, 363], [655, 373], [676, 387], [700, 396], [728, 408], [760, 413], [800, 418], [850, 415]]
 const onArm = (px) => { const i = Math.min(ARM.length - 2, Math.max(0, ARM.findIndex(([x]) => x > px) - 1)); const [[a, p], [c, q]] = [ARM[i], ARM[i + 1]]; return p + (q - p) * Math.min(1, Math.max(0, (px - a) / (c - a))) }
 const HEROES = ['odd_later', 'marigold', 'samuel', 'chamel']
-// Vines, on the ordinary page, and what grows on them, in red
-const gardens = (b, open) => {
-  // From the very top, as wide as can be seen, and never down to the same height: how high they begin, how far
-  // down they hang, how many there are and how far apart
-  const ROWS = [[-188, 70, 162, 29, 13], [-136, 40, 106, 15, 25]]
-  const wall = { w: 390, h: 236, size: 1.05 }
-  b.set((c) => { c.fillStyle = '#5d482f'; for (let i = 0; i < 5; i++) { const [wide, y] = [190 - i * 4, -i * 46]; c.beginPath(); c.moveTo(-wide, y); c.lineTo(-wide + 3, y - 44); c.lineTo(wide - 3, y - 44); c.lineTo(wide, y); c.fill() } }, 0.3, wall)
+// The hanging gardens, a wide wall with ledges. At the very top the condemned sit in their cages, and vines grow
+// out of them and hang down, as wide as can be seen. Vines are on the ordinary page, what blooms on them in red.
+// open: how far the blossoms are. fresh: the same for the one in the middle, who has only just begun, and
+// grown: how far down the vines from there have come, in units
+const TOP = -184
+const CAGES = [-116, -58, 0, 58, 116]
+// Iron bands, bent to a dome, on a chain from a crooked post
+const gibbet = (c, n) => {
+  c.strokeStyle = c.fillStyle = '#110905'
+  c.lineCap = 'round'
+  const line = (wide, ...path) => { c.lineWidth = wide; c.beginPath(); c.moveTo(path[0], path[1]); for (let i = 2; i < path.length; i += 4) c.quadraticCurveTo(...path.slice(i, i + 4)); c.stroke() }
+  const side = 1
+  line(3.4, side * 26, 2, side * 27.5, -40, side * 25, -84)
+  line(2.8, side * 29, -81, side * 12, -87, side * -5, -82)
+  line(1.8, side * 26, -66, side * 20, -74, side * 13, -83)
+  for (let y = -81; y < -62; y += 3.4) { c.lineWidth = 0.8; c.beginPath(); c.ellipse(0, y + 1.6, (y / 3.4) % 2 < -1 ? 1.1 : 0.7, 2, 0, 0, 7); c.stroke() }
+  for (const u of [-1, -0.62, -0.22, 0.22, 0.62, 1]) line(1.15, u * 15, -3, u * 17.5, -26, u * 15.5, -44, u * 13, -56, 0, -61)
+  for (const [y, wide] of [[-3, 15.5], [-25, 16.8], [-44, 15.8]]) line(1.7, -wide, y, 0, y + 2.2, wide, y)
+  c.beginPath(); c.ellipse(0, -2.6, 16, 2.6, 0, 0, 7); c.fill()
+}
+const gardens = (b, open, fresh, grown) => {
+  // How high they begin, how far down they hang, how many there are and how far apart
+  const ROWS = [[TOP - 3, 70, 162, 29, 13], [-136, 40, 106, 15, 25]]
+  const wall = { w: 390, h: 262, size: 1.05 }
+  b.set((c) => { c.fillStyle = '#5d482f'; for (let i = 0; i < 4; i++) { const [wide, y] = [190 - i * 4, -i * 46]; c.beginPath(); c.moveTo(-wide, y); c.lineTo(-wide + 3, y - 44); c.lineTo(wide - 3, y - 44); c.lineTo(wide, y); c.fill() } }, 0.3, wall)
   const all = ROWS.flatMap(([y, short, long, count, apart], row) => Array.from({ length: count }, (_, n) => {
     const seed = row * 31 + n
     return { seed, x: (n - (count - 1) / 2) * apart + 7 * (hash(seed + 3) - 0.5), y, l: short + (long - short) * hash(seed * 5 + 2) }
-  }))
+  })).filter(({ x, y }) => y > TOP || Math.abs(x) > 24)
+  // Out of their bodies, through the bars and over the edge
+  CAGES.forEach((x, n) => [-17, -6, 5, 16].forEach((off, i) => all.push({ seed: 70 + n * 5 + i, x: x + off, y: TOP - 3, l: n === 2 ? [96, 142, 118, 84][i] : 20, from: [x + off * 0.35, TOP - 24 - 14 * hash(n * 4 + i)], fresh: n === 2 })))
   // However long one is, it is small vines that grow out of each other, so that no leaf gets near the size of a
   // flower: a tuft at the ledge, and then mostly the thinnest, 3
   const SMALL = [0, 27, 34, 62] // how long each kind is then
-  const sprigs = all.flatMap(({ seed, x, y, l }) => {
-    const grown = [{ x, y, kind: 2, long: SMALL[2] * (0.85 + 0.3 * hash(seed + 11)), flip: seed % 2 === 0 }]
-    for (let down = 4, n = 0; down < l - 12; n++) {
+  const sprigs = all.flatMap(({ seed, x, y, l, from, fresh: young }) => {
+    const sprout = []
+    if (from) {
+      const [dx, dy] = [x - from[0], y - from[1]]
+      sprout.push({ x: from[0], y: from[1], kind: 3, long: Math.hypot(dx, dy) * 1.2, lean: -Math.atan2(dx, dy), flip: dx < 0, down: 0, young })
+    } else sprout.push({ x, y, kind: 2, long: SMALL[2] * (0.85 + 0.3 * hash(seed + 11)), flip: seed % 2 === 0, down: 0 })
+    const before = from ? y - from[1] : 0
+    for (let down = from ? 0 : 4, n = 0; down < l - 12; n++) {
       const kind = [3, 3, 1, 3, 3][(seed * 2 + n * 3) % 5]
       const size = Math.min(1.1, Math.max(0.7, (l - down) / SMALL[kind])) // the last one is no longer than what is left
-      grown.push({ x: x + 3 * (hash(seed * 7 + n) - 0.5), y: y + down, kind, long: SMALL[kind] * size, flip: (seed + n) % 2 === 1 })
+      sprout.push({ x: x + 3 * (hash(seed * 7 + n) - 0.5), y: y + down, kind, long: SMALL[kind] * size, flip: (seed + n) % 2 === 1, down: before + down, young })
       down += SMALL[kind] * size * 0.9
     }
-    return grown
+    return sprout
   })
+  const leaves = (c, t) => {
+    for (const { x, y, kind, long, flip, lean = 0, down, young } of sprigs) {
+      const k = young ? Math.min(1, Math.max(0, (grown(t) - down) / long)) : 1
+      if (k < 0.03) continue
+      c.save(); c.translate(x, y); c.rotate(lean); c.scale(k, k); vine(c, long, kind, flip); c.restore()
+    }
+  }
   const flowers = (c, t) => {
-    const k = open(t)
-    for (const { seed, x, y, l } of all) for (let n = 0, many = Math.round(l / 48); n < many; n++) {
+    for (const { seed, x, y, l, fresh: young, from } of all) for (let n = 0, many = Math.max(1, Math.round(l / (young ? 34 : 48))); n < many; n++) {
       const kind = (seed * 3 + n * 2) % 7
+      const k = (young ? fresh : open)(t)
       c.save()
-      c.translate(x + 8 * (hash(seed * 9 + n) - 0.5), y + (l * (n + 0.3 + 0.5 * hash(seed + n * 5))) / many)
+      if (from && n === 0) c.translate(...(seed % 5 === 1 ? from : [x, y - 1]))
+      else c.translate(x + 8 * (hash(seed * 9 + n) - 0.5), y + (l * (n + 0.3 + 0.5 * hash(seed + n * 5))) / many)
       blossom(c, 5 + 3.6 * hash(seed * 3 + n), Math.max(0, Math.min(1, k * 2.2 - hash(seed + n * 7) * 1.1)), (1.7 * hash(seed * 5 + n) - 0.85) * (kind === 6 ? 0.5 : 1), kind)
       c.restore()
     }
   }
+  CAGES.forEach((x, n) => {
+    const [px, py] = [0.3 + x * PER_UNIT * 1.05, (3 - TOP) * PER_UNIT * 1.05]
+b.who(`citizens.${[1, 3, 2, 1, 3][n]}#cage${n}`, { x: px + [0.05, -0.08, 0.02, 0.1, -0.04][n], y: py + 1.27, z: -2.6, hangs: true, nod: 0.5, size: 0.88, alone: true, clean: false, face: n % 2 ? 1 : -1, tilt: () => [0.06, -0.05, 0.05, -0.07, 0.04][n] })
+    b.set((c) => gibbet(c, n), px, { y: py - 0.05, w: 76, h: 94, size: 1.05, res: 5, hand: 0, on: 'act', z: -2.4 })
+  })
   // Ink cannot be painted over, so the vines make way for the flowers in front of them
-  b.set((c, t) => { for (const { x, y, kind, long, flip } of sprigs) { c.save(); c.translate(x, y); vine(c, long, kind, flip); c.restore() } c.globalCompositeOperation = 'destination-out'; for (const d of [-0.25, 0.25]) { c.save(); c.translate(d, d); flowers(c, t); c.restore() } }, 0.3, { ...wall, on: 'act', z: -4, dark: 0.5, live: true, fps: 20 })
-  b.set((c, t) => flowers(c, t), 0.3, { ...wall, on: 'blaze', z: -4, live: true, fps: 20, dark: 2.2 })
+  b.set((c, t) => { leaves(c, t); c.globalCompositeOperation = 'destination-out'; for (const d of [-0.25, 0.25]) { c.save(); c.translate(d, d); flowers(c, t); c.restore() } }, 0.3, { ...wall, on: 'act', z: -2.5, dark: 0.5, live: true, fps: 20 })
+  b.set((c, t) => flowers(c, t), 0.3, { ...wall, on: 'blaze', z: -2.5, live: true, fps: 20, dark: 2.2 })
 }
 
 export const build = follows('20-khemrath', ({ beat }) => {
@@ -90,10 +129,13 @@ export const build = follows('20-khemrath', ({ beat }) => {
   beat('«brought the blooming»-1.4', (b) => {
     const open = b.ramp([['«famous blood»-0.6', 1, 6]])
     b.mood({ red: 1.22 }, 0, undefined, 0.1)
-    gardens(b, open)
-    b.shot(0, 1.9, 4.6).pan('«growing from the»', 0.4, 2.8, 6, 5).pan('«the bodies of»-0.8', 0.6, 1.1, 3).pan('«okay with it»-0.4', 0, 1.7, 4.4)
-    b.party({ odd: { x: -1.3, nod: [['«growing from the»', -0.3], ['«the bodies of»', 0.1]] }, samuel: { x: -2.2, nod: [['«growing from the»', -0.3], ['«the bodies of»', 0.1]] }, marigold: { x: -1.7, nod: [['«growing from the»', -0.35], ['«the bodies of»', 0]] }, chamel: { x: -2.9, nod: [['«growing from the»', -0.3], ['«the bodies of»', 0.1]] } }, { later: true, walk: 1, takes: 3 })
-    ;[0.1, 1.5].forEach((x, n) => { b.who(`citizens.${n + 1}#bed${n}`, { x: x + 0.4, do: [[-9, 'dead']], light: true, from: '«the bodies of»-1', clean: false, face: n ? 1 : -1 }); b.set((c, t) => { for (let i = 0; i < 4; i++) { c.save(); c.translate(-18 + i * 12, -4 - (i % 2) * 3); blossom(c, 6.5, Math.min(1, Math.max(0, (t - b.T('«the bodies of»') - i * 0.3) / 1.6)), 0.9 * hash(i + n * 4) - 0.45, [0, 2, 4, 5, 1, 3][(i + n * 3) % 6]); c.restore() } }, x + 0.4, { w: 70, h: 34, size: 1, on: 'blaze', z: 0.6, live: true, fps: 20, in: '«the bodies of»-0.4', dark: 2.2 }) })
+    // First what everybody comes to see, then up to where it grows from, and down again with what is growing
+    const grown = b.ramp([['«the bodies of»', 34, 3.2], ['«I am not one»-0.8', 190, 8]])
+    const fresh = b.ramp([['«And the group»', 0.4, 2.6], ['«They grow up»+0.4', 1, 4.4]])
+    gardens(b, open, fresh, grown)
+    b.shot(0, 1.9, 4.6).pan('«growing from the»', 0.2, 6.3, 4.6, 5.4).pan('«the bodies of»-0.6', 0.25, 6.75, 3.5, 3.6).pan('«And the group»-0.6', 0, 1.9, 4.6, 6.4).pan('«Someone did try»-1', -0.9, 1.7, 3.6)
+    const looks = (after) => [['«growing from the»', -0.35], ['«Beauty grown from»+1', after]]
+    b.party({ odd: { x: -1.3, nod: looks(-0.2) }, samuel: { x: -2.2, nod: [['«growing from the»', -0.35], ['«Someone did try»', 0.3]] }, marigold: { x: -1.7, nod: looks(-0.35) }, chamel: { x: -2.9, nod: looks(-0.2) } }, { later: true, walk: 1, takes: 3 })
   })
   // A key without a door
   beat('«Then came the dig»', (b) => {
