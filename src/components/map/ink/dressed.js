@@ -2,6 +2,7 @@ import { limb, shape, spline } from './art'
 import { bodied } from './bodies'
 import { cutout } from './cutout'
 import { drawn } from './drawn'
+import { ease } from './figure'
 import { tailor } from './tailor'
 
 // Somebody, from their look: a shadow puppet with parts that the tailor drew, or with the
@@ -43,7 +44,12 @@ export function fiddle(actor, scene, size = 1) {
   actor.playing = () => 0
   const { after } = actor
   actor.after = (t) => {
-    played.visible = stick.visible = (actor.playing?.(t) ?? 0) > 0.5
+    // It is taken up, and put away, in a moment: first the hands, and then it is there
+    let k = 0
+    for (let i = -3; i <= 3; i++) k += (actor.playing?.(t + i * 0.13) ?? 0) / 7
+    actor.plays = ease((k - 0.35) / 0.5)
+    for (const one of actor.instrument) one.material.userData.thin = actor.plays
+    played.visible = stick.visible = k > 0.01
     actor.hands = null
     if (!played.visible) { after(t); return }
     if (!actor.spot) after(t)
@@ -57,7 +63,7 @@ export function fiddle(actor, scene, size = 1) {
     const way = -1.95
     const hand = [string[0] + Math.cos(way) * (0.3 + stroke) * size, string[1] + Math.sin(way) * (0.3 + stroke) * size]
     const neck = on(0.5)
-    actor.hands = { l: [neck[0], neck[1] - 0.03, 1, 1.2], r: [hand[0], hand[1], 1, 0.4] }
+    actor.hands = { l: [neck[0], neck[1] - 0.03, ease(k / 0.8), 1.2], r: [hand[0], hand[1], ease(k / 0.8), 0.4] }
     after(t)
     const { out, z, f } = actor.spot
     const s = Math.sign(f)

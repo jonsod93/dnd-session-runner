@@ -13,7 +13,7 @@ export const build = follows('07-the-hanged-kings-tomb', ({ beat }) => {
     b.mood({ night: 0.45, dim: 0.1 }).mood({ dim: 0.34 }, '«some were not»-0.4').grass(6)
     wood(b)
     nooses(b, [[-3.6, 4.7, 30, 1], [-2.4, 4.8, 44, 2], [-0.6, 4.8, 36, 3], [0.2, 4.9, 26, 4], [1.6, 4.7, 40, 5], [3.4, 4.8, 34, 6], [4.4, 4.7, 48, 7]], { in: '«greeted them with»-0.4', takes: 2.4, dark: 2 })
-    hung(b, [[1.7, 3.35, 1], [-2.3, 3.1, 2], [3.6, 3.6, 3], [4.7, 3, 1]], { from: '«some were not»-0.7', enter: 1.4 })
+    hung(b, [[1.7, 3.35, 1], [-2.95, 3.35, 2], [3.6, 3.6, 3], [4.7, 3, 1]], { from: '«some were not»-0.7', enter: 1.4 })
     b.party({ odd: { x: -0.2, nod: [['«greeted them with»', -0.3], ['«some were not»', -0.15]] }, samuel: -1.6, marigold: -1, chamel: -2.4 }, { walk: 1, takes: 5 })
     b.who('veradis', { x: -4.4, enter: false, go: [[0.1, 0.9, 5.2]], armed: true, alone: true })
   })

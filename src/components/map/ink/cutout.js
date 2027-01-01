@@ -248,6 +248,7 @@ class Part {
 // What hangs from them: coat tails, a cape, a skirt. Every joint is drawn back to where it
 // hangs in the drawing, the lower the more slowly.
 const SPRING = [0, 95, 52, 30, 20]
+const SWING = 0.95 // radians
 class Tail {
   constructor(part, stiff = 1) { this.part = part; this.stiff = stiff; this.at = part.joints.map(() => [0, 0]); this.speed = part.joints.map(() => [0, 0]); this.last = null }
 
@@ -271,6 +272,22 @@ class Tail {
       if (p[1] < floor) { p[1] = floor; v[1] = 0; v[0] *= 0.7 }
     }
     this.at[0] = [...goal[0]]
+  }
+
+  // How it looks: cloth and hair do not stretch, and however fast somebody runs or falls, they swing
+  // out from how they hang, but never stand straight out like a banner
+  seen(goal, floor) {
+    const line = [this.at[0]]
+    for (let i = 1; i < goal.length; i++) {
+      const [hangs, flies] = [sub(goal[i], goal[i - 1]), sub(this.at[i], this.at[i - 1])]
+      const [l, far] = [long(hangs), long(flies)]
+      const off = far > 1e-5 && l > 1e-5 ? turnTo(0, angle(flies) - angle(hangs), 1) : 0
+      const a = angle(hangs) + SWING * Math.sin(off) // back to nothing on the far side, where left becomes right
+      const long1 = l * clamp(far / (l || 1), 0.8, 1.08)
+      const [x, y] = line[i - 1]
+      line.push([x + Math.cos(a) * long1, Math.max(floor, y + Math.sin(a) * long1)])
+    }
+    return line
   }
 }
 
@@ -417,7 +434,10 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
       }
       const calm = stay.path.flat?.(t) ? 0 : stay.path.calm ? stay.path.calm(t) : showing(stay.acts, t, /^Idle_/)
       const idles = calm * showing(stay.acts, t, arms.r.tells ? /^Idle_/ : /^Idle_Loop/)
-      const armed = held && actor.weapon?.visible ? 1 : 0
+      // A weapon is drawn and put away in a moment, and not from one picture to the next
+      const { armedFrom = Infinity, armedTo = -Infinity } = stay
+      const wields = held && actor.weapon ? (armedFrom <= stay.from + 0.05 ? +(t >= armedFrom) : ease((t - armedFrom + 0.2) / 0.4)) * (armedTo >= stay.to - 0.05 ? 1 : 1 - ease((t - armedTo + 0.2) / 0.4)) : 0
+      const armed = wields > 0.01 ? 1 : 0
       const base = at('pelvis')
       const out = (x) => base[0] + f * x + aside
       const { k: gone = 1, dir = f } = stay.path.looks ? turning(stay.path.looks, t) : {}
@@ -524,9 +544,9 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
       const down = actor.asleep || stay.path.flat?.(t)
       if (staff) { const k = actor.raised?.(t) ?? 0; const y = spec.staff.hangs ? base[1] + 0.16 * size : figure.root.position.y + spec.staff.below * m * staffScale; actor.hands = down || (armed && spec.held.part === spec.staff.part) ? null : { [spec.staff.side ?? 'r']: [((spec.staff.out ?? 0.33) + 0.1 * k) * size, y + 0.5 * k * size, 1, spec.staff.turned ?? 0.5, spec.staff.bend] } }
       // On guard, with the blade up in front of them where it is seen
-      const guard = armed && !actor.hands ? showing(stay.acts, t, /^Sword_Idle/) : 0
+      const guard = armed && !actor.hands ? wields * showing(stay.acts, t, /^Sword_Idle/) : 0
       // Simply standing there it points at the ground
-      const eased = armed && !actor.hands ? (spec.held.steady ? 1 - showing(stay.acts, t, /^(Sword|Spell|Death|Hit|Roll)/) : idles) : 0
+      const eased = armed && !actor.hands ? wields * (spec.held.steady ? 1 - showing(stay.acts, t, /^(Sword|Spell|Death|Hit|Roll)/) : idles) : 0
       const trail = mirrored && f < 0 ? spec.mirrored.trail : spec.held?.trail // the way the blade points when the arm hangs as in the drawing
       const seated = showing(stay.acts, t, /^Sitting/)
       const theirs = {}
@@ -561,7 +581,7 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
           }
           const S = on(set.at)
           const read2 = clamp(wants[s] ?? 0)
-          const rest = s === 'r' && armed && !trail ? 0 : idles
+          const rest = s === 'r' && armed && !trail ? idles * (1 - wields) : idles
           const lay = (one, k, shown) => {
             if (!one) return null
             const line = [S]
@@ -609,15 +629,15 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
           const d = [(e[4] * Math.sign(f)) / Math.max(0.4, Math.abs(turned)), e[5]]
           const l = long(d)
           const a = pick !== undefined ? pick : turnTo(turnTo(angle(d), 1.02, guard), trail ?? (held.lengths[0] > 0.95 * size ? -0.72 : -0.98), eased)
-          carry(held, up([hand, go(hand, a, held.lengths[0] * lerp(Math.max(0.5, Math.min(1, l)), 1, Math.max(guard, eased, pick === undefined ? 0 : 1)))]), 1)
+          carry(held, up([hand, go(hand, a, held.lengths[0] * lerp(Math.max(0.5, Math.min(1, l)), 1, Math.max(guard, eased, pick === undefined ? 0 : 1)))]), wields)
           if (twin) {
             const [, , V, G] = hands.l
             const other = G ? [lerp(V[0], G[0], 0.62), lerp(V[1], G[1], 0.62)] : V
-            carry(twin, up([other, go(other, turnTo(a, -1, 0.35), twin.lengths[0])]), 1)
+            carry(twin, up([other, go(other, turnTo(a, -1, 0.35), twin.lengths[0])]), wields)
           }
         } else for (const one of [held, twin]) if (one) one.mesh.visible = false
-        if (second) carry(second, clear(up(second.joints.map(on))), 1 - armed)
-        if (worn) carry(worn, clear(up((spec.held.wears?.map(([x, y]) => [x * m, -y * m]) ?? worn.joints).map(on))), 1 - armed)
+        if (second) carry(second, clear(up(second.joints.map(on))), 1 - wields)
+        if (worn) carry(worn, clear(up((spec.held.wears?.map(([x, y]) => [x * m, -y * m]) ?? worn.joints).map(on))), 1 - wields)
       }
       if (staff) {
         const [, , W, F] = hands[spec.staff.side ?? 'r']
@@ -627,8 +647,8 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
         if (down || !actor.hands) staff.mesh.visible = false
         else carry(staff, up([hand, go(hand, a, staff.lengths[0])]), 1 - clamp((led[spec.staff.side ?? 'r']?.[2] ?? 0) * 2))
       }
-      for (const set of fixed) if (set.own && set.on !== 'head' && set.on !== 'lower') carry(set.part, clear(up((set.at ?? set.part.joints).map(on))), set.when ? set.when({ idles, calm, armed, wants, actor, t }) : 1)
-      else set.part.lay(set.on === 'lower' ? up((() => { const [, E, W] = hands[set.side]; const [x, y] = [lerp(E[0], W[0], 0.55), lerp(E[1], W[1], 0.55)]; const l = set.part.lengths[0] / 2; return [[x - 0.01, y + l], [x + 0.01, y - l]] })()) : (set.own ? clear : (x) => x)(up((set.at ?? set.part.joints).map(set.on === 'head' ? onHead : on))), out, z, set.when ? set.when({ idles, calm, armed, wants, actor, t }) : 1)
+      for (const set of fixed) if (set.own && set.on !== 'head' && set.on !== 'lower') carry(set.part, clear(up((set.at ?? set.part.joints).map(on))), set.when ? set.when({ idles, calm, armed: wields, wants, actor, t }) : 1)
+      else set.part.lay(set.on === 'lower' ? up((() => { const [, E, W] = hands[set.side]; const [x, y] = [lerp(E[0], W[0], 0.55), lerp(E[1], W[1], 0.55)]; const l = set.part.lengths[0] / 2; return [[x - 0.01, y + l], [x + 0.01, y - l]] })()) : (set.own ? clear : (x) => x)(up((set.at ?? set.part.joints).map(set.on === 'head' ? onHead : on))), out, z, set.when ? set.when({ idles, calm, armed: wields, wants, actor, t }) : 1)
 
       // Cloth comes last. Legs push it ahead of them, or behind.
       for (const { tail, side, from, free: loose, falls: heavy, gather, half, shift, behind } of tails) {
@@ -690,8 +710,9 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
         const falls = gone < 1 ? 0.85 * Math.sqrt(1 - (2 * round - 1) ** 2) : 0
         // Somebody who rises out of the ground, or looms behind the stage, brings it along
         const floor = Math.min(FLOOR, figure.root.position.y + 0.3)
-        tail.step(t, up(goal).map(([x, y]) => [gone < 1 ? swung(x) : out(x), Math.max(floor, y - falls * Math.abs(x - goal[0][0]))]), floor, size)
-        cloth.lay(tail.at.map(([x, y]) => [back(x), y]), out, z - 0.01, 1, wide, hangs ? -99 : steady < 0.3 ? bed : figure.root.position.y - 0.03, true)
+        const wanted = up(goal).map(([x, y]) => [gone < 1 ? swung(x) : out(x), Math.max(floor, y - falls * Math.abs(x - goal[0][0]))])
+        tail.step(t, wanted, floor, size)
+        cloth.lay(tail.seen(wanted, floor).map(([x, y]) => [back(x), y]), out, z - 0.01, 1, wide, hangs ? -99 : steady < 0.3 ? bed : figure.root.position.y - 0.03, true)
       }
       for (const { mesh, twin } of about.parts) if (twin && !mesh.visible) twin.visible = false
       actor.spot = { up, out, on, z, f, lift, neck: N, top }

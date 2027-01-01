@@ -48,7 +48,7 @@ export const build = follows('01-uronas', ({ beat }) => {
     puppet('steward', { up: '«grand events»+0.2', free: '«death»+0.6', down: '«death»+0.2', x: 2.2, hand: 'l', face: -1, limp: [['«loss»', 1]] })
     b.hit('«heroism»+2', 2.1, 1.3, 7)
     // Aldric Thornvale of Uronas, and how he died
-    puppet('aldric', { up: '«died»-8', free: '«died»+2.6', down: '«died»+1.2', nod: [['«died»-4.6', -0.12], ['«died»-1.6', 0.1]], limp: [['«died»', 1]] })
+    puppet('aldric', { up: '«died»-8', free: '«died»+2.6', down: '«died»+1.2', nod: [['«died»-4.6', -0.12], ['«died»-1.6', 0.1]], limp: [['«died»', 0.55]] })
 
     // His house, and those who had no business being in the same room
     b.set((c) => home(c, 88, 52, 4), 2.9, { w: 150, h: 144, size: 1.2, hand: 0, in: '«a fine house»', takes: 2 })

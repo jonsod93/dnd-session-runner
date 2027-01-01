@@ -1,10 +1,10 @@
 import { spiritDragon } from './creatures'
 import { blossom, hairMap, thing, vine } from './things'
-import { portal, tree } from './art'
+import { tree } from './art'
 import { PER_UNIT } from './drawn'
 import { tattoos } from './beasts'
 import { hash } from './hash'
-import { cliffs, columns, khemrath as city, place, shelves } from './sets'
+import { cliffs, columns, khemrath as city, lockedDoor, place, shelves } from './sets'
 import { follows } from './story'
 
 // Where something in the drawing of Khemrath is, in metres
@@ -141,8 +141,7 @@ export const build = follows('20-khemrath', ({ beat }) => {
   // A key without a door
   beat('«Then came the dig»', (b) => {
     cliffs(b, [[2.3, 6, 190], [-4.2, 8, 120, true]])
-    // The lock is where the middle of the sun was
-    b.set((c) => { portal(c, 62, 80, { seed: 5 }); c.translate(0, -34); c.save(); c.globalCompositeOperation = 'destination-out'; c.translate(0, 1.6); thing(c, 'keyhole', 35, { wide: 1.16 }); c.restore(); thing(c, 'keyhole', 32) }, 1.9, { hand: 0, w: 80, h: 90, size: 1.1, on: 'act', z: -2, dark: 0.9 })
+    lockedDoor(b, 1.9)
     b.shot(0.2, 1.5, 4).pan('«began to lift»-0.4', 0, 1.35, 2.6).pan('«found its door»-3.6', 1, 1.6, 3.4)
     b.mood({ dim: 0.18 })
     const fly = b.ramp([['«found its door»-3', 1, 2.5]])
@@ -159,7 +158,7 @@ export const build = follows('20-khemrath', ({ beat }) => {
     b.mood({ back: 1.5, dim: 0.12 }).mood({ dim: 0.36 }, '«Every spell every»', undefined, 14)
     place(b, 'writingdesk', 0.9, 39, { res: 7, on: 'act', z: 0.45 })
     b.shot(0, 1.6, 4.4).pan('«final confession»-1', 0.3, 1.45, 3).pan('«takes the lives»-0.6', 0, 1.7, 4.4).pan('«Every spell every»', 0, 2, 5).pan('«Go on count»', -0.2, 1.4, 3)
-    place(b, 'writ.0', 0.4, 17, { y: 1.16, res: 16, on: 'act', z: 0.7, in: '«final confession»-0.4', turn: () => -0.14, dark: 0.85 })
+    place(b, 'writ.0', 0.4, 17, { y: 1.16, res: 16, on: 'act', z: 0.7, in: '«final confession»-0.4', out: '«Every spell every»+1.6', takes: 1, turn: () => -0.14, dark: 0.85 })
     b.light(0.4, 1.5, 0.7, 0.4, '«final confession»-0.4', '«Every spell every»')
     b.party({ samuel: { x: -0.2, do: [['«final confession»-0.4', 'hold'], ['«Every spell every»+2', 'stand']], nod: [['«final confession»', 0.25], ['«Go on count»', 0.45]] }, odd: { x: 2.2, face: -1, nod: [['«that something is»', 0.4]] }, marigold: { x: -1.1, nod: [['«that something is»+0.6', 0.3]] }, chamel: { x: -2, nod: [['«that something is»+0.9', 0.35]] } }, { later: true })
     // Every little light to read by, and what each of them costs
@@ -192,7 +191,7 @@ export const build = follows('20-khemrath', ({ beat }) => {
     b.mood({ dim: 0.26 })
     ;[[2.2, 1], [-2.2, -1]].forEach(([x, face], n) => { b.who(`guard_look#d${n}`, { x, face, do: [[-9, 'dead']], light: true, clean: false }); b.smoke(x + 0.2, 0.2, { size: 0.7, k: 0.8 }) })
     const thorn = b.ramp([['«Then a great»+0.7', 1, 0.8]])
-    b.who('odd_later', { x: -4.6, enter: false, go: [[0, -0.3, 3], ['«Then a great»+1.5', -0.9, 0.6, 'walk']], face: 1, turns: [['«Then a great»+1.5', 1]], do: [[3.2, 'kneel'], ['«Then a great»-0.4', 'stand'], ['«Then a great»+1.45', 'blown'], ['«Then a great»+2.4', 'kneel']], bow: [['«Then a great»+1.4', -0.2, 0.3], ['«Then a great»+2.4', 0.2]] })
+    b.who('odd_later', { x: -4.6, enter: false, go: [[0, -0.3, 3]], face: 1, shift: b.ramp([['«Then a great»+1.45', -0.6, 0.7]]), do: [[3.2, 'kneel'], ['«Then a great»-0.4', 'stand'], ['«Then a great»+1.45', 'hit', { speed: 0.5 }], ['«Then a great»+2.4', 'kneel']], bow: [['«Then a great»+1.4', -0.2, 0.3], ['«Then a great»+2.4', 0.2]] })
     // No longer than a hand
     b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-3.1, 0.35); c.quadraticCurveTo(0, -0.75, 2.9, -0.95); c.lineTo(3.1, 0.55); c.quadraticCurveTo(1.6, 0.4, 0.9, 0.55); c.lineTo(0.1, 1.5); c.lineTo(-0.1, 0.45); c.quadraticCurveTo(-1.6, 0.25, -3.1, 0.35); c.fill() }, 3.6, { y: 1.18, w: 9, h: 4, below: 4, hand: 0, res: 40, on: 'act', z: 0.7, in: '«Then a great»+0.7', takes: 0.1, move: (s, t) => [-3.75 * thorn(t), 0.05 * Math.sin(Math.PI * thorn(t))], out: '«Then a great»+1.5' })
     b.hit('«Then a great»+1.5', -0.5, 1.2, 13)
@@ -229,8 +228,8 @@ export const build = follows('20-khemrath', ({ beat }) => {
       anthracia: { do: [['«drank deep from»-0.4', 'drink'], ['«poured out poison»-0.4', 'cast']], nod: [['«drank deep from»', -0.3], ['«poured out poison»-0.4', 0]] },
     })
     b.party({
-      odd: { x: -0.7, do: [['«went after»+0.8', 'block'], ['«drank deep from»', 'guard'], ['«it was not enough»-0.6', 'cast']], to: '«a tree of»+0.4', leave: 1.2 }, samuel: { x: -2.3, do: [['«made every spell»', 'cast'], ['«poured out poison»+1', 'crouch']] },
-      marigold: { x: -1.5, nod: [['«stole the voices»', -0.25], ['«poured out poison»', 0.4]] }, chamel: { x: -3, nod: [['«stole the voices»', -0.25]], do: [['«stole the voices»+0.4', 'stand'], ['«poured out poison»+1.2', 'kneel']] },
+      odd: { x: -1, go: [['«went after»-0.4', -0.7, 0.9]], do: [['«went after»+0.8', 'block'], ['«drank deep from»', 'guard'], ['«it was not enough»-0.6', 'cast']], to: '«a tree of»+0.4', leave: 1.2 }, samuel: { x: -2.35, do: [['«made every spell»', 'cast'], ['«poured out poison»+1', 'crouch']] },
+      marigold: { x: -1.65, nod: [['«stole the voices»', -0.25], ['«poured out poison»', 0.4]] }, chamel: { x: -3, nod: [['«stole the voices»', -0.25]], do: [['«stole the voices»+0.4', 'stand'], ['«poured out poison»+1.2', 'kneel']] },
     }, { later: true, armed: true, as: 'guard', alone: true })
     b.smoke(0.6, 0.2, { size: 1.6, begin: '«poured out poison»', k: 1 }).smoke(-1, 0.2, { size: 1.6, begin: '«poured out poison»+0.8', k: 1 })
     b.set((c) => tree(c, 96, 77, { gnarl: 1 }), -0.7, { w: 170, h: 126, hand: 0, on: 'act', z: 0, dark: 0.9, in: '«a tree of»-0.6', takes: 1.8 })
@@ -268,10 +267,10 @@ export const build = follows('20-khemrath', ({ beat }) => {
     b.water({ cool: 6 })
     stone(b, { out: '«back from stone»-0.4', takes: 1.8 })
     b.who('qar', { x: 3.1, do: [[-9, 'dead']], face: -1, clean: false })
-    b.who('flame_keeper', { x: 4.6, enter: false, go: [[0, 0.4, 3]], face: -1, turns: [], do: [['«the power of»', 'cast'], ['«Samuel examined»', 'stand']] })
+    b.who('flame_keeper', { x: 0.4, face: -1, from: '«came to their aid»-0.6', enter: 1.8, do: [['«the power of»', 'cast'], ['«Samuel examined»', 'stand']] })
     b.set((c, t) => { const k = Math.min(1, Math.max(0, (t - b.T('«the power of»')) / 2)); for (let i = 0; i < 9; i++) { const a = i * 0.7 + t * 0.3; c.save(); c.translate(Math.cos(a) * 32, -40 + 26 * Math.sin(a * 1.4)); blossom(c, 4.6, k, a, i % 6); c.restore() } }, -0.7, { w: 110, h: 90, on: 'blaze', z: 0.5, live: true, fps: 30, in: '«the power of»', out: '«Samuel examined»-1', dark: 2.2 })
     b.who('odd_later', { x: -0.7, face: 1, from: '«back from stone»-0.6', enter: 1.8, nod: [[-1, 0.4, 0.01], ['«back from stone»+1.6', 0]] })
-    b.party({ marigold: { x: -1.6, gap: 0.8 }, chamel: -3.1, samuel: { x: -2.4, go: [['«Samuel examined»-2', 2.2, 4]], do: [['«Samuel examined»+1', 'tend'], ['«They leapt across»-0.7', 'stand'], ['«They leapt across»+0.7', 'hit'], ['«They leapt across»+1.9', 'stand']], nod: [['«little something to»', 0.35]] } }, { later: true })
+    b.party({ marigold: { x: -1.6, gap: 0.8 }, chamel: -3.1, samuel: { x: 1.5, face: -1, go: [['«Samuel examined»-1.2', 2.25, 1.6]], do: [['«Samuel examined»+0.6', 'tend'], ['«They leapt across»-0.7', 'stand'], ['«They leapt across»+0.7', 'hit'], ['«They leapt across»+1.9', 'stand']], nod: [['«little something to»', 0.35]] } }, { later: true })
     // The tattoos would rather not be without somebody to be on
     const leap = b.ramp([['«They leapt across»-0.3', 1, 1.5]])
     b.set((c, t) => tattoos(c, t, { from: [3.9 * 31, -0.25 * 31], to: [2.3 * 31, -1.35 * 31], u: leap(t), high: 30, count: 6, long: 0.45, seed: 4, jackal: 1, large: 40 }), 0, { w: 280, h: 130, below: 6, hand: 0, res: 9, on: 'act', z: 0.6, live: true, fps: 60, out: '«They leapt across»+1.6', takes: 0.2 })
@@ -295,8 +294,8 @@ export const build = follows('20-khemrath', ({ beat }) => {
     b.shot(0, 1.6, 4.2).pan('«such a small»-0.6', 0, 0.8, 2.6).pan('«with that between»-0.6', 0, 1.8, 5)
     b.mood({ dim: 0.26 })
     const wide = b.ramp([['«such a small»', 0.35, 2], ['«when a crack»', 1, 3], ['«when the cracks»', 1, 3]])
-    b.set((c, t) => { const k = wide(t); if (k <= 0) return; c.fillStyle = '#110905'; c.beginPath(); const p = Array.from({ length: 15 }, (_, i) => [(hash(i) - 0.5) * 9, -78 + i * 6.4]); const n = Math.ceil(15 * Math.min(1, k * 1.8)); for (let i = 15 - n; i < 15; i++) c.lineTo(p[i][0] - (0.5 + 5 * k * (i / 15)), p[i][1]); for (let i = 14; i >= 15 - n; i--) c.lineTo(p[i][0] + (0.5 + 5 * k * (i / 15)), p[i][1]); c.fill() }, 0, { y: 0, w: 60, h: 90, below: 16, on: 'act', z: 0.9, live: true, size: 1 })
+    b.set((c, t) => { const k = wide(t); if (k <= 0) return; c.fillStyle = '#110905'; c.beginPath(); const p = Array.from({ length: 13 }, (_, i) => [(hash(i) - 0.5) * 9, -77 + i * 6.4]); const n = Math.ceil(13 * Math.min(1, k * 1.8)); for (let i = 13 - n; i < 13; i++) c.lineTo(p[i][0] - (0.5 + 5 * k * (i / 15)), p[i][1]); for (let i = 12; i >= 13 - n; i--) c.lineTo(p[i][0] + (0.5 + 5 * k * (i / 15)), p[i][1]); c.fill() }, 0.35, { y: 0, w: 60, h: 90, below: 16, on: 'act', z: 0.9, live: true, size: 1 })
     const away = (x) => ({ go: [['«with that between»', x, 4]] })
-    b.party({ odd: { x: 1.1, face: 1, ...away(2.4) }, samuel: { x: -1.6, face: -1, turns: [['«with that between»-0.4', 1]] }, marigold: { x: -0.9, face: -1, turns: [['«with that between»-0.4', 1]] }, chamel: { x: 2.1, face: 1, ...away(3.3) } }, { later: true, nod: 0.12 })
+    b.party({ odd: { x: 1.1, face: 1, ...away(2.4) }, samuel: { x: -1.8, face: -1, turns: [['«with that between»-0.4', 1]] }, marigold: { x: -1.15, face: -1, gap: 0.62, turns: [['«with that between»-0.4', 1]] }, chamel: { x: 2.1, face: 1, ...away(3.3) } }, { later: true, nod: 0.12 })
   })
 })

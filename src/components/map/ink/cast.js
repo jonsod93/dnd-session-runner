@@ -51,7 +51,7 @@ const CHAMEL = {
   legs: { r: { leg: 'c.near', still: 'c.toe', moves: 'c.shoe' }, l: { leg: 'c.far', still: 'c.shoe', moves: 'c.shoe' } },
   tails: [{ part: 'c.back', side: -1 }, { part: 'c.front', side: 1 }],
   // His violin, over his shoulder
-  fixed: [{ part: 'c.scroll', when: ({ actor, t }) => (actor.playing?.(t) > 0.5 ? 0 : 1) }],
+  fixed: [{ part: 'c.scroll', when: ({ actor }) => 1 - (actor.plays ?? 0) }],
 }
 export const chamel = (pack, scene, { size } = {}) => fiddle(cutout(pack, scene, sized(CHAMEL, size)), scene, size)
 

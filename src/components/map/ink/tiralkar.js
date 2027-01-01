@@ -90,7 +90,7 @@ export const build = follows('16-tiralkar', ({ beat }) => {
   beat('«Well it was»', (b) => {
     shore(b)
     b.shot(-0.4, 1.5, 4.4)
-    b.who('children.0', { x: 0.2, face: 1, turns: [[0.4, -1], [1.8, 1]] })
+    b.who('children.0', { x: 0.2, z: -1.2, back: 0.55, face: 1, turns: [[0.4, -1], [1.8, 1]] })
     const run = (n, x) => ({ x: x - 5.4, go: [[0.1 + n * 0.12, x + 3, 3, 'run']] })
     b.party({ odd: run(0, 0.6), samuel: run(2, -0.4), marigold: run(1, 0.1), chamel: run(3, -1) }, { later: true, enter: false, armed: true })
   }, { forms: 0.7 })
@@ -117,7 +117,7 @@ export const build = follows('16-tiralkar', ({ beat }) => {
     const [claws, hurts, falls] = [b.ramp([[0.5, 1, 0.5], [1.5, 0, 0.8]]), b.ramp([[2, 1, 0.4], [3, 0.3, 1.2]]), b.ramp([['«when it was»-0.4', 1, 1.8]])]
     b.set((c, t) => boneDevil(c, t, { claw: claws(t), hurt: hurts(t), fall: falls(t) }), 3, { ...BONES, out: '«eva was safe»-0.4', takes: 1.4 })
     b.party({ odd: { x: 0.2, go: [[0.2, 1.2, 0.9]], do: [[1.2, 'strike'], [3.4, 'guard'], ['«eva was safe»-0.4', 'stand']], strikes: [[1.2, 1.8]] }, samuel: { x: -0.9, do: [[2, 'dash'], ['«eva was safe»-0.4', 'stand']] }, marigold: { x: -0.4 }, chamel: { x: -1.7, do: [['«eva was safe»-0.4', 'stand']] } }, { later: true, armed: [0, '«eva was safe»-0.4'], as: 'guard', alone: true })
-    b.who('children.1', { x: 4.7, face: -1, as: 'crouch', go: [['«eva was safe»-0.6', 1.6, 1.8, 'jog']], do: [['«eva was safe»+1', 'hold']], z: 0.3 })
+    b.who('children.1', { x: 4.7, face: -1, as: 'crouch', go: [['«eva was safe»-0.6', 1.9, 1.8, 'jog']], do: [['«eva was safe»+1', 'hold']], z: 0.3 })
     b.hit(2.2, 2.2, 1.6, 10)
   }, { forms: 0.8 })
   // They never once stopped to wonder what was in it for them
@@ -125,8 +125,8 @@ export const build = follows('16-tiralkar', ({ beat }) => {
     mountain(b)
     b.shot(0.2, 1.5, 4.2).pan('«I watched very»-0.4', -0.4, 1.7, 4.8, 5).pan('«so very precious»', -0.8, 1.8, 5)
     b.mood({ dim: 0.22 }, '«I watched very»')
-    b.who('children.1', { x: 0.9, face: 1, do: [[1.6, 'hold'], ['«I watched very»', 'stand']] })
-    b.who('children.0', { x: 4.6, enter: false, go: [[0, 1.5, 1.8, 'run']], face: -1, turns: [], do: [[1.8, 'hold'], ['«I watched very»', 'stand']] })
+    b.who('children.1', { x: 1.25, face: 1, do: [[1.6, 'hold'], ['«I watched very»', 'stand']] })
+    b.who('children.0', { x: 4.6, enter: false, go: [[0, 1.85, 1.8, 'run']], face: -1, turns: [], do: [[1.8, 'hold'], ['«I watched very»', 'stand']] })
     b.party({ odd: { x: 0.1, as: 'kneel', do: [['«I watched very»', 'stand']] }, samuel: -1, marigold: -0.5, chamel: -1.8 }, { later: true })
   })
   beat('«speaking of other»-0.6', (b) => {

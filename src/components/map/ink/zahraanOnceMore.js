@@ -10,7 +10,7 @@ export const build = follows('14-zahraan-once-more', ({ beat }) => {
     palace(b)
     b.shot(0.2, 1.7, 4.4)
     b.who('prince', { x: 1.6, face: -1, do: [[1.6, 'talk'], ['«seen quite enough»-0.8', 'stand']] })
-    b.party({ odd: { x: -0.4, go: [['«Odd went his»-0.3', -6, 5.4]] }, samuel: { x: -1.2, do: [[1, 'talk'], [2.6, 'stand']] }, marigold: -0.8, chamel: -2 }, { later: true })
+    b.party({ odd: { x: -2.4, go: [['«Odd went his»-0.3', -6, 4.2]] }, samuel: { x: -0.5, do: [[1, 'talk'], [2.6, 'stand']] }, marigold: -1, chamel: -1.6 }, { later: true })
   })
   // Lives on the table
   beat('«one of his own»-0.6', (b) => {
@@ -103,7 +103,7 @@ export const build = follows('14-zahraan-once-more', ({ beat }) => {
     b.mood({ dim: 0.2 })
     columns(b, [-3.8, 3.8], { broken: [0] })
     b.who('athenodorus', { x: 1.1, face: -1, armed: true, as: 'guard', do: [['«ended up quite»-0.6', 'fall']] })
-    b.party({ samuel: { x: -0.2, do: [['«ended up quite»-1.6', 'dash'], ['«And samuel took»-0.6', 'tend']], go: [['«And samuel took»-1', 0.9, 1.2]], armed: [0, '«And samuel took»-1'] }, odd: -1.2, chamel: -2.1 }, { as: 'stand', later: true })
+    b.party({ samuel: { x: -0.2, do: [['«ended up quite»-1.6', 'dash'], ['«And samuel took»+0.1', 'tend']], go: [['«And samuel took»-1', 0.9, 1.2]], armed: [0, '«And samuel took»-1'] }, odd: -1.2, chamel: -2.1 }, { as: 'stand', later: true })
   })
   // A sword with a small voice inside it
   beat('«A sword with»', (b) => {

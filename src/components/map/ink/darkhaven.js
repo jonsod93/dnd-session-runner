@@ -1,7 +1,7 @@
 import { cage } from '../scenes/places'
 import { banner, spire } from '../scenes/props'
 import { portal } from './art'
-import { ash, capital, chamber, columns, hollow, khemrath, moths, place, stands, umbrial } from './sets'
+import { ash, capital, chamber, columns, hollow, khemrath, lockedDoor, moths, place, stands, umbrial } from './sets'
 import { building, endeavor, skullThrone } from './creatures'
 import { follows } from './story'
 import { thing } from './things'
@@ -46,7 +46,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     b.mood({ dim: 0.24 })
     b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-19, 0); c.lineTo(-13, -5); c.lineTo(-11, -38); c.lineTo(-17, -43); c.lineTo(17, -43); c.lineTo(11, -38); c.lineTo(13, -5); c.lineTo(19, 0); c.fill() }, 1, { w: 50, h: 50, on: 'act', z: -0.4 })
     const swap = b.ramp([['«So they swapped»-0.2', 1, 1.2]])
-    b.set(diadem, 1, { y: 1.42, w: 40, h: 24, below: 6, size: 0.28, hand: 0, res: 18, on: 'act', z: 0.4, move: (s, t) => [-0.75 * swap(t), 0.12 * Math.sin(Math.PI * swap(t))] })
+    b.set(diadem, 1, { y: 1.42, w: 40, h: 24, below: 6, size: 0.28, hand: 0, res: 18, on: 'act', z: 0.4, out: '«So they swapped»+0.9', takes: 0.7, move: (s, t) => [-0.75 * swap(t), 0.12 * Math.sin(Math.PI * swap(t))] })
     b.set(diadem, 0.25, { y: 1.42, w: 40, h: 24, below: 6, size: 0.28, hand: 0, res: 18, on: 'act', z: 0.6, in: '«So they swapped»-0.8', takes: 0.4, move: (s, t) => [0.75 * swap(t), -0.1 * Math.sin(Math.PI * swap(t))] })
     b.light(1, 1.6, 0.5, 0.5)
     b.party({ odd: { x: -1.8, face: -1 }, samuel: { x: -2.6 }, marigold: { x: 2.4, face: 1 }, chamel: { x: -2, go: [[1.2, 0.1, 2.4]], do: [['«So they swapped»-1', 'hold'], ['«No trace»', 'stand']] } }, { later: true })
@@ -148,16 +148,16 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     capital(b, -0.6)
     ash(b, 0.4)
     const BOOM = '«quite the disaster»'
-    b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-62, 0); c.lineTo(-54, -28); c.lineTo(54, -28); c.lineTo(62, 0); c.fill() }, 0.8, { w: 130, h: 34, on: 'act', z: -1 })
+    b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-62, 0); c.lineTo(-54, -28); c.lineTo(54, -28); c.lineTo(62, 0); c.fill() }, 0.8, { w: 130, h: 34, on: 'act', z: -1, dark: 0.6 })
     b.shot(0.2, 2, 5).pan('«Yes that diadem»-0.8', 0.8, 2.6, 2, 2).pan(`${BOOM}-0.6`, 0.4, 2, 5.4, 1.4).pan('«very difficult to»-0.6', 0.8, 2, 3.4).pan('«somebody had to»', -0.6, 1.8, 4.8)
     b.mood({ dim: 0.14 }).mood({ dim: 0.3, warm: 0.6 }, BOOM)
     b.who('crowned_queen', { x: 0.8, y: 0.9, z: -0.9, face: -1, from: '«wearing a diadem»-1.6', do: [[BOOM, 'blown'], [`${BOOM}+1.6`, 'crouch'], ['«very difficult to»-0.4', 'stand']] })
     b.light(0.98, 2.86, 0.42, 0.75, '«Yes that diadem»-0.6', BOOM)
     b.light(0.8, 2.4, 2.6, 1, BOOM, `${BOOM}+2.2`, 0.12).hit(BOOM, 0.8, 2.6, 10)
     b.fire(-0.6, 0.1, 0.6, 1.2, { in: `${BOOM}+0.2`, out: '«somebody had to»+3' }).fire(2.2, 0.1, 0.6, 1.3, { in: `${BOOM}+0.3`, out: '«somebody had to»+3' })
-    b.crowd(['e5', 'd1', 'citizens.3', 'e2'], [-3, -3.6, 2.6, 3.4], { centre: 0.8, do: [[`${BOOM}+0.2`, 'crouch']], to: '«somebody had to»' })
+    b.crowd(['e5', 'd1', 'citizens.3', 'e2'], [-3.5, -4.15, 2.6, 3.4], { centre: 0.8, do: [[`${BOOM}+0.2`, 'crouch']], to: '«somebody had to»' })
     b.party({ odd: { x: -0.4, do: [[`${BOOM}+0.1`, 'crouch'], ['«very difficult to»', 'stand']] }, samuel: { x: -1.7, do: [[`${BOOM}+0.1`, 'crouch'], ['«very difficult to»', 'stand']] }, marigold: -1.3, chamel: { x: -2.1, do: [[`${BOOM}+0.2`, 'crouch'], ['«very difficult to»', 'stand']] } }, { later: true, z: 0.4 })
-    b.crowd(['guard_look'], [-4.6, -5.4], { from: '«somebody had to»-0.4', enter: false, face: 1, each: (n, x) => ({ go: [['«somebody had to»', x + 1.6, 1.8, 'jog']] }) })
+    b.crowd(['guard_look'], [-5, -5.7], { from: '«somebody had to»-0.4', enter: false, face: 1, each: (n, x) => ({ go: [['«somebody had to»', x + 1.6, 1.8, 'jog']] }) })
     b.crowd(['guard_look'], [4.8], { from: '«somebody had to»-0.4', enter: false, face: -1, each: () => ({ go: [['«somebody had to»', 1.9, 1.8, 'jog']] }) })
   })
   beat('«to prison they»-0.6', (b) => {
@@ -185,8 +185,8 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     place(b, 'liquid.6', 1.3, 24, { y: 0.62, res: 10, on: 'blaze', z: 0.6, in: '«to a print»-0.8' })
     place(b, 'liquid.14', 1.35, 9, { y: -0.02, res: 8, on: 'blaze', z: 0.6, in: '«to a print»-0.4' })
     b.party({ odd: { x: 0.1, do: [['«to a print»+0.6', 'kneel'], ['«with help from»', 'stand']] }, samuel: -0.9, marigold: -0.4, chamel: -1.8 }, { later: true, walk: 1, takes: 3 })
-    b.who('matriarch', { x: 2.4, face: -1, from: '«with help from»-0.4', z: -0.4 })
-    b.who('eldrina', { x: 3.2, face: -1, from: '«with help from»', raised: [['«with help from»+1.4', 0.8]] })
+    b.who('matriarch', { x: 2.1, face: -1, from: '«with help from»-0.4', z: -0.4 })
+    b.who('eldrina', { x: 3.3, face: -1, from: '«with help from»', raised: [['«with help from»+1.4', 0.8]] })
   })
   beat('«the lovely lady»-1|«straight to lady»-1', (b) => {
     chamber(b, 71)
@@ -264,7 +264,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     khemrath(b, { size: 0.6, y: -0.15, z: -6, dark: 0.7 })
     b.shot(0, 2.2, 5.6).pan('«with his name»-0.8', 0.4, 1.5, 3.4)
     b.mood({ dim: 0.2 })
-    b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-24, 0); c.lineTo(-24, -58); c.lineTo(0, -82); c.lineTo(24, -58); c.lineTo(24, 0); c.fill(); c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.arc(0, -36, 4.4, 0, 7); c.fill(); c.fillRect(-1.6, -35, 3.2, 13) }, 1.3, { w: 60, h: 90, on: 'act', z: -1 })
+    lockedDoor(b, 1.45, { z: -1 })
     b.light(1.3, 1.1, 0.7, 0.6)
     b.party({ odd: -1.6, samuel: { x: -0.4 }, marigold: -1.1, chamel: -2.4 }, { later: true })
   })

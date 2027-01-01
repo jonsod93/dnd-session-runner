@@ -75,8 +75,8 @@ function town(play) {
   })
   play.person(orc, { set: { seed: 5, light: true }, path: second, from: 12.4, to: 24.4, enters: false, leaves: false, armed: [0, 99], doing: [[18.2, 24.4, 'Push_Loop', { speed: 1.1, blend: 0.6 }]], clean: false })
   play.person(orc, { set: { seed: 9, light: true }, path: third, from: 13, to: 24.4, enters: false, leaves: false, doing: [[17.6, 24.4, 'Push_Loop', { speed: 1.1, blend: 0.6 }]], clean: false })
-  play.person(mayor, { path: route([[8, 7.6], [17.6, 7.6], [23.8, 14.2]], { z: 0.3, turns: [[8, -1], [16.4, 1]] }), from: 9.4, to: 24.4, enters: 1, leaves: false, doing: [[11, 13.4, 'Idle_No_Loop'], [15.6, 17.6, 'Crouch_Idle_Loop', { speed: 0.8 }]], clean: false })
-  play.person(villager, { set: { seed: 3 }, path: route([[10, 9.7], [18.2, 9.7], [24, 15.9]], { z: -0.7, turns: [[10, -1], [16.6, 1]] }), from: 10.4, to: 24.4, enters: 1, leaves: false, doing: [[14.6, 18.2, 'Crouch_Idle_Loop', { speed: 0.8 }]], clean: false })
+  play.person(mayor, { path: route([[8, 7.6], [17.6, 7.6], [23.8, 14.2]], { z: 0.3, turns: [[8, -1], [16.4, 1]] }), from: 9.4, to: 24.4, enters: 1, leaves: false, doing: [[11, 13.4, 'Idle_No_Loop'], [15.6, 17, 'Crouch_Idle_Loop', { speed: 0.8 }]], clean: false })
+  play.person(villager, { set: { seed: 3 }, path: route([[10, 9.7], [18.2, 9.7], [24, 15.9]], { z: -0.7, turns: [[10, -1], [16.6, 1]] }), from: 10.4, to: 24.4, enters: 1, leaves: false, doing: [[14.6, 17.6, 'Crouch_Idle_Loop', { speed: 0.8 }]], clean: false })
   // The ones who get away
   play.person(villager, { set: { seed: 1 }, path: route([[10.6, 6.6], [16.4, -7]], { z: 0.6 }), from: 9.8, to: 16.6, enters: 0.8, leaves: false, clean: false })
   play.person(villager, { set: { seed: 2 }, path: route([[11.6, 8.6], [18.2, -6.4]], { z: -0.6 }), from: 10.6, to: 18.4, enters: 0.8, leaves: false, clean: false })
@@ -253,7 +253,7 @@ function sanctuary(play) {
   for (let i = 0; i < 6; i++) play.drops.push([115.35 + 0.07 * hash(i * 3), 1.5 + 0.5 * hash(i), (i - 2.5) * 0.3, 0.12, 0.034 + 0.018 * hash(i * 7), -(8 + 5 * hash(i * 5))])
   const black = cutOut('M-130,2C-110,-7,-60,-9,0,-9C70,-9,112,-6,132,1C110,8,60,9,0,9C-70,9,-112,8,-130,2Z', 0.0115)
   play.thing(black, (t, it) => { it.position.set(0, 0.03, 0.9); it.scale.set(1 + 0.02 * Math.sin(t * 1.3), 1 + 0.25 * Math.sin(t * 1.9), 1); return ease((t - 116) / 1.2) * (1 - ease((t - 149) / 1.4)) }, { sharp: false })
-  for (const x of [-0.95, 0.2, 1]) play.drops.push([117.4, 32, x, 0.08, 0.02, -0.7])
+  for (const x of [-0.95, 0.2, 1]) play.drops.push([117.4, 5, x, 0.08, 0.02, -0.7])
   play.hits.push([115.4, 0, 0.4, 14])
 
   play.person(samuel, {

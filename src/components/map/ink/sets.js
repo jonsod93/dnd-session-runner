@@ -1,6 +1,6 @@
 import { docks, dunes as sandhills, room, rope } from '../scenes/places'
 import { waves } from '../scenes/props'
-import { domes, island, ridge, undergrowth, skull as drawSkull } from './art'
+import { domes, island, portal, ridge, undergrowth, skull as drawSkull } from './art'
 import { building, caveMouth, darkhavenDrawn, deadTree, khemrathDrawn, mountainDrawn, sandLizard, sundrel, tiralkarDrawn, velzarathDrawn, vesselDrawn, zahraanDrawn } from './creatures'
 import { ease, lerp, turning } from './figure'
 import { HARNESS, skimmer } from './skimmers'
@@ -187,6 +187,8 @@ export const creeping = (c, k, reach = 190) => {
 export const umbrial = (b, kind, x, high, { y = 0.12, ...how } = {}) => b.set((c, t) => rippling(c, `umbrial.${kind}`, high, t * 0.8, { much: 2.6 * (high / 80), flip: true }), x, { y, w: wideAt(`umbrial.${kind}`, high) + 12, h: high + 6, below: 6, hand: 0, res: 6, on: 'act', z: -1, live: true, fps: 30, move: (s) => [0, 0.05 * Math.sin(s * 0.9 + kind)], ...how })
 // Blaze, a chef made of fire. low: how far he is bowed down, a function of time, 0 to 1
 export const blaze = (b, x, { low = () => 0, high = 66, flip = false, ...how } = {}) => b.set((c, t) => { const k = low(t); c.scale(1 + 0.12 * k, 1 - 0.36 * k); rippling(c, 'blaze', high, t, { much: 2.2, burns: true, flip, tone: '#000' }) }, x, { w: 62, h: 74, below: 4, hand: 0, res: 8, on: 'blaze', z: -0.4, live: true, fps: 40, ...how })
+// The door that Samuel's key belongs to, with its lock where the middle of the sun was
+export const lockedDoor = (b, x, how = {}) => b.set((c) => { portal(c, 62, 80, { seed: 5 }); c.translate(0, -34); c.save(); c.globalCompositeOperation = 'destination-out'; c.translate(0, 1.6); thing(c, 'keyhole', 35, { wide: 1.16 }); c.restore(); thing(c, 'keyhole', 32) }, x, { hand: 0, w: 80, h: 90, size: 1.1, on: 'act', z: -2, dark: 0.9, ...how })
 // Red moths, on the sheet of fire: with mood({ red: 1 }). k: how close they gather around
 // the point they circle.
 export const moths = (b, x, y, { count = 26, wide = 60, size = 4, gather = () => 0, seed = 1, ...how } = {}) => {
@@ -197,7 +199,8 @@ export const moths = (b, x, y, { count = 26, wide = 60, size = 4, gather = () =>
   for (let i = 0; i < count; i++) {
     const a = t * (0.35 + 0.4 * hash(seed + i)) + i * 2.4
     const r = wide * (0.25 + 0.75 * hash(seed * 3 + i)) * (1 - k * 0.88)
-    const [px, py] = [Math.cos(a) * r, Math.sin(a * 1.6 + i) * r * 0.62]
+    // Close together they have the outline of somebody small, and not of a box
+    const [px, py] = [Math.cos(a) * r * (1 - 0.35 * k), (Math.sin(a * 1.6 + i) * (1 - k) + Math.sin(a) * 1.5 * k) * r * 0.62]
     c.save()
     c.translate(px, py)
     c.rotate(0.7 * Math.sin(a * 1.3 + i * 5))

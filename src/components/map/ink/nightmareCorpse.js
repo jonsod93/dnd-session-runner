@@ -56,7 +56,7 @@ export const build = follows('10-the-corpse-of-a-nightmare', ({ beat }) => {
     }, { walk: 1, takes: 7 })
     b.who('old_woman', { x: 2, face: -1, from: '«How fortunate»', do: [['«on the path»-0.4', 'talk'], ['«Then she turned»', 'hold'], ['«one last thing»-0.4', 'talk'], ['«even offered them»-0.6', 'stand']] })
     // Where beauty is grown from the wicked
-    b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-20, 8); c.lineTo(-20, -40); c.quadraticCurveTo(0, -66, 20, -40); c.lineTo(20, 8); c.fill(); c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.arc(0, -17, 4, 0, 7); c.fill(); c.fillRect(-1.6, -16, 3.2, 12) }, 1.1, { y: 2.05, w: 60, h: 80, below: 14, size: 0.62, on: 'act', z: -1, in: '«The door you»-0.4', out: '«one last thing»', takes: 1.4, dark: 0.8 })
+    place(b, 'keyhole', 1.1, 32, { y: 1.95, res: 10, on: 'act', z: -0.4, dark: 0.9, in: '«The door you»-0.4', out: '«one last thing»' })
     b.light(1.1, 2.5, 0.8, 0.4, '«The door you»-0.2', '«one last thing»')
   })
   beat('«even offered them»', (b) => {

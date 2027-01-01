@@ -21,9 +21,9 @@ export const build = follows('13-shavezkora', ({ beat }) => {
     walls(b)
     b.mood({ back: 1.6 }).mood({ dim: 0.2 }, '«ask for blood»-0.6')
     b.shot(0, 2.6, 5.4).pan('«One simply asks»', -0.6, 1.8, 4.2).pan('«who should greet»-0.4', 0.4, 1.6, 4).pan('«ask for blood»-1', 1.4, 1.6, 4).pan('«our investigator»-0.6', -0.8, 1.4, 2.9)
-    b.party({ odd: { x: -1.7, nod: [[1, -0.3], ['«who should greet»', 0]] }, samuel: { x: -0.9, nod: [[1, -0.3], ['«who should greet»', 0], ['«our investigator»+0.6', 0.4]], go: [['«Samuel did not»-0.3', 0.3, 1.2], ['«our investigator»-0.2', -0.5, 1.6]] }, marigold: { x: -2.3 }, chamel: { x: -0.1, go: [['«chamel had it»-0.4', 2.5, 3.4]], back: [['«chamel had it»+3', 0.8]], to: '«our investigator»' } }, { later: true })
-    b.who('boneseeker', { x: 5, enter: false, from: '«who should greet»-1', go: [['«who should greet»-0.8', 1.4, 2.8]], face: -1, turns: [], do: [['«putting questions»', 'talk'], ['«ask for blood»', 'stand'], ['«Samuel did not»', 'call']] })
-    b.set((c) => portal(c, 58, 92, { seed: 4, pointed: true, planks: true }), 3.1, { w: 90, h: 116, hand: 0, on: 'mid', z: -6, dark: 1.3, in: '«ask for blood»-1.4' })
+    b.party({ odd: { x: -1.7, nod: [[1, -0.3], ['«who should greet»', 0]] }, samuel: { x: -0.9, nod: [[1, -0.3], ['«who should greet»', 0], ['«our investigator»+0.6', 0.4]], go: [['«Samuel did not»-0.3', 0.3, 1.2], ['«our investigator»-0.2', -0.5, 1.6]] }, marigold: { x: -2.3 }, chamel: { x: -0.1, go: [['«chamel had it»-0.4', 1.5, 2.4]], back: [['«chamel had it»+3', 0.8]], to: '«our investigator»' } }, { later: true })
+    b.who('boneseeker', { x: 5, enter: false, from: '«who should greet»-1', go: [['«who should greet»-0.8', 2.35, 2.6]], face: -1, turns: [], do: [['«putting questions»', 'talk'], ['«ask for blood»', 'stand'], ['«Samuel did not»', 'call']] })
+    b.set((c) => portal(c, 58, 92, { seed: 4, pointed: true, planks: true }), 1.35, { w: 90, h: 116, hand: 0, on: 'mid', z: -6, dark: 1.3, in: '«ask for blood»-1.4' })
   })
   // Down, so far down
   beat('«So chamel went in»', (b) => {
@@ -68,7 +68,7 @@ export const build = follows('13-shavezkora', ({ beat }) => {
     b.shot(-0.6, 1.6, 4.2).pan('«the beggar was among»-0.6', -0.8, 1.5, 3.4)
     b.mood({ dim: 0.3 })
     b.who('ruler', { x: 0.1, face: -1, z: -0.4, back: 0.2, go: [['«the beggar was among»-0.8', -0.6, 1.4]], do: [['«the beggar was among»+0.4', 'hold'], ['«was sloppy»', 'stand']] })
-    ;[-1.4, -2.2, -2.9].forEach((x, i) => seen(b, `steward.${i}`, x, { face: 1, back: i ? 0.75 : 0.4, turns: i === 1 ? [['«and some did not»-1', -1]] : [], do: i ? [] : [['«the beggar was among»+0.6', 'fall', { speed: 0.5 }]] }))
+    ;[-1.25, -2.4, -3].forEach((x, i) => seen(b, `steward.${i}`, x, { face: 1, back: i ? 0.75 : 0.4, turns: i === 1 ? [['«and some did not»-1', -1]] : [], do: i ? [] : [['«the beggar was among»+0.6', 'fall', { speed: 0.5 }]] }))
   })
   // And where would your souls go then?
   beat('«So why not simply»', (b) => {

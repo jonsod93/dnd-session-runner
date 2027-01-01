@@ -56,7 +56,7 @@ export const build = follows('17-the-desert-rose', ({ beat }) => {
     aboard(b)
     b.shot(-0.5, 1.9, 3.4).pan('«captain sorn locked»-1', 0.6, 1.9, 3.8).pan('«He would not»-0.4', 1.4, 1.75, 2.8).pan('«He woke without»-0.6', 1.7, 1.6, 2.2)
     b.set(coop, 1.9, { y: Y, w: 70, h: 64, size: 1.05, on: 'act', z: 0.5 })
-    b.who('samuel', { x: -1.9, y: Y, z: 0, go: [[0.4, -0.4, 2.2], ['«captain sorn locked»-0.2', 1.85, 2.2]], do: [['«whispered spells»-0.6', 'cast'], ['«captains wishes»', 'stand'], ['«captain sorn locked»+2.2', 'crouch'], ['«not gently»', 'hit'], ['«not gently»+1', 'dead', { blend: 1 }], ['«He woke without»+0.4', 'crouch']], turns: [['«captains wishes»+0.4', -1]], nod: [['«He woke without»+0.8', 0.5]] })
+    b.who('samuel', { x: -1.9, y: Y, z: 0, go: [[0.4, -0.4, 2.2], ['«captain sorn locked»-0.2', 1.85, 2.2]], do: [['«whispered spells»-0.6', 'cast'], ['«captains wishes»', 'stand'], ['«captain sorn locked»+2.2', 'crouch'], ['«not gently»', 'hit'], ['«not gently»+0.9', 'fall', { speed: 0.8 }], ['«He woke without»+0.4', 'crouch']], turns: [['«captains wishes»+0.4', -1]], nod: [['«He woke without»+0.8', 0.5]] })
     b.light(-0.1, Y + 1.1, 0.34, 0.6, '«whispered spells»-0.4', '«captains wishes»')
     b.who('captain', { x: -4.6, y: Y, enter: false, from: '«captains wishes»-1.6', go: [['«captains wishes»-1.4', -1.6, 2.2], ['«captain sorn locked»', -0.35, 2.2]], do: [['«captains wishes»+0.8', 'call'], ['«captain sorn locked»+2.4', 'fold']] })
     b.crowd(['sailors.0', 'sailors.2'], [-3.4, -4], { y: Y, enter: false, from: '«captain sorn locked»-1', each: (n, x) => ({ go: [['«captain sorn locked»-0.8', -1.1 - n * 0.7, 2.6], ['«two of her crew»-0.6', 1.1 - n * 0.7, 1.6]], do: [['«not gently»-0.4', 'reach']] }), z: 0.8 })
@@ -73,9 +73,9 @@ export const build = follows('17-the-desert-rose', ({ beat }) => {
     aboard(b, { lit: 1 })
     b.shot(0.6, 2.1, 4.6).pan('«He killed one»-0.6', 0.9, 1.9, 3.6, 1.6).pan('«Monster found»-0.4', 0.4, 2.1, 4.6)
     b.mood({ night: 0.45, dim: 0.04 }).moon(-3.2, 4.4, 0.4)
-    b.who('sailors.0', { x: 0.6, y: Y, face: 1, do: [['«He killed one»+0.2', 'fall']] })
+    b.who('sailors.0', { x: 0.6, y: Y, z: -0.7, face: -1, do: [['«He killed one»+0.2', 'fall']] })
     b.who('feral', { x: 4.4, y: Y, enter: false, from: '«faster stronger»-0.8', go: [['«faster stronger»-0.6', 2.4, 1.6], ['«He killed one»-0.3', 1.1, 0.5, 'run']], face: -1, turns: [], do: [['«He killed one»+0.1', 'claw'], ['«put him down»+0.3', 'fall']], bow: [['«faster stronger»', 0.3]] })
-    b.party({ odd: { x: -1.2, go: [['«put him down»-0.8', 0, 0.9]], do: [['«put him down»', 'slash'], ['«Monster found»', 'stand']] }, samuel: { x: -2, do: [['«Monster found»', 'stand']] }, marigold: { x: -1.6 }, chamel: { x: -2.7 } }, { later: true, y: Y, alone: true, as: 'stand', armed: ['«He killed one»', '«Monster found»'] })
+    b.party({ odd: { x: -1.2, go: [['«put him down»-0.8', -0.15, 0.9]], do: [['«put him down»', 'slash'], ['«Monster found»', 'stand']] }, samuel: { x: -2, do: [['«Monster found»', 'stand']] }, marigold: { x: -1.6 }, chamel: { x: -2.7 } }, { later: true, y: Y, alone: true, as: 'stand', armed: ['«He killed one»', '«Monster found»'] })
     b.hit('«put him down»+0.3', 1, Y + 1, 9)
   })
   // In the morning, and the morning after
@@ -93,7 +93,7 @@ export const build = follows('17-the-desert-rose', ({ beat }) => {
     b.shot(0.6, 1.8, 3.2).pan('«Someone on that»', -0.6, 2.2, 4.8)
     b.mood({ night: 0.4, dim: 0.12 })
     b.who('feral', { x: 1, y: Y, do: [[-9, 'dead']], face: -1, clean: false, to: '«Someone on that»+0.4' })
-    b.who('morines', { x: -3.25, y: Y + 0.95, z: -0.4, light: true, from: '«Someone on that»', enter: 2.6, back: 0.45 })
+    b.who('morines', { x: -3.25, y: Y + 1.36, z: -0.4, light: true, from: '«Someone on that»', enter: 2.6, back: 0.45 })
     b.crowd(['sailors.0', 'sailors.2'], [1.2, 2], { y: Y, z: -0.4, face: 1, from: '«Someone on that»' })
   })
   // You set the table
@@ -127,7 +127,7 @@ export const build = follows('17-the-desert-rose', ({ beat }) => {
     b.shot(0.2, 2.4, 5.4).pan('«the things you let in»-0.4', -1, 2, 3.8)
     b.mood({ dim: 0.14 }).mood({ dim: 0.36 }, '«the things you let in»-0.4')
     b.party({ odd: 0.6, samuel: -0.4, marigold: 0.1, chamel: 1.6 }, { later: true, y: Y, alone: true })
-    b.who('morines', { x: -3.25, y: Y + 0.95, z: -0.4, light: true, from: '«the things you let in»-0.2', enter: 2 })
+    b.who('morines', { x: -3.25, y: Y + 1.36, z: -0.4, light: true, from: '«the things you let in»-0.2', enter: 2 })
   })
   beat('«And so the desert»', (b) => {
     velzarath(b, 2.6, { size: 0.75, y: 0.1, dark: 0.6 })

@@ -31,7 +31,7 @@ export const build = follows('09-the-ruins-of-zengar', ({ beat }) => {
     b.shot(-0.6, 1.4, 4).pan('«Snakes carved in»-0.4', -2.6, 1.9, 3.4).pan('«altars piled»-0.8', 0.2, 1.5, 3.2).pan('«and faithful»-0.4', 0.6, 1.8, 4.8)
     falling(b, 0, 3)
     ;[[-0.25, 1.32], [0.2, 1.32], [0.65, 1.32], [0, 1.78], [0.45, 1.78]].forEach(([x, y], i) => b.set((c) => bones(c, 6.4), x, { y, w: 20, h: 12, below: 12, on: 'act', z: -1.4, in: `«altars piled»+${(i * 0.3 - 0.4).toFixed(1).replace(/^(?=\d)/, '')}`.replace('+-', '-') }))
-    const land = (n) => ({ y: [[0, 5, 0.01], [0.15 + n * 0.2, 0, 1]], do: [[-9, 'kneel'], [3.4 + n * 0.3, 'stand']] })
+    const land = (n) => ({ y: [[0, 5, 0.01], [0.15 + n * 0.2, 0, 1]], do: [[-9, 'float'], [0.55 + n * 0.2, 'kneel', { blend: 0.35 }], [3.4 + n * 0.3, 'stand']] })
     b.party({ odd: { x: -1.2, ...land(0) }, samuel: { x: -2.2, ...land(1) }, marigold: { x: -1.7, ...land(2) }, chamel: { x: -2.9, ...land(3) } }, { enter: false, foot: undefined })
     b.crowd(['cultist'], [2, 3.2], { from: '«and faithful»-0.6', face: 1, each: (n) => ({ turns: n ? [] : [['«beloved spirit»', -1]] }) })
   }, { forms: 1 })

@@ -46,13 +46,14 @@ const POSES = {
   slump: ['Zombie_Idle_Loop', { speed: STILL, blend: 0.8 }], claw: ['Zombie_Scratch', { speed: 0.6, blend: 0.4 }], hang: ['Swim_Idle_Loop', { speed: 0, start: 0.4, blend: 0.1 }], float: ['Swim_Idle_Loop', { speed: 0.35, blend: 0.8 }],
 }
 // Shadows that touch melt into one, so the four of them get elbow room: each moves as little as
-// possible, and nobody changes places
+// possible, and nobody changes places. low: on their knees or crouching, which takes more of it
+const LOW = new Set(['kneel', 'crouch', 'tend'])
 const roomFor = (people) => {
   const xs = people.map((one) => one.x)
   const order = xs.map((_, n) => n).sort((a, b) => xs[a] - xs[b])
   for (let round = 0; round < 40; round++) for (let i = 1; i < order.length; i++) {
     const [a, b] = [order[i - 1], order[i]]
-    const short = (people[a].small || people[b].small ? 0.54 : 0.62) - (xs[b] - xs[a])
+    const short = (people[a].small || people[b].small ? 0.54 : 0.62) + (people[a].small || people[b].small ? 0.28 : 0.18) * ((people[a].low ? 1 : 0) + (people[b].low ? 1 : 0)) - (xs[b] - xs[a])
     if (short > 0.001 && Math.abs(people[a].y - people[b].y) < 0.5) { xs[a] -= short / 2; xs[b] += short / 2 }
   }
   return xs
@@ -60,6 +61,7 @@ const roomFor = (people) => {
 
 // What is over in a moment. Nobody stays at the end of it: then they are on guard again, if
 // they have a weapon out, or simply stand
+const SUDDEN = new Set(['fall', 'blown', 'dead', 'block', 'float', 'hang'])
 const ONCE = { slash: 1, strike: 1, heavy: 1, dash: 1, hit: 1, head: 1, shoot: 0, claw: 0, throw: 0, reach: 0, drink: 0 }
 // The rope that somebody hangs from, twisted, with the noose around their neck
 function hanging(c) {
@@ -193,9 +195,10 @@ export async function tell(play, recording, write) {
         if (as === 'hang') b.set(hanging, x - (face ?? 1) * 0.04 * size, { y: y + 0.1 * size, z: z - 0.05, w: 24, h: 172, below: 10, hand: 0, res: 8, on: 'act', dark: light ? 0.8 : 1, in: begin, out: until, takes: 0.8 })
         const legs = known(go).map(([when, tx, takes, how]) => [T(when), tx, takes, how]).sort((p, q) => p[0] - q[0])
         let at = x
-        const walks = legs.map(([when, tx, takes, how]) => {
+        const walks = legs.map(([when, tx, takes, how], n) => {
           const far = Math.abs(tx - at)
-          const long = takes ?? far / (how === 'run' ? 3.6 : how === 'jog' ? 2.3 : 1.05) + 0.5
+          // Cut short if they are off again before they get there, or they would jump
+          const long = Math.min((legs[n + 1]?.[0] ?? Infinity) - when, takes ?? far / (how === 'run' ? 3.6 : how === 'jog' ? 2.3 : 1.05) + 0.5)
           const leg = { when, long, x0: at, x1: tx, far, how: how ?? gait ?? (far / long > 2.6 ? 'run' : far / long > 1.5 ? 'jog' : FORMAL.has(name) ? 'formal' : 'walk') }
           at = tx
           return leg
@@ -213,6 +216,13 @@ export async function tell(play, recording, write) {
         const seed = hash(name.length * 7 + x * 3.1 + i)
         const pose = (when, id, how = {}) => { const [clip, set] = POSES[id] ?? [id, {}]; return [when, clip, { blend: 0.7, start: set.speed === STILL ? seed * 2 : 0, ...set, ...how }] }
         const acts = [pose(-99, as)]
+        // Nobody kneels or holds something out while they still walk: that waits for the last step
+        const legEnd = (l) => l.when + Math.max(l.long * 0.75, l.long - 0.25)
+        const doing = known(does).map(([when, id, how]) => {
+          const at = T(when)
+          const l = id in ONCE || SUDDEN.has(id) ? null : walks.find((one) => one.far >= 0.05 && at > one.when + 0.1 && at < legEnd(one) && legEnd(one) - at < 1.2)
+          return [l ? legEnd(l) : at, id, how]
+        })
         path.acts = (own, _doing, _stand, moves) => {
           for (const l of walks) {
             if (l.far < 0.05) continue
@@ -220,13 +230,13 @@ export async function tell(play, recording, write) {
             const begun = walked(l.when)
             // Backwards, for those who keep looking the other way
             const way = turning(looks, l.when + 0.9).way === Math.sign(l.x1 - l.x0) ? 1 : -1
-            acts.push([l.when, clip, { blend: 0.45, clock: (t) => 0.3 + (way * (walked(t) - begun)) / (pace * own), loop: true }], pose(l.when + l.long - 0.25, as, { blend: 0.55 }))
+            acts.push([l.when, clip, { blend: 0.45, clock: (t) => 0.3 + (way * (walked(t) - begun)) / (pace * own), loop: true }], ...(doing.some(([at, id]) => at > l.when + 0.1 && at <= legEnd(l) && !(id in ONCE)) ? [] : [pose(legEnd(l), as, { blend: 0.55 })]))
           }
-          for (const [when, id, how] of known(does)) acts.push(pose(T(when), id, how))
+          for (const [at, id, how] of doing) acts.push(pose(at, id, how))
           const out = armed ? (armed === true ? [from - 1, to] : [T2(armed[0], from), T2(armed[1], to)]) : null
-          for (const [when, id, how] of known(does)) {
+          for (const [when, id, how] of doing) {
             if (!(id in ONCE)) continue
-            const [at, clip, { speed = 1, start = 0 }] = pose(T(when), id, how)
+            const [at, clip, { speed = 1, start = 0 }] = pose(when, id, how)
             const over = at + ((moves[clip]?.duration ?? 1) - start) / speed - 0.1
             const next = Math.min(...acts.map(([p]) => p).filter((p) => p > at + 0.01), c)
             if (next > over + 0.6) acts.push(pose(over, as === 'guard' || (ONCE[id] && out && over >= out[0] && over < out[1]) ? 'guard' : as === 'stand' ? 'stand' : as, { blend: 1 }))
@@ -259,7 +269,7 @@ export async function tell(play, recording, write) {
       party(at, { later = false, from: begin, walk, takes = 3.4, face = 1, ...all } = {}) {
         const there = Object.entries(at)
         const asked = there.map(([, v]) => (typeof v === 'number' ? v : v.x))
-        const lead = roomFor(there.map(([name, v], n) => ({ x: asked[n], y: Number(v.y ?? all.y) || 0, small: name === 'marigold' })))
+        const lead = roomFor(there.map(([name, v], n) => ({ x: asked[n], y: Number(v.y ?? all.y) || 0, small: name === 'marigold', low: LOW.has(v.as ?? all.as) || (v.do ?? all.do ?? []).some(([when, id]) => LOW.has(id) && !(v.go ?? []).some(([first]) => T(first) < T(when))) })))
         const together = there.every(([, v]) => v.go)
         const starts = Math.max(0, (T2(begin, from) || from) - from)
         // Whoever is in front leaves first and arrives first, so that nobody walks through anybody

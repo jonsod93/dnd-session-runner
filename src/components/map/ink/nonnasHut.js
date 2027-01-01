@@ -78,7 +78,7 @@ export const build = follows('04-shtriga-nonnas-hut', ({ beat }) => {
     kitchen(b)
     b.shot(-0.9, 1.6, 4.2).pan('«Kira Greenwood»-0.4', -0.7, 1.4, 3).pan('«What luck that»', -1, 1.5, 3.5)
     b.party({ odd: -1.7, samuel: -3.1, marigold: -2.4, chamel: -3.8 }, { walk: 1, takes: 2.6 })
-    b.who('kira', { x: -5.8, enter: false, go: [['«new friend»-0.8', -0.6, 3.4]], turns: [['«What luck that»', -1]], do: [['«cheerful little»', 'talk'], ['«What luck that»+1.4', 'stand']], z: 0.5 })
+    b.who('kira', { x: -0.6, face: -1, from: '«new friend»-0.8', do: [['«cheerful little»', 'talk'], ['«What luck that»+1.4', 'stand']], z: 0.5 })
   })
   // What she really is
   beat('«They fought»', (b) => {

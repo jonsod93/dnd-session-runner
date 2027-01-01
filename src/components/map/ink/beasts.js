@@ -61,26 +61,6 @@ export function swordBridge(c, w) {
   for (const k of [0.07, 0.22, 0.4, 0.63, 0.81, 0.94]) put(k, -3, 0.2 * (hash(k * 90) - 0.5), () => shield(c, 6.4))
 }
 
-// Where a dead admiral still sits: carved from the stern of a ship. Facing right
-export function captainsChair(c) {
-  c.fillStyle = c.strokeStyle = INK
-  c.lineCap = 'round'
-  // The seat, on legs like claws
-  shape(c, spline([[-13, -13.6], [13, -14.4], [14.4, -12], [13, -10], [-13, -9.4]], { closed: true, fine: 4 }))
-  for (const [x, s] of [[-11, -1], [11, 1]]) { limb(c, spline([[x, -11], [x + s * 2.4, -7], [x + s * 0.4, -3], [x + s * 3, 0]]), (k) => 1.9 - 0.7 * k); for (const d of [0, 2.4]) limb(c, [[x + s * 2, -1], [x + s * (4.6 + d), 0.4]], (k) => 1 - 0.6 * k) }
-  limb(c, spline([[-11, -5], [0, -3.6], [11, -5]]), () => 0.8)
-  // A high back that leans, with a carved rim and a skull at its top
-  shape(c, spline([[-9.6, -12], [-10.6, -30], [-12, -48], [-14.6, -60], [-18.4, -64], [-19.6, -57], [-17, -40], [-15.4, -24], [-14, -11]], { closed: true, fine: 6 }))
-  for (let i = 0; i < 6; i++) { const y = -20 - i * 6.6; const x = -15.6 - i * 0.62; shape(c, spline([[x + 1, y + 2.4], [x - 2.4, y + 0.6], [x - 2.8, y - 2], [x + 0.6, y - 2.4]], { closed: true, fine: 4 })) }
-  c.beginPath(); c.ellipse(-17, -68, 4.6, 4.8, -0.2, 0, 7); c.fill()
-  shape(c, spline([[-15.6, -65], [-12.4, -66.4], [-12, -63], [-14.8, -61.6]], { closed: true, fine: 4 }))
-  // An arm to rest on, seen behind whoever sits there
-  limb(c, spline([[-12.4, -27], [-4, -25.4], [5, -26], [9.4, -24]]), (k) => 1.3 + 0.3 * k)
-  limb(c, spline([[9.4, -24], [11.8, -22.6], [10.4, -20.6], [8.8, -21.8]], { fine: 5 }), (k) => 1.3 - 0.7 * k)
-  limb(c, spline([[7, -25], [8.6, -19], [7.4, -13]]), () => 0.9)
-  cut(c, () => { c.beginPath(); c.arc(-15, -68.6, 1.2, 0, 7); c.fill(); c.lineWidth = 0.5; line(c, spline([[-12, -18], [-13.4, -36], [-16.4, -54]])) }, 0.8)
-}
-
 // A compass with somebody's finger for a needle. turn: which way it points
 export function compass(c, turn) {
   c.fillStyle = c.strokeStyle = INK
