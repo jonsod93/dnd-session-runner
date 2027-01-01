@@ -19,7 +19,7 @@ const gardens = (b, open) => {
   const each = (draw) => { for (let i = 0; i < 15; i++) { const x = -130 + i * 18.6; const top = -Math.min(178, 178 - (Math.abs(x) / 150) * 150); draw(i, x, top, 40 + 60 * hash(i)) } }
   const flowers = (c, t, tone) => { const k = open(t); each((i, x, top, l) => { for (let n = 0; n < 4; n++) { const u = (n + 0.5) / 4; const kind = (i * 3 + n * 2) % 7; c.save(); c.translate(x + (hash(i * 9 + n) - 0.5) * 6, top + l * u); blossom(c, 5.4 + 3.4 * hash(i * 3 + n), Math.max(0, Math.min(1, k * 2.2 - hash(i + n * 7) * 1.1)), (1.7 * hash(i * 5 + n) - 0.85) * (kind === 6 ? 0.5 : 1), kind, tone); c.restore() } }) }
   // Ink cannot be painted over, so the vines make way for the flowers in front of them
-  b.set((c, t) => { each((i, x, top, l) => { c.save(); c.translate(x, top); vine(c, l * 1.15, [3, 1, 3, 2, 3, 0][i % 6], i % 2 === 1); c.restore() }); c.globalCompositeOperation = 'destination-out'; for (const d of [-0.25, 0.25]) { c.save(); c.translate(d, d); flowers(c, t); c.restore() } }, 0.6, { w: 320, h: 200, size: 1.05, on: 'act', z: -4, dark: 0.4, live: true, fps: 20 })
+  b.set((c, t) => { each((i, x, top, l) => { c.save(); c.translate(x, top); vine(c, l * 1.15, [3, 1, 3, 2, 3, 0][i % 6], i % 2 === 1); c.restore() }); c.globalCompositeOperation = 'destination-out'; for (const d of [-0.25, 0.25]) { c.save(); c.translate(d, d); flowers(c, t); c.restore() } }, 0.6, { w: 320, h: 200, size: 1.05, on: 'act', z: -4, dark: 0.5, live: true, fps: 20 })
   b.set((c, t) => flowers(c, t), 0.6, { w: 320, h: 200, size: 1.05, on: 'blaze', z: -4, live: true, fps: 20, dark: 2.2 })
 }
 
