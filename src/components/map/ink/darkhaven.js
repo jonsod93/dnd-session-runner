@@ -155,7 +155,10 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-62, 0); c.lineTo(-54, -28); c.lineTo(54, -28); c.lineTo(62, 0); c.fill() }, 0.8, { w: 130, h: 34, on: 'act', z: -1, dark: 0.6 })
     b.shot(0.2, 2, 5).pan('«Yes that diadem»-0.8', 0.8, 2.6, 2, 2).pan(`${BOOM}-0.6`, 0.4, 2, 5.4, 1.4).pan('«very difficult to»-0.6', 0.8, 2, 3.4).pan('«somebody had to»', -0.6, 1.8, 4.8)
     b.mood({ dim: 0.14 }).mood({ dim: 0.3, warm: 0.6 }, BOOM)
-    b.who('crowned_queen', { x: 0.8, y: 0.9, z: -0.9, face: -1, from: '«wearing a diadem»-1.6', do: [[BOOM, 'blown'], [`${BOOM}+1.6`, 'crouch'], ['«very difficult to»-0.4', 'stand']] })
+    b.who('crowned_queen', { x: 0.8, y: 0.9, z: -0.9, face: -1, from: '«wearing a diadem»-1.6', to: `${BOOM}+0.45`, leave: 0.4 })
+    // Nothing is left of her but ink. And then there she stands, as if nothing had happened
+    for (const [x, y, size, force, n] of [[0.8, 2.3, 0.075, -3.4, 0], [1.05, 1.9, 0.055, -2.4, 1], [0.55, 1.7, 0.055, -2.6, 2], [0.8, 1.3, 0.065, 1.8, 3]]) b.drop(`${BOOM}+${(0.12 + n * 0.05).toFixed(2)}`, x, y, size, force, 0.9)
+    b.who('queen', { x: 0.8, y: 0.9, z: -0.9, face: -1, from: '«very difficult to»-0.5', enter: 2.2 })
     b.light(0.98, 2.86, 0.42, 0.75, '«Yes that diadem»-0.6', BOOM)
     b.light(0.8, 2.4, 2.6, 1, BOOM, `${BOOM}+2.2`, 0.12).hit(BOOM, 0.8, 2.6, 10)
     b.fire(-0.6, 0.1, 0.6, 1.2, { in: `${BOOM}+0.2`, out: '«somebody had to»+3' }).fire(2.2, 0.1, 0.6, 1.3, { in: `${BOOM}+0.3`, out: '«somebody had to»+3' })

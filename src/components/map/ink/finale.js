@@ -10,11 +10,10 @@ export const build = follows('final-stop', ({ beat }) => {
     b.shot(0.3, 1.85, 4.7).pan('«Or should i»-0.8', 0, 1.7, 5.2, 4).pan('«Choose well»-0.6', -0.6, 2.2, 4.2, 6)
     b.mood({ dim: 0.12 }).mood({ dim: 0.36 }, '«Choose well»-0.6', undefined, 5)
     b.grass(9, 0.2)
-    const open = b.ramp([['«That part is»-0.8', 1, 1.6]])
-    him(b, { hands: (t) => ({ l: [1.5 + 0.03 * Math.sin(t * 0.6), 2.9 + 0.04 * Math.sin(t * 0.8), -4.9, open(t), 0.2] }), nod: [[0, 0.12, 0.01], ['«Or should i»', -0.04, 1.6]] })
-    // Those on the stage turn to look at those who are watching
-    const turn = { turns: [['«up to you»-0.2', -1]] }
-    b.party({ odd: { x: 2.9, ...turn }, samuel: { x: 1.1, nod: [['«up to you»+0.6', 0.12]] }, marigold: { x: 2, nod: [['«up to you»+0.8', 0.15]] }, chamel: { x: 0.3 } }, { later: true })
+    // His hand is held out over them all the time
+    him(b, { hands: () => ({ l: [1.5, 2.9, -4.9, 1, 0.2] }), nod: [[0, 0.12, 0.01], ['«Or should i»', -0.04, 1.6]] })
+    // Nobody on the stage does anything but breathe
+    b.party({ odd: { x: 2.9, breathes: 1 }, samuel: { x: 1.1, breathes: 2.6 }, marigold: { x: 2, breathes: 4.1 }, chamel: { x: 0.3, breathes: 5.3 } }, { later: true })
     b.set((c, t) => audience(c, 300, t * 0.4), 0, { y: -0.75, w: 330, h: 50, below: 30, size: 0.85, on: 'near', live: true, fps: 12, in: '«Or should i»-0.4', takes: 2.4, z: 0 })
     b.light(0.4, 0.4, 3, 0.35, '«up to you»-0.4')
   }, { forms: 2.6 })

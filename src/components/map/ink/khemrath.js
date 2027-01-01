@@ -4,7 +4,7 @@ import { tree } from './art'
 import { PER_UNIT } from './drawn'
 import { tattoos } from './beasts'
 import { hash } from './hash'
-import { cliffs, columns, khemrath as city, lockedDoor, place, shelves } from './sets'
+import { cliffs, columns, hollow, khemrath as city, lockedDoor, place, ruins, shelves } from './sets'
 import { follows } from './story'
 
 // Where something in the drawing of Khemrath is, in metres
@@ -39,9 +39,9 @@ const gardens = (b, open, fresh, grown) => {
   const all = ROWS.flatMap(([y, short, long, count, apart], row) => Array.from({ length: count }, (_, n) => {
     const seed = row * 31 + n
     return { seed, x: (n - (count - 1) / 2) * apart + 7 * (hash(seed + 3) - 0.5), y, l: short + (long - short) * hash(seed * 5 + 2) }
-  })).filter(({ x, y }) => y > TOP || Math.abs(x) > 24)
+  })).filter(({ x }) => Math.abs(x) > 27) // nothing hangs there yet, from top to bottom
   // Out of their bodies, through the bars and over the edge
-  CAGES.forEach((x, n) => [-17, -6, 5, 16].forEach((off, i) => all.push({ seed: 70 + n * 5 + i, x: x + off, y: TOP - 3, l: n === 2 ? [96, 142, 118, 84][i] : 20, from: [x + off * 0.35, TOP - 24 - 14 * hash(n * 4 + i)], fresh: n === 2 })))
+  CAGES.forEach((x, n) => (n === 2 ? [-22, -15, -8, -1, 6, 13, 21] : [-17, -6, 5, 16]).forEach((off, i) => all.push({ seed: 70 + n * 9 + i, x: x + off, y: TOP - 3, l: n === 2 ? [128, 168, 146, 174, 132, 162, 142][i] : 20, from: [x + off * 0.35, TOP - 24 - 14 * hash(n * 4 + i)], fresh: n === 2 })))
   // However long one is, it is small vines that grow out of each other, so that no leaf gets near the size of a
   // flower: a tuft at the ledge, and then mostly the thinnest, 3
   const SMALL = [0, 27, 34, 62] // how long each kind is then
@@ -69,11 +69,13 @@ const gardens = (b, open, fresh, grown) => {
   }
   const flowers = (c, t) => {
     // Never on the bodies, only on what hangs outside the cages
-    for (const { seed, x, y, l, fresh: young } of all.filter((one) => !one.from || one.fresh)) for (let n = 0, many = Math.max(1, Math.round(l / (young ? 34 : 48))); n < many; n++) {
+    for (const { seed, x, y, l, from, fresh: young } of all.filter((one) => !one.from || one.fresh)) for (let n = 0, many = Math.max(1, Math.round(l / (young ? 34 : 48))); n < many; n++) {
       const kind = (seed * 3 + n * 2) % 7
-      const k = (young ? fresh : open)(t)
+      const down = Math.max(17, (l * (n + 0.3 + 0.5 * hash(seed + n * 5))) / many)
+      // Not before the vine has come that far
+      const k = young ? fresh(t) * Math.min(1, Math.max(0, (grown(t) - (y - from[1]) - down) / 22)) : open(t)
       c.save()
-      c.translate(x + 8 * (hash(seed * 9 + n) - 0.5), y + Math.max(17, (l * (n + 0.3 + 0.5 * hash(seed + n * 5))) / many))
+      c.translate(x + 8 * (hash(seed * 9 + n) - 0.5), y + down)
       blossom(c, 5 + 3.6 * hash(seed * 3 + n), Math.max(0, Math.min(1, k * 2.2 - hash(seed + n * 7) * 1.1)), (1.7 * hash(seed * 5 + n) - 0.85) * (kind === 6 ? 0.5 : 1), kind)
       c.restore()
     }
@@ -121,23 +123,33 @@ export const build = follows('20-khemrath', ({ beat }) => {
     b.who('flame_keeper', { x: 3.2, face: -1, from: '«I suggested they»-1', do: [['«about the temples»', 'talk'], ['«his skill with»-0.6', 'stand']] })
     b.party({ odd: -1, samuel: -1.9, marigold: { x: -0.5, gap: 0.8 }, chamel: -2.6 }, { later: true })
     // The one it was first raised for
-    b.who('wit', { x: -0.4, face: -1, size: 2.1, z: -3.2, back: 0.6, clean: false, from: '«the storyteller»-0.4', enter: 2.4, to: '«his skill with»', leave: 1.8 })
+    b.who('quenlin', { x: -0.4, face: -1, size: 2.1, playing: [['«the storyteller»-1']], z: -3.2, back: 0.6, clean: false, from: '«the storyteller»-0.4', enter: 2.4, to: '«his skill with»', leave: 1.8 })
   })
   // The Blooming
   beat('«brought the blooming»-1.4', (b) => {
     const open = b.ramp([['«famous blood»-0.6', 1, 6]])
     b.mood({ red: 1.22 }, 0, undefined, 0.1)
     // First what everybody comes to see, then up to where it grows from, and down again with what is growing
-    const grown = b.ramp([['«the bodies of»', 34, 3.2], ['«I am not one»-0.8', 190, 8]])
-    const fresh = b.ramp([['«And the group»', 0.4, 2.6], ['«They grow up»+0.4', 1, 4.4]])
+    const grown = b.ramp([['«the bodies of»', 34, 3.2], ['«I am not one»-0.8', 130, 4.5], ['«And the group»+2', 230, 8]])
+    const fresh = b.ramp([['«And the group»', 0.4, 2.6], ['«They grow up»+0.4', 1, 7]])
     gardens(b, open, fresh, grown)
     b.shot(0, 1.9, 4.6).pan('«growing from the»', 0.2, 6.3, 4.6, 5.4).pan('«the bodies of»-0.6', 0.25, 6.75, 3.5, 3.6).pan('«And the group»-0.6', 0, 1.9, 4.6, 6.4).pan('«Someone did try»-1', -0.9, 1.7, 3.6)
     const looks = (after) => [['«growing from the»', -0.35], ['«Beauty grown from»+1', after]]
     b.party({ odd: { x: -1.3, nod: looks(-0.2) }, samuel: { x: -2.2, nod: [['«growing from the»', -0.35], ['«Someone did try»', 0.3]] }, marigold: { x: -1.7, nod: looks(-0.35) }, chamel: { x: -2.9, nod: looks(-0.2) } }, { later: true, walk: 1, takes: 3 })
   })
+  // A large cave, and in it what has been dug out of an old home: its hearth, its arches, its shelves and its beams
+  const dig = (b, { dark = 0.5, home = true } = {}) => {
+    hollow(b, 53, { w: 330, h: 150, z: -12 })
+    if (home) {
+      ruins(b, [[-4.1, 5, 92], [3.9, 1, 96]], { z: -7, dark })
+      ruins(b, [[0.5, 2, 84]], { z: -8, dark: dark * 0.85 })
+      shelves(b, [-1.9], { high: 88, z: -8, dark: dark * 0.8, turn: () => 0.05 })
+    }
+    cliffs(b, [[5.6, 1, 40], [-5.6, 3, 30]], { dark: dark * 1.3, z: -5 })
+  }
   // A key without a door
   beat('«Then came the dig»', (b) => {
-    cliffs(b, [[2.3, 6, 190], [-4.2, 8, 120, true]])
+    dig(b, { home: false })
     lockedDoor(b, 1.9)
     b.shot(0.2, 1.5, 4).pan('«began to lift»-0.4', 0, 1.35, 2.6).pan('«found its door»-3.6', 1, 1.6, 3.4)
     b.mood({ dim: 0.18 })
@@ -183,7 +195,7 @@ export const build = follows('20-khemrath', ({ beat }) => {
     b.who('odd_later', { x: 0, face: 1, z: 0.6, from: '«stormed out of»-2', bow: [[-1, 0.5, 0.01], ['«stormed out of»-0.8', 0]], nod: [[-1, 0.4, 0.01], ['«stormed out of»-0.8', 0]], go: [['«stormed out of»-0.5', 5.4, 3.4]] })
   })
   beat('«Outside the»', (b) => {
-    city(b, { x: -0.6, y: -5, z: -9, dark: 0.55 })
+    dig(b)
     b.shot(0.2, 1.4, 4).pan('«Then a great»-0.6', 0, 1.4, 3.2, 1.4).pan('«You remember the»', 0.8, 1.7, 4.4)
     b.mood({ dim: 0.26 })
     ;[[2.2, 1], [-2.2, -1]].forEach(([x, face], n) => { b.who(`mirgorun_bare.${[3, 2][n]}`, { x, y: 0.13, face, do: [[-9, 'dead']], light: true, clean: false }); b.smoke(x + 0.2, 0.2, { size: 0.7, k: 0.8 }) })
@@ -195,7 +207,7 @@ export const build = follows('20-khemrath', ({ beat }) => {
     b.who('anthracia', { x: 5, enter: false, from: '«You remember the»-0.6', go: [['«You remember the»-0.4', 2.1, 2.8]], face: -1, turns: [] })
   })
   // The rest of the Pact
-  const ledge = (b) => { city(b, { x: -0.6, y: -5, z: -9, dark: 0.42 }); b.mood({ dim: 0.24 }) }
+  const ledge = (b) => { dig(b, { dark: 0.4 }); b.mood({ dim: 0.24 }) }
   const PACT = { anthracia: 2.5, erasmus: 1.55, qar: 3.35, avalla: 4.3, cloak: 0.55 }
   const pact = (b, own = {}, all = {}) => Object.entries(PACT).forEach(([name, x], n) => b.who(name, { x, face: -1, z: -0.25 * (n % 3), armed: true, ...all, ...own[name] }))
   beat('«Anthracia had found»', (b) => {
@@ -253,8 +265,9 @@ export const build = follows('20-khemrath', ({ beat }) => {
     b.set((c, t) => spiritDragon(c, t), -0.7, { y: 3.55, w: 290, h: 100, below: 84, hand: 0, on: 'act', z: -0.6, live: true, solid: true, dark: 0.95, in: 0.2, takes: 2.2, move: (s, t) => [2.2 * strike(t), -1.25 * strike(t) + 0.1 * Math.sin(s * 1.1)] })
     stone(b)
     b.party({ marigold: { x: -1.7, do: [[1, 'cast']], nod: -0.2 }, samuel: { x: -2.6, nod: -0.2 }, chamel: { x: -3.3, nod: -0.2 } }, { later: true, alone: true })
-    const flee = (n) => ({ do: [[1 + n * 0.1, 'crouch'], ['«rest of the»-0.6', 'stand']], go: [[`«rest of the»+${(n * 0.15).toFixed(2)}`, 7, 2.4, 'run']] })
-    pact(b, Object.fromEntries(Object.keys(PACT).map((name, n) => [name, name === 'qar' ? { do: [['«It killed»+1', 'fall']] } : flee(n)])))
+    // As soon as he has fallen they are gone, one after the other, into nothing but ink
+    const gone = (n, more = 0) => `«It killed»+${(2.5 + n * 0.2 + more).toFixed(2)}`
+    pact(b, Object.fromEntries(Object.keys(PACT).map((name, n) => [name, name === 'qar' ? { do: [['«It killed»+1', 'fall']] } : { unravel: [gone(n), 0.9, 0, 1.15], to: gone(n, 0.95), leave: 0.15 }])))
   }, { forms: 0.7 })
   // The same power for the poison and the cure
   beat('«came to their aid»-1.4', (b) => {

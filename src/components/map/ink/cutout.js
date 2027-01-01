@@ -626,6 +626,8 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
               line[1] = E; line[2] = W
               if (line[3]) line[3] = [line[3][0] + moved[0], line[3][1] + moved[1]]
               const off = sub(W, wrist)
+              // As pale as he is, when he stands far back
+              set.stick.mesh.layers.set((actor.recede?.(t) ?? 0) > 0.3 ? 0 : 1)
               carry(set.stick, up([grip, tip].map(([x, y]) => [x + off[0], y + off[1]])), clamp(shown))
             }
             one.lay(up(line), out, z + 0.01, set.hidden ? 0 : set.led ? shown * clamp((led[s]?.[2] ?? 0) * 1.4) : shown, one === set.moves && set.wide ? set.wide.map((v) => lerp(v, 1, k)) : undefined)
