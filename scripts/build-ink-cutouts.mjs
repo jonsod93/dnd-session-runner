@@ -123,6 +123,17 @@ for (const [name, { ink, flip, bare = [], scale = 0.9, faint, fine = [1.4, 44], 
   for (const who of Object.keys(people)) for (const part of bare) { const cut = parts[`${who}.${part}`]; cut[2] = { ...cut[2], bare: true } }
   SHEETS[name] = { picture: `${picture}.webp`, scale, quality: 0.8, ink, flip, faint, parts }
 }
+// The fifth of six, standing: the house, its lantern, and the leg that points the way it goes, used for both
+SHEETS['walking-hut'] = {
+  picture: 'walking-hut.webp', scale: 1.9, quality: 0.8,
+  parts: {
+    'hut.house': [[[603, 645], [603, 620], [660, 620], [678, 520], [710, 520], [790, 582], [790, 538.5], [848, 538.5], [848, 592], [885, 592], [928, 640], [928, 690], [896, 705], [896, 776], [870, 796], [828, 786], [822, 796], [785, 796], [782, 816], [732, 816], [730, 796], [694, 796], [680, 802], [638, 794], [634, 718], [642, 714], [642, 684], [630, 673], [603, 668]], [[764, 775], [764, 525]]],
+    'hut.lantern': [[[614, 672], [631, 674], [641, 700], [641, 714], [633, 734], [608, 734], [603, 705]], [[623, 671], [623, 732]]],
+    'hut.thigh': [[[686, 778], [735, 778], [735, 846], [745, 850], [743, 882], [722, 874], [710, 862], [714, 845], [702, 838], [688, 808]], [[710, 770], [725, 862]]],
+    'hut.shin': [[[710, 850], [738, 850], [738, 874], [724, 888], [716, 905], [709, 930], [709, 962], [686, 962], [686, 940], [704, 900], [710, 880]], [[725, 862], [699, 952]]],
+    'hut.foot': [[[618, 984], [640, 956], [655, 951], [688, 941], [709, 941], [724, 960], [741, 970], [743, 988], [734, 985], [722, 974], [702, 970], [688, 979], [677, 993], [665, 1002], [656, 999], [657, 980], [668, 971], [645, 973], [631, 989]], [[699, 952], [640, 970]]],
+  },
+}
 for (const [name, parts] of Object.entries(BEASTS)) SHEETS[name] = { picture: `${name}.webp`, scale: 0.9, quality: 0.8, parts }
 SHEETS.treant.picture = 'dryad-treant.webp'
 // Their faces are grey in the drawing, but not to be looked through

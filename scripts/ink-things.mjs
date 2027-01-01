@@ -6,6 +6,8 @@
 const numbered = (name, boxes) => Object.fromEntries(boxes.map((box, i) => [`${name}.${i}`, box]))
 
 export const THINGS = {
+  // For birds (or people), a box, one on chains, one from a chapel, one on wheels, an egg on a chain, a corner, one of twigs
+  cages: { scale: 1.6, things: numbered('cage', [[48, 22, 362, 512], [396, 130, 830, 505], [858, 10, 1134, 492], [1208, 10, 1516, 520], [14, 602, 412, 996], [434, 536, 674, 996], [703, 552, 1180, 996], [1208, 540, 1510, 998]]) },
   endeavor: { scale: 1, things: { endeavor: [0, 0, 1774, 887] } },
   // From left to right, the upper row first
   'jungle-trees': { scale: 0.9, things: numbered('jungle', [[9, 13, 491, 417], [483, 30, 749, 417], [704, 79, 1121, 416], [1082, 9, 1384, 417], [1313, 105, 1764, 418], [12, 454, 298, 852], [291, 449, 741, 855], [751, 451, 1037, 855], [1030, 451, 1466, 855], [1447, 529, 1754, 855]]) },

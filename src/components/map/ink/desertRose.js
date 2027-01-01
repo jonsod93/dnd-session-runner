@@ -3,7 +3,6 @@ import { follows } from './story'
 import { thing } from './things'
 
 const Y = DECK
-const coop = (c) => { c.fillStyle = '#110905'; c.fillRect(-26, -4, 52, 4); c.fillRect(-25, -28, 50, 2); c.beginPath(); c.moveTo(-28, -46); c.lineTo(-21, -57); c.lineTo(21, -57); c.lineTo(28, -46); c.fill(); for (let i = 0; i < 7; i++) c.fillRect(-24 + i * 7.7, -47, 1.8, 45) }
 const shroud = (c) => { c.fillStyle = '#5d482f'; c.beginPath(); c.moveTo(-28, 0); c.quadraticCurveTo(-32, -12, -18, -13); c.quadraticCurveTo(0, -9, 20, -11); c.quadraticCurveTo(32, -8, 28, 0); c.fill(); c.strokeStyle = '#110905'; c.lineWidth = 1.4; for (const x of [-14, 0, 13]) { c.beginPath(); c.moveTo(x, -11); c.lineTo(x + 1, 0); c.stroke() } }
 
 export const build = follows('17-the-desert-rose', ({ beat }) => {
@@ -23,9 +22,9 @@ export const build = follows('17-the-desert-rose', ({ beat }) => {
     // Tilo, while he is still well
     b.who('tilo', { x: 1.05, y: Y, z: -0.3, face: 1, to: '«The chickens were»-0.6' })
     b.party({ odd: { x: 0.3 }, samuel: { x: -1.6 }, marigold: { x: -0.7 }, chamel: { x: -2.6, playing: [[0, '«The chickens were»-1']] } }, { later: true, y: Y, z: -0.5, alone: true })
-    b.set(coop, 1.9, { y: Y, w: 70, h: 64, size: 0.8, on: 'act', z: -0.2 })
-    // One in the coop, some around it, and the rooster on its roof. One after the other they fall over
-    ;[[1, 0, 2, 17], [3.05, 0, 1, 19], [1.9, 0.1, 3, 13], [3.5, 0, 4, 7], [1.95, 1.46, 0, 25]].forEach(([x, up, kind, high], i) => {
+    place(b, 'cage.1', 1.9, 47, { y: Y - 0.04, on: 'act', z: -0.2, res: 10 })
+    // One in the cage, some around it, and the rooster on its roof. One after the other they fall over
+    ;[[1, 0, 2, 17], [3.05, 0, 1, 19], [1.9, 0.1, 3, 13], [3.5, 0, 4, 7], [1.95, 1.39, 0, 25]].forEach(([x, up, kind, high], i) => {
       const falls = b.ramp([[`«The chickens were»+${(i * 0.22).toFixed(2)}`, 1, 0.35]])
       b.set((c, t) => {
         const k = falls(t)
@@ -55,7 +54,7 @@ export const build = follows('17-the-desert-rose', ({ beat }) => {
   beat('«is not one to»-0.7', (b) => {
     aboard(b)
     b.shot(-0.5, 1.9, 3.4).pan('«captain sorn locked»-1', 0.6, 1.9, 3.8).pan('«He would not»-0.4', 1.4, 1.75, 2.8).pan('«He woke without»-0.6', 1.7, 1.6, 2.2)
-    b.set(coop, 1.9, { y: Y, w: 70, h: 64, size: 1.05, on: 'act', z: 0.5 })
+    place(b, 'cage.1', 1.9, 63, { y: Y - 0.06, on: 'act', z: 0.5, res: 10 })
     b.who('samuel', { x: -1.9, y: Y, z: 0, go: [[0.4, -0.4, 2.2], ['«captain sorn locked»-0.2', 1.85, 2.2]], do: [['«whispered spells»-0.6', 'cast'], ['«captains wishes»', 'stand'], ['«captain sorn locked»+2.2', 'crouch'], ['«not gently»', 'hit'], ['«not gently»+0.9', 'fall', { speed: 0.8 }], ['«He woke without»+0.4', 'crouch']], turns: [['«captains wishes»+0.4', -1]], nod: [['«He woke without»+0.8', 0.5]] })
     b.light(-0.1, Y + 1.1, 0.34, 0.6, '«whispered spells»-0.4', '«captains wishes»')
     b.who('captain', { x: -4.6, y: Y, enter: false, from: '«captains wishes»-1.6', go: [['«captains wishes»-1.4', -1.6, 2.2], ['«captain sorn locked»', -0.35, 2.2]], do: [['«captains wishes»+0.8', 'call'], ['«captain sorn locked»+2.4', 'fold']] })

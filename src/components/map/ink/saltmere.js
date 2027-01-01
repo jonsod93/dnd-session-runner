@@ -1,6 +1,6 @@
 import { werewolf } from './creatures'
 import { fog, mill, rain } from '../scenes/places'
-import { DECK, chamber, homes, pier, place, sea, stands, vessel } from './sets'
+import { DECK, PIER, chamber, homes, pier, place, sea, stands, vessel } from './sets'
 import { follows } from './story'
 
 const pour = (b) => b.set((c, t) => rain(c, 330, 170, t * 0.8, 0.5), 0, { w: 340, h: 180, on: 'mid', size: 1.15, live: true, fps: 24, res: 1.6 })
@@ -32,9 +32,9 @@ export const build = follows('05-saltmere', ({ beat }) => {
     sea(b, { y: -0.35, x: 0.4 })
     pier(b, -1.3, 260)
     pour(b)
-    b.who('h3', { x: 0, face: -1, z: 0.2, do: [[0.8, 'talk'], ['«asked about a place»', 'call']], turns: [['«asked about a place»-0.4', 1]] })
-    b.party({ odd: -1.1, samuel: -1.9, marigold: -1.5, chamel: -2.8 }, { alone: true })
-    b.who('merrick', { x: 2.3, face: 1, back: 0.7, z: -0.4, from: '«He had asked about»-0.6', to: '«he was simply»+1.8', enter: 1.4, leave: 1.6, nod: -0.1 })
+    b.who('h3', { x: 0, y: PIER, face: -1, z: 0.2, do: [[0.8, 'talk'], ['«asked about a place»', 'call']], turns: [['«asked about a place»-0.4', 1]] })
+    b.party({ odd: -1.1, samuel: -1.9, marigold: -1.5, chamel: -2.8 }, { alone: true, y: PIER })
+    b.who('merrick', { x: 2.3, y: PIER, face: 1, back: 0.7, z: -0.4, from: '«He had asked about»-0.6', to: '«he was simply»+1.8', enter: 1.4, leave: 1.6, nod: -0.1 })
   })
   // Loud stories attract interesting ears
   beat('«you do not just walk»', (b) => {
@@ -64,12 +64,12 @@ export const build = follows('05-saltmere', ({ beat }) => {
     b.shot(0.2, 2.2, 5.4).pan('«The guards on the»-0.4', -1.6, 1.6, 3.7).pan('«as soldiers came»-0.6', -0.9, 2, 5.4)
     b.mood({ night: 0.4 })
     sea(b, { y: -0.35 })
-    pier(b, -2.6, 220)
+    pier(b, -3.9, 300)
     vessel(b, 4.6, { sail: 0, y: -0.35, dark: 0.42 })
-    b.crowd(['soldier'], [-2.9, -2], { from: '«The guards on the»-1', as: 'sit', bow: 0.15, nod: 0.5, z: -0.5, y: -0.24, asleep: true, each: (n) => ({ face: n ? -1 : 1, limp: 0.15 }) })
-    for (const x of [-2.95, -1.95]) place(b, 'chest', x, 17, { on: 'act', z: -0.55, res: 8, in: '«The guards on the»-1' })
-    b.crowd(['soldier'], [-7.9, -8.8, -9.6], { from: '«as soldiers came»-0.6', enter: false, face: 1, armed: true, each: (n, x) => ({ go: [[`«as soldiers came»+${n * 0.2}`, x + 4.2, 2.2, 'jog']], do: [['«as soldiers came»+2.6', 'call']] }) })
-    b.party({ odd: 0.4, samuel: -0.4, marigold: 0.1, chamel: -1.2 }, { alone: true, turns: [['«as soldiers came»+0.4', -1], ['«or sail»', 1]] })
+    b.crowd(['soldier'], [-2.9, -2], { from: '«The guards on the»-1', as: 'sit', bow: 0.15, nod: 0.5, z: -0.5, y: PIER - 0.24, asleep: true, each: (n) => ({ face: n ? -1 : 1, limp: 0.15 }) })
+    for (const x of [-2.95, -1.95]) place(b, 'chest', x, 17, { y: PIER, on: 'act', z: -0.55, res: 8, in: '«The guards on the»-1' })
+    b.crowd(['soldier'], [-7.9, -8.8, -9.6], { y: PIER, from: '«as soldiers came»-0.6', enter: false, face: 1, armed: true, each: (n, x) => ({ go: [[`«as soldiers came»+${n * 0.2}`, x + 4.2, 2.2, 'jog']], do: [['«as soldiers came»+2.6', 'call']] }) })
+    b.party({ odd: 0.4, samuel: -0.4, marigold: 0.1, chamel: -1.2 }, { alone: true, y: PIER, turns: [['«as soldiers came»+0.4', -1], ['«or sail»', 1]] })
     b.who('brecca', { x: 3.6, y: 0.42, z: -0.6, from: 1.6, face: -1, do: [['«or sail»-0.4', 'call']] })
   })
   beat('«They sailed»', (b) => {

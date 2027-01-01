@@ -1,4 +1,3 @@
-import { cage } from '../scenes/places'
 import { anvil, gateway } from './art'
 import { blaze, cliffs, chamber, columns, hollow, pier, place, sea, stands, tiralkar, vessel } from './sets'
 import { barbedDevil, boneDevil } from './creatures'
@@ -51,7 +50,7 @@ export const build = follows('16-tiralkar', ({ beat }) => {
     const bows = b.ramp([['«locked him up»+0.5', 1, 1.6]])
     blaze(b, 0, { low: bows })
     b.light(0, 1, 1.4, 0.4)
-    b.set((c) => cage(c, 66, 84, 0), 0, { w: 90, h: 110, size: 1.05, on: 'act', z: 0.6, in: '«locked him up»-0.2', takes: 0.2, move: (s, t) => [0, Math.max(0, 3.6 - Math.max(0, t - b.T('«locked him up»')) ** 2 * 5)] })
+    place(b, 'cage.0', 0, 104, { on: 'act', z: 0.6, res: 8, in: '«locked him up»-0.2', takes: 0.2, move: (s, t) => [0, Math.max(0, 3.6 - Math.max(0, t - b.T('«locked him up»')) ** 2 * 5)] })
     b.hit('«locked him up»+0.85', 0, 0.1, 8)
     // Two of them at the forge, until there is something else to do. Then the hammers rest.
     ;[[-2.26, 1], [2.26, -1]].forEach(([x, face], n) => {

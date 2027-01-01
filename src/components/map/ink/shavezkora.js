@@ -44,7 +44,7 @@ export const build = follows('13-shavezkora', ({ beat }) => {
     b.who('chamel', { x: -0.4, face: 1, z: 0.2, ...how })
   }
   // What it remembers is seen above, further away
-  const seen = (b, name, x, how) => b.who(name, { x, y: 0.1, z: -1.4, back: 0.75, ...how })
+  const seen = (b, name, x, how) => b.who(name, { x, z: -1.4, back: 0.75, ...how })
   beat('«until eventually there»', (b) => {
     vault(b, { x: -4.6, enter: false, go: [[0, -0.4, 4]], nod: [['«for you»', 0.1]], do: [] }, '«The first time»')
     b.shot(0.6, 1.6, 4.2).pan('«The first time»-0.4', 1.2, 1.7, 2.9).pan('«I begged my»-0.6', -0.4, 1.7, 4.8)

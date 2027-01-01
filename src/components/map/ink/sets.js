@@ -39,7 +39,7 @@ export const greens = (b, seed, { x = 0, ...how } = {}) => {
 export const hollow = (b, seed, { x = 0, size = 1.05, back = 2, w = 380, h = 170, ...how } = {}) => { b.set((c) => { if (seed % 2) c.scale(-1, 1); caveMouth(c, 0.0105 * (h / 170)) }, x, { w: w * 2, h: h * 1.55, size, hand: 0, dark: 0.72, ...how }); b.mood({ back, dim: 0.22 }) }
 export const chamber = (b, seed, { x = 0, size = 1.15, w = 280, h = 130, shelves = true, window = true, back = 1.5 } = {}) => { b.set((c) => room(c, w, h, { seed, shelves: false, window }), x, { w: w + 20, h: h + 16, size }); if (shelves) for (const side of [-1, 1]) place(b, `shelf.${(seed + side + 1) % 4}`, x + (side * w * 0.34 * size) / 31, h * 0.84, { size, z: -8.6, dark: 0.84 }); b.mood({ back }) }
 // kind: 0 plain, 1 cracked, 2 with vines, 3 for a palace
-export const columns = (b, xs, { kind = 0, broken, snake, ...how } = {}) => xs.forEach((x, i) => b.set((c) => pillar(c, 156, broken?.includes(i) ? 1 : kind, { broken: broken?.includes(i), snake }), x, { w: 60, h: 164, size: 1.1, y: -0.1, hand: 0, dark: 0.7, ...how }))
+export const columns = (b, xs, { kind = 0, broken, snake, ...how } = {}) => xs.forEach((x, i) => b.set((c) => pillar(c, 156, broken?.includes(i) ? 1 : kind, { broken: broken?.includes(i), snake }), x, { w: 60, h: 164, size: 1.1, hand: 0, dark: 0.7, ...how }))
 export const sands = (b, seed, { x = 0, h = 62, size = 1.2 } = {}) => b.set((c) => sandhills(c, 520, h, seed, 1), x, { w: 760, h: h * 1.6, size })
 export const minarets = (b, list, how = {}) => list.forEach(([x, w, h, seed]) => b.set((c) => domes(c, w, h, seed), x, { w: w * 2.4, h: h + w * 1.6, size: 1.35, hand: 0, ...how }))
 // Zah'raan, and Sundrel high above it. above: how high its middle hovers, in metres
@@ -71,15 +71,17 @@ export const dunefarer = (b, x, { size = 1, sail = 1, lizards = [], goes = true,
 export const palms = (b, list, { wild = false, ...how } = {}) => list.forEach(([x, h, seed]) => place(b, wild ? `jungle.${[1, 9][seed % 2]}` : `desert.${[0, 3, 1, 10, 2][seed % 5]}`, x, h * 1.25, { flip: seed % 3 === 0, dark: 0.72, ...how }))
 // kind: 0 to 2 boulders, from small to large, 3 a slab, 4 a spike, 5 an overhang, 6 a tall cliff, 7 a
 // flat one, 8 pillars, 9 an arch, 10 crags, 11 a cliff with a path up its side
-export const cliffs = (b, list, how = {}) => list.forEach(([x, kind, high, flip = false]) => place(b, `rock.${kind}`, x, high, { flip, dark: 0.72, y: -0.1, ...how }))
+export const cliffs = (b, list, how = {}) => list.forEach(([x, kind, high, flip = false]) => place(b, `rock.${kind}`, x, high, { flip, dark: 0.72, ...how }))
 export const shelves = (b, xs, { kinds = [2, 0], high = 126, ...how } = {}) => xs.forEach((x, i) => place(b, `shelf.${kinds[i % kinds.length]}`, x, high, { size: 1.1, dark: 0.74, ...how }))
 // A table. Things on it stand at 0.84. kind: table, desk or roundtable, laid: see things.js
 export const stands = (b, x, { w = 60, kind, laid, z = 0.45, flip, ...how } = {}) => b.set((c) => tables(c, w, { kind, laid, flip }), x, { w: w + 20, h: 48, on: 'act', z, hand: 0, res: 5, ...how })
-export const pier = (b, x, w = 260, how = {}) => b.set((c) => docks(c, w), x, { w: w + 30, h: 40, below: 40, on: 'act', z: -1.4, y: 0, ...how })
+// Whoever is on it has to be at PIER
+export const PIER = 0.36
+export const pier = (b, x, w = 260, how = {}) => b.set((c) => docks(c, w), x, { w: w + 30, h: 40, below: 40, on: 'act', z: -1.4, ...how })
 export const land = (b, x, w, h, seed, how = {}) => b.set((c) => island(c, w, h, seed), x, { w: w * 1.2, h: h * 1.6, below: 14, hand: 0, ...how })
 // kind: 0, 2, 7 and 9 awnings, 1, 5 and 6 pavilions, 3 a small round one, 4 a plain one, 8 a yurt, 10 a
 // tipi, 11 one fit for a prince
-export const tents = (b, list, how = {}) => list.forEach(([x, kind, high, flip = false]) => place(b, `tent.${kind}`, x, high, { flip, dark: 0.72, y: -0.05, ...how }))
+export const tents = (b, list, how = {}) => list.forEach(([x, kind, high, flip = false]) => place(b, `tent.${kind}`, x, high, { flip, dark: 0.72, ...how }))
 export const nooses = (b, list, how = {}) => list.forEach(([x, y, long, seed]) => b.set((c, t) => rope(c, long, t * 0.5, seed), x, { y, w: 50, h: 10, below: long + 50, on: 'mid', live: true, fps: 12, ...how }))
 // The Arena of Shifting Sands, all the way to the gate on the other side. They stand on the sand
 // at this end, and parts of it float

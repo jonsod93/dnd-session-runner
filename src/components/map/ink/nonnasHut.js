@@ -1,6 +1,6 @@
-import { cage, cauldron } from '../scenes/places'
-import { hut } from './art'
-import { chimera, nonna, nonnaRoused, trollAsleep } from './creatures'
+import { cauldron } from '../scenes/places'
+import { chimera, nonna, nonnaRoused, trollAsleep, walkingHut } from './creatures'
+import { ease } from './figure'
 import { place, woods } from './sets'
 import { thing } from './things'
 import { follows } from './story'
@@ -13,16 +13,16 @@ const ROUSED = { w: 110, h: 90, below: 5, hand: 0, res: 6, on: 'act', live: true
 const curled = (c, t, kind) => { c.translate(0, kind ? 2.6 : 1.2); c.scale(1, 1 + (kind ? 0.018 : 0.006) * Math.sin(t * 0.9 + kind)); thing(c, `cat.${kind}`, kind ? 13 : 23) }
 const cat = (b, x, kind, how) => b.set((c, t) => curled(c, t, kind), x, { w: 46, h: 36, below: 5, size: 1.05, on: 'act', z: 0.5, live: true, fps: 20, res: 9, hand: 0, ...how })
 // How a rocking chair goes back and forth, and whoever is in it
-const rock = (c, t, k) => { c.translate(0, -9); c.rotate(Math.sin(t * 1.3 + k) * 0.075); c.translate(0, 5) }
+const rock = (c, t, k) => { c.translate(0, -9); c.rotate(Math.sin(t * 1.3 + k) * 0.075); c.translate(0, 8) }
 const SEAT = -20.5
 
 export const build = follows('04-shtriga-nonnas-hut', ({ beat }) => {
   beat('«Now picture a cottage»', (b) => {
-    b.shot(0.4, 1.9, 4.8).pan('«On the door»', 0.9, 1.5, 3.4, 2.4).pan('«Be kind to the cats»-0.7', -2.2, 1.05, 2.5, 2.2)
+    b.shot(0.4, 1.95, 4.9).pan('«On the door»', 1.2, 1.3, 3.2, 2.4).pan('«Be kind to the cats»-0.7', -2.2, 1.05, 2.5, 2.2)
     b.mood({ warm: 0.3 }).grass(5)
     woods(b, [[-3.6, 31, 150], [-5, 32, 180], [3.9, 33, 170], [5.2, 34, 150]])
-    b.set((c, t) => hut(c, t, { up: 0 }), 1.2, { w: 170, h: 190, size: 1.6, on: 'act', z: -3, dark: 0.85, hand: 0 })
-    b.smoke(2.1, 3.2, { begin: '«smoke curling»-0.6' })
+    b.set((c, t) => walkingHut(c, t), 1.2, { w: 166, h: 124, below: 1, res: 5, on: 'act', z: -3, dark: 0.85, hand: 0, flip: true })
+    b.smoke(0.42, 3.5, { begin: '«smoke curling»-0.6' })
     const rocks = (c, t, k) => { rock(c, t, k); thing(c, 'chair', 44); c.strokeStyle = '#110905'; c.lineWidth = 1.7; c.lineCap = 'round'; c.beginPath(); c.arc(-1, -45, 47, 1.14, 2.06); c.stroke() }
     for (const [x, k] of [[-1.55, 0], [-2.55, 1]]) b.set((c, t) => rocks(c, t, k), x, { w: 80, h: 80, below: 12, hand: 0, res: 5, on: 'act', z: -1, live: true, fps: 30, in: '«A few rocking chairs»-0.6', flip: true })
     cat(b, -3.5, 0, { in: '«Be kind to the cats»-0.6' })
@@ -30,10 +30,11 @@ export const build = follows('04-shtriga-nonnas-hut', ({ beat }) => {
   })
   // It gets up
   beat('«It walks»', (b) => {
-    b.shot(0.3, 2.2, 5.6)
+    b.shot(0.3, 3.1, 7)
     b.grass(5)
     woods(b, [[-3.8, 31, 170], [4.6, 33, 190]])
-    b.set((c, t) => { const s = t - b.from; hut(c, t, { up: Math.min(1, Math.max(0, (s - 0.4) / 1.4)), step: Math.max(0, s - 1.9) * 3.4 }) }, 0.4, { w: 190, h: 240, size: 1.6, on: 'act', z: -3, dark: 0.85, live: true, hand: 0, fps: 40, move: (s) => [Math.max(0, s - 1.9) * 0.7, 0] })
+    const gone = (s) => { const k = Math.max(0, s - 1.5); return 0.95 * (k < 0.8 ? k * k / 1.6 : k - 0.4) }
+    b.set((c, t) => { const s = t - b.from; walkingHut(c, t, { up: ease((s - 0.3) / 1.5), gone: gone(s) }) }, -0.9, { w: 210, h: 218, below: 1, res: 4, on: 'act', z: -3, dark: 0.85, live: true, hand: 0, fps: 60, flip: true, move: (s) => [gone(s), 0] })
   }, { forms: 0.8, melts: 0.7 })
   // Bigger on the inside
   beat('«There is a warm»', (b) => {
@@ -70,7 +71,7 @@ export const build = follows('04-shtriga-nonnas-hut', ({ beat }) => {
     b.shot(-0.2, 1.4, 3.5).pan('«tried to take it all back»', -0.6, 1.5, 3.9).pan('«So into a cage»', -1.4, 1.3, 3)
     b.set((c, t) => nonna(c, t), 1.75, { ...HERSELF, z: 0.3 })
     b.who('survivor', { x: -3.8, enter: false, go: [[0.1, -0.95, 3.2], ['«tried to take it all back»+0.4', -1.6, 1.4]], do: [['«Only to forget»-0.4', 'kneel'], ['«tried to take it all back»', 'stand'], ['«So into a cage»+1', 'kneel']], face: 1, turns: [['«tried to take it all back»+2.2', 1]], nod: [['«Only to forget»', 0.4], ['«tried to take it all back»', 0], ['«So into a cage»+1.4', 0.5]] })
-    b.set((c) => cage(c, 50, 66, 0), -1.6, { w: 80, h: 100, size: 1.15, on: 'act', z: 1, in: '«So into a cage»-0.1', takes: 0.2, y: 0, move: (s, t) => [0, Math.max(0, 3.4 - (t - b.T('«So into a cage»')) ** 2 * 5)] })
+    place(b, 'cage.7', -1.6, 86, { on: 'act', z: 1, res: 8, in: '«So into a cage»-0.1', takes: 0.2, y: 0, move: (s, t) => [0, Math.max(0, 3.4 - (t - b.T('«So into a cage»')) ** 2 * 5)] })
     b.hit('«So into a cage»+0.85', -1.6, 0.1, 8)
   })
   // A cheerful little adventurer

@@ -4,7 +4,7 @@ import { clamp, ease, lerp, settled, turning } from './figure'
 import { hash } from './hash'
 import { smoke } from '../scenes/props'
 import { called } from './people'
-import { during } from './play'
+import { during, level } from './play'
 import { eyes, flame, gem, grass } from './props'
 import { thing } from './things'
 import { TIMING } from './timing'
@@ -139,7 +139,7 @@ export async function tell(play, recording, write) {
       // Something from the flat scenes: draw(ctx, t) in their units, at x, y in metres.
       // on: 'mid' for a pale backdrop, 'far' paler still, 'act' among the people, 'near'
       // close by and out of focus. in, out: when it is there, and how long that takes.
-      set(draw, x = 0, { on = 'mid', y = on === 'mid' || on === 'far' ? -0.1 : 0, z, size = 1, flip = false, in: begin, out, takes = 1.6, k = 1, move, turn, ...how } = {}) {
+      set(draw, x = 0, { on = 'mid', y, z, size = 1, flip = false, in: begin, out, takes = 1.6, k = 1, move, turn, ...how } = {}) {
         const it = drawn(draw, { res: on === 'near' ? 1 : 2.6, ...how })
         const [a, c] = [T2(begin, from - 1), T2(out, Infinity)]
         if (Number.isNaN(a)) return it.object
@@ -148,7 +148,8 @@ export async function tell(play, recording, write) {
           if (t < from || t >= to || t < a - 0.1 || t > c + takes) return 0
           it.step(t)
           const [mx = 0, my = 0, ms = 1] = move?.(t - from, t) ?? []
-          object.position.set(x + mx, y + my, deep)
+          // What stands on the ground does so wherever it is
+          object.position.set(x + mx, my + (y ?? (on === 'mid' || on === 'far' ? -0.03 : 0) + level(play.view(t)[1], deep)), deep)
           object.scale.set((flip ? -1 : 1) * size * ms, size * ms, 1)
           if (turn) object.rotation.z = turn(t - from, t)
           const alone = a <= from ? 1 : ease((t - a) / takes)

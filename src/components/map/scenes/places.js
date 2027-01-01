@@ -372,39 +372,6 @@ export function ruin(ctx, w, h, seed) {
   mist(ctx, w * 0.6, h * 0.5, 0.7)
 }
 
-// A cosy cottage, on the legs of a great bird
-export function hut(ctx, t, { up = 1, step = 0 } = {}) {
-  const rise = 44 * up + Math.sin(t * 1.3) * 1.6 * up
-  const legs = (side) => {
-    const s = Math.sin(step + (side > 0 ? 0 : Math.PI)) * 15
-    const lift = Math.max(0, Math.cos(step + (side > 0 ? 0 : Math.PI))) * 12 * (step ? 1 : 0)
-    return [[side * 15, -rise], [side * 15 - 15 + s * 0.4, -rise * 0.52 - lift * 0.4], [side * 15 + s, -2 - lift]]
-  }
-  ink(ctx, (p) => {
-    if (up > 0.1) for (const side of [-1, 1]) {
-      const [hip, knee, foot] = legs(side)
-      p.limb(hip, knee, 5.5, 2.6, 5.5)
-      p.limb(knee, foot, 2.6, 1.8)
-      for (const [dx, dy] of [[15, 1.4], [9, 3], [-10, 1.4]]) p.limb(foot, [foot[0] + dx, foot[1] + dy], 1.7, 0.4)
-    }
-    const y = -rise
-    p.poly([[-36, y + 3], [-34, y - 36], [33, y - 38], [36, y + 3]])
-    p.poly([[-44, y + 6], [-44, y + 1], [44, y + 1], [44, y + 6]])
-    p.curve((path) => {
-      path.moveTo(-47, y - 30)
-      path.quadraticCurveTo(-25, y - 50, -13, y - 84)
-      path.quadraticCurveTo(0, y - 80, 10, y - 88)
-      path.quadraticCurveTo(24, y - 52, 48, y - 33)
-      path.closePath()
-    })
-    p.poly([[16, y - 60], [17, y - 92], [14, y - 95], [27, y - 95], [25, y - 58]])
-    p.cut([[-17, y - 11], [-17, y - 24]], 9, '#ffc870', 0.9)
-    p.cut([[20, y - 13], [20, y - 24]], 8, '#ffc870', 0.9)
-    p.cut([[1, y], [1, y - 21]], 11, LIGHT, 0.4)
-  }, { tone: '#241710' })
-  glow(ctx, -17, -rise - 17, 24, GOLD, 0.35)
-}
-
 export function cauldron(ctx, t) {
   for (let i = 0; i < 6; i++) {
     const k = (t * 0.3 + i / 6) % 1
@@ -421,18 +388,6 @@ export function cauldron(ctx, t) {
     p.limb([-11, -5], [-14, 0], 1.6, 1.2)
     p.limb([11, -5], [14, 0], 1.6, 1.2)
   })
-}
-
-export function cage(ctx, w, h, open = 0) {
-  ink(ctx, (p) => {
-    p.poly([[-w / 2 - 2, 0], [-w / 2 - 2, -4], [w / 2 + 2, -4], [w / 2 + 2, 0]])
-    p.poly([[-w / 2 - 2, -h], [-w * 0.2, -h - 9], [w * 0.2, -h - 9], [w / 2 + 2, -h]])
-    const bars = Math.round(w / 8)
-    for (let i = 0; i <= bars; i++) {
-      if (open && i > bars * 0.35 && i < bars * 0.75) continue
-      p.limb([-w / 2 + (w * i) / bars, -2], [-w / 2 + (w * i) / bars, -h], 0.9, 0.9)
-    }
-  }, { gap: 0.6 })
 }
 
 export function mill(ctx, t) {

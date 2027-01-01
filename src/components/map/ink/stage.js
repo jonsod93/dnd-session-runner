@@ -78,8 +78,9 @@ const FINAL = `
     float ember = (inks.g + blaze * mix(.3 * noise(p * 9. + 4.), .95, uRed)) * uFire;
     vec3 burnt = exp(-ember * mix(vec3(.02, .62, 2.3), vec3(.46, 3.1, 3.4), uRed)), flare = mix(vec3(1., .5, .14), vec3(.42, .02, .01), uRed) * smoothstep(.2, 1.2, ember) * .22 + texture2D(tGlow, vUv).rgb * .05 * uFire;
 
-    // The ground is one stroke of a wet brush
-    float line = uGround + (noise(vec2(p.x * 2.1, 3.)) - .5) * .026 + (noise(vec2(p.x * 9., 8.)) - .5) * .012 + flow.y * .012;
+    // The ground is one stroke of a wet brush. It is uneven, but never lower than where they stand: a few
+    // centimetres of their soles are in it, or they would hover
+    float line = uGround + (.004 + noise(vec2(p.x * 2.1, 3.)) * .042 + noise(vec2(p.x * 9., 8.)) * .02) * max(1., uSpan / 5.) / uSpan + max(0., flow.y) * .004;
     float under = (line - vUv.y) * uSpan;
     float bristles = noise(vec2(p.x * 1.7, vUv.y * 150.)) * .6 + noise(vec2(p.x * 5., vUv.y * 60.)) * .4;
     float stroke = smoothstep(-.012, .03, under) * (exp(-max(0., under) * 4.2) * 1.25 + .16 * smoothstep(.5, .75, bristles) * exp(-max(0., under) * 1.6)) * (.7 + .5 * noise(p * vec2(3., 11.)));

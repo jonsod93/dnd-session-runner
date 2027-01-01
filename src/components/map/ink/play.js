@@ -3,7 +3,7 @@ import { clamp, ease, lerp, loadFigures, settled, turning } from './figure'
 import { sweep } from './props'
 import { loadCutouts } from './cutout'
 import { setBreeze } from './soft'
-import { ARMS, LIGHTS, openStage } from './stage'
+import { ARMS, FAR, LIGHTS, openStage } from './stage'
 import { DROPS } from './fluid'
 
 // Directs an ink scene. A scene is a function that gets a `play` to fill with places,
@@ -88,6 +88,11 @@ export function glide(keys) {
     return from.slice(1).map((v, n) => lerp(v, to[n + 1], eased))
   }
 }
+
+// How much lower something has to be, so many metres behind the stage (z), to stand on the same line
+// when the eye is so high: further back the ground is seen higher up. From high above nobody
+// looks at the ground, and then things keep their place
+export const level = (eye, z) => (Math.min(eye, 2.6) * z) / FAR
 
 // Up from 0 at `a` to 1, and down again to 0 at `b`
 export const during = (t, a, b, up = 0.8, down = up) => ease((t - a) / up) * (1 - ease((t - b + down) / down))
@@ -267,6 +272,7 @@ export async function openPlay(canvas, build, { width, height, flow: current = F
     const t = play.follow ? play.follow(now) : now
     play.now = t
     setBreeze(play.air(t))
+    const eye = play.view(t)[1]
     for (const one of people) {
       const { figure } = one
       const stay = one.stays.find((x) => t < x.to) ?? one.stays.at(-1)
@@ -275,7 +281,7 @@ export async function openPlay(canvas, build, { width, height, flow: current = F
       const seen = t >= from && t < to
       figure.root.visible = seen
       for (const thing of one.things ?? []) thing.visible = seen
-      if (seen) figure.pose(t)
+      if (seen) { figure.pose(t); figure.root.position.y += level(eye, figure.root.position.z); figure.root.updateMatrixWorld(true) }
       if (one.cut && t >= one.from && t < one.to) one.after(t)
       const here = t >= one.from && t < one.to
       if (one.cosmos) one.cosmos.object.visible = here && !one.alone
@@ -306,7 +312,10 @@ export async function openPlay(canvas, build, { width, height, flow: current = F
     const here = [...places].reverse().find((p) => t >= p.from) ?? places[0]
     const elsewhere = here !== place
     place = here
-    for (const p of places) for (const set of Object.values(p.sets)) set.visible = p === here
+    for (const p of places) for (const set of Object.values(p.sets)) {
+      set.visible = p === here
+      if (set.visible) for (const it of set.children) { it.userData.y ??= it.position.y; it.position.y = it.userData.y + level(eye, it.position.z) }
+    }
     stage.frame(...here.camera(t))
 
     const drops = play.drops.filter(([when, long]) => t >= when && t < when + long).slice(0, DROPS).map(([when, long, x, y, wide, force]) => {

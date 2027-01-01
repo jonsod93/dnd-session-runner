@@ -544,7 +544,7 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
       const wants = actor.wants?.(t) ?? {}
       // A staff is leant on, or raised
       const down = actor.asleep || stay.path.flat?.(t)
-      if (staff) { const k = actor.raised?.(t) ?? 0; const y = spec.staff.hangs ? base[1] + 0.16 * size : figure.root.position.y + spec.staff.below * m * staffScale; actor.hands = down || (armed && spec.held.part === spec.staff.part) ? null : { [spec.staff.side ?? 'r']: [((spec.staff.out ?? 0.33) + 0.1 * k) * size, y + 0.5 * k * size, 1, spec.staff.turned ?? 0.5, spec.staff.bend] } }
+      if (staff) { const k = actor.raised?.(t) ?? 0; const y = spec.staff.hangs ? base[1] + 0.16 * size : figure.root.position.y - 0.03 * size + spec.staff.below * m * staffScale; actor.hands = down || (armed && spec.held.part === spec.staff.part) ? null : { [spec.staff.side ?? 'r']: [((spec.staff.out ?? 0.33) + 0.1 * k) * size, y + 0.5 * k * size, 1, spec.staff.turned ?? 0.5, spec.staff.bend] } }
       // On guard, with the blade up in front of them where it is seen
       const guard = armed && !actor.hands ? wields * showing(stay.acts, t, /^Sword_Idle/) : 0
       // Simply standing there it points at the ground

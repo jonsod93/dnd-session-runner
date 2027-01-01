@@ -251,63 +251,6 @@ export function house(c, w, h, seed, { tone = WASH } = {}) {
   for (let i = 0; i < 5; i++) { const x = (hash(seed * 9 + i) - 0.5) * w * 1.1; if (i < 2) { c.beginPath(); c.ellipse(x, -4, 3.4, 5, 0, 0, 7); c.fill() } else fern(c, x, 2, (hash(i + seed) - 0.5) * 1.6, 6 + 5 * hash(i), { seed: i }) }
 }
 
-// A cottage that gets up. up: 0 sitting to 1 standing, step: where it is in its stride
-export function hut(c, t, { up = 1, step = 0 } = {}) {
-  c.fillStyle = c.strokeStyle = INK
-  c.lineCap = c.lineJoin = 'round'
-  const rise = 44 * up + Math.sin(t * 1.3) * 1.6 * up
-  const y = -rise
-  if (up > 0.1) for (const side of [-1, 1]) {
-    const go = step ? step + (side > 0 ? 0 : Math.PI) : 0
-    const s = step ? Math.sin(go) * 15 : 0
-    const lift = step ? Math.max(0, Math.cos(go)) * 12 : 0
-    const hip = [side * 15, y + 2]
-    const knee = [side * 15 - 13 + s * 0.4, y * 0.56 - lift * 0.4]
-    const heel = [side * 15 + s - 1, -4 - lift]
-    // A thigh in feathers
-    const thigh = spline([[hip[0] - 9, hip[1] - 3], [knee[0] - 5.4, lerp(hip[1], knee[1], 0.55)], [knee[0] - 2.4, knee[1] + 1.4], [knee[0] + 2.6, knee[1] - 0.4], [lerp(hip[0], knee[0], 0.3) + 7.6, lerp(hip[1], knee[1], 0.5)], [hip[0] + 9, hip[1] - 3]], { closed: true })
-    shape(c, thigh)
-    fur(c, thigh, { long: (k, x, fy) => (fy > hip[1] + 1 ? 5 : 0), every: 1.5, lean: 0.2, droop: 0.9, seed: 4 + side })
-    // Then only skin and scales
-    limb(c, spline([knee, [lerp(knee[0], heel[0], 0.5) + 1, lerp(knee[1], heel[1], 0.5)], heel], { fine: 9 }), (k) => 2.5 - 0.7 * k + 0.24 * Math.sin(k * 38))
-    c.beginPath(); c.arc(...knee, 3.1, 0, 7); c.fill()
-    for (const [dx, dy, w] of [[17, 3, 1.7], [12, 5.6, 1.6], [-9, 4, 1.5], [6, 6, 1.4]]) {
-      const [ex, ey] = [heel[0] + dx, heel[1] + dy - (step ? lift * 0.15 : 0)]
-      const toe = spline([heel, [heel[0] + dx * 0.45, heel[1] + dy * 0.2 - 1.6], [ex, ey - 0.6]], { fine: 8 })
-      limb(c, toe, (k) => w * (1 - 0.35 * k) + 0.3 * Math.sin(k * 16))
-      limb(c, spline([[ex, ey - 0.9], [ex + Math.sign(dx) * 2.6, ey - 0.6], [ex + Math.sign(dx) * 4.4, ey + 1.8]]), (k) => 1.1 * (1 - k))
-    }
-    limb(c, spline([[heel[0] - 0.4, heel[1] - 4], [heel[0] - 5, heel[1] - 4.4], [heel[0] - 7, heel[1] - 1.6]]), (k) => 1.2 * (1 - k))
-  }
-  // The floor, with what hangs under it
-  shape(c, [[-46, y + 6], [-45, y + 1.4], [45, y + 0.6], [46.4, y + 5.4]])
-  for (let i = 0; i < 9; i++) { const x = -40 + i * 10; const l = 3 + 7 * hash(i + 3); limb(c, spline([[x, y + 5], [x + 1.4 * Math.sin(i), y + 5 + l * 0.6], [x + 2 * Math.sin(i * 2), y + 5 + l]]), (k) => 1.1 * (1 - k) + 0.15) }
-  // Planks, none of them the same length
-  const left = Array.from({ length: 11 }, (_, i) => [-36 - (i % 2) * 0.9 - 1.1 * hash(i), y + 3 - i * 3.9])
-  const right = Array.from({ length: 11 }, (_, i) => [35 + (i % 2) * 0.9 + 1.1 * hash(i + 20), y + 3 - i * 4])
-  shape(c, [...left, ...right.reverse()])
-  // Thatch
-  const eaves = spline([[-49, y - 27], [-40, y - 33], [-26, y - 49], [-16, y - 68], [-12, y - 86], [-4, y - 84.6], [2, y - 85], [10, y - 90], [16, y - 72], [27, y - 52], [40, y - 36], [50, y - 30], [40, y - 31], [20, y - 34], [0, y - 33], [-22, y - 32], [-40, y - 29]], { closed: true })
-  shape(c, eaves)
-  fur(c, eaves, { long: (k, x, fy) => (fy > y - 37 ? 5.4 : 2.6), every: 0.9, lean: 0.15, droop: 0.95, seed: 9 })
-  cut(c, () => { c.lineWidth = 0.32; for (let i = 0; i < 70; i++) { const k = hash(i * 3); const yy = lerp(y - 82, y - 36, k); const half = lerp(9, 41, k ** 1.25); const x = (hash(i * 7) * 2 - 1) * half; line(c, [[x, yy], [x + x * 0.05, yy + 3.2 + 2.4 * hash(i)]]) } }, 0.32)
-  // Antlers and a skull on the ridge, and a crooked chimney
-  const bough = (x, yy, a, l, w, d) => { const [ex, ey] = [x + Math.sin(a) * l, yy - Math.cos(a) * l]; limb(c, spline([[x, yy], [lerp(x, ex, 0.5) + Math.cos(a) * 1.4, lerp(yy, ey, 0.5)], [ex, ey]]), (k) => w * (1 - 0.55 * k)); if (d) for (const turn of [-0.55, 0.35]) bough(ex, ey, a + turn, l * 0.66, w * 0.5, d - 1) }
-  bough(-8, y - 84, -0.7, 10, 1.4, 3)
-  bough(-4, y - 84, 0.45, 10, 1.4, 3)
-  const pipe = Array.from({ length: 10 }, (_, i) => [18 + i * 0.45 + 0.7 * Math.sin(i), y - 56 - i * 4.4])
-  shape(c, [...pipe.map(([x, yy], i) => [x - 4 - (i % 2) * 0.6, yy]), ...pipe.map(([x, yy], i) => [x + 4.4 + (i % 2) * 0.5, yy]).reverse()])
-  c.fillRect(16.6, y - 98.4, 12.6, 2.8)
-  c.fillRect(19, y - 101, 7.4, 3)
-  // Windows with light in them, and the door
-  pane(c, -20, y - 11, 9.6, 12, { arch: true, shutters: 1.6 })
-  pane(c, 22, y - 11, 9.6, 12, { arch: true, shutters: 1.2 })
-  cut(c, () => { c.lineWidth = 0.6; line(c, spline([[-5.4, y + 1], [-5.4, y - 19], [-3.6, y - 24], [1, y - 26], [5.6, y - 24], [7.4, y - 19], [7.4, y + 1]])); for (const x of [-2.2, 1, 4.2]) line(c, [[x, y + 1], [x, y - 24]]); c.beginPath(); c.arc(5.2, y - 11, 0.9, 0, 7); c.fill(); c.beginPath(); c.ellipse(1, y - 17, 1.7, 2.2, 0, 0, 7); c.fill() }, 0.65)
-  cut(c, () => { c.lineWidth = 0.3; for (let i = 1; i < 9; i++) for (const s of [-1, 1]) line(c, [[s * 34, y - i * 3.9 + 3], [s * (29.5 - 2 * hash(i)), y - i * 3.9 + 3.1]]) }, 0.4)
-  // Charms on strings: bones, feathers, a small lantern
-  for (let i = 0; i < 6; i++) { const x = [-45, -41, -31, 31, 40, 46][i]; const l = 6 + 7 * hash(i * 5) + Math.sin(t * 1.1 + i) * 0.5; c.lineWidth = 0.35; const yy = y - 28; line(c, [[x, yy], [x + Math.sin(t * 0.9 + i) * 0.7, yy + l]]); if (i % 3 === 0) { c.beginPath(); c.ellipse(x, yy + l + 1.6, 1.7, 2.1, 0, 0, 7); c.fill(); c.fillRect(x - 1, yy + l + 2.6, 2, 2) } else if (i % 3 === 1) shape(c, [[x, yy + l], [x + 1.6, yy + l + 3.4], [x + 0.3, yy + l + 8], [x - 1.4, yy + l + 3.4]]); else { c.fillRect(x - 3, yy + l, 6, 0.9); for (const d of [-3, 2.4]) { c.beginPath(); c.arc(x + d + 0.3, yy + l + 0.5, 1, 0, 7); c.fill() } } }
-}
-
 // ── More of the world ────────────────────────────────────────────────────────
 
 // A tower in the desert: onion dome or battlements, balconies, windows like keyholes

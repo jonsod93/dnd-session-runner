@@ -1,4 +1,3 @@
-import { cage } from '../scenes/places'
 import { banner, spire } from '../scenes/props'
 import { portal } from './art'
 import { ash, capital, chamber, columns, hollow, khemrath, lockedDoor, moths, place, stands, umbrial } from './sets'
@@ -164,7 +163,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     b.shot(0, 1.5, 3.8)
     b.mood({ dim: 0.36 })
     b.party({ odd: { x: 0.7, face: -1, nod: 0.3 }, samuel: { x: -0.7, as: 'fold' }, marigold: { x: 0, nod: 0.35 }, chamel: { x: -1.4, as: 'kneel', nod: 0.4 } }, { later: true, alone: true })
-    b.set((c) => cage(c, 170, 100, 0), -0.2, { w: 200, h: 130, size: 1.05, on: 'act', z: 1, takes: 0.3, in: 0.2 })
+    place(b, 'cage.1', -0.35, 112, { on: 'act', z: 1, y: -0.32, res: 8, takes: 0.3, in: 0.2 })
   }, { forms: 0.8 })
   // Bait, but bait that survives
   beat('«No sooner were»-0.4', (b) => {

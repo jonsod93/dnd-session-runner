@@ -1,6 +1,5 @@
-import { hut } from './art'
 import { homes, place, ruins, woods } from './sets'
-import { nonna, nonnaRoused } from './creatures'
+import { nonna, nonnaRoused, walkingHut } from './creatures'
 import { follows } from './story'
 
 export const build = follows('03-graymire', ({ beat }) => {
@@ -53,7 +52,7 @@ export const build = follows('03-graymire', ({ beat }) => {
       bow: [['«By the time she changed»', -0.25]],
     })
     // Only a hut, and only an old woman: what they are is for the next stop to show
-    b.set((c, t) => hut(c, t * 0.3, { up: 0 }), 4.3, { w: 170, h: 190, size: 1.35, hand: 0, in: '«Be careful what you»-0.4', takes: 2.6, on: 'act', z: -4, dark: 0.7 })
+    b.set((c, t) => walkingHut(c, t), 4.3, { w: 166, h: 124, below: 1, size: 0.9, flip: true, hand: 0, in: '«Be careful what you»-0.4', takes: 2.6, on: 'act', z: -4, dark: 0.7 })
     b.set((c, t) => nonna(c, t), 1.95, { w: 60, h: 66, below: 5, hand: 0, res: 8, on: 'act', live: true, fps: 30, z: 0.4, in: '«Be careful what you»+0.6', takes: 2, out: '«By the time she changed»+0.7' })
     // Until it is too late
     const has = b.ramp([['«By the time she changed»+0.9', 0.75, 1.6]])

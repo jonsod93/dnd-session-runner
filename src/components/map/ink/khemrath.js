@@ -20,7 +20,7 @@ const HEROES = ['odd_later', 'marigold', 'samuel', 'chamel']
 // grown: how far down the vines from there have come, in units
 const TOP = -184
 const CAGES = [-116, -58, 0, 58, 116]
-// Iron bands, bent to a dome, on a chain from a crooked post
+// The egg on its chain, and the one on three, by turns, from a crooked post
 const gibbet = (c, n) => {
   c.strokeStyle = c.fillStyle = '#110905'
   c.lineCap = 'round'
@@ -29,16 +29,13 @@ const gibbet = (c, n) => {
   line(3.4, side * 26, 2, side * 27.5, -40, side * 25, -84)
   line(2.8, side * 29, -81, side * 12, -87, side * -5, -82)
   line(1.8, side * 26, -66, side * 20, -74, side * 13, -83)
-  for (let y = -81; y < -62; y += 3.4) { c.lineWidth = 0.8; c.beginPath(); c.ellipse(0, y + 1.6, (y / 3.4) % 2 < -1 ? 1.1 : 0.7, 2, 0, 0, 7); c.stroke() }
-  for (const u of [-1, -0.62, -0.22, 0.22, 0.62, 1]) line(1.15, u * 15, -3, u * 17.5, -26, u * 15.5, -44, u * 13, -56, 0, -61)
-  for (const [y, wide] of [[-3, 15.5], [-25, 16.8], [-44, 15.8]]) line(1.7, -wide, y, 0, y + 2.2, wide, y)
-  c.beginPath(); c.ellipse(0, -2.6, 16, 2.6, 0, 0, 7); c.fill()
+  thing(c, n % 2 ? 'cage.2' : 'cage.5', 84)
 }
 const gardens = (b, open, fresh, grown) => {
   // How high they begin, how far down they hang, how many there are and how far apart
   const ROWS = [[TOP - 3, 70, 162, 29, 13], [-136, 40, 106, 15, 25]]
   const wall = { w: 390, h: 262, size: 1.05 }
-  b.set((c) => { c.fillStyle = '#5d482f'; for (let i = 0; i < 4; i++) { const [wide, y] = [190 - i * 4, -i * 46]; c.beginPath(); c.moveTo(-wide, y); c.lineTo(-wide + 3, y - 44); c.lineTo(wide - 3, y - 44); c.lineTo(wide, y); c.fill() } }, 0.3, wall)
+  b.set((c) => { c.fillStyle = '#5d482f'; for (let i = 0; i < 4; i++) { const [wide, y] = [190 - i * 4, -i * 46]; c.beginPath(); c.moveTo(-wide, y); c.lineTo(-wide + 3, y - 44); c.lineTo(wide - 3, y - 44); c.lineTo(wide, y); c.fill() } }, 0.3, { ...wall, y: -0.1 })
   const all = ROWS.flatMap(([y, short, long, count, apart], row) => Array.from({ length: count }, (_, n) => {
     const seed = row * 31 + n
     return { seed, x: (n - (count - 1) / 2) * apart + 7 * (hash(seed + 3) - 0.5), y, l: short + (long - short) * hash(seed * 5 + 2) }
@@ -87,8 +84,8 @@ b.who(`citizens.${[1, 3, 2, 1, 3][n]}#cage${n}`, { x: px + [0.05, -0.08, 0.02, 0
     b.set((c) => gibbet(c, n), px, { y: py - 0.05, w: 76, h: 94, size: 1.05, res: 5, hand: 0, on: 'act', z: -2.4 })
   })
   // Ink cannot be painted over, so the vines make way for the flowers in front of them
-  b.set((c, t) => { leaves(c, t); c.globalCompositeOperation = 'destination-out'; for (const d of [-0.25, 0.25]) { c.save(); c.translate(d, d); flowers(c, t); c.restore() } }, 0.3, { ...wall, on: 'act', z: -2.5, dark: 0.5, live: true, fps: 20 })
-  b.set((c, t) => flowers(c, t), 0.3, { ...wall, on: 'blaze', z: -2.5, live: true, fps: 20, dark: 2.2 })
+  b.set((c, t) => { leaves(c, t); c.globalCompositeOperation = 'destination-out'; for (const d of [-0.25, 0.25]) { c.save(); c.translate(d, d); flowers(c, t); c.restore() } }, 0.3, { ...wall, y: 0, on: 'act', z: -2.5, dark: 0.5, live: true, fps: 20 })
+  b.set((c, t) => flowers(c, t), 0.3, { ...wall, y: 0, on: 'blaze', z: -2.5, live: true, fps: 20, dark: 2.2 })
 }
 
 export const build = follows('20-khemrath', ({ beat }) => {

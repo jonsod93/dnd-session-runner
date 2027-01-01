@@ -2,7 +2,7 @@ import { Group } from 'three'
 import { buttress, mountainside } from './art'
 import { paste } from './cutout'
 import { drawn } from './drawn'
-import { ease } from './figure'
+import { ease, lerp } from './figure'
 import { HARNESS } from './skimmers'
 
 // Beasts, monsters and whoever else is not built like the rest of us, from the drawings in
@@ -14,6 +14,7 @@ const INKED = '#110905'
 const piece = (c, name, [x, y], angle, then) => { c.save(); c.translate(x, y); c.rotate(angle); c.translate(-x, -y); then?.(); paste(c, [name], INKED); c.restore() }
 // size: metres to a pixel of the drawing. [x, y]: what stands at 0,0
 const drawnAt = (c, size, [x, y], draw) => { c.save(); c.scale(size * 31, size * 31); c.translate(-x, -y); draw(); c.restore() }
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
 const wave = (t, speed, late = 0) => Math.sin(t * speed + late)
 
 // ── The Chimera in the rafters ───────────────────────────────────────────────
@@ -29,6 +30,47 @@ export function chimera(c, t) {
   })
   c.fillStyle = INKED
   c.beginPath(); c.moveTo(-260, -1); c.bezierCurveTo(-120, -3.4, 90, 0.6, 260, -1.6); c.lineTo(259, 9); c.bezierCurveTo(100, 7, -110, 11, -260, 8.6); c.fill()
+}
+
+// ── Nonna's house ────────────────────────────────────────────────────────────
+
+// On the legs of a chicken. It looks and walks to the left, 0,0 is on the ground under the middle of it.
+// up: from 0, sitting, to 1, on its legs. gone: how many metres it has walked. A foot that is down stays where it is
+const HUT = 0.015 // metres to a pixel of the drawing
+const [THIGH, SHIN, REACH] = [93.2, 93.7, 56] // and how far ahead of the hip a foot is put down
+export const HUT_STEP = (2 * REACH * HUT) / 0.6 // how far it gets with one step of each leg
+export function walkingHut(c, t, { up = 0, gone = 0 } = {}) {
+  const pace = gone / HUT_STEP
+  const walks = ease(gone / 0.3)
+  const sway = 0.022 * walks * Math.sin(pace * Math.PI * 2)
+  const bob = up * (4 * Math.cos(pace * Math.PI * 4) + 1.6 * Math.sin(t * 1.3) * (1 - walks))
+  const hip = lerp(-5, 200, up) + bob
+  drawnAt(c, HUT, [764, 988], () => {
+    const leg = (at, late) => {
+      const p = (((pace + late) % 1) + 1) % 1
+      const k = clamp((p - 0.6) / 0.4)
+      const ahead = p < 0.6 ? REACH * (1 - p / 0.3) : REACH * (2 * ease(k) - 1)
+      const lift = p < 0.6 ? 0 : 34 * Math.sin(Math.PI * k)
+      const H = [at, 988 - hip]
+      // Folded up under the house, until it gets up
+      const out = ease(up * 2.2)
+      const A = [lerp(at + 24, at - ahead, out), 952 - lift]
+      const [dx, dy] = [A[0] - H[0], A[1] - H[1]]
+      const d = clamp(Math.hypot(dx, dy), 20, THIGH + SHIN - 0.5)
+      const way = Math.atan2(dy, dx)
+      // The joint that is seen bends backwards
+      const a = way - Math.acos(clamp((THIGH ** 2 + d * d - SHIN ** 2) / (2 * THIGH * d), -1, 1))
+      const K = [H[0] + Math.cos(a) * THIGH, H[1] + Math.sin(a) * THIGH]
+      const along = (name, [x, y], from, angle) => { c.save(); c.translate(x, y); c.rotate(angle); c.translate(-from[0], -from[1]); paste(c, [name], INKED); c.restore() }
+      along('hut.foot', A, [699, 952], -0.5 * Math.sin(Math.PI * k) * (p < 0.6 ? 0 : 1))
+      along('hut.shin', K, [725, 862], Math.atan2(A[1] - K[1], A[0] - K[0]) - Math.atan2(90, -26))
+      along('hut.thigh', H, [710, 770], a - Math.atan2(92, 15))
+    }
+    if (up > 0.01) { leg(797, 0.5); leg(718, 0) }
+    c.translate(764, 988 - hip); c.rotate(sway); c.translate(-764, -770)
+    piece(c, 'hut.lantern', [623, 671], 0.05 * wave(t, 1.3) - sway * 2 + 0.07 * walks * Math.sin(pace * Math.PI * 4))
+    paste(c, ['hut.house'], INKED)
+  })
 }
 
 // ── The one who howls ────────────────────────────────────────────────────────
