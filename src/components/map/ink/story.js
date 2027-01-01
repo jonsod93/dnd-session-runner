@@ -339,7 +339,7 @@ export async function tell(play, recording, write) {
   }
 
   // What was red stays so until it is gone, rather than turning into fire on its way out
-  const reds = (t) => (look.some(([a, c, , set]) => set.red && t >= a - 0.05 && t < c + 1.1) ? 1 : 0)
+  const reds = (t) => Math.max(0, ...look.map(([a, c, , set]) => (set.red && t >= a - 0.05 && t < c + 1.1 ? set.red : 0))) // above 1 is a darker red
   const mix = (t, key, base) => look.reduce((v, [a, c, takes, set, whole]) => (set[key] === undefined || t < a || t > c ? v : lerp(v, set[key], (whole ? ease((t - a) / takes) : ease((t - a) / takes)) * (Number.isFinite(c) ? 1 - ease((t - c + takes * 0.6) / (takes * 0.6)) : 1))), base)
   play.lights = (t) => lights.map((l) => l(t)).filter((l) => l && l[3] > 0.004).sort((p, q) => q[3] * q[2] - p[3] * p[2])
   play.moon = (t) => moons.find(([a, c]) => t >= a && t < c)?.[2] ?? null

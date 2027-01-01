@@ -62,7 +62,7 @@ export const build = follows('06-leviathan', ({ beat }) => {
     b.who('boneseeker', { x: 5, enter: false, from: '«at his side stood»-1.4', go: [['«at his side stood»-1.2', 3.1, 2.4]], turns: [], do: [['«small request»', 'talk'], ['«While they were there»+4', 'stand']] })
     b.party({ odd: -0.4, samuel: -1.3, marigold: -0.9, chamel: -2.2 })
     // What each of them wants
-    b.set((c) => { c.rotate(1.35); steel(c, 0, 46) }, 0.75, { y: 2.42, w: 120, h: 30, below: 30, res: 9, hand: 0, on: 'act', z: 0.4, in: '«The price was»', out: '«at his side stood»', move: (s) => [0, 0.02 * Math.sin(s)] })
+    b.set((c) => { c.rotate(1.35); steel(c, 7, 50) }, 0.75, { y: 2.42, w: 120, h: 30, below: 30, res: 9, hand: 0, on: 'act', z: 0.4, in: '«The price was»', out: '«at his side stood»', move: (s) => [0, 0.02 * Math.sin(s)] })
     b.light(1.4, 2.7, 0.9, 0.4, '«The price was»', '«at his side stood»')
     b.set((c) => bones(c, 15), 1.6, { y: 2.6, w: 60, h: 50, below: 50, on: 'act', z: 0.4, in: '«bring back the»-0.4' })
     b.light(1.6, 2.65, 0.9, 0.4, '«bring back the»-0.4')

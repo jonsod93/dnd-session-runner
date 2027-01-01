@@ -109,7 +109,7 @@ export const build = follows('14-zahraan-once-more', ({ beat }) => {
   beat('«A sword with»', (b) => {
     b.shot(0, 1.6, 3.4)
     b.mood({ dim: 0.22 })
-    place(b, 'steel.7', 0, 60, { y: 0.55, res: 9, on: 'act', z: 0.4, move: (s) => [0, 0.02 * Math.sin(s * 1.1)] })
+    place(b, 'steel.0', 0, 58, { y: 0.55, res: 9, on: 'act', z: 0.4, move: (s) => [0, 0.02 * Math.sin(s * 1.1)] })
     b.light(0, 1.7, 1.2, 0.4)
     // One of the maps, the one that led to Samuel
     b.set((c) => hairMap(c, 50, 0.9), -1.75, { y: 1.75, w: 90, h: 50, below: 50, size: 0.78, on: 'act', z: 0.4, in: '«one of the maps»-0.4', takes: 1.2, move: (s) => [0, 0.02 * Math.sin(s * 0.9)] })

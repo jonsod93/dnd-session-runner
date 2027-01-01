@@ -19,8 +19,8 @@ const gardens = (b, open) => {
   const each = (draw) => { for (let i = 0; i < 15; i++) { const x = -130 + i * 18.6; const top = -Math.min(178, 178 - (Math.abs(x) / 150) * 150); draw(i, x, top, 40 + 60 * hash(i)) } }
   const flowers = (c, t, tone) => { const k = open(t); each((i, x, top, l) => { for (let n = 0; n < 4; n++) { const u = (n + 0.5) / 4; const kind = (i * 3 + n * 2) % 7; c.save(); c.translate(x + (hash(i * 9 + n) - 0.5) * 6, top + l * u); blossom(c, 5.4 + 3.4 * hash(i * 3 + n), Math.max(0, Math.min(1, k * 2.2 - hash(i + n * 7) * 1.1)), (1.7 * hash(i * 5 + n) - 0.85) * (kind === 6 ? 0.5 : 1), kind, tone); c.restore() } }) }
   // Ink cannot be painted over, so the vines make way for the flowers in front of them
-  b.set((c, t) => { each((i, x, top, l) => { c.save(); c.translate(x, top); vine(c, l * 1.15, [3, 1, 3, 2, 3, 0][i % 6], i % 2 === 1); c.restore() }); c.globalCompositeOperation = 'destination-out'; for (const d of [-0.25, 0.25]) { c.save(); c.translate(d, d); flowers(c, t); c.restore() } }, 0.6, { w: 320, h: 200, size: 1.05, on: 'act', z: -4, dark: 0.75, live: true, fps: 20 })
-  b.set((c, t) => flowers(c, t), 0.6, { w: 320, h: 200, size: 1.05, on: 'blaze', z: -4, live: true, fps: 20, dark: 1.2 })
+  b.set((c, t) => { each((i, x, top, l) => { c.save(); c.translate(x, top); vine(c, l * 1.15, [3, 1, 3, 2, 3, 0][i % 6], i % 2 === 1); c.restore() }); c.globalCompositeOperation = 'destination-out'; for (const d of [-0.25, 0.25]) { c.save(); c.translate(d, d); flowers(c, t); c.restore() } }, 0.6, { w: 320, h: 200, size: 1.05, on: 'act', z: -4, dark: 0.4, live: true, fps: 20 })
+  b.set((c, t) => flowers(c, t), 0.6, { w: 320, h: 200, size: 1.05, on: 'blaze', z: -4, live: true, fps: 20, dark: 2.2 })
 }
 
 export const build = follows('20-khemrath', ({ beat }) => {
@@ -60,11 +60,11 @@ export const build = follows('20-khemrath', ({ beat }) => {
   // The Blooming
   beat('«brought the blooming»-1.4', (b) => {
     const open = b.ramp([['«famous blood»-0.6', 1, 6]])
-    b.mood({ red: 1 }, 0, undefined, 0.1)
+    b.mood({ red: 1.22 }, 0, undefined, 0.1)
     gardens(b, open)
     b.shot(0, 1.9, 4.6).pan('«growing from the»', 0.4, 2.8, 6, 5).pan('«the bodies of»-0.8', 0.6, 1.1, 3).pan('«okay with it»-0.4', 0, 1.7, 4.4)
     b.party({ odd: { x: -1.3, nod: [['«growing from the»', -0.3], ['«the bodies of»', 0.1]] }, samuel: { x: -2.2, nod: [['«growing from the»', -0.3], ['«the bodies of»', 0.1]] }, marigold: { x: -1.7, nod: [['«growing from the»', -0.35], ['«the bodies of»', 0]] }, chamel: { x: -2.9, nod: [['«growing from the»', -0.3], ['«the bodies of»', 0.1]] } }, { later: true, walk: 1, takes: 3 })
-    ;[0.1, 1.5].forEach((x, n) => { b.who(`citizens.${n + 1}#bed${n}`, { x: x + 0.4, do: [[-9, 'dead']], light: true, from: '«the bodies of»-1', clean: false, face: n ? 1 : -1 }); b.set((c, t) => { for (let i = 0; i < 4; i++) { c.save(); c.translate(-18 + i * 12, -4 - (i % 2) * 3); blossom(c, 6.5, Math.min(1, Math.max(0, (t - b.T('«the bodies of»') - i * 0.3) / 1.6)), 0.9 * hash(i + n * 4) - 0.45, [0, 2, 4, 5, 1, 3][(i + n * 3) % 6]); c.restore() } }, x + 0.4, { w: 70, h: 34, size: 1, on: 'blaze', z: 0.6, live: true, fps: 20, in: '«the bodies of»-0.4', dark: 1.2 }) })
+    ;[0.1, 1.5].forEach((x, n) => { b.who(`citizens.${n + 1}#bed${n}`, { x: x + 0.4, do: [[-9, 'dead']], light: true, from: '«the bodies of»-1', clean: false, face: n ? 1 : -1 }); b.set((c, t) => { for (let i = 0; i < 4; i++) { c.save(); c.translate(-18 + i * 12, -4 - (i % 2) * 3); blossom(c, 6.5, Math.min(1, Math.max(0, (t - b.T('«the bodies of»') - i * 0.3) / 1.6)), 0.9 * hash(i + n * 4) - 0.45, [0, 2, 4, 5, 1, 3][(i + n * 3) % 6]); c.restore() } }, x + 0.4, { w: 70, h: 34, size: 1, on: 'blaze', z: 0.6, live: true, fps: 20, in: '«the bodies of»-0.4', dark: 2.2 }) })
   })
   // A key without a door
   beat('«Then came the dig»', (b) => {
@@ -192,12 +192,12 @@ export const build = follows('20-khemrath', ({ beat }) => {
   beat('«came to their aid»-1.4', (b) => {
     ledge(b)
     b.shot(-0.4, 1.6, 4).pan('«Samuel examined»-0.6', 2, 1.4, 3.6).pan('«They leapt across»', 2, 1.5, 3)
-    b.mood({ red: 1 }, 0, undefined, 0.1)
+    b.mood({ red: 1.22 }, 0, undefined, 0.1)
     b.water({ cool: 6 })
     stone(b, { out: '«back from stone»-0.4', takes: 1.8 })
     b.who('qar', { x: 3.1, do: [[-9, 'dead']], face: -1, clean: false })
     b.who('flame_keeper', { x: 4.6, enter: false, go: [[0, 0.4, 3]], face: -1, turns: [], do: [['«the power of»', 'cast'], ['«Samuel examined»', 'stand']] })
-    b.set((c, t) => { const k = Math.min(1, Math.max(0, (t - b.T('«the power of»')) / 2)); for (let i = 0; i < 9; i++) { const a = i * 0.7 + t * 0.3; c.save(); c.translate(Math.cos(a) * 32, -40 + 26 * Math.sin(a * 1.4)); blossom(c, 4.6, k, a, i % 6); c.restore() } }, -0.7, { w: 110, h: 90, on: 'blaze', z: 0.5, live: true, fps: 30, in: '«the power of»', out: '«Samuel examined»-1', dark: 1.2 })
+    b.set((c, t) => { const k = Math.min(1, Math.max(0, (t - b.T('«the power of»')) / 2)); for (let i = 0; i < 9; i++) { const a = i * 0.7 + t * 0.3; c.save(); c.translate(Math.cos(a) * 32, -40 + 26 * Math.sin(a * 1.4)); blossom(c, 4.6, k, a, i % 6); c.restore() } }, -0.7, { w: 110, h: 90, on: 'blaze', z: 0.5, live: true, fps: 30, in: '«the power of»', out: '«Samuel examined»-1', dark: 2.2 })
     b.who('odd_later', { x: -0.7, face: 1, from: '«back from stone»-0.6', enter: 1.8, nod: [[-1, 0.4, 0.01], ['«back from stone»+1.6', 0]] })
     b.party({ marigold: { x: -1.6, gap: 0.8 }, chamel: -3.1, samuel: { x: -2.4, go: [['«Samuel examined»-2', 2.2, 4]], do: [['«Samuel examined»+1', 'tend'], ['«They leapt across»-0.7', 'stand'], ['«They leapt across»+0.7', 'hit'], ['«They leapt across»+1.9', 'stand']], nod: [['«little something to»', 0.35]] } }, { later: true })
     // The tattoos would rather not be without somebody to be on
