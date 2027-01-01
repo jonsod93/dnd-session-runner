@@ -16,9 +16,10 @@ export const height = (up, down = Infinity) => (t) => {
   return lerp(lerp(BELOW, 0.2, k), 0, ease((t - up - 1.85) / 0.6)) + (t > down ? lerp(0, BELOW, ease((t - down - 0.5) / 1.9)) : 0)
 }
 
-// Somebody in one of his hands, from `up` until `free`. limp(t): how much of their life he
-// has taken back, 0 to 1. He closes his hand around it.
-export function raise(one, { hand = 'r', up, free, tall = 1.9, limp = () => 0 }) {
+// Somebody he moves with his hand, from `up` until `free`. limp(t): how much of their life he
+// has taken back, 0 to 1. He closes his hand around it. Only the left one does this: the other
+// looked wrong, and hangs at his side. alone: when that hand is busy with somebody else.
+export function raise(one, { alone = false, up, free, tall = 1.9, limp = () => 0 }) {
   const { figure } = one
   const stay = one.stays.find((s) => s.from <= up + 0.5 && s.to > up)
   const { path } = stay
@@ -48,12 +49,13 @@ export function raise(one, { hand = 'r', up, free, tall = 1.9, limp = () => 0 })
     }
   }
   return {
-    hand, from: up - 1.3, to: free + 0.5,
-    // The tip of his middle finger, a little ahead of them. It moves first.
+    hand: alone ? null : 'l', from: up - 1.3, to: free + 0.5,
+    // The tip of his middle finger, beside them and palm up. It only lifts a little as they
+    // rise, and moves first.
     at(t) {
       const x = path(up)[0]
       const y = path(t + 0.2)[1]
-      return [x - (hand === 'l' ? 0.5 : 0.75), y * 0.8 + tall + (hand === 'l' ? 0.6 : 0.24) + 0.16 * beat(t) + 0.28 * ease((t - free) / 1)]
+      return [x - 0.8, y * 0.35 + tall * 0.85 + 0.1 * beat(t) + 0.12 * ease((t - free) / 1)]
     },
     lifts(t) {
       const k = beat(t)

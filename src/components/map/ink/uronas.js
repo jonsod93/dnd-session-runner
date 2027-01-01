@@ -34,18 +34,18 @@ export const build = follows('01-uronas', ({ beat }) => {
     b.light(1.6, 1.4, 1.6, 0.24, 2)
 
     const held = []
-    const puppet = (name, { up, free, down, x = SPOT, hand, limp: gone, tall, then = [], ...how }) => {
+    const puppet = (name, { up, free, down, x = SPOT, alone, limp: gone, tall, then = [], ...how }) => {
       const [rise, let2, sink] = [T(up), T(free), down === undefined ? undefined : T(down)]
       if (Number.isNaN(rise)) return null
       const limp = b.ramp(gone ?? [])
       const one = b.who(name, { x, face: 1, from: rise - 0.2 - b.from, to: sink === undefined ? undefined : sink + 2.5 - b.from, enter: 1.4, leave: false, y: (t) => height(rise, sink)(t + b.from), foot: [0, 0.03], limp: gone, go: then, ...how })
-      held.push(raise(one, { hand, up: rise, free: let2, tall, limp }))
+      held.push(raise(one, { alone, up: rise, free: let2, tall, limp }))
       b.drop(rise - 0.2 - b.from, x, 0.05, 0.035, -3.2, 1.7).drop(rise + 0.3 - b.from, x + 0.25, 0.05, 0.022, -2.4, 1.2)
       return one
     }
     // "Heroism, loss, deception, death and courage"
     puppet('famous_brother', { up: '«grand events»-0.6', free: '«small chapter»+1.4', down: '«small chapter»+0.4', x: 0.85, armed: true, do: [[0, 'guard'], ['«heroism»+0.4', 'strike'], ['«heroism»+3', 'guard']], strikes: [['«heroism»+0.4', 2]], limp: [['«small chapter»+0.3', 0.75]] })
-    puppet('steward', { up: '«grand events»+0.2', free: '«death»+0.6', down: '«death»+0.2', x: 2.2, hand: 'l', face: -1, limp: [['«loss»', 1]] })
+    puppet('steward', { up: '«grand events»+0.2', free: '«death»+0.6', down: '«death»+0.2', x: 2.2, alone: true, face: -1, limp: [['«loss»', 1]] })
     b.hit('«heroism»+2', 2.1, 1.3, 7)
     // Aldric Thornvale of Uronas, and how he died
     puppet('aldric', { up: '«died»-8', free: '«died»+2.6', down: '«died»+1.2', nod: [['«died»-4.6', -0.12], ['«died»-1.6', 0.1]], limp: [['«died»', 0.55]] })
@@ -73,8 +73,9 @@ export const build = follows('01-uronas', ({ beat }) => {
     const tale = b.ramp([['«this is a love story»-2.6', 1, 2], ['«this is a love story»+7', 0, 1.6]])
     const proud = b.ramp([['«they fit my puzzle»-3.4', 1, 2.6]])
     const up = b.ramp([[1.6, 1, 2]])
+    // His right hand hangs at his side until he is proud of them
     const hands = conducting(held, (t) => ({
-      r: [-0.2 + 0.7 * tale(t) + 1.3 * proud(t), 0.55 + 0.2 * tale(t) + 2.2 * proud(t), -2.6, 0.9 * up(t), proud(t)],
+      r: [-0.2 + 1.3 * proud(t), 0.55 + 2.2 * proud(t), -2.6, 0.9 * proud(t), proud(t)],
       l: [0.1 + 1.6 * tale(t) + 2.5 * proud(t), 0.4 + 2.7 * tale(t) + 2.2 * proud(t), -4.9, 0.9 * up(t), Math.max(tale(t), proud(t))],
     }))
     b.who('idris', {
