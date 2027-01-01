@@ -82,6 +82,8 @@ const SPECIAL = {
   first_keeper: () => ({ body: 'e6', k: 1.05 }),
   flame_keeper: () => ({ body: 'e4', k: 1.03 }),
   // Sent to silence them
+  // In the temple of Tir'al'kar
+  priestess: () => ({ body: 't6', k: 1.03 }),
   // Who did not want visitors, none like the other
   bandit: (i) => ({ ...[{ body: 'h3', held: 'scimitar' }, { body: 'd3', held: 'axe' }, { body: 'o5', held: 'sword', k: 0.97 }][i % 3], height: 58, seed: 71 + i }),
   cutthroat: () => ({ ...look('SCOUT'), body: 'h2', head: 'h2', k: 1, cape: 0, held: 'kris', woman: false }),

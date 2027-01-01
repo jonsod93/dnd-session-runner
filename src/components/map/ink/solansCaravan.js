@@ -33,14 +33,14 @@ export const build = follows('15-solans-caravan', ({ beat }) => {
     b.who('boy', { x: -2.8, go: [['«young diego»-0.8', 0.3, 5], ['«wandered into it»-0.4', 1.2, 1.8]], turns: [], nod: [['«young diego»+3', -0.1]], back: [['«wandered into it»+0.4', 0.9]], to: '«wandered into it»+2', leave: 1 })
   })
   // So thoroughly forgotten
-  const tomb = (b, stones = () => 1, over = 2) => {
+  const tomb = (b, stones = () => 1) => {
     hollow(b, 31, { w: 420, h: 190 })
     columns(b, [-4.2, -2.9, 4.4], { kind: 1, broken: [1] })
     b.set((c) => altar(c, 92), 1.2, { w: 130, h: 60, size: 1, on: 'act', z: -1, dark: 0.9 })
     for (const [x, high] of [[-1.9, 66], [5.2, 84]]) place(b, 'crystal.1', x, high, { z: -5, dark: 0.85 })
-    // They hover around him, one of them right above, and drink: [x, y, how high, which]
-    ;[[1.42, 1.72, 40, over], [0.12, 1.06, 32, 10], [2.2, 2.02, 27, 6]].forEach(([x, y, high, kind], n) => {
-      place(b, `crystal.${kind}`, x, high, { y, on: 'act', z: -1.2, res: 9, k: (s, t) => stones(t), move: (s) => [0, 0.045 * Math.sin(s * 1.1 + n * 2)] })
+    // They hover around him, one of them right above, and drink: [x, y, how high]
+    ;[[1.36, 1.64, 45], [0.12, 1.06, 37], [2.3, 2.02, 27]].forEach(([x, y, high], n) => {
+      place(b, 'crystal.6', x, high, { y, on: 'act', z: -1.2, res: 9, k: (s, t) => stones(t), move: (s) => [0, 0.045 * Math.sin(s * 1.1 + n * 2)] })
       b.light((s) => { const u = (s * 0.35 + n * 0.3) % 1; return [1.5 + (x - 1.5) * u, 1.25 + (y + high / 62 - 1.25) * u] }, 0, 0.13, 0.7 * stones(b.from + 3))
     })
   }
@@ -56,7 +56,7 @@ export const build = follows('15-solans-caravan', ({ beat }) => {
   })
   beat('«They broke the»', (b) => {
     const whole = b.ramp([[0, 1, 0.01], ['«shattered the»', 0, 0.8]])
-    tomb(b, whole, 8)
+    tomb(b, whole)
     b.shot(0.9, 1.7, 4.4)
     b.party({ odd: { x: -0.6, go: [[0, 0.1, 0.8]], do: [['«shattered the»-0.8', 'strike'], ['«pulled diego»', 'hold']], strikes: [['«shattered the»-0.8', 1.6]], armed: [0, '«pulled diego»-0.2'] }, samuel: { x: -1.7, do: [['«shattered the»-0.4', 'shoot']] }, marigold: -1.2, chamel: -2.6 }, { later: true, as: 'guard' })
     b.who('boy', { x: 1.6, y: [[-1, 1, 0.01], ['«pulled diego»', 0, 1]], go: [['«pulled diego»', 0.6, 1.2]], do: [[-9, 'lie'], ['«pulled diego»-0.2', 'rise', { speed: 1.2 }]], face: 1, clean: false, z: -0.4 })

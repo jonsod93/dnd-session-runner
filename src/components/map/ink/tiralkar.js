@@ -21,7 +21,7 @@ export const build = follows('16-tiralkar', ({ beat }) => {
     place(b, 'shrine', 0, 96, { dark: 0.6 })
     b.shot(0.1, 1.5, 3.8)
     b.who('chamel', { x: 0, face: 1, as: 'kneel', nod: [[-1, 0.4], ['«weighing on him»', -0.1]], do: [['«weighing on him»+0.4', 'stand']] })
-    b.who('priest', { x: 1.2, face: -1, do: [[0.8, 'hold'], ['«weighing on him»', 'stand']] })
+    b.who('priestess', { x: 1.2, face: -1, do: [[0.8, 'hold'], ['«weighing on him»', 'stand']] })
     b.party({ odd: -1.6, samuel: -2.4, marigold: -1.2 }, { later: true, alone: true })
     b.smoke(0, 0.9, { size: 0.8, begin: '«weighing on him»-1.6', until: '«weighing on him»+0.8', k: 1.1 })
     b.light(0, 1.4, 1.1, 0.5, '«weighing on him»')
@@ -30,7 +30,11 @@ export const build = follows('16-tiralkar', ({ beat }) => {
     chamber(b, 51)
     b.shot(0.6, 1.4, 3.4)
     stands(b, 1.2, { w: 116 })
-    ;[-0.4, 0.2, 0.8, 1.4, 2, 2.6].forEach((x, i) => b.light(x, 1.02, 0.15, 0.7, 0.3 + i * 0.15))
+    // A book, a crystal ball, an orrery, a lamp, a tree under glass, an hourglass and a music box. Some of them shine
+    ;[[-0.4, 4, 12], [0.12, 3, 17, 0.3], [0.68, 2, 21, 0.28], [1.2, 27, 12], [1.72, 22, 20, 0.34], [2.2, 1, 18], [2.72, 7, 18, 0.3]].forEach(([x, kind, high, glow], i) => {
+      place(b, `magic.${kind}`, x, high, { y: 0.84, on: 'act', z: 0.5, res: 16 })
+      if (glow) b.light(x, 0.86 + high / 62, glow, 0.5, 0.3 + i * 0.15)
+    })
     b.party({ odd: -1.4, samuel: { x: -0.9, do: [[1.2, 'hold']] }, marigold: -1.9 }, { later: true, alone: true })
   }, { forms: 0.8 })
   // The chef's name was Blaze. Fitting.

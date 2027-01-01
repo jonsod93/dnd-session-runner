@@ -6,6 +6,13 @@
 const numbered = (name, boxes) => Object.fromEntries(boxes.map((box, i) => [`${name}.${i}`, box]))
 
 export const THINGS = {
+  // The party on their knees before the throne
+  'party-tapestry': { scale: 0.9, things: { kneeling: [20, 20, 1196, 1274] } },
+  // Magical things to put on a table, eight in a row: a crystal, an hourglass, an orrery, a crystal ball, a book, a bottle,
+  // a lantern and a music box. A compass, a locket, a ring, a diadem, a pendant, a quill, a bird and a bell. A spyglass, a
+  // pouch, runes, a censer, a key, a coin, a tree under glass and a lotus. A skull, a shell, a coral, a lamp, a perfume, a
+  // hare, a cube and a dream catcher
+  'magic-items': { scale: 0.85, things: numbered('magic', [[32, 31, 176, 276], [221, 21, 368, 288], [385, 21, 587, 278], [603, 46, 775, 288], [792, 41, 982, 267], [1003, 43, 1154, 278], [1178, 7, 1314, 282], [1339, 22, 1518, 271], [13, 303, 199, 522], [224, 305, 398, 512], [422, 333, 562, 505], [589, 365, 806, 506], [825, 293, 929, 530], [956, 296, 1158, 543], [1179, 337, 1344, 504], [1354, 304, 1520, 523], [13, 556, 222, 729], [216, 558, 389, 747], [402, 546, 567, 736], [586, 505, 760, 764], [784, 530, 879, 752], [906, 578, 1064, 739], [1081, 523, 1271, 756], [1293, 544, 1512, 726], [18, 782, 207, 987], [214, 813, 384, 968], [400, 771, 541, 988], [553, 811, 819, 985], [814, 762, 942, 999], [970, 769, 1106, 988], [1132, 797, 1306, 985], [1332, 738, 1506, 1018]]) },
   // Of a human, a broken one, an elf, an orc, a horned one, ... a cat, ... and one in a headscarf
   skulls: { scale: 0.7, things: numbered('skull', [[62, 32, 294, 352], [376, 32, 596, 350], [622, 38, 920, 340], [944, 36, 1196, 350], [1218, 14, 1526, 364], [44, 394, 302, 664], [314, 432, 622, 656], [614, 378, 938, 668], [976, 410, 1200, 670], [1250, 390, 1500, 676], [36, 700, 304, 1004], [346, 730, 594, 984], [664, 708, 892, 1002], [952, 698, 1208, 1004], [1262, 708, 1486, 1000]]) },
   // Without the water under them: a canoe, one with a roof, a houseboat, one with a sail, one with an awning, a raft
