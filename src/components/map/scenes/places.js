@@ -659,19 +659,3 @@ export function bridge(ctx, w) {
     })
   }, { tone: '#3a2a1c' })
 }
-
-// ── Those who listen ────────────────────────────────────────────────────────
-
-// The backs of those who came to listen
-export function audience(ctx, w, t, seed = 1) {
-  ink(ctx, (p) => {
-    const count = Math.round(w / 23)
-    for (let i = 0; i < count; i++) {
-      const x = (i + 0.5) / count * w - w / 2 + (hash(seed + i) - 0.5) * 6
-      const y = -11 - hash(seed * 3 + i) * 7 + Math.sin(t * 0.8 + i * 1.9) * 1.1
-      p.dot([x, y - 7], 6, 7.4)
-      p.soft([[x - 15, 12], [x - 13, y + 1], [x - 4, y - 2], [x + 4, y - 2], [x + 13, y + 1], [x + 15, 12]])
-      if (hash(seed + i * 5) > 0.7) p.poly([[x - 9, y - 10], [x, y - 23], [x + 9, y - 10]])
-    }
-  }, { gap: 0.8 })
-}

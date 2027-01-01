@@ -151,12 +151,13 @@ export const build = follows('20-khemrath', ({ beat }) => {
   beat('«Then came the dig»', (b) => {
     dig(b, { home: false })
     lockedDoor(b, 1.9)
-    b.shot(0.2, 1.5, 4).pan('«began to lift»-0.4', 0, 1.35, 2.6).pan('«found its door»-3.6', 1, 1.6, 3.4)
+    b.shot(0.5, 1.65, 4.4).pan('«began to lift»-0.4', 0, 1.35, 2.6).pan('«found its door»-3.6', 1, 1.6, 3.4)
     b.mood({ dim: 0.18 })
     const fly = b.ramp([['«found its door»-3', 1, 2.5]])
     b.who('samuel', { x: -0.3, face: 1, nod: [['«began to lift»', 0.35], ['«found its door»-2.8', 0]], bow: [['«hovering»', 0.12]], go: [['«found its door»+0.2', 0.5, 1.6]] })
     b.party({ odd: -1.7, marigold: -1.1, chamel: -2.4 }, { later: true })
-    b.who('researcher', { x: 3.4, face: -1 })
+    // Who showed them the way
+    b.who('researcher', { x: 3.45, face: -1, nod: [['«found its door»-2', -0.1]] })
     b.set((c) => thing(c, 'key', 10), 0.12, { y: 1.42, w: 34, h: 14, below: 4, size: 0.62, res: 22, on: 'act', z: 0.8, in: '«began to lift»-0.4', out: '«found its door»-0.1', takes: 0.3, move: (s, t) => [1.78 * fly(t), 0.12 * Math.min(1, s / 6) + 0.12 * fly(t) + 0.02 * Math.sin(s * 2)] })
     b.light((s, t) => [0.12 + 1.7 * fly(t), 1.6 + 0.12 * fly(t)], 0, 0.3, 0.7, '«began to lift»-0.2')
     b.light(1.9, 1.72, 0.9, 0.9, '«found its door»-0.6', undefined, 0.5)
@@ -266,8 +267,11 @@ export const build = follows('20-khemrath', ({ beat }) => {
     stone(b)
     b.party({ marigold: { x: -1.7, do: [[1, 'cast']], nod: -0.2 }, samuel: { x: -2.6, nod: -0.2 }, chamel: { x: -3.3, nod: -0.2 } }, { later: true, alone: true })
     // As soon as he has fallen they are gone, one after the other, into nothing but ink
-    const gone = (n, more = 0) => `«It killed»+${(2.5 + n * 0.2 + more).toFixed(2)}`
-    pact(b, Object.fromEntries(Object.keys(PACT).map((name, n) => [name, name === 'qar' ? { do: [['«It killed»+1', 'fall']] } : { unravel: [gone(n), 0.9, 0, 1.15], to: gone(n, 0.95), leave: 0.15 }])))
+    const gone = (n, more = 0) => `«It killed»+${(2 + n * 0.28 + more).toFixed(2)}`
+    const others = Object.keys(PACT).filter((name) => name !== 'qar')
+    pact(b, Object.fromEntries(Object.keys(PACT).map((name, n) => [name, name === 'qar' ? { do: [['«It killed»+1', 'fall']] } : { to: gone(others.indexOf(name), 0.35), leave: 0.4 }])))
+    // They go up in swirls of ink, each of them where they stand
+    others.forEach((name, n) => [[0, 1.35, 0.055, -2.6], [0.2, 0.95, 0.045, -1.8], [-0.2, 0.7, 0.045, 1.6]].forEach(([dx, y, size, force], i) => b.drop(gone(n, 0.05 * i), PACT[name] + dx, y, size, force, 0.8)))
   }, { forms: 0.7 })
   // The same power for the poison and the cure
   beat('«came to their aid»-1.4', (b) => {
