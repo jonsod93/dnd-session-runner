@@ -1,7 +1,7 @@
 import { cage } from '../scenes/places'
 import { banner, spire } from '../scenes/props'
 import { portal } from './art'
-import { ash, capital, chamber, columns, hollow, khemrath, lockedDoor, moths, place, spears, stands, umbrial } from './sets'
+import { ash, capital, chamber, columns, hollow, khemrath, lockedDoor, moths, place, stands, umbrial } from './sets'
 import { building, endeavor, skullThrone } from './creatures'
 import { follows } from './story'
 import { thing } from './things'
@@ -219,8 +219,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     b.who('h4', { x: 0, face: 1, z: 0.3, do: [['«a song was»-0.8', 'talk', { speed: 0.4 }]], nod: [['«a song was»-0.8', -0.22, 1.4]] })
     b.crowd(['citizens.0', 'e6', 'd4', 'citizens.0'], [-3.4, -2.7, 2.3, 3], {})
     b.party({ odd: { x: -1.2 }, chamel: { x: -1.95 }, samuel: { x: 1.1, face: -1 }, marigold: { x: 1.6, face: -1 } }, { later: true, alone: true })
-    const king = b.who('hanged_king', { x: 0.2, face: -1, size: 1.7, y: -0.2, z: -3.2, back: 0.45, clean: false, from: '«The hanged kings»-0.4', enter: 3, nod: 0.2 })
-    spears(b, king, { size: 1.6, z: -4.2, dark: 0.42, in: '«The hanged kings»', takes: 3 })
+    b.who('hanged_king', { x: 0.2, face: -1, size: 1.7, y: -0.2, z: -3.2, back: 0.45, clean: false, from: '«The hanged kings»-0.4', enter: 3, nod: 0.2 })
   })
   // Every step resounds through time
   beat('«They walked the»', (b) => {

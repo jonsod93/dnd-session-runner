@@ -1,7 +1,7 @@
 import { altar } from '../scenes/places'
 import { portal } from './art'
 import { firstBeggar } from './creatures'
-import { hollow, kingsDoor, minarets, nooses, place, spears } from './sets'
+import { hollow, kingsDoor, minarets, nooses, place } from './sets'
 import { follows } from './story'
 
 // Shelf upon shelf, one row of vaults on top of the other
@@ -57,8 +57,7 @@ export const build = follows('13-shavezkora', ({ beat }) => {
     b.shot(-0.4, 1.9, 4.8).pan('«you go to him»-1', -0.6, 1.7, 4).pan('«Athonius»-1.6', -0.6, 1.6, 3.4).pan('«Athoneus»-1.6', -0.6, 1.6, 3.4).pan('«father was gone»-0.6', -0.4, 1.8, 4.6)
     ;[-2.2, -1.4, 0.2].forEach((x, i) => seen(b, `steward.${i}`, x, { from: 0.8 + i * 0.3, to: '«The beggars charge»+1', nod: -0.2, face: 1 }))
     b.light(-0.6, 3.2, 1.2, 0.6, 1, '«father was gone»+0.6')
-    const king = b.who('hanged_king', { x: -0.6, face: -1, z: -0.4, back: 0.35, from: '«The beggars charge»+1.6', to: '«knew the name»-0.6', do: [['«you go to him»', 'hold']] })
-    spears(b, king, { in: '«The beggars charge»+1.8', out: '«knew the name»-1', takes: 0.9, dark: 0.8, z: -0.9 })
+    b.who('hanged_king', { x: -0.6, face: -1, z: -0.4, back: 0.35, from: '«The beggars charge»+1.6', to: '«knew the name»-0.6', do: [['«you go to him»', 'hold']] })
     for (let n = 0; n < 5; n++) b.light((s, t) => { const u = ((t - b.T('«you go to him»')) * 0.11 + n / 5) % 1; return [-4 + 7 * u, 1.5 + 0.35 * Math.sin(u * 9 + n)] }, 0, 0.14, 0.7, '«you go to him»-0.4', '«knew the name»-1')
     b.who('ruler', { x: -0.6, face: -1, z: -0.4, from: '«knew the name»', enter: 1.6, to: '«father was gone»+1' })
     ;[-2.6, -1.5, -0.4, 0.7].forEach((x, i) => seen(b, `steward.${i}`, x, { from: '«father was gone»-0.2', face: i % 2 ? 1 : -1, nod: [['«father was gone»+1', 0.3]] }))
