@@ -191,26 +191,44 @@ export const blaze = (b, x, { low = () => 0, high = 66, flip = false, ...how } =
 export const lockedDoor = (b, x, how = {}) => b.set((c) => { portal(c, 62, 80, { seed: 5 }); c.translate(0, -34); c.save(); c.globalCompositeOperation = 'destination-out'; c.translate(0, 1.6); thing(c, 'keyhole', 35, { wide: 1.16 }); c.restore(); thing(c, 'keyhole', 32) }, x, { hand: 0, w: 80, h: 90, size: 1.1, on: 'act', z: -2, dark: 0.9, ...how })
 // Red moths, on the sheet of fire: with mood({ red: 1 }). k: how close they gather around
 // the point they circle.
-export const moths = (b, x, y, { count = 26, wide = 60, size = 4, gather = () => 0, seed = 1, ...how } = {}) => {
-  // Not too much red behind them, or there is nothing else to see
-  b.water({ cool: 5 })
+export const moths = (b, x, y, { count = 26, wide = 60, size = 4, gather = () => 0, burst = false, seed = 1, ...how } = {}) => {
+  // Barely any red behind them
+  b.water({ cool: 50 })
   return b.set((c, t) => {
   const k = gather(t)
   for (let i = 0; i < count; i++) {
     const a = t * (0.35 + 0.4 * hash(seed + i)) + i * 2.4
-    const r = wide * (0.25 + 0.75 * hash(seed * 3 + i)) * (1 - k * 0.88)
+    const r = wide * ((burst ? 0.25 - 0.22 * k : 0.25) + 0.75 * hash(seed * 3 + i)) * (1 - k * 0.88)
     // Close together they have the outline of somebody small, and not of a box
-    const [px, py] = [Math.cos(a) * r * (1 - 0.35 * k), (Math.sin(a * 1.6 + i) * (1 - k) + Math.sin(a) * 1.5 * k) * r * 0.62]
+    const [px, py] = [Math.cos(a) * r * (burst ? 1 - (0.6 - 0.35 * Math.sin(a)) * k : 1 - 0.35 * k), (burst ? Math.sin(a) * (1 + 0.5 * k) : Math.sin(a * 1.6 + i) * (1 - k) + Math.sin(a) * 1.5 * k) * r * 0.62]
     c.save()
     c.translate(px, py)
     c.rotate(0.7 * Math.sin(a * 1.3 + i * 5))
-    moth(c, size * 2.7 * (0.7 + 0.6 * hash(i * 7)), Math.abs(Math.sin(t * 7 + i)), i + seed)
+    moth(c, size * 2.7 * (0.7 + 0.6 * hash(i * 7)) * (burst ? 1 - 0.45 * k : 1), Math.abs(Math.sin(t * 7 + i)), i + seed)
     c.restore()
   }
 }, x, { y, w: wide * 2.3 + size * 3, h: wide * 0.75 + size * 1.5, below: wide * 0.75 + size * 1.5, on: 'blaze', live: true, res: 3, hand: 0, ...how })
 }
-// Ash that falls all the time
-export const ash = (b, k = 0.5) => b.set((c, t) => { c.fillStyle = '#110905'; for (let i = 0; i < 90; i++) { const u = (t * (0.035 + 0.03 * hash(i)) + hash(i + 40)) % 1; c.beginPath(); c.ellipse((hash(i + 90) - 0.5) * 300 + Math.sin(t * 0.7 + i) * 6, -170 * (1 - u), 0.9 + hash(i * 3), 0.6, i, 0, 7); c.fill() } }, 0, { w: 320, h: 176, on: 'act', z: -5, live: true, fps: 30, size: 1.1, k })
+// Ash that falls all the time: a few large flakes close by, and many small ones. They tumble, and leave
+// nothing behind in the water. k: how dense it looks
+const FLAKES = 44
+export const ash = (b, k = 0.5) => b.set((c, t) => {
+  for (let i = 0; i < 130; i++) {
+    const near = i < 15
+    const name = `flake.${near ? i : 12 + (i % (FLAKES - 12))}`
+    const long = near ? 5 + 4.5 * hash(i) ** 2 : 1.9 + 2.6 * hash(i * 3) ** 1.5
+    const u = (t * (near ? 0.05 + 0.02 * hash(i) : 0.032 + 0.026 * hash(i)) + hash(i + 40)) % 1
+    c.save()
+    c.globalAlpha = near ? 1 : 0.72 + 0.28 * hash(i * 5)
+    c.translate((hash(i + 90) - 0.5) * 320 + 26 * (u - 0.5) + Math.sin(t * 0.55 + i) * (near ? 8 : 5), -182 * (1 - u))
+    c.rotate(i * 2.1 + 0.9 * Math.sin(t * 0.5 + i * 1.3) + t * 0.12 * (i % 2 ? 1 : -1))
+    c.scale(1, 0.45 + 0.55 * Math.abs(Math.cos(t * 0.8 + i * 2)))
+    const high = long / Math.max(1, wideAt(name, 1))
+    c.translate(0, high / 2)
+    thing(c, name, high)
+    c.restore()
+  }
+}, 0, { w: 330, h: 184, on: 'act', crisp: true, hand: 0, res: 4, z: -5, live: true, fps: 40, size: 1.1, k: 0.3 + k })
 
 // The sea: a few rows of waves, the last ones in front of everything. y: how high it stands
 export const sea = (b, { y = 0, rows = 3, body = 0.5, front = 1, x = 0, half = 260, still = 0.6, ...how } = {}) => {

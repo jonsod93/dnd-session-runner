@@ -141,7 +141,7 @@ export async function tell(play, recording, write) {
       // Something from the flat scenes: draw(ctx, t) in their units, at x, y in metres.
       // on: 'mid' for a pale backdrop, 'far' paler still, 'act' among the people, 'near'
       // close by and out of focus. in, out: when it is there, and how long that takes.
-      set(draw, x = 0, { on = 'mid', y, z, size = 1, flip = false, in: begin, out, takes = 1.6, k = 1, move, turn, ...how } = {}) {
+      set(draw, x = 0, { on = 'mid', y, z, size = 1, flip = false, in: begin, out, takes = 1.6, k = 1, move, turn, crisp = false, ...how } = {}) {
         const it = drawn(draw, { res: on === 'near' ? 1 : 2.6, ...how })
         const [a, c] = [T2(begin, from - 1), T2(out, Infinity)]
         if (Number.isNaN(a)) return it.object
@@ -159,7 +159,7 @@ export async function tell(play, recording, write) {
           // Backdrops form and melt with their place. The rest does so by itself.
           const whole = on === 'mid' || on === 'far' ? 1 : (a <= from ? ease((t - from) / 1.3) : 1) * (to < Infinity ? 1 - ease((t - to + 0.8) / 0.8) : 1)
           return own * alone * whole * (1 - ease((t - c) / takes))
-        }, { sheet: on, sharp: false })
+        }, { sheet: on, sharp: crisp })
         return it.object
       },
       // Any other object. how(t) in seconds into the beat: how solid it is, after moving it.

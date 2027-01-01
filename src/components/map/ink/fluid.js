@@ -108,7 +108,7 @@ const FLOW = `${COMMON}
     float vein = noise(p * vec2(8., 5.) + vec2(noise(p * 3. + uTime * .05) * 2.2, uTime * .06));
     ember += max(0., blaze * (.75 + 1.5 * noise(p * 6.5 - uTime * .07) * (.6 + .7 * noise(p * 15.))) - ember) * (1. - exp(-5. * uDt));
     ink += max(0., blaze * smoothstep(.5, .78, vein) * .95 - ink) * (1. - exp(-4. * uDt));
-    pale += ember * smoothstep(.45, .05, ember) * uCool * .12 * uDt;
+    pale += ember * smoothstep(.45, .05, ember) * min(uCool, 7.) * .12 * uDt;
     for (int i = 0; i < ${DROPS}; i++) { vec4 d = uDrops[i]; vec2 q = p - vec2(d.x * uAspect, d.y); ink += smoothstep(0., 1.5, abs(d.w)) * 16. * uDt * smoothstep(1., .1, length(q) / d.z * 1.3); }
     vec2 b = p - vec2(uBurst.x * uAspect, uBurst.y);
     ink += step(.01, uBurst.w) * 9. * uDt * smoothstep(1., .2, length(b) / uBurst.z * 2.2) * step(.45, noise(p * 60.));

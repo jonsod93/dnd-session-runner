@@ -3,7 +3,8 @@ import { ash, columns, moths, place, sea, velzarath, vessel } from './sets'
 import { follows } from './story'
 import { thing } from './things'
 
-const sign = (c) => { c.fillStyle = c.strokeStyle = '#110905'; c.fillRect(-21, -76, 3.4, 76); c.fillRect(-24, -72, 36, 3); c.fillRect(-13, -64, 27, 26); c.globalCompositeOperation = 'destination-out'; c.lineWidth = 1.9; c.beginPath(); c.moveTo(-5, -60); c.lineTo(-5, -43); c.moveTo(-9, -56); c.lineTo(-1, -56); c.moveTo(-11, -48); c.quadraticCurveTo(-5, -40, 1, -48); c.stroke(); c.beginPath(); c.moveTo(8, -57); c.quadraticCurveTo(4, -49, 8, -47); c.quadraticCurveTo(12, -49, 8, -57); c.fill(); c.globalCompositeOperation = 'source-over' }
+// The post it hangs from
+const post = (c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-3.4, 2); c.lineTo(-2.5, -60); c.lineTo(-2.2, -112); c.lineTo(0, -115); c.lineTo(2.3, -112); c.lineTo(2.6, -58); c.lineTo(3.2, 2); c.fill() }
 
 export const build = follows('18-velzarath', ({ beat }) => {
   beat('«The land of»-0.6', (b) => {
@@ -16,7 +17,8 @@ export const build = follows('18-velzarath', ({ beat }) => {
   // The savages had paperwork
   beat('«At the anchor»', (b) => {
     velzarath(b, 1.6, { size: 1.25, y: -0.6, dark: 0.55 })
-    b.set(sign, 3.45, { w: 60, h: 80, size: 1.35, on: 'act', z: -1.4 })
+    b.set(post, 2.62, { w: 20, h: 118, on: 'act', z: -1.4 })
+    place(b, 'sign.0', 3.3, 54, { y: 1.72, on: 'act', z: -1.4, res: 8 })
     b.shot(0.6, 1.6, 4.2).pan('«a letter waiting»-0.6', 0.8, 1.3, 2.9).pan('«Cargo for her»', 0.7, 1.6, 4)
     b.mood({ dim: 0.14 })
     ash(b, 0.35)
@@ -94,8 +96,9 @@ export const build = follows('18-velzarath', ({ beat }) => {
     b.shot(-0.2, 1.4, 3.8).pan('«and was gone»-0.8', 0.4, 1.8, 4.8, 2)
     b.party({ odd: -1.3, samuel: -2.2, marigold: { x: -1.7 }, chamel: -2.9 }, { later: true, alone: true })
     b.who('kestrell', { x: 0.6, face: -1, sheet: 'blaze', z: 0.4, bow: [['«She welcomed them»+0.2', 0.45], ['«She welcomed them»+2', 0]], to: '«and was gone»-0.8', leave: 0.7 })
-    const off = b.ramp([['«and was gone»-0.9', 1, 0.01], ['«and was gone»-0.6', 0, 1.8]])
-    moths(b, 0.6, 0.9, { count: 110, wide: 170, size: 5, gather: off, in: '«and was gone»-1.1', out: '«and was gone»+0.8', takes: 0.9 })
+    // They are there in her shape before she is gone, and only then they fly
+    const off = b.ramp([[0, 1, 0.01], ['«and was gone»-0.7', 0, 2]])
+    moths(b, 0.6, 0.68, { count: 110, wide: 170, size: 5, burst: true, gather: off, in: '«and was gone»-1.5', out: '«and was gone»+0.9', takes: 0.6 })
     b.who('lover', { x: 2.4, face: -1, as: 'crouch', nod: 0.3 })
   }, { forms: 0.8 })
   // When it gets bored
