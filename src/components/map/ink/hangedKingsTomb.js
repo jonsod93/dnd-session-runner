@@ -136,15 +136,15 @@ export const build = follows('07-the-hanged-kings-tomb', ({ beat }) => {
   })
   // Saved by an overdue loan
   beat('«left bleeding»-1.4', (b) => {
-    b.shot(0, 1.6, 4.1).pan('«talking raven»-0.8', 1, 1.6, 3.4).pan('«stolen a library»-0.8', 0.4, 1, 2.4).pan('«Stranded on an»-0.4', 0.4, 2.1, 5.2)
+    b.shot(0, 1.6, 4.1).pan('«talking raven»-2.2', 0.7, 1.8, 4).pan('«stolen a library»-0.8', 0.4, 1, 2.4).pan('«Stranded on an»-0.4', 0.4, 2.1, 5.2)
     b.mood({ dim: 0.1 }).grass(6)
     woods(b, [[-4.4, 71, 170, 1.2], [-2.6, 73, 190, 1.2]])
     b.party({ odd: { x: -0.6, as: 'kneel', nod: 0.2 }, samuel: { x: -1.7, as: 'kneel', nod: 0.3 }, marigold: { x: 0.1, gap: -0.62, nod: [['«stolen a library»', 0.35]] }, chamel: { x: -2.6, as: 'kneel', nod: 0.4 } })
     place(b, 'crates', 1.7, 42, { on: 'act', z: -0.4, res: 6 })
-    const land = b.ramp([['«talking raven»-0.8', 1, 2.6]])
+    const land = b.ramp([['«talking raven»-3.4', 1, 4.3]])
     const sits = b.ramp([['«talking raven»+0.7', 1, 0.7]])
-    b.set((c, t) => raven(c, t, { flying: 1 - 0.7 * land(t) }), 1.7, { w: 100, h: 60, below: 24, size: 0.72, on: 'act', z: 0.2, live: true, hand: 0, res: 5, flip: true, in: '«talking raven»-0.9', takes: 0.5, k: (s, t) => 1 - sits(t), move: (s, t) => [(1 - land(t)) * 3, 0.95 + (1 - land(t)) * 2.2] })
-    b.set((c, t) => khraff(c, t), 1.98, { y: 0.87, w: 52, h: 38, below: 5, hand: 0, res: 14, on: 'act', z: 0.2, live: true, fps: 30, flip: true, k: (s, t) => sits(t) })
+    b.set((c, t) => raven(c, t, { lands: land(t) }), 1.75, { w: 84, h: 44, below: 44, size: 1, on: 'act', z: 0.2, live: true, fps: 60, hand: 0, res: 7, flip: true, in: '«talking raven»-3.4', takes: 0.4, k: (s, t) => 1 - sits(t), move: (s, t) => { const far = 1 - land(t); return [3.9 * far, 1.78 + 1.3 * far ** 1.3 + 0.07 * Math.sin(t * 10) * far] } })
+    b.set((c, t) => khraff(c, t), 1.62, { y: 1.22, w: 52, h: 38, below: 5, hand: 0, res: 14, on: 'act', z: 0.2, live: true, fps: 30, flip: true, k: (s, t) => sits(t) })
     // What it was all about
     b.set((c) => { c.fillStyle = '#110905'; c.rotate(-0.15); c.fillRect(-9, -13, 18, 22) }, 1.02, { y: 0.3, w: 40, h: 24, below: 20, size: 0.75, on: 'act', z: 0.7, in: '«stolen a library»-0.6' })
     vessel(b, 5.2, { size: 0.8, y: -0.1, in: '«Stranded on an»-0.4', takes: 2.4, dark: 0.7, move: (s, t) => [-Math.max(0, t - b.T('«Stranded on an»')) * 0.14, 0] })

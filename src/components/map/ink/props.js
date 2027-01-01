@@ -2,7 +2,6 @@ import {
   BoxGeometry, BufferAttribute, BufferGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, Matrix4, Mesh, OctahedronGeometry, Path, PlaneGeometry, Quaternion, ShaderMaterial, Shape, ShapeGeometry, Vector3,
 } from 'three'
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js'
-import { NIGHTMARE } from '../scenes/traced'
 import { air, inkMaterial } from './ink'
 import { glowing } from './stage'
 import { drawn } from './drawn'
@@ -247,7 +246,7 @@ export function pediment(w = 7.6, h = 1.15) {
   return new Mesh(extrude(s, 0.3), solid())
 }
 
-// A flat shape from an outline drawn by hand, as in scenes/traced.js. y goes down there.
+// A flat shape from an outline drawn by hand. y goes down there.
 export function cutOut(d, scale, { density = 1 } = {}) {
   // Traced with straight cuts, but not to be seen that way
   d = d.split('M').filter(Boolean).map((loop) => `M${soften(loop.replace(/Z/g, '').split('L').map((p) => p.split(',').map(Number))).map((p) => p.map((v) => v.toFixed(2)).join()).join('L')}Z`).join('')
@@ -294,14 +293,3 @@ export function eyes() {
   return { object: g, open(k) { ink.uniforms.uOpen.value = k } }
 }
 
-// The Nightmare whose corpse they find later on, 3.3 high. Not in any scene yet.
-export function nightmare() {
-  const object = cutOut(NIGHTMARE, 3.3 / 115)
-  return {
-    object,
-    step(t) {
-      object.rotation.z = 0.025 * Math.sin(t * 1.7)
-      object.scale.set(1 + 0.012 * Math.sin(t * 2.3), 1 + 0.02 * Math.sin(t * 1.9), 1)
-    },
-  }
-}

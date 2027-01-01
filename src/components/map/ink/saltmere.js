@@ -1,5 +1,5 @@
 import { werewolf } from './creatures'
-import { bed, blanket, fog, mill, rain } from '../scenes/places'
+import { fog, mill, rain } from '../scenes/places'
 import { DECK, chamber, homes, pier, place, sea, stands, vessel } from './sets'
 import { follows } from './story'
 
@@ -20,9 +20,8 @@ export const build = follows('05-saltmere', ({ beat }) => {
   beat('«A woman remembered»', (b) => {
     chamber(b, 3, { shelves: false })
     b.shot(0.2, 1.5, 3.9).pan('«while awake»', 1.1, 1.1, 2.7)
-    b.set((c) => bed(c), 1.3, { w: 80, h: 40, size: 1.35, on: 'act', z: -0.6 })
-    b.who('merrick', { x: 1.75, y: 0.42, z: 0, do: [[-9, 'lie']], face: 1, nod: [['«Asleep he was»', -0.2], ['«Asleep he was»+1.6', 0.1]], clean: false })
-    b.set((c) => blanket(c), 1.45, { w: 80, h: 40, size: 1.35, on: 'act', z: 0.8, dark: 1.7 })
+    place(b, 'bed.0', 1.45, 50, { res: 8, on: 'act', z: 0.3 })
+    b.who('merrick', { x: 1.8, y: 0.82, tilt: () => -0.24, z: 0, do: [[-9, 'lie']], face: 1, nod: [['«Asleep he was»', -0.2], ['«Asleep he was»+1.6', 0.1]], clean: false })
     b.who('citizens.3', { x: -0.5, face: 1, z: 0.3, do: [[1, 'talk'], ['«while awake»', 'stand']] })
     b.party({ samuel: { x: -1.6, nod: 0.05 }, marigold: -2.3 })
     b.light(1.2, 1.8, 0.9, 0.22)

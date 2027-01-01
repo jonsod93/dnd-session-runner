@@ -32,11 +32,11 @@ const BODIES = {
   CAPTAIN: { body: 'h5', ...HOOD, k: 0.95 }, RESEARCHER: { body: 'h5' },
 }
 const SEVERAL = {
-  PIRATES: [{ body: 'h2', ...HOOD }, { body: 'h5' }, { body: 'd3', held: 'axe' }],
+  PIRATES: [{ body: 'h2', ...HOOD, held: 'scimitar' }, { body: 'h5', held: 'scimitar' }, { body: 'd3', held: 'axe' }],
   SAILORS: [{ body: 'h2', head: 'h1', k: 0.96 }, { body: 'd3', k: 0.98 }, { body: 'h1', head: 'h3', k: 0.98 }],
   VAMPIRES: [{ body: 'h1', ...HOOD }, { body: 'e4', head: 'h5' }],
   BLIGHTED: [{ body: 'h2', ...HOOD, k: 0.95 }, { body: 'h1', k: 0.95 }, { body: 'h4', k: 0.95 }],
-  HOBGOBLINS: [{ body: 'u6', held: undefined }, { body: 'u1', held: undefined, shield: undefined }, { body: 'u3', held: 'axe', k: 1.03 }, { body: 'u2', held: 'sword', shield: undefined, k: 0.97 }],
+  HOBGOBLINS: [{ body: 'u6', held: undefined }, { body: 'u1', held: undefined, shield: undefined }, { body: 'u3', held: 'axe', k: 1.03 }, { body: 'u2', held: 'scimitar', shield: undefined, k: 0.97 }],
   // Two girls and two boys. Kestrell is the one in red
   CHILDREN: [{ body: 'kestrell', head: 'h4', k: 0.95 }, { body: 'kestrell', k: 0.88 }, { body: 'lad' }, { body: 'tyke' }],
   CITIZENS: [{ body: 'h6', ...HOOD }, { body: 'h4' }, { body: 'h2' }, { body: 'h5' }],
@@ -81,7 +81,7 @@ const SPECIAL = {
   first_keeper: () => ({ body: 'e6', k: 1.05 }),
   flame_keeper: () => ({ body: 'e4', k: 1.03 }),
   // Sent to silence them
-  cutthroat: () => ({ ...look('SCOUT'), body: 'h2', head: 'h2', k: 1, cape: 0, held: 'axe', woman: false }),
+  cutthroat: () => ({ ...look('SCOUT'), body: 'h2', head: 'h2', k: 1, cape: 0, held: 'kris', woman: false }),
   smith: (i) => ({ body: ['u6', 'u1'][i % 2], held: 'hammer', seed: 50 + i * 7 }),
   illithid: () => ({ body: 'illithid', k: 1.06 }),
   calai: () => ({ body: 'calai', k: 0.97 }),
@@ -96,8 +96,11 @@ const SPECIAL = {
   goblin: (i) => [{ body: 'n1', held: 'knife' }, { body: 'n3', held: 'axe', k: 1.04 }, { body: 'n6', k: 0.98 }][i % 3],
   goblin_queen: () => ({ body: 'n4', head: 'n5', k: 1.28, diadem: 0.8 }),
   servant: () => ({ body: 'h1', k: 0.94, height: 54, seed: 34, hat: 'short', robe: 0.3 }),
-  little_odd: () => ({ body: 'tyke', k: 0.95 }),
+  little_odd: () => ({ body: 'elder' }),
+  // Eric's, in Shadara's Cove, and the deckhand who falls ill on the Desert Rose
+  erics_son: () => ({ body: 'younger' }),
+  tilo: () => ({ body: 'tilo' }),
   odds_mother: () => ({ body: 'h6', head: 'h4', k: 0.96, height: 54, seed: 232, hat: 'bun', robe: 0.95, woman: true }),
-  raider: (i) => ({ ...[{ body: 'o2' }, { body: 'o1', head: 'o2' }, { body: 'o5', head: 'o4' }, { body: 'n3' }][i % 4], k: 1.08, held: 'sword', height: 66, seed: 61 }),
+  raider: (i) => ({ ...[{ body: 'o2' }, { body: 'o1', head: 'o2' }, { body: 'o5', head: 'o4' }, { body: 'n3' }][i % 4], k: 1.08, held: 'battered', height: 66, seed: 61 }),
   friend_bard: () => ({ body: 'h1', height: 56, build: 0.9, seed: 231, hat: 'shaggy', robe: 0.2, coat: 0.6, violin: true }),
 }

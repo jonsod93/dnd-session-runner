@@ -2,7 +2,7 @@ import { paste } from './cutout'
 import { INK } from '../scenes/figures'
 import { fur, limb, shape, spline } from './art'
 import { hash } from './hash'
-import { rippling } from './things'
+import { pinned, rippling } from './things'
 
 // Animals and things, drawn for a whole screen. In the units of the flat scenes, with the
 // ground at 0,0 and facing right.
@@ -13,57 +13,12 @@ const line = (c, points) => { c.beginPath(); points.forEach(([x, y], i) => (i ? 
 const coat = (c, points, how) => { const o = spline(points, { closed: true }); shape(c, o); fur(c, o, how) }
 const eye = (c, x, y, r) => cut(c, () => { c.beginPath(); c.ellipse(x, y, r, r * 0.62, 0.3, 0, 7); c.fill() }, 0.95)
 
-// A raven, on the wing or not. flying: 1 to 0
-export function raven(c, t, { flying = 1 } = {}) {
-  c.fillStyle = c.strokeStyle = INK
-  c.lineCap = 'round'
-  const tilt = 0.32 * (1 - flying)
-  c.save()
-  c.translate(0, -7 * (1 - flying) - 2)
-  // Legs
-  if (flying < 0.6) for (const x of [-1, 4]) { limb(c, spline([[x, -2], [x + 1.4, 3], [x + 0.6, 8.6]]), (k) => 1.3 - 0.7 * k); for (const [dx, dy] of [[5.4, 0.6], [4, 1.6], [-3.6, 0.8], [2, 1.8]]) limb(c, spline([[x + 0.6, 8], [x + 0.6 + dx * 0.6, 8.2], [x + 0.6 + dx, 8.6 + dy]]), (k) => 0.7 * (1 - k) + 0.12) }
-  c.rotate(-tilt)
-  const beat = Math.sin(t * 7)
-  // A wing: an arm, and feathers like fingers. far: the one behind
-  const wing = (far) => {
-    const a = (beat * (far ? 0.86 : 1) * 0.95 - 0.25) * flying
-    c.save(); c.translate(far ? 2 : -1, -6); c.rotate(-a * 0.8)
-    const up = -1
-    for (let i = 0; i < 15; i++) {
-      const k = i / 14
-      const root = [lerp(4, -20, k), up * (3 + 11 * Math.sin(k * 2.2))]
-      const way = lerp(1.2, -0.42, k ** 1.3) + 0.05 * Math.sin(i * 3)
-      const l = lerp(9, 27, k ** 0.8) * (1 - 0.1 * hash(i))
-      const tip = [root[0] - Math.cos(way) * l, root[1] + Math.sin(way) * l * 0.95 - 2 * k]
-      limb(c, spline([root, [lerp(root[0], tip[0], 0.55), lerp(root[1], tip[1], 0.5) - 1], tip], { fine: 5 }), (u) => (i > 9 ? 1.45 : 2) * Math.sin(Math.PI * (0.2 + 0.78 * u)) + 0.15)
-    }
-    limb(c, spline([[5, 0], [-2, -9], [-12, -14], [-21, -13]], { fine: 6 }), (k) => 4.4 - 2.8 * k)
-    c.restore()
-  }
-  if (flying > 0.25) wing(true)
-  // Wedge of a tail
-  for (let i = 0; i < 7; i++) { const a = (i - 3) * 0.075; limb(c, spline([[-14, -2], [-24, -1 + a * 14], [-34 + Math.abs(i - 3) * 1.6, 1.6 + a * 32]], { fine: 5 }), (k) => 1 + 1.1 * Math.sin(Math.PI * k * 0.9)) }
-  const body = spline([[13, -13], [8.6, -17.4], [3, -14.6], [-4, -10.4], [-12, -6], [-18, -1.4], [-13, 1.4], [-5, 3.4], [3, 2.4], [9, -2], [12.6, -7]], { closed: true })
-  shape(c, body)
-  fur(c, body, { long: (k, x, y) => (x > 7 && y > -9 ? 3 : 1.1), every: 0.6, lean: 1.1, droop: 0.4, seed: 61 })
-  c.save(); c.translate(12, -13); c.rotate(tilt * 0.8 + 0.05 * Math.sin(t * 1.3)); c.translate(-12, 13)
-  const head = spline([[6, -11], [6, -16.6], [9.4, -20.4], [13.6, -20.8], [17, -18.8], [18.6, -16], [18, -12.6], [14, -9], [9, -8]], { closed: true })
-  shape(c, head)
-  fur(c, head, { long: (k, x, y) => (y > -12 ? 3.4 : 0.5), every: 0.6, lean: 0.9, droop: 0.8, seed: 63 })
-  // Heavy beak, a little open: it talks
-  const open = 1.1 + 0.9 * Math.max(0, Math.sin(t * 5)) * (1 - flying)
-  shape(c, spline([[15.4, -18.8], [21, -19], [26.4, -17.2], [29.6, -13.8], [27, -14.8], [22, -14.8], [16, -14.4]], { closed: true, fine: 5 }))
-  shape(c, spline([[15.6, -14.6], [21, -14.4 + open * 0.5], [26, -13.8 + open], [21, -12.2 + open * 0.6], [15.6, -12]], { closed: true, fine: 5 }))
-  eye(c, 14, -17, 1.05); c.beginPath(); c.arc(14.2, -17, 0.45, 0, 7); c.fill()
-  cut(c, () => { c.lineWidth = 0.35; line(c, spline([[18, -17.4], [21.4, -17.4], [24, -16.6]])) }, 0.7)
-  c.restore()
-  if (flying > 0.25) wing(false)
-  else {
-    // Folded, feather by feather
-    for (let i = 0; i < 8; i++) limb(c, spline([[4 - i * 1.6, -9 + i * 0.5], [-8 - i * 1.6, -5.6 + i * 0.7], [-21 - i * 1.1, 0.4 + i * 0.1]], { fine: 5 }), (k) => 1.8 * Math.sin(Math.PI * (0.15 + 0.8 * k)))
-    cut(c, () => { c.lineWidth = 0.34; for (let i = 0; i < 6; i++) line(c, spline([[3 - i * 1.8, -8 + i], [-7 - i * 1.7, -4.6 + i * 0.9], [-17 - i * 1.4, -0.4 + i * 0.4]])) }, 0.55)
-  }
-  c.restore()
+// A raven on the wing, looking right, around its own body. Five drawings, one after the other: with its
+// wings up, on their way down and below it, and with its claws out to land. lands: 0 to 1
+const BEATS = [[0, [399, 256]], [1, [1208, 230]], [4, [1188, 799], true], [1, [1208, 230]]]
+export function raven(c, t, { lands = 0 } = {}) {
+  const [kind, body, flip] = lands > 0.72 ? [3, [338, 850]] : BEATS[Math.floor(t * 6.5) % BEATS.length]
+  pinned(c, `raven.${kind}`, 0.082, body, { flip, tone: INK })
 }
 
 // ── Things ───────────────────────────────────────────────────────────────────

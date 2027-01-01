@@ -181,8 +181,9 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     hollow(b, 41)
     b.mood({ red: 1 }, 0, undefined, 0.1)
     b.shot(-0.2, 1.6, 4.4).pan('«to a print»-0.6', 0.9, 0.9, 2.4).pan('«with help from»-0.4', 1, 1.6, 4.2)
-    // On the wall, as it ran: [x, y, how large]
-    b.set((c) => { c.fillStyle = '#000'; for (const [x, y, r] of [[0, -6, 5.2], [-9.5, -13, 2.1], [8.2, -10.5, 1.5]]) { c.beginPath(); c.moveTo(x + r * 0.06, y - r * 2.5); c.bezierCurveTo(x + r * 0.2, y - r * 1.5, x + r * 1.02, y - r * 0.75, x + r, y + r * 0.1); c.bezierCurveTo(x + r * 0.98, y + r * 1.32, x - r * 0.98, y + r * 1.34, x - r, y + r * 0.08); c.bezierCurveTo(x - r * 1.04, y - r * 0.8, x - r * 0.14, y - r * 1.5, x + r * 0.06, y - r * 2.5); c.fill() } }, 1.3, { y: 0.66, w: 44, h: 26, below: 6, res: 12, hand: 0, on: 'blaze', z: 0.6, in: '«to a print»-0.8' })
+    // On the wall, and what came down from it
+    place(b, 'liquid.6', 1.3, 24, { y: 0.62, res: 10, on: 'blaze', z: 0.6, in: '«to a print»-0.8' })
+    place(b, 'liquid.14', 1.35, 9, { y: -0.02, res: 8, on: 'blaze', z: 0.6, in: '«to a print»-0.4' })
     b.party({ odd: { x: 0.1, do: [['«to a print»+0.6', 'kneel'], ['«with help from»', 'stand']] }, samuel: -0.9, marigold: -0.4, chamel: -1.8 }, { later: true, walk: 1, takes: 3 })
     b.who('matriarch', { x: 2.4, face: -1, from: '«with help from»-0.4', z: -0.4 })
     b.who('eldrina', { x: 3.2, face: -1, from: '«with help from»', raised: [['«with help from»+1.4', 0.8]] })
@@ -192,7 +193,8 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     b.mood({ red: 1, dim: 0.16 }, 0, undefined, 0.1)
     b.shot(0.3, 1.5, 4).pan('«She was the»-0.6', 1.6, 1.5, 2.8)
     const run = b.ramp([[0.1, 1, 2]])
-    b.set((c, t) => { const k = run(t); c.strokeStyle = '#000'; c.lineCap = 'round'; c.lineWidth = 3; c.beginPath(); for (let i = 0; i <= 60 * k; i++) c.lineTo(-120 + i * 3.2, -6 + 5 * Math.sin(i * 0.3) * (1 - i / 62)); c.stroke() }, 0, { y: 0.1, w: 260, h: 24, below: 10, on: 'blaze', z: 0.5, live: true })
+    // From one smear to the next, all the way to her
+    b.set((c, t) => { c.save(); c.beginPath(); c.rect(-140, -40, 14 + 186 * run(t), 60); c.clip(); for (const [x, name, high, flip] of [[-98, 'liquid.3', 8, false], [-62, 'liquid.14', 7, true], [-22, 'liquid.3', 7, false], [12, 'liquid.14', 6, false], [40, 'liquid.3', 8, true]]) { c.save(); c.translate(x, 4); thing(c, name, high, { flip, tone: '#000' }); c.restore() } c.restore() }, 0, { y: 0.06, w: 290, h: 30, below: 10, hand: 0, res: 7, on: 'blaze', z: 0.5, live: true })
     b.who('fellcrest', { x: 2.1, face: 1, turns: [['«She was the»-0.8', -1]] })
     // The mask she wore as the Weaver
     const falls = b.ramp([['«She was the»+0.9', 1, 1.1]])

@@ -75,29 +75,60 @@ export function hairMap(c, high, needle) {
   c.restore()
 }
 
-// A blood blossom, around the middle of its flower. open: 0 to 1, turn: which way it leans
-const HEART = [1385, 690]
-export function blossom(c, size, open, turn = 0, tone = '#000') {
-  if (open <= 0) return
-  const [x, y, w, h] = boxes.blossom
-  const k = (size * 2.1 * (0.3 + 0.7 * open)) / h
+// Held by one point of its drawing, which comes at 0,0. k: how large, in units to a pixel. turn: in radians
+export function pinned(c, name, k, [x, y], { flip = false, turn = 0, squeeze = 1, tone = INKED } = {}) {
   c.save()
   c.rotate(turn)
-  c.scale(k * (0.55 + 0.45 * open), k)
-  c.translate(x + w / 2 - HEART[0], y + h - HEART[1])
-  thing(c, 'blossom', h, { tone })
+  c.scale((flip ? -k : k) * squeeze, k)
+  c.translate(-x, -y)
+  paste(c, [name], tone)
   c.restore()
 }
 
-// A vine that hangs down from 0,0, so long
-export function vine(c, long, flip = false) {
-  const wide = long / wideAt('vine', 1)
+// A blood blossom, held by its stem. open: 0 to 1, a bud at first. turn: which way it grows. kind: 0 to 5 up
+// from there, 6 hangs down. Each is another side of the same flower
+const STEMS = [[253, 753], [566, 750], [893, 733], [202, 901], [446, 975], [894, 999], [1362, 647]]
+const BUD = [1113, 811]
+export function blossom(c, size, open, turn = 0, kind = 0, tone = '#000') {
+  if (open <= 0) return
+  const k = (size * 1.9) / 275
+  if (open < 0.45) return pinned(c, 'bloom.7', k * (0.25 + 1.3 * open), BUD, { turn: turn + (kind === 6 ? 2.6 : -0.45), tone })
+  const wide = (open - 0.45) / 0.55
+  pinned(c, `bloom.${kind}`, k * (0.72 + 0.28 * wide), STEMS[kind], { turn, squeeze: 0.66 + 0.34 * wide, tone })
+}
+
+// A vine that hangs down from 0,0, so long. kind: 0 two around each other, 1 with curls, 2 with a great many
+// leaves, 3 the thinnest, that was drawn lying down
+export function vine(c, long, kind = 3, flip = false) {
   c.save()
-  c.scale(flip ? -1 : 1, 1)
-  c.rotate(Math.PI / 2)
-  c.translate(long / 2, wide / 2)
-  thing(c, 'vine', wide)
+  if (kind < 3) {
+    c.translate(0, long)
+    thing(c, `creeper.${kind}`, long, { flip })
+  } else {
+    const wide = long / wideAt('vine', 1)
+    c.scale(flip ? -1 : 1, 1)
+    c.rotate(Math.PI / 2)
+    c.translate(long / 2, wide / 2)
+    thing(c, 'vine', wide)
+  }
   c.restore()
+}
+
+// The swords, held by the grip with the point up: where the hand is, and the point
+const STEEL = [[[134, 235], [134, 960]], [[312, 241], [241, 914]], [[497, 268], [496, 936]], [[680, 227], [679, 956]], [[889, 268], [810, 939]], [[1063, 279], [1060, 926]], [[1214, 246], [1271, 939]], [[1403, 195], [1403, 971]]]
+export function steel(c, kind, long, tone = INKED) {
+  const [hand, tip] = STEEL[kind]
+  const [dx, dy] = [tip[0] - hand[0], tip[1] - hand[1]]
+  pinned(c, `steel.${kind}`, long / Math.hypot(dx, dy), hand, { turn: -Math.PI / 2 - Math.atan2(dy, dx), tone })
+}
+// What is around it then: [left, top, right, bottom]
+export function steelBox(kind, long) {
+  const [hand, tip] = STEEL[kind]
+  const [dx, dy] = [tip[0] - hand[0], tip[1] - hand[1]]
+  const [k, a] = [long / Math.hypot(dx, dy), -Math.PI / 2 - Math.atan2(dy, dx)]
+  const [x, y, w, h] = boxes[`steel.${kind}`]
+  const all = [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].map(([u, v]) => [(u - hand[0]) * k, (v - hand[1]) * k]).map(([u, v]) => [u * Math.cos(a) - v * Math.sin(a), u * Math.sin(a) + v * Math.cos(a)])
+  return [Math.min(...all.map((p) => p[0])) - 6, Math.min(...all.map((p) => p[1])) - 6, Math.max(...all.map((p) => p[0])) + 6, Math.max(...all.map((p) => p[1])) + 6]
 }
 
 // ── Pillars ──────────────────────────────────────────────────────────────────

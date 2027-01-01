@@ -1,25 +1,25 @@
 import { butterfly, treant } from './creatures'
-import { nightmare, shard } from './props'
+import { shard } from './props'
 import { creeping, greens, minarets, palms, place, stands } from './sets'
 import { follows } from './story'
+import { thing } from './things'
 
-const LIES = [2.75, -0.42, 0.17] // where it fell, with its head towards them and its hind legs on the ground
-const dreamt = (b, x, { begin, until, size = 1, back = 0.6, y = 0 }) => { const it = nightmare(); b.thing(it.object, (s, o, t) => { it.step(t * 0.4); o.position.set(x, y, -3); o.scale.multiplyScalar(size); return back }, { in: begin, out: until, takes: 1.6 }) }
+// As he had seen it in his dreams, breathing. kind: 0 standing, 5 in a leap
+const dreamt = (b, x, { kind = 0, high = 100, begin, until, dark = 0.5, y = 0, move }) => b.set((c, t) => { c.rotate(0.02 * Math.sin(t * 0.7)); c.scale(1 + 0.01 * Math.sin(t * 0.9), 1 + 0.016 * Math.sin(t * 0.8)); thing(c, `nightmare.${kind}`, high) }, x, { y, w: 180, h: high + 8, below: 6, res: 5, hand: 0, on: 'act', z: -3, dark, live: true, fps: 30, in: begin, out: until, takes: 1.6, move })
 
 export const build = follows('10-the-corpse-of-a-nightmare', ({ beat }) => {
   beat('«Deep in the»', (b) => {
     greens(b, 31)
     b.mood({ night: 0.35, dim: 0.14, back: 1.3 }).mood({ dim: 0.4 }, '«He had seen its»', '«Naturally they»')
     b.shot(0.4, 1.5, 4.4).pan('«Too many wrong»', 1.6, 1.2, 3.2).pan('«He had seen its»-0.4', 0, 2, 4.8).pan('«Naturally they»-0.6', 0.4, 1.2, 3.4).pan('«crept out from»-0.6', 0.6, 1.1, 4)
-    const body = nightmare()
-    b.thing(body.object, (s, o) => { o.position.set(LIES[0], LIES[1], -0.6); o.rotation.z = LIES[2]; o.scale.set(0.95, 0.58, 1); return 1 }, { in: 0.6, takes: 1.6 })
+    place(b, 'nightmare.7', 2.85, 52, { y: -0.1, res: 7, on: 'act', z: -0.6, in: 0.6, takes: 1.6 })
     const creep = b.ramp([['«crept out from»', 1, 7]])
     b.set((c, t) => creeping(c, creep(t)), 1.9, { w: 420, h: 30, below: 20, on: 'act', z: 0.6, live: true, fps: 20, in: '«crept out from»-1' })
     b.party({
       odd: { x: -1, do: [['«The hairs on»', 'guard'], ['«Naturally they»', 'stand']] }, samuel: { x: -0.3, go: [['«Naturally they»-0.4', 0.25, 2.2]], do: [['«Naturally they»+1.8', 'tend'], ['«crept out from»', 'stand']] },
       marigold: -1.6, chamel: { x: -2.3, turns: [] },
     }, { walk: 1, takes: 4 })
-    dreamt(b, 0.2, { begin: '«He had seen its»-0.4', until: '«Naturally they»-0.2', size: 1.15, back: 0.75, y: 0.3 })
+    dreamt(b, 0.5, { begin: '«He had seen its»-0.4', until: '«Naturally they»-0.2', high: 112, dark: 0.5, y: 0.2 })
   })
   // Born to tend the green
   beat('«It had found»', (b) => {
@@ -43,7 +43,7 @@ export const build = follows('10-the-corpse-of-a-nightmare', ({ beat }) => {
     const it = shard(0.34)
     b.thing(it, (s, o, t) => { o.position.set(0, 1.6, 0.6); o.rotation.y = t * 0.5; return 1 }, { out: '«Imagine what»+0.4' })
     b.dark('«Imagine what»-0.2', undefined, 0, 1.6)
-    dreamt(b, 0, { begin: '«Imagine what»-0.4', size: 1.2, back: 1, y: 0 })
+    dreamt(b, 0.9, { kind: 5, high: 84, begin: '«Imagine what»-0.4', dark: 1, y: 0.35, move: (s, t) => { const k = Math.max(0, t - b.T('«Imagine what»') + 0.4); return [-0.34 * k, 0.1 * k] } })
   }, { forms: 0.8 })
   // An old woman among the vines
   beat('«By then they»', (b) => {

@@ -20,7 +20,7 @@ const KINDS = { h: [0.00228, 1], e: [0.00228, 1], t: [0.0023, 1], d: [0.00248, 0
   aldric: [0.00122, 1], brecca: [0.00123, 1], merrick: [0.00121, 1], solan: [0.00122, 1], heir: [0.00122, 1], flay: [0.0012, 1], illithid: [0.0012, 1], veradis: [0.00103, 0.74], aeron: [0.00104, 0.74],
   anthracia: [0.00121, 1], athenodorus: [0.00128, 1], avalla: [0.00122, 1], erasmus: [0.00128, 1], cloak: [0.00118, 1], qar: [0.0012, 1], rhazim: [0.00121, 1], dryad: [0.00218, 1],
   saretha: [0.00325, 1], goliath: [0.00325, 1], hooded: [0.00325, 1], veiled: [0.00325, 1], panther: [0.00325, 1], lizard: [0.00325, 1], curls: [0.00325, 1], feral: [0.00162, 1], linsa: [0.00115, 0.9], morines: [0.0013, 1], cilanthe: [0.0012, 1], ash: [0.00104, 0.84],
-  lad: [0.0019, 0.735], tyke: [0.0019, 0.69],
+  lad: [0.0019, 0.735], tyke: [0.0019, 0.69], younger: [0.0016, 0.62], elder: [0.0017, 0.71], tilo: [0.0018, 0.93],
 }
 const kindOf = (who) => KINDS[who] ?? KINDS[who[0]]
 const WOMEN = new Set(['h4', 'h5', 'h6', 'e4', 'e5', 'e6', 'd4', 'd5', 'd6', 't4', 't5', 't6', 'g4', 'g5', 'g6', 'o4', 'o5', 'o6', 'u4', 'n5', 'amara', 'calai', 'eldrina', 'kestrell', 'fellcrest', 'seraphine', 'matriarch', 'flay', 'anthracia', 'avalla', 'dryad', 'saretha', 'veiled', 'curls', 'linsa', 'cilanthe'])
@@ -33,6 +33,8 @@ const LENT = { e4: [null, 'e4.r'], lad: ['lad.l'], tyke: ['lad.l', 'lad.l'], ash
 const POCKETED = new Set(['aldric'])
 // Whose feet both point the wrong way in the drawing, and in whose boots they walk
 const BOOTS = { saretha: 'veiled', hooded: 'veiled' }
+// Who hold their arms away from their body in the drawing, and let them hang when nothing is going on
+const SPREAD = new Set(['younger', 'elder', 'tilo'])
 const UNSEEN = new Set(['cloak.r', 'cloak.l']) // leaning on a knee, or behind it
 const CROSSED = { d2: 'd3', g2: 'g1', n2: 'n3' } // arms over their chest, and whose they borrow to measure by
 
@@ -73,7 +75,7 @@ export function bodied(look, scene, fine) {
   // He tells with the open hand that he holds out behind him in the drawing. In front of
   // him it is turned over
   const lent = (side) => LENT[body]?.[side === 'r' ? 0 : 1]
-  const limbs = (side) => (POCKETED.has(body) ? { moves: part(side), pocketed: true } : lent(side) ? { still: UNSEEN.has(`${body}.${side}`) ? undefined : part(side), moves: lent(side), reach: kindOf(lent(side).split('.')[0])[0] / metres, tells: side === 'r' } : body === 'idris' ? { still: look.looms && side === 'l' ? undefined : part(side), moves: part('arm'), turned: true, tells: side === 'r', led: look.looms && side === 'l' } : body === 'quenlin' ? { r: { still: part('bow'), moves: part('r'), bows: true }, l: { still: part('violin'), moves: part('l') } }[side] : arms ? { moves: `${arms}.${side}`, hidden: true } : side === 'l' && WIDE.has(body) ? { still: made.staff ? undefined : part('l'), moves: part('r') } : { moves: part(side) })
+  const limbs = (side) => (POCKETED.has(body) ? { moves: part(side), pocketed: true } : lent(side) ? { still: UNSEEN.has(`${body}.${side}`) ? undefined : part(side), moves: lent(side), reach: kindOf(lent(side).split('.')[0])[0] / metres, tells: side === 'r' } : body === 'idris' ? { still: look.looms && side === 'l' ? undefined : part(side), moves: part('arm'), turned: true, tells: side === 'r', led: look.looms && side === 'l' } : body === 'quenlin' ? { r: { still: part('bow'), moves: part('r'), bows: true }, l: { still: part('violin'), moves: part('l') } }[side] : arms ? { moves: `${arms}.${side}`, hidden: true } : side === 'l' && WIDE.has(body) ? { still: made.staff ? undefined : part('l'), moves: part('r') } : { moves: part(side), rest: SPREAD.has(body) ? partOf(part(side)).joints.slice(1).map(([x, y], i) => { const [a, b] = partOf(part(side)).joints[i]; return -Math.PI / 2 + 0.34 * (Math.atan2(b - y, x - a) + Math.PI / 2) }) : undefined })
   const shoulder = (side) => partOf(arms ? part('torso') : part(side)).joints[arms ? 1 : 0]
   const skirt = part('skirt') && partOf(part('skirt'))
   const [hx, hy] = [torso.joints[0][0], torso.joints[0][1] + 50]

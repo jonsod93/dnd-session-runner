@@ -54,12 +54,24 @@ export const THINGS = {
   warehouse: { scale: 1, black: true, things: { warehouse: [20, 24, 1510, 930] } },
   // A city, four who kneel before a throne, a stag under a tree, a harbour, stars and an army
   tapestries: { scale: 1, things: numbered('tapestry', [[28, 10, 488, 494], [516, 10, 1026, 500], [1048, 10, 1516, 497], [18, 508, 502, 1008], [531, 506, 1009, 1004], [1033, 508, 1521, 997]]) },
+  // Blood, and what else is wet: a pool, a splash seen from above, rings, a smear, two that run down, drops, a
+  // crown, swirls, and what is left on the ground or on a wall
+  liquids: { scale: 0.6, things: { drop: [652, 346, 722, 498], ...numbered('liquid', [[20, 113, 410, 241], [451, 10, 753, 285], [819, 26, 1142, 248], [1172, 118, 1526, 197], [20, 336, 356, 512], [404, 340, 592, 520], [653, 336, 783, 498], [852, 285, 1122, 481], [1162, 256, 1528, 509], [29, 538, 338, 791], [353, 561, 783, 801], [811, 520, 1081, 827], [1077, 582, 1526, 760], [33, 838, 309, 1001], [371, 877, 666, 983], [712, 866, 1065, 995], [1094, 831, 1518, 981]])} },
+  // The blood blossom from every side, one that hangs and a bud. Vines that hang, a sprig and a branch
+  blossoms: { scale: 0.6, things: { ...numbered('bloom', [[36, 481, 440, 760], [449, 502, 763, 758], [780, 483, 1106, 739], [41, 741, 353, 1017], [394, 766, 707, 1009], [743, 752, 1087, 1006], [1137, 641, 1495, 1012], [1104, 541, 1290, 816]]), ...numbered('creeper', [[36, 5, 241, 512], [276, 5, 440, 473], [459, 18, 717, 475], [671, 301, 1188, 465], [748, 10, 1516, 541]]) } },
+  // Point down: an arming sword, a scimitar, a rapier, a battered blade, one grown like a branch, a kris, a katana, a
+  // blackguard's. How they are held: STEEL in tailor.js
+  swords: { scale: 0.8, things: numbered('steel', [[27, 109, 244, 963], [238, 166, 383, 918], [412, 187, 567, 940], [584, 97, 778, 961], [807, 136, 956, 944], [1001, 203, 1126, 932], [1157, 152, 1278, 944], [1285, 51, 1522, 975]]) },
+  ravens: { scale: 0.7, things: numbered('raven', [[16, 10, 764, 510], [815, 8, 1528, 457], [449, 414, 1223, 778], [27, 532, 496, 1006], [752, 485, 1520, 1008]]) },
+  // The Nightmare: 0 as in its portrait, 5 leaps, 7 lies down
+  nightmares: { scale: 0.9, things: numbered('nightmare', [[10, 23, 553, 391], [489, 49, 1118, 354], [1110, 12, 1516, 371], [10, 412, 520, 666], [516, 373, 1034, 692], [1022, 387, 1526, 676], [20, 682, 487, 1012], [504, 778, 1044, 989], [1071, 660, 1524, 1006]]) },
+  beds: { scale: 0.8, things: { ...numbered('bed', [[43, 83, 426, 322], [490, 14, 849, 329], [913, 59, 1306, 325], [1344, 137, 1746, 329]]), sidechair: [97, 376, 258, 629], carver: [343, 376, 532, 630], highchair: [650, 334, 828, 634], wingchair: [920, 394, 1150, 627], footstool: [1249, 468, 1417, 622], pouffe: [1502, 497, 1656, 622], longtable: [26, 729, 471, 868], sidetable: [516, 731, 743, 868], pedestal: [783, 710, 1001, 873], writingdesk: [1045, 650, 1348, 868], draped: [1384, 650, 1743, 868] } },
   // The Hall of Voices, cut into its mountain
   shavezkora: { scale: 0.9, things: { voices: [44, 18, 1492, 1010] } },
   // The diadem, Samuel's key and the lock it belongs in, and a vine.
   keepsakes: { picture: 'boys-and-keepsakes', scale: 0.8, things: { tiara: [30, 765, 464, 960], keyhole: [646, 46, 936, 550], key: [598, 522, 966, 675], vine: [495, 752, 1526, 1000] } },
-  // One that sits, one asleep, and what grows in the gardens of Khemrath
-  'cats-and-blossom': { scale: 0.7, things: { ...numbered('cat', [[880, 14, 1130, 452], [98, 305, 580, 566]]), blossom: [1106, 456, 1656, 926] } },
+  // One that sits and one asleep
+  'cats-and-blossom': { scale: 0.7, things: numbered('cat', [[880, 14, 1130, 452], [98, 305, 580, 566]]) },
   // One of many like it in the Hall of Voices
   'hall-of-voices': { scale: 0.8, things: { skulls: [110, 8, 1416, 1003] } },
   // What Aldric hid in his basement

@@ -1,6 +1,7 @@
 import { warehouse } from '../scenes/props'
 import { ash, columns, moths, place, sea, velzarath, vessel } from './sets'
 import { follows } from './story'
+import { thing } from './things'
 
 const sign = (c) => { c.fillStyle = c.strokeStyle = '#110905'; c.fillRect(-21, -76, 3.4, 76); c.fillRect(-24, -72, 36, 3); c.fillRect(-13, -64, 27, 26); c.globalCompositeOperation = 'destination-out'; c.lineWidth = 1.9; c.beginPath(); c.moveTo(-5, -60); c.lineTo(-5, -43); c.moveTo(-9, -56); c.lineTo(-1, -56); c.moveTo(-11, -48); c.quadraticCurveTo(-5, -40, 1, -48); c.stroke(); c.beginPath(); c.moveTo(8, -57); c.quadraticCurveTo(4, -49, 8, -47); c.quadraticCurveTo(12, -49, 8, -57); c.fill(); c.globalCompositeOperation = 'source-over' }
 
@@ -84,7 +85,7 @@ export const build = follows('18-velzarath', ({ beat }) => {
     b.who('morines', { x: 3.75, face: -1, do: [[0.9, 'fall', { speed: 1.3 }]], to: '«Then she killed»+2.4', leave: 2 })
     b.who('lover', { x: 2.4, face: -1, do: [[0.5, 'fall', { speed: 1.3 }], ['«Then she killed»', 'crouch', { blend: 1.6 }]], nod: [['«Then she killed»+0.4', -0.2], ['«She wished to»', 0.3]] })
     b.hit(0.5, 2.3, 0.7, 12).hit(0.95, 3.4, 0.7, 12)
-    b.set((c, t) => { const s = t - b.from; for (const [at, y] of [[0.45, 0], [0.9, -6]]) { const k = (s - at) / 0.5; if (k > 0 && k < 1) { c.lineWidth = 9 * (1 - k); c.lineCap = 'round'; c.strokeStyle = '#000'; c.beginPath(); c.moveTo(-60, -20 + y); c.quadraticCurveTo(-60 + 60 * Math.min(1, k * 4), 6 + y, -60 + 120 * Math.min(1, k * 4), -14 + y); c.stroke() } } }, 2.7, { w: 150, h: 60, on: 'blaze', z: 0.6, live: true, out: 1.8 })
+    b.set((c, t) => { const s = t - b.from; for (const [at, x, y] of [[0.45, -12, 0], [0.9, 30, -4]]) { const k = (s - at) / 0.7; if (k > 0 && k < 1) { c.save(); c.globalAlpha = 1 - Math.max(0, k * 2 - 1); c.translate(x - 32, y + 8); c.beginPath(); c.rect(-34, -60, 74 * Math.min(1, k * 5), 90); c.clip(); thing(c, 'liquid.16', 26, { tone: '#000' }); c.restore() } } }, 2.7, { w: 170, h: 60, below: 20, res: 7, hand: 0, on: 'blaze', z: 0.6, live: true, out: 2.2 })
     b.party({ odd: -1.6, samuel: -2.5, marigold: -2, chamel: -3.2 }, { later: true, alone: true })
   }, { forms: 0.5 })
   beat('«No one dared»', (b) => {

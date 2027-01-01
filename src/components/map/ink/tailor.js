@@ -1,5 +1,6 @@
 import { fur, limb, shape, soften, spline } from './art'
 import { hash } from './hash'
+import { steel, steelBox } from './things'
 
 // Draws somebody from their look in ../scenes/cast.js, as the parts of a shadow puppet: the
 // same kind of silhouette as those that were drawn by hand (see cutout.js). Measures are
@@ -424,10 +425,15 @@ const axeHead = (c, y, side, k) => {
   cut(c, () => { curve(c, [[side * 82 * k, y - 66 * k], [side * 94 * k, y], [side * 78 * k, y + 70 * k]], 2.4); curve(c, [[side * 30 * k, y - 10 * k], [side * 48 * k, y], [side * 32 * k, y + 12 * k]], 2) }, 0.5)
 }
 const shaft = (c, from, to, w, seed, crook = 2) => limb(c, spline(Array.from({ length: 9 }, (_, i) => [(hash(seed + i) - 0.5) * crook, lerp(from, to, i / 8)]), { fine: 8 }), (k) => w * (1 - 0.12 * k) + 0.5 * Math.sin(k * 40 + seed))
+const forged = (kind, long) => ({ long, get box() { return steelBox(kind, long) }, draw(c) { steel(c, kind, long, INKED) } })
 const THINGS = {
-  sword: { long: 500, box: [-66, -510, 66, 92], draw(c) { bladeOf(c, 500, 11.5); shape(c, spline([[-58, -40], [-50, -27], [-14, -24], [14, -24], [50, -27], [58, -40], [44, -36], [0, -38], [-44, -36]], { closed: true, fine: 5 })); wrapped(c, -26, 48, 6.6); pommel(c, 57) } },
-  rapier: { long: 520, box: [-56, -530, 56, 92], draw(c) { bladeOf(c, 520, 4.6, { point: 90 }); c.lineWidth = 3.4; curve(c, [[-46, -30], [0, -26], [44, -34]]); curve(c, [[4, -30], [38, -14], [34, 26], [4, 46]]); curve(c, [[2, -44], [28, -34], [24, -8], [2, 4]]); curve(c, [[-2, -42], [-24, -32], [-20, -12], [-2, -6]]); wrapped(c, -26, 44, 5.2); pommel(c, 53, 8) } },
-  falchion: { long: 700, box: [-120, -720, 110, 130], draw(c) { shape(c, spline([[-14, -40], [-18, -240], [-38, -470], [-90, -700], [-10, -640], [34, -520], [40, -360], [22, -180], [15, -40]], { closed: true, fine: 9 })); cut(c, () => curve(c, [[0, -70], [4, -300], [-14, -520], [-48, -640]], 4), 0.5); shape(c, [[-44, -46], [-34, -28], [34, -28], [44, -46], [0, -40]]); wrapped(c, -30, 90, 8.5); pommel(c, 100, 12) } },
+  // Those who have none in their own drawing get one of the eight that were drawn for it
+  sword: forged(0, 500),
+  battered: forged(3, 540),
+  kris: forged(5, 330),
+  katana: forged(6, 480),
+  rapier: forged(2, 520),
+  scimitar: forged(1, 470),
   knife: { long: 190, box: [-34, -200, 34, 66], draw(c) { shape(c, spline([[-8, -20], [-9, -110], [-2, -190], [7, -130], [8, -20]], { closed: true, fine: 6 })); c.fillRect(-20, -26, 40, 7); wrapped(c, -20, 38, 6); pommel(c, 44, 7) } },
   axe: { long: 390, box: [-90, -430, 130, 150], draw(c, m) { shaft(c, 130, -385, 7.4, m.seed); axeHead(c, -322, 1, 1); shape(c, spline([[0, -338], [-46, -344], [-66, -322], [-46, -304], [0, -306]], { closed: true, fine: 5 })); for (const y of [-352, -292]) c.fillRect(-11, y, 22, 8); wrapped(c, 60, 116, 8.4) } },
   // A long haft, and a head that curves down to a point on both sides

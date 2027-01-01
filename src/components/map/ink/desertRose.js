@@ -1,4 +1,3 @@
-import { bed, blanket } from '../scenes/places'
 import { DECK, ash, place, sea, stands, velzarath, vessel } from './sets'
 import { follows } from './story'
 import { thing } from './things'
@@ -21,6 +20,8 @@ export const build = follows('17-the-desert-rose', ({ beat }) => {
   beat('«A ship open»', (b) => {
     aboard(b)
     b.shot(0, 2.8, 7).pan('«The chickens were»-3', 1.9, 1.85, 2.5, 2.8)
+    // Tilo, while he is still well
+    b.who('tilo', { x: 1.05, y: Y, z: -0.3, face: 1, to: '«The chickens were»-0.6' })
     b.party({ odd: { x: 0.3 }, samuel: { x: -1.6 }, marigold: { x: -0.7 }, chamel: { x: -2.6, playing: [[0, '«The chickens were»-1']] } }, { later: true, y: Y, z: -0.5, alone: true })
     b.set(coop, 1.9, { y: Y, w: 70, h: 64, size: 0.8, on: 'act', z: -0.2 })
     // One in the coop, some around it, and the rooster on its roof. One after the other they fall over
@@ -41,9 +42,12 @@ export const build = follows('17-the-desert-rose', ({ beat }) => {
     aboard(b)
     b.shot(-0.4, 1.9, 3.6).pan('«helped the healer»-0.8', 0.2, 1.8, 3).pan('«whispering one word»-0.6', -0.4, 2, 4)
     b.mood({ dim: 0.16 }).mood({ dim: 0.34 }, '«whispering one word»+0.6')
-    const abed = (x, who, begin) => { b.set((c) => bed(c), x, { y: Y, w: 70, h: 30, size: 0.95, on: 'act', z: -0.6, in: begin }); b.who(who, { x: x + 0.3, y: Y + 0.3, z: -0.2, do: [[-9, 'lie']], face: 1, size: 1, from: begin, clean: false }); b.set((c) => blanket(c), x + 0.05, { y: Y, w: 80, h: 30, size: 0.95, on: 'act', z: 0.4, dark: 1.7, in: begin }) }
-    abed(0.7, 'deckhand', 0.8)
-    abed(-1.2, 'noble', '«lord edric»-0.8')
+    // Under the blanket, all but the head
+    b.who('tilo', { x: 0.92, y: Y + 0.7, z: -0.3, do: [[-9, 'lie']], face: 1, size: 0.9, tilt: () => -0.24, from: 0.8, clean: false })
+    place(b, 'bed.0', 0.8, 41, { y: Y, res: 9, on: 'act', z: 0, in: 0.8 })
+    // Lord Edric has something better to lie on
+    b.who('noble', { x: -1.2, y: Y + 0.56, z: 0.1, do: [[-9, 'lie']], face: 1, size: 0.92, tilt: () => -0.14, from: '«lord edric»-0.8', clean: false })
+    place(b, 'bed.3', -1.45, 31, { y: Y, res: 9, on: 'act', z: 0, in: '«lord edric»-0.8' })
     b.party({ marigold: { x: -0.4, go: [['«helped the healer»-0.8', 0.1, 0.9]], do: [['«helped the healer»+0.3', 'tend'], ['«whispering one word»', 'stand']] }, odd: { x: 2.2, face: -1 }, samuel: -2.6 }, { later: true, y: Y, alone: true })
     for (const x of [-1, 0.9]) b.smoke(x, Y + 0.4, { size: 0.8, begin: '«whispering one word»+0.6', k: 0.9 })
   })
@@ -113,13 +117,7 @@ export const build = follows('17-the-desert-rose', ({ beat }) => {
       const y = -hand * 31 + fall
       if (y > -rim * 31) return
       const long = 1.5 + Math.min(1.4, fall * 0.12)
-      c.fillStyle = '#000'
-      c.beginPath()
-      c.moveTo(0, y - size * long)
-      c.bezierCurveTo(size * 0.25, y - size * 0.7, size, y - size * 0.35, size, y + size * 0.2)
-      c.bezierCurveTo(size, y + size * 1.3, -size, y + size * 1.3, -size, y + size * 0.2)
-      c.bezierCurveTo(-size, y - size * 0.35, -size * 0.25, y - size * 0.7, 0, y - size * long)
-      c.fill()
+      c.save(); c.translate(0, y + size * 1.1); c.scale(1, 0.8 + 0.16 * long); thing(c, 'drop', size * 3.9, { tone: '#000' }); c.restore()
     }, 0.3, { y: Y + 1.14, w: 12, h: 12, below: 8, res: 20, hand: 0, on: 'blaze', z: 0.4, live: true, fps: 60, in: '«You set the»' })
     b.party({ odd: 2.2, samuel: { x: 0.98, do: [['«You set the»+0.2', 'hold'], ['«if it would only»-0.4', 'stand']] }, marigold: { x: 1.65 }, chamel: 2.9 }, { later: true, y: Y, face: -1, alone: true })
     b.who('morines', { x: -2.6, y: Y, z: -0.1, from: '«if it would only»-1', enter: 2.4, go: [['«And it agreed»-2', -0.75, 2, 'formal']] })
