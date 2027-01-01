@@ -416,13 +416,14 @@ export function caveMouth(c, size = 0.0105) {
   })
 }
 
-// Lord Erasmus and Cloak as they sit in their drawings, with the ground at 0,0. nod: how far
+// Lord Erasmus, Cloak and the queen as they sit in their drawings, with the ground at 0,0. nod: how far
 // they turn their head
 const seated = (who, size, at) => (c, t, { nod = 0 } = {}) => drawnAt(c, size, at, () => {
   paste(c, [`${who}.whole`], INKED)
-  piece(c, `${who}.head`, who === 'crouching' ? [610, 470] : [615, 405], nod + 0.018 * wave(t, 0.9))
+  piece(c, `${who}.head`, who === 'crouching' ? [610, 470] : who === 'enthroned' ? [496, 300] : [615, 405], nod + 0.018 * wave(t, 0.9))
 })
 export const erasmusSits = seated('erasmus', 0.00112, [545, 1470])
+export const queenSits = seated('enthroned', 0.00152, [496, 1000])
 export const cloakSits = seated('crouching', 0.001, [420, 1400])
 
 // Darkhaven on its rock, with the foot of it at 0,0. To both sides its hills go on as in a

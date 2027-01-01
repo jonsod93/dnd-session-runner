@@ -86,7 +86,7 @@ export const build = follows('16-tiralkar', ({ beat }) => {
     b.shot(-0.2, 1.1, 2.8).pan('«Her friend eva»-0.4', 1.6, 1.4, 4).pan('«The guards heard»-0.4', 0, 1.6, 4.2).pan('«Then they saw»-0.4', 0, 0.95, 2.2, 2).pan('«suddenly it was»-0.4', -0.2, 1.6, 4.4)
     b.who('children.0', { x: 0, face: 1, bow: [[0, 0.2], ['«Then they saw»', 0]], nod: [[0, 0.5], ['«The guards heard»', -0.1], ['«suddenly it was»+0.6', 0.4]], turns: [['«The guards heard»', -1]] })
     b.who('children.1', { x: 1.2, go: [['«Her friend eva»', 3.2, 3.4]], from: '«Her friend eva»-0.6', to: '«Her friend eva»+3.6', back: [['«Her friend eva»-0.6', 0.7, 0.01]], light: true })
-    b.who('guard_look', { x: -1.6, face: 1, from: '«The guards heard»-1', turns: [['«suddenly it was»-0.2', -1]] })
+    b.who('kihrm_guard.0', { x: -1.7, face: 1, from: '«The guards heard»-1', turns: [['«suddenly it was»-0.2', -1]] })
     b.who('citizens.1', { x: -5, enter: false, from: '«The guards heard»-0.6', go: [['«The guards heard»-0.4', -2.6, 2], ['«suddenly it was»+0.3', -6, 3]], light: true })
     b.who('citizens.2', { x: -5.6, enter: false, from: '«The guards heard»-0.4', go: [['«The guards heard»-0.2', -3.3, 2], ['«suddenly it was»', -6.9, 3]], light: true })
   })

@@ -1,7 +1,7 @@
 import { spire } from '../scenes/props'
 import { portal } from './art'
 import { ash, capital, chamber, columns, hollow, khemrath, lockedDoor, moths, place, standards, stands, umbrial } from './sets'
-import { building, endeavor, skullThrone } from './creatures'
+import { building, endeavor, queenSits, skullThrone } from './creatures'
 import { follows } from './story'
 import { thing } from './things'
 
@@ -12,10 +12,11 @@ const mask = (c) => { c.translate(0, 45); thing(c, 'mask', 90) }
 
 const court = (b) => { columns(b, [-4.4, -3, 3.2, 4.6], { kind: 3 }); b.mood({ back: 1.3 }) }
 // In the jaws of a dragon
-const throne = (b, { queen = 'queen', face = -1, ...how } = {}) => {
+const throne = (b, { queen = true, ...how } = {}) => {
   b.set((c) => skullThrone(c), 1.3, { y: 0, w: 272, h: 174, below: 6, hand: 0, res: 4, on: 'act', z: -3, dark: 0.36 })
   b.mood({ back: 1.6, dim: 0.2 })
-  if (queen) b.who(queen, { x: 1.3, y: 0.7, z: -1, face, as: 'sit', ...how })
+  // Seen from the front, as she sits there
+  if (queen) b.set((c, t) => queenSits(c, t), 1.3, { y: 0.66, w: 76, h: 62, below: 4, hand: 0, res: 9, on: 'act', z: -1, live: true, fps: 30, ...how })
 }
 const PEOPLE = { odd: -1.2, samuel: -2.1, marigold: -1.7, chamel: -2.9 }
 
@@ -79,14 +80,14 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     ;[6, 1].forEach((kind, n) => umbrial(b, kind, -2.7 + n * 1.1, 42, { y: 2.3, dark: 0.85, in: '«living spells were»-0.6', out: '«lit the first»-0.6' }))
     b.set((c) => building(c, 80, 0), -2.1, { y: 2.6, w: 130, h: 90, hand: 0, size: 0.6, on: 'act', z: -1, dark: 0.9, in: '«lit the first»-0.4', out: '«She did not kill»-0.6' })
     b.fire(-2.1, 3.3, 0.4, 0.8, { in: '«lit the first»-0.2', out: '«She did not kill»-0.4', tongues: 2 })
-    b.who('quenlin', { x: 2.7, face: -1, z: 0.2, from: '«She did not kill»', do: [['«Her wit had»', 'talk'], ['«Sensible man»', 'stand']] })
+    b.who('wit', { x: 2.75, face: -1, z: 0.2, from: '«She did not kill»', do: [['«Her wit had»', 'talk'], ['«Sensible man»', 'stand']] })
   })
   // Never out of sight
   beat('«Nor did she»', (b) => {
     court(b)
     b.shot(0, 1.8, 4.6)
     b.party({ odd: 0.4, samuel: -0.5, marigold: 0, chamel: -1.3 }, { later: true, walk: 1, takes: 4 })
-    b.crowd(['guard_look'], [2.6, 3.6, -3.2], { from: '«never out of sight»-3', centre: 0.4 })
+    b.crowd(['mirgorun_guard.0', 'mirgorun_guard.1', 'mirgorun_guard.2'], [2.15, 3.4, -3.2], { from: '«never out of sight»-3', centre: 0.4 })
   })
   const lesson = (when, name, more = () => {}, shot = [0.4, 1.6, 3.8]) => beat(when, (b) => {
     court(b)
@@ -107,7 +108,11 @@ export const build = follows('19-darkhaven', ({ beat }) => {
   lesson('«Mistress of coin»-2', 'fellcrest', (b) => {
     stands(b, 0.55, { w: 44, kind: 'roundtable' })
     b.set((c) => { c.fillStyle = '#110905'; [3, 5, 2, 6, 4].forEach((n, i) => { for (let k = 0; k < n; k++) c.fillRect(-16 + i * 7, -2 - k * 2.4, 5.4, 1.7) }) }, 0.55, { y: 0.84, w: 40, h: 18, on: 'act', z: 0.6 })
-    b.crowd(['vampires.0', 'vampires.1'], [2.5, 3.3], { from: '«the court of blood»-0.8', face: -1, back: 0.3 })
+    // Vampires, and she is the one in red
+    b.mood({ red: 1 }, 0, undefined, 0.1)
+    b.shot(0.4, 1.6, 3.8).pan('«the court of blood»-1', 1, 1.6, 4.1)
+    b.who('lover', { x: 3.4, face: -1, from: '«the court of blood»-0.8', z: -0.3 })
+    b.who('kestrell', { x: 2.5, face: -1, sheet: 'blaze', from: '«the court of blood»-0.5', enter: 1.6, z: 0.3 })
   })
   // An afternoon with a vampire. As one does.
   beat('«After all that talk»', (b) => {
@@ -130,7 +135,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     b.who('blade', { x: 2.9, face: -1, armed: true, from: '«With the blade»-0.8', go: [['«The blade could»', 1.9, 1.4], ['«One more stone»', 5.6, 4.4]], do: [['«slip away and»+0.4', 'hold'], ['«One more stone»-0.6', 'stand']] })
     b.party({ odd: -1.6, samuel: -2.4, marigold: -2, chamel: { x: -0.5, z: 0.3, do: [['«ever charming»', 'talk'], ['«With the blade»-0.4', 'stand'], ['«One more stone»+1', 'no']] } }, { later: true })
     // If the fallen could simply get up again
-    ;[-2.8, -1.9, 2.2, 3.1].forEach((x, i) => b.who(`guard_look#r${i}`, { x, z: -1.5, back: 0.65, light: true, face: 1, from: '«Now imagine what»', to: '«The blade could»-0.4', clean: false, do: [[-9, 'dead'], [`«could simply get»+${(i * 0.3).toFixed(1)}`, 'rise', { speed: 0.7 }]] }))
+    ;[-2.8, -1.9, 2.2, 3.1].forEach((x, i) => b.who(`mirgorun_bare.${[3, 1, 5, 4][i]}`, { x, y: [[0, 0.15, 0.01], ['«could simply get»', 0, 1.2]], z: -1.5, back: 0.65, light: true, face: 1, from: '«Now imagine what»', to: '«The blade could»-0.4', clean: false, do: [[-9, 'dead'], [`«could simply get»+${(i * 0.3).toFixed(1)}`, 'rise', { speed: 0.7 }]] }))
   })
   // Such a heavy heart
   beat('«In the city they»', (b) => {
@@ -156,8 +161,8 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     b.fire(-0.6, 0.1, 0.6, 1.2, { in: `${BOOM}+0.2`, out: '«somebody had to»+3' }).fire(2.2, 0.1, 0.6, 1.3, { in: `${BOOM}+0.3`, out: '«somebody had to»+3' })
     b.crowd(['e5', 'd1', 'citizens.3', 'e2'], [-3.5, -4.15, 2.6, 3.4], { centre: 0.8, do: [[`${BOOM}+0.2`, 'crouch']], to: '«somebody had to»' })
     b.party({ odd: { x: -0.4, do: [[`${BOOM}+0.1`, 'crouch'], ['«very difficult to»', 'stand']] }, samuel: { x: -1.7, do: [[`${BOOM}+0.1`, 'crouch'], ['«very difficult to»', 'stand']] }, marigold: -1.3, chamel: { x: -2.1, do: [[`${BOOM}+0.2`, 'crouch'], ['«very difficult to»', 'stand']] } }, { later: true, z: 0.4 })
-    b.crowd(['guard_look'], [-5, -5.7], { from: '«somebody had to»-0.4', enter: false, face: 1, each: (n, x) => ({ go: [['«somebody had to»', x + 1.6, 1.8, 'jog']] }) })
-    b.crowd(['guard_look'], [4.8], { from: '«somebody had to»-0.4', enter: false, face: -1, each: () => ({ go: [['«somebody had to»', 1.9, 1.8, 'jog']] }) })
+    b.crowd(['mirgorun_guard.3', 'mirgorun_guard.1'], [-5, -5.9], { from: '«somebody had to»-0.4', enter: false, face: 1, each: (n, x) => ({ go: [['«somebody had to»', x + 1.6, 1.8, 'jog']] }) })
+    b.crowd(['mirgorun_guard.0'], [4.8], { from: '«somebody had to»-0.4', enter: false, face: -1, each: () => ({ go: [['«somebody had to»', 1.9, 1.8, 'jog']] }) })
   })
   beat('«to prison they»-0.6', (b) => {
     b.shot(0, 1.5, 3.8)
@@ -232,7 +237,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
   })
   // Not forgiven, not yet
   beat('«At last the»', (b) => {
-    throne(b, { do: [['«They were not»-0.4', 'sittalk']] })
+    throne(b)
     b.shot(0.2, 1.9, 4.8).pan('«Go to»-0.4', 0.8, 1.8, 3.8)
     b.party(PEOPLE, { later: true })
   })

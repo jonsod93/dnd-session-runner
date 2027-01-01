@@ -20,11 +20,13 @@ const KINDS = { h: [0.00228, 1], e: [0.00228, 1], t: [0.0023, 1], d: [0.00248, 0
   aldric: [0.00122, 1], brecca: [0.00123, 1], merrick: [0.00121, 1], solan: [0.00122, 1], heir: [0.00122, 1], flay: [0.0012, 1], illithid: [0.0012, 1], veradis: [0.00103, 0.74], aeron: [0.00104, 0.74],
   anthracia: [0.00121, 1], athenodorus: [0.00128, 1], avalla: [0.00122, 1], erasmus: [0.00128, 1], cloak: [0.00187, 1], qar: [0.0012, 1], rhazim: [0.00121, 1], dryad: [0.00218, 1],
   saretha: [0.00325, 1], goliath: [0.00325, 1], hooded: [0.00325, 1], veiled: [0.00325, 1], panther: [0.00325, 1], lizard: [0.00325, 1], curls: [0.00325, 1], feral: [0.00162, 1], linsa: [0.00115, 0.9], morines: [0.0013, 1], cilanthe: [0.0012, 1], ash: [0.00104, 0.84],
-  lizardfolk: [0.00385, 1], sorn: [0.00192, 1], edric: [0.00201, 1],
+  lizardfolk: [0.00385, 1], sorn: [0.00192, 1], wit: [0.00188, 1],
+  // The guards, see scripts/ink-guards.mjs
+  w1: [0.00455, 1], w2: [0.00455, 1], w3: [0.0044, 0.8], w4: [0.0043, 1], w5: [0.0044, 1], w6: [0.0046, 0.72], w7: [0.0044, 1], w8: [0.0043, 1], w9: [0.0042, 1], w0: [0.0039, 0.64], edric: [0.00201, 1],
   lad: [0.0019, 0.735], tyke: [0.0019, 0.69], younger: [0.0016, 0.62], elder: [0.0017, 0.71], tilo: [0.0018, 0.93],
 }
 const kindOf = (who) => KINDS[who] ?? KINDS[who[0]]
-const WOMEN = new Set(['sorn', 'h4', 'h5', 'h6', 'e4', 'e5', 'e6', 'd4', 'd5', 'd6', 't4', 't5', 't6', 'g4', 'g5', 'g6', 'o4', 'o5', 'o6', 'u4', 'n5', 'amara', 'calai', 'eldrina', 'kestrell', 'fellcrest', 'seraphine', 'matriarch', 'flay', 'anthracia', 'avalla', 'dryad', 'saretha', 'veiled', 'curls', 'linsa', 'cilanthe'])
+const WOMEN = new Set(['w2', 'w5', 'w8', 'sorn', 'h4', 'h5', 'h6', 'e4', 'e5', 'e6', 'd4', 'd5', 'd6', 't4', 't5', 't6', 'g4', 'g5', 'g6', 'o4', 'o5', 'o6', 'u4', 'n5', 'amara', 'calai', 'eldrina', 'kestrell', 'fellcrest', 'seraphine', 'matriarch', 'flay', 'anthracia', 'avalla', 'dryad', 'saretha', 'veiled', 'curls', 'linsa', 'cilanthe'])
 const WIDE = new Set(['h6', 'e6', 't6', 'o6']) // sleeves so wide that the far one only looks right as it hangs
 // Whose hands are in their pockets, folded or busy in the drawing. They stand like that, and
 // use the arms of somebody dressed much like them for everything else: [r, l]
@@ -44,7 +46,7 @@ const partOf = (name) => { for (const sheet of Object.values(CUTOUTS)) if (sheet
 const HANGING = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'e1', 'e2', 'e3', 'e4', 'e5', 't1', 't2', 't3', 't4', 'd1', 'd3', 'o1', 'o2', 'o3', 'o4', 'o5', 'u1', 'u2', 'u3', 'u5', 'n3'])
 // Who carries something in the hand that is nearest to us in the drawing, and so uses the
 // other one for everything else
-const OTHER = new Set(['akram', 'u6', 'n4', 'blackthorn'])
+const OTHER = new Set(['akram', 'u6', 'n4', 'blackthorn', 'w1', 'w2', 'w5', 'w9'])
 // Whose gown hides their legs even in the drawing, or who sits in it, and where the ground is
 // when they stand. They walk on somebody else's: [ground, whose, how far apart]
 const GOWNS = { fellcrest: [1506], seraphine: [1506], matriarch: [1512], cilanthe: [1498], erasmus: [1520, 'athenodorus', 62] }
@@ -100,7 +102,7 @@ export function bodied(look, scene, fine) {
     hips: borrowed && { r: [hx - apart, hy], l: [hx + apart, hy] },
     tails: [
       ...(part('cape') ? [{ part: part('cape'), from: 'back', side: -1 }] : []),
-      ...(part('mantle') ? [{ part: part('mantle'), from: 'back', stiff: 1.2 }] : []),
+      ...(part('mantle') && look.mantle !== false ? [{ part: part('mantle'), from: 'back', stiff: 1.2, ...(/^w\d/.test(body) && { behind: 0.25 }) }] : []),
       ...['cloak', 'train'].filter(part).map((name) => ({ part: part(name), free: true, stiff: 0.6 })),
       ...(!own && partOf(`${head}.braid`) ? [{ part: `${head}.braid`, scale: headScale, from: 'head', behind: 0.12, stiff: 0.9 }] : []),
       // Hair that the wind has hold of
@@ -120,7 +122,7 @@ export function bodied(look, scene, fine) {
 const FALLS = { king: { falls: [0.5, 0.8, 0.92], gather: [0.95, 0.84, 0.72, 0.66] } }
 // How a blade hangs from the hand in the drawing. And their staffs: how far below the hand the
 // ground is, and in which hand. Or only where the ground is, to hold it just as in the drawing
-const SWORDS = { brecca: -1.15, u1: -1.11, u6: 1.4, blade: -0.44, erasmus: -1.24 }
-const STAFFS = { g6: { below: 320, side: 'l' }, u4: { below: 455, side: 'l' }, n4: { ground: 780 }, akram: { ground: 1258 }, amara: { ground: 1503 }, blackthorn: { ground: 1440 }, matriarch: { ground: 1512 }, idris: { ground: 1508 }, athenodorus: { ground: 1508 }, avalla: { ground: 1506 }, linsa: { ground: 1468 } }
+const SWORDS = { w2: -1.73, w4: -1.88, w7: -1.88, brecca: -1.15, u1: -1.11, u6: 1.4, blade: -0.44, erasmus: -1.24 }
+const STAFFS = { w1: { ground: 490 }, w3: { ground: 489 }, w5: { ground: 998 }, w6: { ground: 998 }, w8: { ground: 999 }, w9: { ground: 999 }, w0: { ground: 997 }, g6: { below: 320, side: 'l' }, u4: { below: 455, side: 'l' }, n4: { ground: 780 }, akram: { ground: 1258 }, amara: { ground: 1503 }, blackthorn: { ground: 1440 }, matriarch: { ground: 1512 }, idris: { ground: 1508 }, athenodorus: { ground: 1508 }, avalla: { ground: 1506 }, linsa: { ground: 1468 } }
 // Where a crown sits: from the back of the head to the forehead
 const BROWS = { h6: [[1562, 118], [1652, 126]], h4: [[1040, 118], [1106, 124]], e6: [[1566, 108], [1648, 112]], king: [[580, 148], [686, 158]], n5: [[1262, 348], [1336, 356]], seraphine: [[446, 92], [592, 76]] }

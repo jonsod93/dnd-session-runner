@@ -121,7 +121,7 @@ export const build = follows('20-khemrath', ({ beat }) => {
     b.who('flame_keeper', { x: 3.2, face: -1, from: '«I suggested they»-1', do: [['«about the temples»', 'talk'], ['«his skill with»-0.6', 'stand']] })
     b.party({ odd: -1, samuel: -1.9, marigold: { x: -0.5, gap: 0.8 }, chamel: -2.6 }, { later: true })
     // The one it was first raised for
-    b.who('quenlin', { x: -0.4, face: -1, size: 2.1, z: -3.2, back: 0.6, clean: false, from: '«the storyteller»-0.4', enter: 2.4, to: '«his skill with»', leave: 1.8, rests: true })
+    b.who('wit', { x: -0.4, face: -1, size: 2.1, z: -3.2, back: 0.6, clean: false, from: '«the storyteller»-0.4', enter: 2.4, to: '«his skill with»', leave: 1.8 })
   })
   // The Blooming
   beat('«brought the blooming»-1.4', (b) => {
@@ -186,7 +186,7 @@ export const build = follows('20-khemrath', ({ beat }) => {
     city(b, { x: -0.6, y: -5, z: -9, dark: 0.55 })
     b.shot(0.2, 1.4, 4).pan('«Then a great»-0.6', 0, 1.4, 3.2, 1.4).pan('«You remember the»', 0.8, 1.7, 4.4)
     b.mood({ dim: 0.26 })
-    ;[[2.2, 1], [-2.2, -1]].forEach(([x, face], n) => { b.who(`guard_look#d${n}`, { x, face, do: [[-9, 'dead']], light: true, clean: false }); b.smoke(x + 0.2, 0.2, { size: 0.7, k: 0.8 }) })
+    ;[[2.2, 1], [-2.2, -1]].forEach(([x, face], n) => { b.who(`mirgorun_bare.${[3, 2][n]}`, { x, y: 0.13, face, do: [[-9, 'dead']], light: true, clean: false }); b.smoke(x + 0.2, 0.2, { size: 0.7, k: 0.8 }) })
     const thorn = b.ramp([['«Then a great»+0.7', 1, 0.8]])
     b.who('odd_later', { x: -4.6, enter: false, go: [[0, -0.3, 3]], face: 1, shift: b.ramp([['«Then a great»+1.45', -0.6, 0.7]]), do: [[3.2, 'kneel'], ['«Then a great»-0.4', 'stand'], ['«Then a great»+1.45', 'hit', { speed: 0.5 }], ['«Then a great»+2.4', 'kneel']], bow: [['«Then a great»+1.4', -0.2, 0.3], ['«Then a great»+2.4', 0.2]] })
     // No longer than a hand

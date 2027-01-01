@@ -110,8 +110,8 @@ export const build = follows('12-zahraan', ({ beat }) => {
     b.mood({ dim: 0.34 }, '«blades at their»-0.4')
     b.light(-1.7, 1.25, 0.4, 0.4).light(2.1, 1.25, 0.4, 0.4)
     b.who('prince', { x: 1.6, face: -1, do: [['«The prince spoke»-0.2', 'talk'], ['«blades at their»-0.8', 'stand']] })
-    b.party({ odd: { x: -0.1, bow: [['«pinned to the»', 1.35, 0.4]], nod: [['«pinned to the»', -0.4, 0.4]], do: [['«pinned to the»', 'hold']] }, samuel: { x: -1.2, nod: [['«blades at their»', -0.2]] }, chamel: { x: -2.1, nod: [['«blades at their»', -0.2]] }, marigold: { x: 2.7, face: -1, y: 0, nod: [['«blades at their»', -0.2]] } }, { alone: true })
-    b.crowd(['guard_blade'], [-0.66, -1.66, -2.7, 3.3], { from: '«blades at their»-0.5', enter: 0.5, as: 'guard', armed: true, z: -0.8, each: (n) => ({ face: n === 3 ? -1 : 1 }) })
+    b.party({ odd: { x: -0.1, bow: [['«pinned to the»', 1.35, 0.4]], nod: [['«pinned to the»', -0.4, 0.4]], do: [['«pinned to the»', 'hold']] }, samuel: { x: -1.48, nod: [['«blades at their»', -0.2]] }, chamel: { x: -2.85, nod: [['«blades at their»', -0.2]] }, marigold: { x: 2.7, face: -1, y: 0, nod: [['«blades at their»', -0.2]] } }, { alone: true })
+    b.crowd(['kihrm_bare.2', 'kihrm_bare.0', 'kihrm_bare.1', 'kihrm_bare.3'], [-0.92, -2.3, -3.4, 3.4], { back: 0.75, from: '«blades at their»-0.5', enter: 0.5, as: 'guard', armed: true, z: -0.8, each: (n) => ({ face: n === 3 ? -1 : 1 }) })
   })
   beat('«a silver plate»-0.6', (b) => {
     hall(b)

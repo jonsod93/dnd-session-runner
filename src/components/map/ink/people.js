@@ -49,8 +49,8 @@ export function called(name) {
   if (!made.has(name)) {
     const [key, i] = name.split('.')
     const NAME = key.toUpperCase()
-    if (!/^[hedtgoun][1-6]$/.test(key) && !SPECIAL[key] && !LOOKS[NAME]) throw new Error(`Nobody is called ${name}`)
-    const base = /^[hedtgoun][1-6]$/.test(key) ? { body: key }
+    if (!/^(?:[hedtgoun][1-6]|w[0-9])$/.test(key) && !SPECIAL[key] && !LOOKS[NAME]) throw new Error(`Nobody is called ${name}`)
+    const base = /^(?:[hedtgoun][1-6]|w[0-9])$/.test(key) ? { body: key }
       : SPECIAL[key]?.(+i || 0) ?? (i === undefined ? look(NAME) : { ...plain(LOOKS[NAME][+i % LOOKS[NAME].length]), ...MORE[NAME], ...(SEVERAL[NAME] && { cape: 0, ...SEVERAL[NAME][+i % SEVERAL[NAME].length] }), seed: 40 + (+i) * 7 })
     made.set(name, dressed(base))
   }
@@ -58,7 +58,16 @@ export function called(name) {
 }
 
 const SQUAD = ['hooded', 'veiled', 'goliath', 'lizard', 'panther', 'curls']
+// Guards, by where they serve: every realm has its own peoples. There are no tieflings in Mythranos
+const WATCH = { kihrm: ['w4', 'w5', 'w7', 'w1'], valhedria: ['w1', 'w2', 'w3', 'w6', 'w8', 'w7'], mirgorun: ['w9', 'w0', 'w8', 'w7', 'w2', 'w1'] }
+const GROWN = { w9: 1.2, w4: 1.08, w7: 1.03, w1: 1.02 }
+// Without their capes when they sit, lie down or stand close: those are stiff, and hide too much
+const serves = (realm, how) => (i) => { const body = WATCH[realm][i % WATCH[realm].length]; return { body, k: GROWN[body] ?? 1, ...how } }
 const SPECIAL = {
+  kihrm_guard: serves('kihrm'), valhedria_guard: serves('valhedria'), mirgorun_guard: serves('mirgorun'),
+  kihrm_bare: serves('kihrm', { mantle: false }), valhedria_bare: serves('valhedria', { mantle: false }), mirgorun_bare: serves('mirgorun', { mantle: false }),
+  // The Queen's Wit, when he does not play
+  wit: () => ({ body: 'wit', k: 1 }),
   ash: () => ({ body: 'ash' }),
   lizardfolk: () => ({ body: 'lizardfolk', k: 1.02 }),
   hanged_king: () => ({ body: 'king', k: 1.26 }),
