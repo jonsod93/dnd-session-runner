@@ -128,7 +128,7 @@ SHEETS.treant.picture = 'dryad-treant.webp'
 // Their faces are grey in the drawing, but not to be looked through
 SHEETS.khemrath.faint = 98
 // Whole things: apart keeps what belongs to their neighbours out
-for (const [name, { scale, things, black, nested, picture = name, across = {} }] of Object.entries(THINGS)) SHEETS[name] = { picture: `${picture}.webp`, black, nested, scale, quality: 0.8, apart: true, parts: Object.fromEntries(Object.entries(things).map(([thing, [l, t, r, b]]) => [thing, [[[l, t], [r, t], [r, b], [l, b]], across[thing] ? [[l, across[thing]], [r, across[thing]]] : [[(l + r) / 2, b], [(l + r) / 2, t]]]])) }
+for (const [name, { scale, things, black, nested, picture = name }] of Object.entries(THINGS)) SHEETS[name] = { picture: `${picture}.webp`, black, nested, scale, quality: 0.8, apart: true, parts: Object.fromEntries(Object.entries(things).map(([thing, [l, t, r, b]]) => [thing, [[[l, t], [r, t], [r, b], [l, b]], [[(l + r) / 2, b], [(l + r) / 2, t]]]])) }
 // It looks to the left, and is drawn on a canvas instead (see traced.js). The joint is what a
 // piece turns around.
 SHEETS.beast = {

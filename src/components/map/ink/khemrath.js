@@ -17,8 +17,10 @@ const HEROES = ['odd_later', 'marigold', 'samuel', 'chamel']
 const gardens = (b, open) => {
   b.set((c) => { c.fillStyle = '#5d482f'; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(-150 + i * 28, -i * 46); c.lineTo(-146 + i * 28, -44 - i * 46); c.lineTo(146 - i * 28, -44 - i * 46); c.lineTo(150 - i * 28, -i * 46); c.fill() } }, 0.6, { w: 320, h: 200, size: 1.05 })
   const each = (draw) => { for (let i = 0; i < 15; i++) { const x = -130 + i * 18.6; const top = -Math.min(178, 178 - (Math.abs(x) / 150) * 150); draw(i, x, top, 40 + 60 * hash(i)) } }
-  b.set((c) => { each((i, x, top, l) => { c.save(); c.translate(x, top); vine(c, l * 1.15, i % 2 === 1); c.restore() }) }, 0.6, { w: 320, h: 200, size: 1.05, on: 'act', z: -5, dark: 0.75 })
-  b.set((c, t) => { const k = open(t); each((i, x, top, l) => { for (let n = 0; n < 3; n++) { const u = (n + 0.6) / 3; c.save(); c.translate(x + Math.sin(u * 5) * 6, top + l * u); blossom(c, 7 + 5 * hash(i * 3 + n), Math.max(0, Math.min(1, k * 2.2 - hash(i + n * 7) * 1.1)), 1.6 * hash(i * 5 + n) - 0.8); c.restore() } }) }, 0.6, { w: 320, h: 200, size: 1.05, on: 'blaze', z: -4, live: true, fps: 20, dark: 1.2 })
+  const flowers = (c, t, tone) => { const k = open(t); each((i, x, top, l) => { for (let n = 0; n < 3; n++) { const u = (n + 0.6) / 3; c.save(); c.translate(x + Math.sin(u * 5) * 6, top + l * u); blossom(c, 7 + 5 * hash(i * 3 + n), Math.max(0, Math.min(1, k * 2.2 - hash(i + n * 7) * 1.1)), 1.6 * hash(i * 5 + n) - 0.8, tone); c.restore() } }) }
+  // Ink cannot be painted over, so the vines make way for the flowers in front of them
+  b.set((c, t) => { each((i, x, top, l) => { c.save(); c.translate(x, top); vine(c, l * 1.15, i % 2 === 1); c.restore() }); c.globalCompositeOperation = 'destination-out'; for (const d of [-0.25, 0.25]) { c.save(); c.translate(d, d); flowers(c, t); c.restore() } }, 0.6, { w: 320, h: 200, size: 1.05, on: 'act', z: -4, dark: 0.75, live: true, fps: 20 })
+  b.set((c, t) => flowers(c, t), 0.6, { w: 320, h: 200, size: 1.05, on: 'blaze', z: -4, live: true, fps: 20, dark: 1.2 })
 }
 
 export const build = follows('20-khemrath', ({ beat }) => {

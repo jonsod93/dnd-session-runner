@@ -68,7 +68,7 @@ const SPECIAL = {
     { body: 'e3', head: 'own', k: 1.14, height: 66, build: 0.86, hat: 'hood', robe: 1, sleeves: true, seed: 260 },
     { body: 'e6', k: 1.12 }, { body: 'h3', k: 1.16 }, { body: 'e4', k: 1.1 },
   ][i % 4],
-  crowned_queen: () => ({ ...look('QUEEN'), tiara: true }),
+  crowned_queen: () => ({ ...look('QUEEN'), head: 'crowned' }),
   sister: () => ({ body: 'g5' }),
   corben: () => ({ ...look('CORBEN'), height: 60, held: undefined, behind: undefined }),
   // Aldric Thornvale of Uronas, the son of Solan Varoth, and the first mate of Admiral Flay

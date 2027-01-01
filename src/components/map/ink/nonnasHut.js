@@ -10,7 +10,11 @@ const HERSELF = { w: 70, h: 56, below: 3, hand: 0, res: 9, on: 'act', live: true
 const ROUSED = { w: 110, h: 90, below: 5, hand: 0, res: 6, on: 'act', live: true, fps: 30 }
 
 // One of her cats, that sits (0) or sleeps (1), and hardly breathes
-const cat = (b, x, kind, how) => b.set((c, t) => { c.scale(1, 1 + (kind ? 0.018 : 0.006) * Math.sin(t * 0.9 + x)); thing(c, `cat.${kind}`, kind ? 18 : 31) }, x, { w: 46, h: 36, size: 1.05, on: 'act', z: 0.5, live: true, fps: 20, res: 9, hand: 0, ...how })
+const curled = (c, t, kind) => { c.translate(0, kind ? 2.6 : 1.2); c.scale(1, 1 + (kind ? 0.018 : 0.006) * Math.sin(t * 0.9 + kind)); thing(c, `cat.${kind}`, kind ? 13 : 23) }
+const cat = (b, x, kind, how) => b.set((c, t) => curled(c, t, kind), x, { w: 46, h: 36, below: 5, size: 1.05, on: 'act', z: 0.5, live: true, fps: 20, res: 9, hand: 0, ...how })
+// How a rocking chair goes back and forth, and whoever is in it
+const rock = (c, t, k) => { c.translate(0, -9); c.rotate(Math.sin(t * 1.3 + k) * 0.075); c.translate(0, 5) }
+const SEAT = -20.5
 
 export const build = follows('04-shtriga-nonnas-hut', ({ beat }) => {
   beat('«Now picture a cottage»', (b) => {
@@ -19,9 +23,10 @@ export const build = follows('04-shtriga-nonnas-hut', ({ beat }) => {
     woods(b, [[-3.6, 31, 150], [-5, 32, 180], [3.9, 33, 170], [5.2, 34, 150]])
     b.set((c, t) => hut(c, t, { up: 0 }), 1.2, { w: 170, h: 190, size: 1.6, on: 'act', z: -3, dark: 0.85, hand: 0 })
     b.smoke(2.1, 3.2, { begin: '«smoke curling»-0.6' })
-    const rocks = (c, t, k) => { c.translate(0, -9); c.rotate(Math.sin(t * 1.3 + k) * 0.075); c.translate(0, 5); thing(c, 'chair', 44); c.strokeStyle = '#110905'; c.lineWidth = 1.7; c.lineCap = 'round'; c.beginPath(); c.arc(-1, -45, 47, 1.14, 2.06); c.stroke() }
+    const rocks = (c, t, k) => { rock(c, t, k); thing(c, 'chair', 44); c.strokeStyle = '#110905'; c.lineWidth = 1.7; c.lineCap = 'round'; c.beginPath(); c.arc(-1, -45, 47, 1.14, 2.06); c.stroke() }
     for (const [x, k] of [[-1.55, 0], [-2.55, 1]]) b.set((c, t) => rocks(c, t, k), x, { w: 80, h: 80, below: 12, hand: 0, res: 5, on: 'act', z: -1, live: true, fps: 30, in: '«A few rocking chairs»-0.6', flip: true })
-    ;[[-3.5, 0, 0], [-2.6, 1, 0.75], [-1.62, 0, 0.75]].forEach(([x, k, y], n) => cat(b, x, k, { flip: n === 2, y, in: `«Be kind to the cats»${n ? '+' : '-'}${n ? n * 0.6 - 0.4 : 0.6}` }))
+    cat(b, -3.5, 0, { in: '«Be kind to the cats»-0.6' })
+    ;[[-2.55, 1, 1], [-1.55, 0, 0]].forEach(([x, k, kind], n) => b.set((c, t) => { rock(c, t, k); c.translate(kind ? 0 : 6, SEAT); if (kind) c.scale(-1, 1); curled(c, t, kind) }, x, { w: 80, h: 80, below: 12, hand: 0, res: 8, on: 'act', z: -0.98, live: true, fps: 30, flip: true, in: `«Be kind to the cats»+${(0.2 + n * 0.6).toFixed(1)}` }))
   })
   // It gets up
   beat('«It walks»', (b) => {

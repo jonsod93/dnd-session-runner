@@ -56,8 +56,8 @@ export const THINGS = {
   tapestries: { scale: 1, things: numbered('tapestry', [[28, 10, 488, 494], [516, 10, 1026, 500], [1048, 10, 1516, 497], [18, 508, 502, 1008], [531, 506, 1009, 1004], [1033, 508, 1521, 997]]) },
   // The Hall of Voices, cut into its mountain
   shavezkora: { scale: 0.9, things: { voices: [44, 18, 1492, 1010] } },
-  // The diadem, Samuel's key and the lock it belongs in, and a vine. across: laid along its width
-  keepsakes: { picture: 'boys-and-keepsakes', scale: 0.8, across: { tiara: 916 }, things: { tiara: [30, 765, 464, 960], keyhole: [646, 46, 936, 550], key: [598, 522, 966, 675], vine: [495, 752, 1526, 1000] } },
+  // The diadem, Samuel's key and the lock it belongs in, and a vine.
+  keepsakes: { picture: 'boys-and-keepsakes', scale: 0.8, things: { tiara: [30, 765, 464, 960], keyhole: [646, 46, 936, 550], key: [598, 522, 966, 675], vine: [495, 752, 1526, 1000] } },
   // One that sits, one asleep, and what grows in the gardens of Khemrath
   'cats-and-blossom': { scale: 0.7, things: { ...numbered('cat', [[880, 14, 1130, 452], [98, 305, 580, 566]]), blossom: [1106, 456, 1656, 926] } },
   // One of many like it in the Hall of Voices
