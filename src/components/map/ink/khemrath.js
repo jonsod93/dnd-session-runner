@@ -15,12 +15,28 @@ const onArm = (px) => { const i = Math.min(ARM.length - 2, Math.max(0, ARM.findI
 const HEROES = ['odd_later', 'marigold', 'samuel', 'chamel']
 // Vines, on the ordinary page, and what grows on them, in red
 const gardens = (b, open) => {
-  b.set((c) => { c.fillStyle = '#5d482f'; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(-150 + i * 28, -i * 46); c.lineTo(-146 + i * 28, -44 - i * 46); c.lineTo(146 - i * 28, -44 - i * 46); c.lineTo(150 - i * 28, -i * 46); c.fill() } }, 0.6, { w: 320, h: 200, size: 1.05 })
-  const each = (draw) => { for (let i = 0; i < 15; i++) { const x = -130 + i * 18.6; const top = -Math.min(178, 178 - (Math.abs(x) / 150) * 150); draw(i, x, top, 40 + 60 * hash(i)) } }
-  const flowers = (c, t, tone) => { const k = open(t); each((i, x, top, l) => { for (let n = 0; n < 4; n++) { const u = (n + 0.5) / 4; const kind = (i * 3 + n * 2) % 7; c.save(); c.translate(x + (hash(i * 9 + n) - 0.5) * 6, top + l * u); blossom(c, 5.4 + 3.4 * hash(i * 3 + n), Math.max(0, Math.min(1, k * 2.2 - hash(i + n * 7) * 1.1)), (1.7 * hash(i * 5 + n) - 0.85) * (kind === 6 ? 0.5 : 1), kind, tone); c.restore() } }) }
+  // From the very top, as wide as can be seen, and never down to the same height: how high they begin, how far
+  // down they hang, how many there are and how far apart
+  const ROWS = [[-188, 76, 160, 17, 22], [-136, 44, 104, 9, 42]]
+  const wall = { w: 390, h: 236, size: 1.05 }
+  b.set((c) => { c.fillStyle = '#5d482f'; for (let i = 0; i < 5; i++) { const [wide, y] = [190 - i * 4, -i * 46]; c.beginPath(); c.moveTo(-wide, y); c.lineTo(-wide + 3, y - 44); c.lineTo(wide - 3, y - 44); c.lineTo(wide, y); c.fill() } }, 0.3, wall)
+  const all = ROWS.flatMap(([y, short, long, count, apart], row) => Array.from({ length: count }, (_, n) => {
+    const seed = row * 31 + n
+    return { seed, x: (n - (count - 1) / 2) * apart + 10 * (hash(seed + 3) - 0.5), y, l: short + (long - short) * hash(seed * 5 + 2), kind: [3, 2, 1, 3, 0, 3, 2, 3, 1][(n * 2 + row * 3) % 9] }
+  }))
+  const flowers = (c, t) => {
+    const k = open(t)
+    for (const { seed, x, y, l } of all) for (let n = 0, many = Math.round(l / 30); n < many; n++) {
+      const kind = (seed * 3 + n * 2) % 7
+      c.save()
+      c.translate(x + 8 * (hash(seed * 9 + n) - 0.5), y + (l * (n + 0.3 + 0.5 * hash(seed + n * 5))) / many)
+      blossom(c, 5 + 3.6 * hash(seed * 3 + n), Math.max(0, Math.min(1, k * 2.2 - hash(seed + n * 7) * 1.1)), (1.7 * hash(seed * 5 + n) - 0.85) * (kind === 6 ? 0.5 : 1), kind)
+      c.restore()
+    }
+  }
   // Ink cannot be painted over, so the vines make way for the flowers in front of them
-  b.set((c, t) => { each((i, x, top, l) => { c.save(); c.translate(x, top); vine(c, l * 1.15, [3, 1, 3, 2, 3, 0][i % 6], i % 2 === 1); c.restore() }); c.globalCompositeOperation = 'destination-out'; for (const d of [-0.25, 0.25]) { c.save(); c.translate(d, d); flowers(c, t); c.restore() } }, 0.6, { w: 320, h: 200, size: 1.05, on: 'act', z: -4, dark: 0.5, live: true, fps: 20 })
-  b.set((c, t) => flowers(c, t), 0.6, { w: 320, h: 200, size: 1.05, on: 'blaze', z: -4, live: true, fps: 20, dark: 2.2 })
+  b.set((c, t) => { for (const { seed, x, y, l, kind } of all) { c.save(); c.translate(x, y); vine(c, l, kind, seed % 2 === 1); c.restore() } c.globalCompositeOperation = 'destination-out'; for (const d of [-0.25, 0.25]) { c.save(); c.translate(d, d); flowers(c, t); c.restore() } }, 0.3, { ...wall, on: 'act', z: -4, dark: 0.5, live: true, fps: 20 })
+  b.set((c, t) => flowers(c, t), 0.3, { ...wall, on: 'blaze', z: -4, live: true, fps: 20, dark: 2.2 })
 }
 
 export const build = follows('20-khemrath', ({ beat }) => {
