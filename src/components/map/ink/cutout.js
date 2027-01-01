@@ -79,12 +79,14 @@ function mapFor(img) {
 const NOISE = 'float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); } float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }'
 // uTurn: the middle of them, which way the brush goes, how far it is, and how large they
 // are. uSide: 1 for the one it paints, -1 for the one it wipes out, 0 when nobody turns.
+// uGone: how far somebody has come apart into threads of ink, 0 to 1, from the head down, where the ground
+// is, how large they are, and towards where it is drawn.
 // uStiff: a blade or a staff, that is carried round. uCloth: hangs loose, and changes over all at once while it swings past the body.
 const material = (map) => new ShaderMaterial({
   side: DoubleSide, transparent: true, depthWrite: false, depthTest: false, blending: CustomBlending, blendEquation: MaxEquation, blendSrc: OneFactor, blendDst: OneFactor,
-  uniforms: { ...air, uFoot: { value: new Vector2(-99, 0.1) }, uDensity: { value: 1 }, uShown: { value: 1 }, tMap: { value: map }, uTurn: { value: new Vector4() }, uSide: { value: 0 }, uStiff: { value: 0 }, uCloth: { value: 0 }, uLow: { value: 0 } },
+  uniforms: { ...air, uFoot: { value: new Vector2(-99, 0.1) }, uDensity: { value: 1 }, uShown: { value: 1 }, tMap: { value: map }, uTurn: { value: new Vector4() }, uSide: { value: 0 }, uStiff: { value: 0 }, uCloth: { value: 0 }, uLow: { value: 0 }, uGone: { value: new Vector4(0, 0, 1, 0) } },
   vertexShader: `
-    uniform vec4 uTurn; uniform float uSide, uStiff, uCloth, uLow, uTime; varying vec2 vUv; varying vec3 vV; varying float vFront, vSeed;
+    uniform vec4 uTurn, uGone; uniform float uSide, uStiff, uCloth, uLow, uTime; varying vec2 vUv, vRest; varying vec3 vV; varying float vFront, vSeed, vGone;
     ${NOISE}
     void main() {
       vUv = uv; vec3 p = position; vFront = 0.; vSeed = 0.;
@@ -102,10 +104,18 @@ const material = (map) => new ShaderMaterial({
         p.x += uTurn.y * uTurn.w * wet * (.16 * noise(q * vec2(9., 4.)) - .045);
         p.y += uTurn.w * wet * .05 * (noise(q.yx * 7. + 3.) - .5);
       }
+      vRest = p.xy; vGone = 0.;
+      if (uGone.x > 0.) {
+        float high = clamp((p.y - uGone.y) / (1.8 * uGone.z), 0., 1.);
+        vGone = clamp(uGone.x * 1.7 - .7 * (1. - high), 0., 1.);
+        float g = vGone * vGone;
+        p.x += g * ((uGone.w - p.x) * .2 + .6 * (noise(vec2(p.y * 3. + uTime * .25, p.x * 5.)) - .5) + .14 * sin(p.y * 7. - vGone * 5. + p.x * 9.));
+        p.y += g * uGone.z * (.5 + .8 * noise(vec2(p.x * 9., p.y * 2. + 4.)));
+      }
       vec4 mv = modelViewMatrix * vec4(p, 1.); vV = -mv.xyz; gl_Position = projectionMatrix * mv;
     }`,
   fragmentShader: `
-    uniform sampler2D tMap; uniform float uDensity, uShown, uNear, uHaze, uSide, uStiff, uCloth; uniform vec2 uFoot; uniform vec4 uTurn; varying vec2 vUv; varying vec3 vV; varying float vFront, vSeed;
+    uniform sampler2D tMap; uniform float uDensity, uShown, uNear, uHaze, uSide, uStiff, uCloth; uniform vec2 uFoot; uniform vec4 uTurn; varying vec2 vUv, vRest; varying vec3 vV; varying float vFront, vSeed, vGone;
     ${NOISE}
     void main() {
       float d = texture2D(tMap, vUv).r * uDensity * uShown * exp(-max(0., length(vV) - uNear) * uHaze) * smoothstep(uFoot.x, uFoot.x + uFoot.y, cameraPosition.y - vV.y);
@@ -116,6 +126,10 @@ const material = (map) => new ShaderMaterial({
         float cloth = mix((.5 - smoothstep(.34, .8, uTurn.z)) * 1.1 + rough * .55, .5 - smoothstep(.38, .52, uTurn.z), uStiff);
         // Both of them overlap a little, so that it stays dark in between
         d *= smoothstep(-.09, .05, mix(body, cloth, uCloth) * -uSide + .05);
+      }
+      if (vGone > 0.) {
+        float thread = noise(vec2(vRest.x * 46. + 3. * noise(vRest * 6.), vRest.y * 5.)) * .7 + noise(vec2(vRest.x * 110., vRest.y * 11.)) * .3;
+        d *= smoothstep(vGone * 1.1 - .2, vGone * 1.1 - .02, thread) * (1. - smoothstep(.82, 1., vGone));
       }
       gl_FragColor = vec4(vec3(d), 1.);
     }`,

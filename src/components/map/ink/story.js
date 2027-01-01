@@ -184,8 +184,9 @@ export async function tell(play, recording, write) {
       // turns: [[when, face]]. do: [[when, pose, more]], see POSES. as: how they are when
       // they do nothing. from, to: when they are here. enter, leave: 'ink', or false when
       // they are out of the picture anyway. y: a number, [[when, y, takes]],
-      // or a function of the seconds into the beat.
-      who(name, { x = 0, go = [], face, turns = [], late = 0, do: does = [], as = 'stand', from: begin, to: until, enter = 'ink', leave = 'ink', y = 0, z = 0, back = 0, armed, strikes = [], bow, nod, limp, size = 1, playing, raised, tilt, light = false, alone = false, gait, make, shift, ...more } = {}) {
+      // or a function of the seconds into the beat. unravel: [when, takes, towards], they come apart into
+      // threads of ink, that are drawn up and towards there.
+      who(name, { x = 0, go = [], face, turns = [], late = 0, do: does = [], as = 'stand', from: begin, to: until, enter = 'ink', leave = 'ink', y = 0, z = 0, back = 0, armed, strikes = [], bow, nod, limp, size = 1, playing, raised, tilt, light = false, alone = false, gait, make, shift, unravel, ...more } = {}) {
         const [a, c] = [T2(begin, i ? from : from), T2(until, to)]
         if (Number.isNaN(a)) return null
         // The rope somebody hangs from, up out of the picture
@@ -242,7 +243,7 @@ export async function tell(play, recording, write) {
           armed: armed ? (armed === true ? [from - 1, to] : [T2(armed[0], from), T2(armed[1], to)]) : undefined,
           strikes: known(strikes).map(([when, long = 1.6]) => [T(when), T(when) + long]), bow: curve(bow), nod: curve(nod), limp: curve(limp),
           recede: back ? (typeof back === 'number' ? () => back : ramp(back, 1.4)) : undefined, alone, clean: more.clean ?? (!light && name !== 'hanged_king'),
-          ...(playing ? { playing: (t) => (known(playing).some(([p, q]) => t >= T(p) && t < T2(q, to)) ? 1 : 0) } : {}), ...(raised ? { raised: ramp(raised, 0.8) } : {}), ...more,
+          ...(playing ? { playing: (t) => (known(playing).some(([p, q]) => t >= T(p) && t < T2(q, to)) ? 1 : 0) } : {}), ...(raised ? { raised: ramp(raised, 0.8) } : {}), ...(unravel ? { unravel: { at: T(unravel[0]), takes: unravel[1] ?? 3, x: unravel[2] ?? x } } : {}), ...more,
         }
         if (!stay.strikes.length) delete stay.strikes
         const key = `${name}${light ? '~' : ''}${size}`

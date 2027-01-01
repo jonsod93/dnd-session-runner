@@ -174,7 +174,7 @@ export const build = follows('20-khemrath', ({ beat }) => {
     // It draws in the cost of every spell, from everywhere
     for (let n = 0; n < 10; n++) b.light((s) => { const u = (s * 0.16 + n * 0.37) % 1; const a = n * 2.4; return [6 * (1 - u) * Math.cos(a), 4 + 3 * (1 - u) * Math.sin(a) * 0.7] }, 0, 0.17, 0.75, `«gathers the cost»+${(n * 0.15 - 0.6).toFixed(2)}`.replace('+-', '-'))
     // And those who live there pay
-    ;[-3.7, -2.7, 2.6, 3.6].forEach((x, i) => b.who(`blighted.${i % 3}#pays${i}`, { x, light: true, clean: false, face: x < 0 ? 1 : -1, from: `«lets the Blightlands»+${(i * 0.2).toFixed(1)}`, bow: [['«lets the Blightlands»+1.6', 0.5, 3]], nod: 0.4, do: [[`«lets the Blightlands»+${(2 + ((i * 2) % 5) * 0.5).toFixed(1)}`, 'kneel']] }))
+    ;[-3.7, -2.7, 2.6, 3.6].forEach((x, i) => b.who(`blighted.${i % 3}#pays${i}`, { x, light: true, clean: false, face: x < 0 ? 1 : -1, from: `«lets the Blightlands»+${(i * 0.2).toFixed(1)}`, nod: [['«lets the Blightlands»+1.4', -0.3]], unravel: [`«lets the Blightlands»+${(1.9 + ((i * 2) % 5) * 0.35).toFixed(2)}`, 3.2, 0], to: `«lets the Blightlands»+${(5.3 + ((i * 2) % 5) * 0.35).toFixed(2)}`, leave: false }))
     // Large families
     b.crowd(['children.0', 'children.2', 'children.1', 'children.3'], [-1.55, -0.6, 0.45, 1.4], { from: '«lovely teaching about»', centre: 0 })
   }, { forms: 0.9 })

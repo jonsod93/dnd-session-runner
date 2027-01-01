@@ -129,6 +129,7 @@ export async function openPlay(canvas, build, { width, height, flow: current = F
   const [pack] = await Promise.all([loadFigures(), loadCutouts()])
   const stage = openStage(canvas, { width, height, ratio: Math.min(window.devicePixelRatio || 1, 1.5) })
   const people = []
+  const inksOf = new WeakMap()
   const places = []
   const seen = (x, y) => stage.seen(x, y)
 
@@ -172,6 +173,7 @@ export async function openPlay(canvas, build, { width, height, flow: current = F
       scene.add(figure.root)
       const own = figure.tweak
       const inks = new Set()
+      inksOf.set(one, inks)
       const gather = () => {
         for (const thing of [one.weapon, one.resting, one.staff, ...(one.instrument ?? [])]) if (sheet === 'act') thing?.traverse((x) => x.layers.set(ARMS))
         for (const part of [figure.root, one.staff, one.cosmos?.object, ...(one.instrument ?? []), ...(one.things ?? [])]) part?.traverse((x) => { if (x.material?.uniforms?.uDensity) inks.add(x.material) })
@@ -204,7 +206,7 @@ export async function openPlay(canvas, build, { width, height, flow: current = F
         one.stay = stay
         const { path, acts, ...rest } = stay
         delete one.playing
-        Object.assign(one, { playing: one.instrument ? () => 0 : undefined, recede: undefined, foot: undefined, strikes: undefined }, rest)
+        Object.assign(one, { playing: one.instrument ? () => 0 : undefined, recede: undefined, foot: undefined, strikes: undefined, unravel: undefined }, rest)
         for (const ink of inks) ink.uniforms.uFoot?.value.set(...(stay.foot ?? [-99, 0.1]))
         figure.path = path
         figure.acts = acts
@@ -287,6 +289,11 @@ export async function openPlay(canvas, build, { width, height, flow: current = F
       one.solid = solid
       // Further back they are paler, and take less of the picture
       one.fade(solid * (1 - 0.56 * (one.recede?.(t) ?? 0)))
+      if (one.unravel || one.undone) {
+        const k = one.unravel ? clamp((t - one.unravel.at) / one.unravel.takes) : 0
+        for (const ink of inksOf.get(one)) ink.uniforms.uGone?.value.set(k, figure.root.position.y, figure.size, one.unravel?.x ?? 0)
+        one.undone = k > 0
+      }
       // What they hold is gone before they are
       if (solid < 1) one.weapon?.traverse((x) => { if (x.material) x.material.uniforms.uDensity.value = solid ** 3 })
       if (one.brush) {
