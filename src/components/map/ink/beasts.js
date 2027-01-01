@@ -2,7 +2,7 @@ import { paste } from './cutout'
 import { INK } from '../scenes/figures'
 import { fur, limb, shape, spline } from './art'
 import { hash } from './hash'
-import { pinned, rippling } from './things'
+import { pinned, rippling, spear, steel } from './things'
 
 // Animals and things, drawn for a whole screen. In the units of the flat scenes, with the
 // ground at 0,0 and facing right.
@@ -23,42 +23,24 @@ export function raven(c, t, { lands = 0 } = {}) {
 
 // ── Things ───────────────────────────────────────────────────────────────────
 
-// A blade that points along x, its cross at 0. kind: which of them
-export function blade(c, long, kind = 0) {
-  const w = [1.5, 1.05, 2.1, 1.7][kind % 4]
-  if (kind % 4 === 3) shape(c, spline([[0, -w], [long * 0.5, -w * 1.5 - 1.4], [long * 0.9, -w - 4.4], [long, -7.6], [long * 0.86, -1.8], [long * 0.5, w * 0.8], [0, w]], { fine: 5 }))
-  else shape(c, [[0, -w], [long * 0.86, -w * 0.72], [long, 0], [long * 0.86, w * 0.72], [0, w]])
-  const guard = [6, 7.4, 5, 5.4][kind % 4]
-  shape(c, spline([[-0.9, -guard], [0.6 + (kind % 2) * 1.6, -guard - 0.6], [0.8, -1], [0.8, 1], [0.6 + (kind % 2) * 1.6, guard + 0.6], [-0.9, guard], [-1.2, 0]], { closed: true, fine: 4 }))
-  limb(c, [[-1, 0], [-4, 0], [-8.6, 0]], (k) => 0.95 + 0.16 * Math.sin(k * 22))
-  c.beginPath(); c.arc(-9.8, 0, 1.6, 0, 7); c.fill()
-  cut(c, () => { c.lineWidth = 0.32; line(c, [[2, 0], [long * 0.72, 0]]) }, 0.5)
-}
-const spear = (c, long) => { limb(c, [[0, 0], [long, 0]], () => 0.62); shape(c, [[long - 1, -1], [long + 3, -2.2], [long + 13, 0], [long + 3, 2.2], [long - 1, 1]]) }
-const axe = (c, long) => { limb(c, [[0, 0], [long, 0]], () => 0.8); shape(c, spline([[long - 9, -0.6], [long - 13, -6], [long - 14, -11], [long - 5, -13], [long + 3, -10], [long, -5.4], [long - 1.6, -0.6]], { closed: true, fine: 5 })) }
-const shield = (c, r) => { shape(c, spline([[-r, -r * 0.8], [0, -r], [r, -r * 0.8], [r * 0.86, r * 0.3], [0, r * 1.3], [-r * 0.86, r * 0.3]], { closed: true, fine: 6 })); cut(c, () => { c.lineWidth = 0.6; line(c, [[0, -r * 0.8], [0, r]]); line(c, spline([[-r * 0.8, -r * 0.2], [0, -r * 0.05], [r * 0.8, -r * 0.2]])) }, 0.6) }
-
 // A bridge, and everything that it is made of: what the dead carried. w: from end to end
 export function swordBridge(c, w) {
-  c.fillStyle = c.strokeStyle = '#150c07'
   const arch = (k) => [-w / 2 + w * k, -112 * k * (1 - k)]
   const slope = (k) => Math.atan2(-112 * (1 - 2 * k), w)
   const put = (k, off, turn, draw) => { const [x, y] = arch(k); c.save(); c.translate(x, y + off); c.rotate(slope(k) + turn); draw(); c.restore() }
-  // The deck: blades across blades, hilts out
-  const n = 74
+  const ALONG = Math.PI / 2 // they are held with the point up
+  // The deck: blades across blades, hilts out to either side
+  const n = 66
   for (let i = 0; i < n; i++) {
     const k = i / (n - 1)
-    const h = hash(i * 3)
-    const flip = i % 2 ? Math.PI : 0
-    const long = 30 + 20 * hash(i)
-    put(k, 1.5 + 6 * h, flip + (hash(i * 7) - 0.5) * 0.34, () => (i % 13 === 5 ? spear(c, long + 16) : i % 17 === 8 ? axe(c, 34) : blade(c, long, i)))
+    const long = 30 + 16 * hash(i)
+    put(k, 1 + 6 * hash(i * 3), (i % 2 ? ALONG : -ALONG) + (hash(i * 7) - 0.5) * 0.3, () => { c.translate(0, long * 0.4); i % 11 === 5 ? (c.translate(0, -long * 0.4), spear(c, i % 8, long + 24)) : steel(c, (i * 5 + 2) % 8, long) })
   }
   // Below, points hang down like icicles
-  for (let i = 0; i < 40; i++) { const k = (i + 0.5) / 40; put(k, 5, Math.PI / 2 - slope(k) + (hash(i * 5) - 0.5) * 0.7, () => { c.scale(0.72, 0.72); blade(c, 12 + 26 * hash(i * 9) * (0.4 + Math.sin(k * Math.PI)), i + 1) }) }
-  // Railings of swords, planted upright, with a spear across them
-  for (let i = 0; i <= 26; i++) { const k = i / 26; put(k, 2, -Math.PI / 2 - slope(k) + Math.PI + (hash(i * 11) - 0.5) * 0.2, () => { c.translate(-(20 + 4 * hash(i)), 0); i % 9 === 4 ? spear(c, 18) : blade(c, 22, i) }) }
-  for (let i = 0; i < 9; i++) put((i + 0.2) / 9, -20 + 2 * hash(i), 0.02, () => { c.scale(0.9, 0.9); spear(c, w / 9.4) })
-  for (const k of [0.07, 0.22, 0.4, 0.63, 0.81, 0.94]) put(k, -3, 0.2 * (hash(k * 90) - 0.5), () => shield(c, 6.4))
+  for (let i = 0; i < 30; i++) { const k = (i + 0.5) / 30; put(k, 4, Math.PI - slope(k) + (hash(i * 5) - 0.5) * 0.7, () => steel(c, (i * 3 + 1) % 8, 12 + 20 * hash(i * 9) * (0.4 + Math.sin(k * Math.PI)))) }
+  // Railings of swords, planted upright, with spears across them
+  for (let i = 0; i <= 24; i++) { const k = i / 24; const long = 23 + 4 * hash(i); put(k, 4 - long, Math.PI - slope(k) + (hash(i * 11) - 0.5) * 0.2, () => steel(c, [0, 2, 7, 4, 5, 0, 3][i % 7], long)) }
+  for (let i = 0; i < 8; i++) put((i + 0.5) / 8, -17 + 2 * hash(i), (i % 2 ? ALONG : -ALONG) + 0.03 * (hash(i * 3) - 0.5), () => spear(c, [0, 2, 5, 1, 6, 4, 7, 2][i], w / 7.4))
 }
 
 // A compass with somebody's finger for a needle. turn: which way it points

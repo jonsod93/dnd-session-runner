@@ -473,24 +473,6 @@ export function skull(ctx, size, tone = '#e0cfa2') {
   ctx.restore()
 }
 
-export function rope(ctx, length, t, seed) {
-  const sway = Math.sin(t * 0.9 + seed * 2.1) * 0.07
-  ctx.save()
-  ctx.rotate(sway)
-  ctx.strokeStyle = INK
-  ctx.lineWidth = 1.1
-  ctx.beginPath()
-  ctx.moveTo(0, 0)
-  ctx.lineTo(0, length)
-  ctx.stroke()
-  ctx.beginPath()
-  ctx.ellipse(0, length + 7, 4, 7, 0, 0, Math.PI * 2)
-  ctx.stroke()
-  ctx.fillStyle = INK
-  ctx.fillRect(-1.6, length - 7, 3.2, 8)
-  ctx.restore()
-}
-
 // ── The desert and its cities ────────────────────────────────────────────────
 
 export function domes(ctx, w, h, seed, tone = WASH, foot = 0.8) {

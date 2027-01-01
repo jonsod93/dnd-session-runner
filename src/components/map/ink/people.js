@@ -19,7 +19,7 @@ const BODIES = {
   KIRA: { body: 'e5', head: 'e4', k: 0.95 }, MERRICK: { body: 'merrick', held: undefined }, BRECCA: { body: 'brecca', held: undefined, k: 1.03 },
   BARON: { body: 'h2', head: 'h3' }, SOLDIER: { body: 'h2', ...HOOD }, FLAY: { body: 'flay', held: undefined },
   BROTHER: { body: 'g1', k: 0.98 }, FAMOUS_BROTHER: { body: 'h1', k: 1.05, cape: 46 }, GALEHART: { body: 'e1', k: 1.03 }, BONESEEKER: { body: 'h6', head: 'h2', k: 1.02 },
-  PIRATE_KING: { body: 'h3', ...HOOD, k: 1.08 }, VERADIS: { body: 'veradis', k: 1.02 }, TRAVELLER: { body: 'h2', head: 'h3' },
+  PIRATE_KING: { body: 'h3', ...HOOD, k: 1.08 }, VERADIS: { body: 'veradis', k: 0.78 }, TRAVELLER: { body: 'h2', head: 'h3' },
   CALITHA: { body: 'e6' }, WIDOW: { body: 'h6', head: 'h4' }, HIGH_MAGE: { body: 'e3', k: 1.02 }, CORBEN: { body: 't3', k: 1.08 }, VILLAGER: { body: 'h5' },
   CULTIST: { body: 'h2', ...HOOD }, OLD_WOMAN: { body: 'linsa' }, DRYAD: { body: 'dryad' }, SARETHA: { body: 'saretha', held: undefined },
   PEDDLER: { body: 'h6', held: undefined, k: 0.96 }, PEDDLER_REVEALED: { body: 'h6', ...HOOD, k: 1.25 }, PRINCE: { body: 'akram', k: 1.1, held: undefined }, GUARD_LOOK: { body: 'h2', ...HOOD, k: 1.03 }, GUARD_BLADE: { body: 'h2', ...HOOD, k: 1.03 },
@@ -60,6 +60,7 @@ export function called(name) {
 const SQUAD = ['hooded', 'veiled', 'goliath', 'lizard', 'panther', 'curls']
 const SPECIAL = {
   ash: () => ({ body: 'ash' }),
+  lizardfolk: () => ({ body: 'lizardfolk', k: 1.02 }),
   hanged_king: () => ({ body: 'king', k: 1.26 }),
   sandstrider: (i) => ({ body: SQUAD[i % SQUAD.length], k: SQUAD[i % SQUAD.length] === 'goliath' ? 1.14 : 1 }),
   ruler: () => ({ body: 'e3', head: 'king', k: 1.24, diadem: 1 }),

@@ -633,6 +633,8 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
           const d = [(e[4] * Math.sign(f)) / Math.max(0.4, Math.abs(turned)), e[5]]
           const l = long(d)
           const a = pick !== undefined ? pick : turnTo(turnTo(angle(d), 1.02, guard), trail ?? (held.lengths[0] > 0.95 * size ? -0.72 : -0.98), eased)
+          // A curved blade is turned over in a fight, so that the point bends up
+          if (spec.held.curved) held.over = lerp(-1, 1, eased)
           carry(held, up([hand, go(hand, a, held.lengths[0] * lerp(Math.max(0.5, Math.min(1, l)), 1, Math.max(guard, eased, pick === undefined ? 0 : 1)))]), wields)
           if (twin) {
             const [, , V, G] = hands.l

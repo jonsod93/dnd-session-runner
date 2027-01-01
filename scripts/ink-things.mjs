@@ -6,6 +6,14 @@
 const numbered = (name, boxes) => Object.fromEntries(boxes.map((box, i) => [`${name}.${i}`, box]))
 
 export const THINGS = {
+  // Of a human, a broken one, an elf, an orc, a horned one, ... a cat, ... and one in a headscarf
+  skulls: { scale: 0.7, things: numbered('skull', [[62, 32, 294, 352], [376, 32, 596, 350], [622, 38, 920, 340], [944, 36, 1196, 350], [1218, 14, 1526, 364], [44, 394, 302, 664], [314, 432, 622, 656], [614, 378, 938, 668], [976, 410, 1200, 670], [1250, 390, 1500, 676], [36, 700, 304, 1004], [346, 730, 594, 984], [664, 708, 892, 1002], [952, 698, 1208, 1004], [1262, 708, 1486, 1000]]) },
+  // Without the water under them: a canoe, one with a roof, a houseboat, one with a sail, one with an awning, a raft
+  riverboats: { scale: 1, things: numbered('boat', [[66, 146, 724, 304], [802, 18, 1482, 296], [30, 398, 810, 672], [880, 338, 1498, 676], [44, 766, 824, 974], [886, 710, 1458, 978]]) },
+  // Rope in a coil, in a bundle, in a heap and frayed. Nooses, the last from a beam.
+  ropes: { scale: 0.9, things: { ...numbered('rope', [[18, 16, 302, 276], [320, 30, 692, 186], [694, 22, 1074, 218], [1086, 18, 1508, 216]]), ...numbered('noose', [[60, 250, 216, 682], [292, 232, 428, 690], [498, 232, 654, 674], [716, 232, 870, 678], [956, 232, 1104, 680], [1164, 198, 1516, 692]]), strung: [26, 696, 714, 1004], gallows: [756, 708, 1500, 1008] } },
+  // A star, a moon, a crystal, waves, a moth, an eye, a bottle, a cross, a tooth, a tree, a dragon, a lotus, a rune, the sun and a gem
+  amulets: { scale: 0.7, things: numbered('amulet', [[50, 2, 304, 340], [370, 2, 580, 356], [680, 2, 840, 342], [928, 2, 1152, 330], [1190, 2, 1514, 338], [38, 350, 320, 642], [388, 348, 572, 654], [650, 346, 890, 676], [980, 350, 1154, 662], [1242, 346, 1470, 672], [50, 670, 294, 1006], [342, 674, 622, 1010], [686, 672, 860, 1002], [940, 672, 1194, 1010], [1282, 672, 1448, 1010]]) },
   // For birds (or people), a box, one on chains, one from a chapel, one on wheels, an egg on a chain, a corner, one of twigs
   cages: { scale: 1.6, things: numbered('cage', [[48, 22, 362, 512], [396, 130, 830, 505], [858, 10, 1134, 492], [1208, 10, 1516, 520], [14, 602, 412, 996], [434, 536, 674, 996], [703, 552, 1180, 996], [1208, 540, 1510, 998]]) },
   endeavor: { scale: 1, things: { endeavor: [0, 0, 1774, 887] } },

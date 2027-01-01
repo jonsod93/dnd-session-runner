@@ -20,6 +20,7 @@ const KINDS = { h: [0.00228, 1], e: [0.00228, 1], t: [0.0023, 1], d: [0.00248, 0
   aldric: [0.00122, 1], brecca: [0.00123, 1], merrick: [0.00121, 1], solan: [0.00122, 1], heir: [0.00122, 1], flay: [0.0012, 1], illithid: [0.0012, 1], veradis: [0.00103, 0.74], aeron: [0.00104, 0.74],
   anthracia: [0.00121, 1], athenodorus: [0.00128, 1], avalla: [0.00122, 1], erasmus: [0.00128, 1], cloak: [0.00118, 1], qar: [0.0012, 1], rhazim: [0.00121, 1], dryad: [0.00218, 1],
   saretha: [0.00325, 1], goliath: [0.00325, 1], hooded: [0.00325, 1], veiled: [0.00325, 1], panther: [0.00325, 1], lizard: [0.00325, 1], curls: [0.00325, 1], feral: [0.00162, 1], linsa: [0.00115, 0.9], morines: [0.0013, 1], cilanthe: [0.0012, 1], ash: [0.00104, 0.84],
+  lizardfolk: [0.00385, 1],
   lad: [0.0019, 0.735], tyke: [0.0019, 0.69], younger: [0.0016, 0.62], elder: [0.0017, 0.71], tilo: [0.0018, 0.93],
 }
 const kindOf = (who) => KINDS[who] ?? KINDS[who[0]]
@@ -27,7 +28,7 @@ const WOMEN = new Set(['h4', 'h5', 'h6', 'e4', 'e5', 'e6', 'd4', 'd5', 'd6', 't4
 const WIDE = new Set(['h6', 'e6', 't6', 'o6']) // sleeves so wide that the far one only looks right as it hangs
 // Whose hands are in their pockets, folded or busy in the drawing. They stand like that, and
 // use the arms of somebody dressed much like them for everything else: [r, l]
-const LENT = { e4: [null, 'e4.r'], lad: ['lad.l'], tyke: ['lad.l', 'lad.l'], ash: ['merrick.r', 'merrick.l'], brecca: ['merrick.r', 'merrick.l'], flay: ['merrick.r', 'merrick.l'], solan: ['heir.l', 'heir.l'], heir: ['heir.l'], anthracia: [null, 'anthracia.r'], cloak: ['athenodorus.r', 'athenodorus.r'], qar: ['qar.l'], saretha: [null, 'saretha.r'], linsa: [null, 'linsa.r'], veiled: [null, 'veiled.r'], lizard: [null, 'lizard.r'] }
+const LENT = { e4: [null, 'e4.r'], e5: [null, 'e5.r'], lad: ['lad.l'], tyke: ['lad.l', 'lad.l'], ash: ['merrick.r', 'merrick.l'], brecca: ['merrick.r', 'merrick.l'], flay: ['merrick.r', 'merrick.l'], solan: ['heir.l', 'heir.l'], heir: ['heir.l'], anthracia: [null, 'anthracia.r'], cloak: ['athenodorus.r', 'athenodorus.r'], qar: ['qar.l'], saretha: [null, 'saretha.r'], linsa: [null, 'linsa.r'], veiled: [null, 'veiled.r'], lizard: [null, 'lizard.r'] }
 // Who never takes their hands out of their pockets, for nobody else's arms look right on them. Give
 // them nothing to hold, and nothing to do but to stand and walk
 const POCKETED = new Set(['aldric'])
@@ -111,7 +112,7 @@ export function bodied(look, scene, fine) {
       ...made.tails.filter(({ part: name }) => made.sheet.parts[name]).map((tail) => ({ ...tail, shift: tail.from === 'head' ? undefined : shift, behind: 0.2 })),
     ],
     fixed: [...made.fixed.filter(({ part: name }) => name === 'shield'), ...(look.diadem ? [{ part: 'diadem', on: 'head', at: BROWS[own ? body : head].map((p) => p.map((v) => v * (headScale ?? 1))) }] : [])],
-    held: sword ? { part: sword, long: reach(sword), trail: SWORDS[body], steady: true, ...(part('second') && { worn: true, second: part('second') }) } : body === 'akram' && staff ? { part: staff, long: 1.1 } : made.held && { ...made.held, scale: (scale / metres) * short, trail: HANGING.has(body) ? -2.2 : undefined }, staff: staff ? { part: staff, scale: 1, ...(STAFFS[body].ground ? asDrawn(STAFFS[body]) : STAFFS[body]) } : made.staff && { ...made.staff, side: body === 'g3' ? 'r' : 'l', scale: (scale / metres) * (made.staff.hangs ? 1 : short) },
+    held: sword ? { part: sword, long: reach(sword), trail: SWORDS[body], steady: true, ...(part('second') && { worn: true, second: part('second') }) } : body === 'akram' && staff ? { part: staff, long: 1.1 } : made.held && { ...made.held, curved: ['scimitar', 'katana'].includes(look.held), scale: (scale / metres) * short, trail: HANGING.has(body) ? -2.2 : undefined }, staff: staff ? { part: staff, scale: 1, ...(STAFFS[body].ground ? asDrawn(STAFFS[body]) : STAFFS[body]) } : made.staff && { ...made.staff, side: body === 'g3' ? 'r' : 'l', scale: (scale / metres) * (made.staff.hangs ? 1 : short) },
     stoop: made.stoop, gaze: body === 'idris' ? 0.3 : 0,
   }
 }

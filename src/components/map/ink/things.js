@@ -195,6 +195,19 @@ export function steelBox(kind, long) {
   return [Math.min(...all.map((p) => p[0])) - 6, Math.min(...all.map((p) => p[1])) - 6, Math.max(...all.map((p) => p[0])) + 6, Math.max(...all.map((p) => p[1])) + 6]
 }
 
+// A noose that hangs from 0,0, on so much rope
+export function noose(c, long, kind = 0, tone = INKED) {
+  const k = 24 / 440
+  const [, , , h] = boxes[`noose.${kind}`]
+  const [, , , piece] = boxes.twine
+  // Down to the bottom of the loop, as it did when it was only a line and a ring
+  const foot = long + 14
+  for (let y = foot - h * k + 0.6; y > 0; y -= piece * k * 0.98) { c.save(); c.translate(kind === 1 ? 0 : KNOT[kind] * k, y); thing(c, 'twine', piece * k, { tone }); c.restore() }
+  c.save(); c.translate(0, foot); thing(c, `noose.${kind}`, h * k, { tone }); c.restore()
+}
+// How far the rope above it is from the middle of each
+const KNOT = [2, 0, 0, 6, 0]
+
 // The spears, with the middle of the shaft at 0,0 and the point up. 3 is the Hanged King's
 const SPEARS = [[113, 534], [297, 522], [475, 508], [653, 522], [845, 523], [1045, 512], [1252, 524], [1429, 522]]
 export function spear(c, kind, long, tone = INKED) { pinned(c, `spear.${kind}`, long / boxes[`spear.${kind}`][3], SPEARS[kind], { tone }) }

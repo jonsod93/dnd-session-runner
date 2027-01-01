@@ -1,11 +1,11 @@
-import { docks, dunes as sandhills, room, rope } from '../scenes/places'
+import { docks, dunes as sandhills, room } from '../scenes/places'
 import { waves } from '../scenes/props'
-import { domes, island, portal, ridge, undergrowth, skull as drawSkull } from './art'
+import { domes, island, portal, ridge, undergrowth } from './art'
 import { building, caveMouth, darkhavenDrawn, deadTree, khemrathDrawn, mountainDrawn, sandLizard, sundrel, tiralkarDrawn, velzarathDrawn, vesselDrawn, zahraanDrawn } from './creatures'
 import { ease, lerp, turning } from './figure'
 import { HARNESS, skimmer } from './skimmers'
 import { hash } from './hash'
-import { moth, pillar, rainforest, rippling, spear, tables, thing, wideAt } from './things'
+import { moth, pillar, rainforest, rippling, spear, tables, thing, wideAt, noose } from './things'
 import { KING } from './traced'
 
 // Places that come back in many stories, put together from the drawings of the flat scenes.
@@ -82,7 +82,7 @@ export const land = (b, x, w, h, seed, how = {}) => b.set((c) => island(c, w, h,
 // kind: 0, 2, 7 and 9 awnings, 1, 5 and 6 pavilions, 3 a small round one, 4 a plain one, 8 a yurt, 10 a
 // tipi, 11 one fit for a prince
 export const tents = (b, list, how = {}) => list.forEach(([x, kind, high, flip = false]) => place(b, `tent.${kind}`, x, high, { flip, dark: 0.72, ...how }))
-export const nooses = (b, list, how = {}) => list.forEach(([x, y, long, seed]) => b.set((c, t) => rope(c, long, t * 0.5, seed), x, { y, w: 50, h: 10, below: long + 50, on: 'mid', live: true, fps: 12, ...how }))
+export const nooses = (b, list, how = {}) => list.forEach(([x, y, long, seed]) => b.set((c, t) => { c.rotate(Math.sin(t * 0.45 + seed * 2.1) * 0.07); noose(c, long, seed % 5) }, x, { y, w: 50, h: 10, below: long + 50, on: 'mid', live: true, fps: 12, ...how }))
 // The Arena of Shifting Sands, all the way to the gate on the other side. They stand on the sand
 // at this end, and parts of it float
 export const ring = (b, x = 0, { size = 1, dark = 0.55 } = {}) => {
@@ -166,7 +166,6 @@ export const spears = (b, one, { strike, at, size = 1, z = 0, ...how } = {}) => 
   for (let n = 0; n < 3; n++) b.set((c) => spear(c, 3, 82), 0, { w: 26, h: 46, below: 46, size: 0.95 * size, on: 'act', z: z + 0.55 + 0.05 * n, hand: 0, res: 8, move: (s, t) => pose(t, n).slice(0, 2), turn: (s, t) => pose(t, n)[2], ...how })
 }
 // A skull, black against the light
-export const bones = (c, size) => drawSkull(c, size)
 
 // Something low to sit on
 export const stool = (c) => { c.fillStyle = '#110905'; c.fillRect(-9, -15, 18, 3); c.fillRect(-8, -13, 2.6, 13); c.fillRect(5.4, -13, 2.6, 13); c.fillRect(-7, -7, 14, 1.6) }

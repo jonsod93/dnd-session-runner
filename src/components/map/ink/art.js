@@ -405,27 +405,6 @@ export function portal(c, w, h, { seed = 1, tone = INK, pointed = false, planks 
   c.restore()
   for (const s of [-1, 1]) { c.strokeStyle = tone; if (planks) { cut(c, () => { c.lineWidth = 0.8; c.beginPath(); c.arc(s * w * 0.075, -h * 0.4, 2.6, 0, 7); c.stroke() }, 0.8) } }
 }
-// Seen from the front. size: about half of it. eyes: whether light comes through them.
-export function skull(c, size, { tone = INK, seed = 1 } = {}) {
-  c.save(); c.scale(size, size)
-  c.fillStyle = c.strokeStyle = tone
-  c.lineCap = c.lineJoin = 'round'
-  const half = [[0, -1.16], [0.36, -1.13], [0.68, -0.96], [0.85, -0.66], [0.86, -0.36], [0.77, -0.16], [0.79, 0], [0.76, 0.14], [0.64, 0.24], [0.55, 0.32], [0.5, 0.46], [0.45, 0.56], [0.34, 0.6], [0, 0.61]]
-  shape(c, spline([...half, ...half.slice(1, -1).reverse().map(([x, y]) => [-x * 0.98, y + 0.01])], { closed: true, fine: 6 }))
-  // The jaw, a little loose
-  shape(c, spline([[-0.66, 0.24], [-0.6, 0.62], [-0.44, 0.92], [-0.22, 1.05], [0, 1.08], [0.22, 1.05], [0.44, 0.92], [0.6, 0.62], [0.66, 0.24], [0.55, 0.3], [0.47, 0.66], [0.3, 0.77], [0, 0.8], [-0.3, 0.77], [-0.47, 0.66], [-0.55, 0.3]], { closed: true, fine: 5 }))
-  for (let i = -4; i <= 4; i++) { const x = i * 0.088; shape(c, spline([[x - 0.036, 0.56], [x - 0.04, 0.67], [x, 0.7], [x + 0.04, 0.67], [x + 0.036, 0.56]], { closed: true, fine: 3 })); shape(c, spline([[x - 0.034, 0.84], [x - 0.036, 0.735], [x, 0.71], [x + 0.036, 0.735], [x + 0.034, 0.84]], { closed: true, fine: 3 })) }
-  cut(c, () => {
-    for (const s of [-1, 1]) shape(c, spline([[s * 0.13, -0.2], [s * 0.2, -0.36], [s * 0.4, -0.42], [s * 0.6, -0.33], [s * 0.64, -0.13], [s * 0.54, 0.05], [s * 0.34, 0.09], [s * 0.18, 0]], { closed: true, fine: 6 }))
-    for (const s of [-1, 1]) shape(c, spline([[s * 0.015, 0.12], [s * 0.07, 0.16], [s * 0.14, 0.33], [s * 0.1, 0.38], [s * 0.03, 0.33]], { closed: true, fine: 5 }))
-  })
-  cut(c, () => {
-    c.lineWidth = 0.018
-    line(c, crag([[-0.1, -1.14], [0.02, -0.9], [-0.05, -0.68]], 0.5, seed)); line(c, crag([[0.5, -1.02], [0.42, -0.8], [0.52, -0.62]], 0.5, seed + 2))
-    for (const s of [-1, 1]) { line(c, spline([[s * 0.8, -0.42], [s * 0.7, -0.3], [s * 0.72, -0.12]])); line(c, spline([[s * 0.6, 0.18], [s * 0.42, 0.24], [s * 0.34, 0.42]])); line(c, spline([[s * 0.16, -0.46], [s * 0.36, -0.53], [s * 0.6, -0.45]])) }
-  }, 0.6)
-  c.restore()
-}
 // A water lily that opened on land
 export function lily(c, size) {
   c.fillStyle = INK

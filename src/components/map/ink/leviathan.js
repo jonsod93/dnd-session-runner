@@ -1,6 +1,6 @@
 import { compass, poster } from './beasts'
-import { steel } from './things'
-import { bones, chamber, homes, land, place, ruins, sea, stands, vessel, woods } from './sets'
+import { steel, thing } from './things'
+import { chamber, homes, land, place, ruins, sea, stands, vessel, woods } from './sets'
 import { cityNet, floatingCity, vesselDrawn } from './creatures'
 import { follows } from './story'
 
@@ -12,7 +12,7 @@ export const build = follows('06-leviathan', ({ beat }) => {
   beat('«Leviathan»', (b) => {
     b.shot(0, 2.6, 6.4).pan('«a net that scoops»-0.4', -0.8, 2.2, 5.2).pan('«Welcome to the city»', 0, 3, 7, 5)
     // As large as it is, with the sea around it
-    b.set((c) => floatingCity(c, 0.0068), 1.9, { y: 0.25, w: 350, h: 200, below: 14, hand: 0, res: 5, move: (t) => [0, 0.03 * Math.sin(t * 0.7)] })
+    b.set((c) => floatingCity(c, 0.0068), 1.9, { y: -0.42, w: 350, h: 200, below: 14, hand: 0, res: 5, move: (t) => [0, 0.03 * Math.sin(t * 0.7)] })
     const lift = b.ramp([['«a net that scoops»+0.6', 1.1, 4.5]])
     vessel(b, -3, { size: 0.55, y: 0, move: (s, t) => [Math.min(1.4, s * 0.16), lift(t)] })
     b.set((c) => cityNet(c), -1.75, { y: -0.35, w: 260, h: 180, below: 8, hand: 0, res: 6, on: 'act', z: 0.2, in: '«a net that scoops»-0.4', move: (s, t) => [0, lift(t) * 0.9] })
@@ -32,7 +32,7 @@ export const build = follows('06-leviathan', ({ beat }) => {
     chamber(b, 21)
     b.shot(0, 1.4, 3.9).pan('«sat their brother»-0.6', 0.8, 1.15, 2.7)
     stands(b, 1.6, { w: 54, kind: 'desk', laid: true })
-    b.who('brother', { x: 2.35, y: 0.18, face: -1, z: 0.2, nod: [[0, 0.4], ['«sat their brother»+1.4', -0.1, 1.4]], bow: [[0, 0.2], ['«sat their brother»+1.4', 0]] })
+    b.who('brother', { x: 2.35, face: -1, z: 0.2, nod: [[0, 0.4], ['«sat their brother»+1.4', -0.1, 1.4]], bow: [[0, 0.2], ['«sat their brother»+1.4', 0]] })
     b.party({ samuel: -2.4, marigold: { x: 0.1, nod: [['«sat their brother»', -0.1]] }, chamel: -3 }, { walk: 1, takes: 3.2 })
   })
   // Decades of searching
@@ -59,12 +59,12 @@ export const build = follows('06-leviathan', ({ beat }) => {
     stands(b, 1.4, { w: 60, kind: 'desk' })
     for (const [name, x, high] of [['bundle.1', 0.9, 8], ['inkwell', 1.45, 7]]) place(b, name, x, high, { y: 0.84, on: 'act', z: 0.6, res: 14 })
     b.who('galehart', { x: 2.1, face: -1, z: 0.2, do: [['«He was happy»', 'talk'], ['«For a price»', 'stand']] })
-    b.who('boneseeker', { x: 5, enter: false, from: '«at his side stood»-1.4', go: [['«at his side stood»-1.2', 3.1, 2.4]], turns: [], do: [['«small request»', 'talk'], ['«While they were there»+4', 'stand']] })
+    b.who('boneseeker', { x: 3.1, face: -1, from: '«at his side stood»-0.7', enter: 1.8, do: [['«small request»', 'talk'], ['«While they were there»+4', 'stand']] })
     b.party({ odd: -0.4, samuel: -1.3, marigold: -0.9, chamel: -2.2 })
     // What each of them wants
     b.set((c) => { c.rotate(1.35); steel(c, 7, 50) }, 0.75, { y: 2.42, w: 120, h: 30, below: 30, res: 9, hand: 0, on: 'act', z: 0.4, in: '«The price was»', out: '«at his side stood»', move: (s) => [0, 0.02 * Math.sin(s)] })
     b.light(1.4, 2.7, 0.9, 0.4, '«The price was»', '«at his side stood»')
-    b.set((c) => bones(c, 15), 1.6, { y: 2.6, w: 60, h: 50, below: 50, on: 'act', z: 0.4, in: '«bring back the»-0.4' })
+    b.set((c) => thing(c, 'skull.0', 32), 1.6, { y: 2.1, w: 60, h: 40, res: 8, hand: 0, on: 'act', z: 0.4, in: '«bring back the»-0.4' })
     b.light(1.6, 2.65, 0.9, 0.4, '«bring back the»-0.4')
   })
   // So charming a father
@@ -112,7 +112,12 @@ export const build = follows('06-leviathan', ({ beat }) => {
     b.who('flay', { x: 1.4, face: -1, do: [[0.8, 'talk'], ['«She offered amulets»', 'hold'], ['«little errand»', 'stand']] })
     b.who('illithid', { x: 2.45, face: -1, z: -0.4, nod: 0.05 })
     b.party({ odd: -0.4, samuel: -1.3, marigold: -0.9, chamel: -2.2 })
-    ;[0, 1, 2, 3].forEach((i) => b.light(0.9 - i * 0.55, 1.95 + 0.06 * (i % 2), 0.16, 0.8, `«She offered amulets»+${(0.3 + i * 0.25).toFixed(2)}`))
+    // One for each of them
+    ;[7, 0, 11, 1].forEach((kind, i) => {
+      const [x, y, at] = [1 - i * 0.72, 2.06 + 0.07 * (i % 2), `«She offered amulets»+${(0.2 + i * 0.3).toFixed(1)}`]
+      place(b, `amulet.${kind}`, x, 21, { y, on: 'act', z: 0.5, res: 16, in: at, takes: 1, move: (s) => [0, 0.018 * Math.sin(s * 0.9 + i * 1.7)], turn: (s) => 0.05 * Math.sin(s * 1.1 + i * 2) })
+      b.light(x, y + 0.28, 0.45, 0.4, at)
+    })
   })
   // She had not been idle
   beat('«But first merrick»', (b) => {
@@ -165,7 +170,7 @@ export const build = follows('06-leviathan', ({ beat }) => {
   beat('«Sit with that a»', (b) => {
     b.shot(0, 1.4, 3.6).pan('«ask themselves why»', -0.4, 1.2, 2.9)
     b.mood({ dim: 0.2 })
-    b.party({ odd: { x: 1.1, face: -1 }, samuel: { x: -0.4, as: 'kneel', nod: 0.5 }, marigold: { x: -1.1, nod: 0.25 }, chamel: { x: 1.9, face: -1, nod: 0.2 } })
+    b.party({ odd: { x: 1.1, face: -1 }, samuel: { x: 0.2, as: 'kneel', nod: 0.5 }, marigold: { x: -1.1, nod: 0.25 }, chamel: { x: 1.9, face: -1, nod: 0.2 } })
   })
   beat('«the job and set sail»', (b) => {
     b.shot(0, 2.6, 6.4)

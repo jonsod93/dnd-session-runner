@@ -2,9 +2,12 @@ import { raven } from './beasts'
 import { khraff } from './creatures'
 import { hollow, kingsDoor as door, nooses, place, sea, spears, tents, vessel, woods } from './sets'
 import { follows } from './story'
+import { noose } from './things'
 
 const wood = (b, how) => woods(b, [[-4.8, 71, 170, 1.2], [-3.1, 72, 200, 1.2], [-1.2, 73, 180, 1.2], [0.7, 74, 210, 1.2], [2.5, 75, 185, 1.2], [4.4, 76, 200, 1.2]], how)
 const hung = (b, list, how) => list.forEach(([x, y, n], i) => b.who(`citizens.${n}#h${i}`, { x, y, z: -1, light: true, as: 'hang', limp: 0.4, nod: 0.5, back: 0.35, clean: false, face: i % 2 ? 1 : -1, tilt: (s, t) => 0.05 * Math.sin(t * 0.8 + i), ...how }))
+
+const ROPE = [0.53, 1.46] // where his hand is
 
 export const build = follows('07-the-hanged-kings-tomb', ({ beat }) => {
   // Nooses, hundreds of them, swaying without any wind
@@ -112,10 +115,10 @@ export const build = follows('07-the-hanged-kings-tomb', ({ beat }) => {
     b.shot(0.4, 1.5, 3.5)
     // The sword goes in, and he turns around. What follows, he does without lifting a hand.
     const king = b.who('hanged_king', { x: 0.2, face: -1, turns: [['«made no difference»', 1]], nod: [['«made no difference»+0.6', 0.2]] })
-    spears(b, king, { strike: '«joined his dead»-1.3', at: [1.42, 1.02] })
+    spears(b, king, { strike: '«joined his dead»-1.3', at: [1.4, 0.72] })
     b.who('veradis', { x: 3.6, enter: false, go: [[0, 1.3, 1.2, 'jog']], face: -1, turns: [], armed: true, do: [[1.1, 'dash'], ['«made no difference»+0.4', 'guard'], ['«joined his dead»-0.22', 'hit', { speed: 0.4 }], ['«joined his dead»+0.7', 'fall', { speed: 0.5, blend: 0.6 }]] })
-    b.hit('«joined his dead»-0.22', 1.4, 1, 10)
-    b.light(0.4, 1.25, 0.5, 0.5, '«a sword of ice»', '«made no difference»+1.6', 0.3)
+    b.hit('«joined his dead»-0.22', 1.4, 0.75, 10)
+    b.light(0.4, 1, 0.5, 0.5, '«a sword of ice»', '«made no difference»+1.6', 0.3)
     b.who('marigold', { x: -1.4, face: 1, z: 0.4, alone: true })
   }, { forms: 0.9 })
   // A rope, and a sudden urge to use it
@@ -124,7 +127,10 @@ export const build = follows('07-the-hanged-kings-tomb', ({ beat }) => {
     b.mood({ night: 0.4, dim: 0.24 }).grass(6)
     wood(b)
     nooses(b, [[1, 4.4, 40, 5], [-2.6, 4.8, 36, 3]], { dark: 2 })
-    b.who('chamel', { x: 0.2, face: 1, do: [[0.8, 'hold'], ['«happened to be»+1', 'stand'], ['«Lovely fellow»', 'kneel']], nod: [[0.8, 0.45], ['«Lovely fellow»', 0.5]], limp: [[1.2, 0.25], ['«happened to be»+1', 0]] })
+    // Until he wakes up, and it slips out of his hand
+    const slips = b.ramp([['«happened to be»+1', 1, 0.55]])
+    b.set((c) => noose(c, 7, 2), ROPE[0], { y: ROPE[1], w: 26, h: 2, below: 40, res: 12, hand: 0, on: 'act', z: 0.3, size: 1.25, in: 1.3, out: '«happened to be»+1.5', move: (s, t) => [0, -0.62 * slips(t) ** 2], turn: (s, t) => 0.05 * Math.sin(s * 1.3) + 0.4 * slips(t) })
+    b.who('chamel', { x: 0.2, face: 1, do: [[0.8, 'lantern'], ['«happened to be»+1', 'stand'], ['«Lovely fellow»', 'kneel']], nod: [[0.8, 0.45], ['«Lovely fellow»', 0.5]], limp: [[1.2, 0.25], ['«happened to be»+1', 0]] })
     b.who('idris', { x: -3.7, enter: false, from: '«kind traveller»-1.4', go: [['«kind traveller»-1.4', -0.75, 3], ['«Lovely fellow»+0.6', -5, 4.4]], do: [['«happened to be»+0.6', 'hold'], ['«Lovely fellow»', 'stand']], hands: () => ({}), z: 0.4 })
   })
   // Out into a world that had forgotten him
@@ -136,15 +142,15 @@ export const build = follows('07-the-hanged-kings-tomb', ({ beat }) => {
   })
   // Saved by an overdue loan
   beat('«left bleeding»-1.4', (b) => {
-    b.shot(0, 1.6, 4.1).pan('«talking raven»-2.2', 0.7, 1.8, 4).pan('«stolen a library»-0.8', 0.4, 1, 2.4).pan('«Stranded on an»-0.4', 0.4, 2.1, 5.2)
+    b.shot(0, 1.6, 4.1).pan('«talking raven»-2.2', 0.8, 1.8, 4).pan('«stolen a library»-0.8', 0.5, 1, 2.4).pan('«Stranded on an»-0.4', 0.4, 2.1, 5.2)
     b.mood({ dim: 0.1 }).grass(6)
     woods(b, [[-4.4, 71, 170, 1.2], [-2.6, 73, 190, 1.2]])
     b.party({ odd: { x: -0.6, as: 'kneel', nod: 0.2 }, samuel: { x: -1.7, as: 'kneel', nod: 0.3 }, marigold: { x: 0.1, gap: -0.62, nod: [['«stolen a library»', 0.35]] }, chamel: { x: -2.6, as: 'kneel', nod: 0.4 } })
-    place(b, 'crates', 1.7, 42, { on: 'act', z: -0.4, res: 6 })
+    place(b, 'crates', 2.3, 42, { on: 'act', z: -0.4, res: 6 })
     const land = b.ramp([['«talking raven»-3.4', 1, 4.3]])
     const sits = b.ramp([['«talking raven»+0.7', 1, 0.7]])
-    b.set((c, t) => raven(c, t, { lands: land(t) }), 1.75, { w: 84, h: 44, below: 44, size: 1, on: 'act', z: 0.2, live: true, fps: 60, hand: 0, res: 7, flip: true, in: '«talking raven»-3.4', takes: 0.4, k: (s, t) => 1 - sits(t), move: (s, t) => { const far = 1 - land(t); return [3.9 * far, 1.78 + 1.3 * far ** 1.3 + 0.07 * Math.sin(t * 10) * far] } })
-    b.set((c, t) => khraff(c, t), 1.62, { y: 1.22, w: 52, h: 38, below: 5, hand: 0, res: 14, on: 'act', z: 0.2, live: true, fps: 30, flip: true, k: (s, t) => sits(t) })
+    b.set((c, t) => raven(c, t, { lands: land(t) }), 2.35, { w: 84, h: 44, below: 44, size: 1, on: 'act', z: 0.2, live: true, fps: 60, hand: 0, res: 7, flip: true, in: '«talking raven»-3.4', takes: 0.4, k: (s, t) => 1 - sits(t), move: (s, t) => { const far = 1 - land(t); return [3.9 * far, 1.78 + 1.3 * far ** 1.3 + 0.07 * Math.sin(t * 10) * far] } })
+    b.set((c, t) => khraff(c, t), 2.22, { y: 1.22, w: 52, h: 38, below: 5, hand: 0, res: 14, on: 'act', z: 0.2, live: true, fps: 30, flip: true, k: (s, t) => sits(t) })
     // What it was all about
     b.set((c) => { c.fillStyle = '#110905'; c.rotate(-0.15); c.fillRect(-9, -13, 18, 22) }, 1.02, { y: 0.3, w: 40, h: 24, below: 20, size: 0.75, on: 'act', z: 0.7, in: '«stolen a library»-0.6' })
     vessel(b, 5.2, { size: 0.8, y: -0.1, in: '«Stranded on an»-0.4', takes: 2.4, dark: 0.7, move: (s, t) => [-Math.max(0, t - b.T('«Stranded on an»')) * 0.14, 0] })

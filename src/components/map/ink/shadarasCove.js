@@ -2,8 +2,6 @@ import { portal } from './art'
 import { chamber, cliffs, greens, nooses, palms, place, sea } from './sets'
 import { follows } from './story'
 
-const boat = (c) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-32, -13); c.quadraticCurveTo(-24, 3, 0, 3); c.quadraticCurveTo(24, 3, 34, -15); c.quadraticCurveTo(12, -6, -32, -13); c.fill() }
-
 export const build = follows('08-shadaras-cove', ({ beat }) => {
   // The jungle comes all the way down to the water
   beat('«Hot green»-1.6', (b) => {
@@ -15,7 +13,7 @@ export const build = follows('08-shadaras-cove', ({ beat }) => {
     place(b, 'treehouse.1', 1.7, 178, { z: -6, dark: 1.2, in: '«Markets on platforms»-1.6', takes: 2.4 })
     place(b, 'treehouse.2', 5.4, 168, { z: -8, dark: 0.95, in: '«Markets on platforms»-1.2', takes: 2.4 })
     place(b, 'treehouse.6', -2, 150, { z: -10, dark: 0.8, in: '«Markets on platforms»-0.8', takes: 2.4 })
-    b.crowd(['t4', 't2', 'citizens.0'], [1, 2, 3.2], { face: -1, from: 1.6, each: (n) => (n ? {} : { do: [['«merchants who swear»', 'talk'], ['«merchants who swear»+4', 'stand']] }) })
+    b.crowd(['t4', 't2', 'lizardfolk'], [1, 2, 3.2], { face: -1, from: 1.6, each: (n) => (n ? {} : { do: [['«merchants who swear»', 'talk'], ['«merchants who swear»+4', 'stand']] }) })
     b.party({ odd: -0.4, samuel: -1.4, marigold: -0.8, chamel: -2.1 }, { walk: 1, takes: 5 })
     sea(b, { y: -0.25, x: -1 })
   })
@@ -24,7 +22,7 @@ export const build = follows('08-shadaras-cove', ({ beat }) => {
     chamber(b, 41)
     b.shot(0, 1.6, 3.9).pan('«childrens rhyme»', 0.8, 1.8, 4)
     b.mood({ dim: 0.3 }, '«childrens rhyme»')
-    b.who('calitha', { x: 0.9, face: -1, do: [[0.8, 'talk'], ['«a king who»', 'stand']] })
+    b.who('calitha', { x: 0.9, face: -1, nod: [[1, 0.12], [2.2, -0.05], ['«a king who»', 0.1]] })
     b.party({ odd: -0.8, samuel: { x: -1.7, nod: [['«childrens rhyme»', 0.1]] }, marigold: -1.2, chamel: -2.6 })
     nooses(b, [[2.4, 4.2, 62, 1]], { in: '«childrens rhyme»-0.4', on: 'act', dark: 0.9 })
     b.crowd(['children.0', 'children.1'], [1.9, 2.9], { from: '«childrens rhyme»-0.2', back: 0.3, z: -0.8, each: (n) => ({ do: [[0, 'dance', { start: n * 0.7, speed: 0.5 }]], face: n ? -1 : 1 }) })
@@ -72,7 +70,7 @@ export const build = follows('08-shadaras-cove', ({ beat }) => {
     ;[[-2.6, 1.7], [-1.2, 1.1], [1.6, 2], [3, 1.2]].forEach(([x, y], i) => { for (const e of [-0.07, 0.07]) b.light(x + e, y, 0.05, 0.9, `«The beasts were»+${(i * 0.3).toFixed(1)}`, '«Princess Kalila»-0.4', 0.4) })
     b.who('kalila', { x: 0, size: 1.3, face: 1, from: '«Princess Kalila»-0.7', to: '«A caravan had»-0.6', enter: 1.6, leave: 1.4, back: 0.3, z: -0.6, nod: [[0, -0.08]], clean: false })
     b.light(0, 1.5, 1.3, 0.35, '«Princess Kalila»-0.6', '«A caravan had»-0.8')
-    ;[[-1.8, 0], [0.6, 1], [2.6, 2]].forEach(([x, n]) => b.set(boat, x, { w: 80, h: 30, size: 1.4, on: 'act', z: 0.5, in: `«A caravan had»+${(0.2 + n * 0.5).toFixed(1)}`, move: (s) => [s * 0.05, 0.03 * Math.sin(s * 1.1 + n)], turn: (s) => 0.05 * Math.sin(s * 0.9 + n) }))
+    ;[[-3, 0, 1, 37], [0.3, 1, 3, 54], [3.6, 2, 2, 33]].forEach(([x, n, kind, high]) => place(b, `boat.${kind}`, x, high, { y: 0, on: 'act', z: 0.5, res: 8, in: `«A caravan had»+${(0.2 + n * 0.5).toFixed(1)}`, move: (s) => [s * 0.05, 0.03 * Math.sin(s * 1.1 + n)], turn: (s) => 0.05 * Math.sin(s * 0.9 + n) }))
     sea(b, { y: -0.12, rows: 3, front: 2, in: '«A caravan had»-0.4' })
   })
   // If he says stop, you stop

@@ -1,10 +1,11 @@
 import { altar, rubble } from '../scenes/places'
 import { swordBridge } from './beasts'
 import { thing } from './things'
-import { bones, cliffs, columns, greens, hollow } from './sets'
+import { cliffs, columns, greens, hollow, place } from './sets'
 import { follows } from './story'
 import { glaiveBeast, glaiveTail, zengar } from './traced'
 
+const ALTAR = 1.03 // how high it is
 const falling = (b, begin, until) => b.set((c, t) => rubble(c, 330, 190, t * 0.8, 3, 0.8), 0, { w: 360, h: 200, size: 1.1, on: 'act', z: 0.8, live: true, in: begin, out: until, takes: 0.7 })
 
 export const build = follows('09-the-ruins-of-zengar', ({ beat }) => {
@@ -30,7 +31,7 @@ export const build = follows('09-the-ruins-of-zengar', ({ beat }) => {
     temple(b)
     b.shot(-0.6, 1.4, 4).pan('«Snakes carved in»-0.4', -2.6, 1.9, 3.4).pan('«altars piled»-0.8', 0.2, 1.5, 3.2).pan('«and faithful»-0.4', 0.6, 1.8, 4.8)
     falling(b, 0, 3)
-    ;[[-0.25, 1.32], [0.2, 1.32], [0.65, 1.32], [0, 1.78], [0.45, 1.78]].forEach(([x, y], i) => b.set((c) => bones(c, 6.4), x, { y, w: 20, h: 12, below: 12, on: 'act', z: -1.4, in: `«altars piled»+${(i * 0.3 - 0.4).toFixed(1).replace(/^(?=\d)/, '')}`.replace('+-', '-') }))
+    ;[[-0.4, 0, 1, 12.5], [0, 0, 5, 11.5], [0.39, 0, 0, 13], [0.79, 0, 11, 11.5], [1.17, 0, 9, 12.5], [-0.2, 0.33, 2, 12.5], [0.2, 0.34, 14, 13], [0.6, 0.35, 3, 13], [0.99, 0.33, 12, 12.5], [0.01, 0.69, 8, 11.5], [0.41, 0.7, 7, 13], [0.82, 0.69, 10, 13]].forEach(([x, up, kind, high], i) => place(b, `skull.${kind}`, x, high, { y: ALTAR + up, res: 14, on: 'act', z: -1.4 + 0.02 * i, in: `«altars piled»+${(i * 0.17 - 0.5).toFixed(1).replace(/^(?=\d)/, '')}`.replace('+-', '-') }))
     const land = (n) => ({ y: [[0, 5, 0.01], [0.15 + n * 0.2, 0, 1]], do: [[-9, 'float'], [0.55 + n * 0.2, 'kneel', { blend: 0.35 }], [3.4 + n * 0.3, 'stand']] })
     b.party({ odd: { x: -1.2, ...land(0) }, samuel: { x: -2.2, ...land(1) }, marigold: { x: -1.7, ...land(2) }, chamel: { x: -2.9, ...land(3) } }, { enter: false, foot: undefined })
     b.crowd(['cultist'], [2, 3.2], { from: '«and faithful»-0.6', face: 1, each: (n) => ({ turns: n ? [] : [['«beloved spirit»', -1]] }) })
@@ -94,12 +95,14 @@ export const build = follows('09-the-ruins-of-zengar', ({ beat }) => {
   // A tail, straight through
   beat('«went straight through»-1', (b) => {
     greens(b, 18)
-    b.shot(0.8, 1.6, 4, 2)
+    b.shot(0.9, 1.6, 4.1).pan(2.9, 1.7, 1.6, 4.1, 2)
     b.mood({ dim: 0.3 })
-    const hit = b.ramp([[0.9, 1, 0.22], [2.9, 0, 0.5]])
-    b.who('corben', { x: 1.6, face: -1, do: [[0.95, 'hit'], [2.9, 'fall']], bow: [[1, -0.25, 0.3]] })
+    const hit = b.ramp([[0.9, 1, 0.22], [2.7, 0, 2.6]])
+    // Stuck on it, and gone the way it came
+    const pulled = (t) => (t - b.from < 2.7 ? 0 : 1 - hit(t))
+    b.who('corben', { x: 1.6, face: -1, do: [[0.95, 'hit']], tilt: (t) => -0.5 * Math.min(1, 5 * pulled(t)), bow: [[1, -0.25, 0.3], [2.7, 0.3, 0.5]], limp: [[1.4, 0.7, 0.8]], shift: (t) => (148 / 31) * pulled(t), y: (s) => 0.22 * Math.sin(Math.PI * Math.min(1, pulled(s + b.from) * 1.6) * 0.5), to: 4.9, leave: 0.4 })
     b.set((c, t) => { const k = hit(t); if (k > 0.02) glaiveTail(c, k) }, 1.6, { w: 360, h: 124, below: 30, on: 'act', z: 0.6, live: true, hand: 0, glows: true, res: 3 })
-    b.set((c, t) => glaiveBeast(c, t * 0.6, { tail: hit(t) }), 5.1, { w: 200, h: 134, below: 16, size: 1.15, on: 'act', z: -0.3, live: true, fps: 30, flip: true, hand: 0, glows: true, res: 3, in: 0.3, takes: 0.5 })
+    b.set((c, t) => glaiveBeast(c, t * 0.6, { tail: hit(t) }), 6.1, { w: 200, h: 134, below: 16, size: 1.15, on: 'act', z: -0.3, live: true, fps: 30, flip: true, hand: 0, glows: true, res: 3, in: 0.3, takes: 0.5 })
     b.party({ odd: { x: -0.3, do: [[1.2, 'crouch']] }, samuel: -1.3, marigold: -0.8, chamel: { x: -2, do: [[1.3, 'crouch']] } }, { alone: true })
     b.hit(1, 1.5, 1.3, 13)
   }, { forms: 0.5 })
