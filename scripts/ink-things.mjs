@@ -6,6 +6,10 @@
 const numbered = (name, boxes) => Object.fromEntries(boxes.map((box, i) => [`${name}.${i}`, box]))
 
 export const THINGS = {
+  // Nine that hang from a bar: a star, a dragon, a tree, a sword, a tower, the moon, the sun, a kraken and a lily. Four
+  // flags that fly: a lion, a torn one, a striped one and a long one. Bunting and a pennant, four drapes and more
+  // bunting. Seven that stand or hang, without a mark
+  banners: { scale: 0.9, things: numbered('banner', [[13, 8, 215, 333], [217, 8, 383, 324], [390, 8, 548, 327], [556, 8, 725, 324], [731, 15, 890, 317], [893, 8, 1033, 332], [1036, 8, 1192, 322], [1194, 8, 1365, 329], [1369, 26, 1526, 333], [20, 340, 285, 556], [298, 345, 524, 551], [546, 345, 778, 554], [791, 353, 1065, 545], [1065, 385, 1369, 506], [1387, 373, 1525, 546], [37, 570, 318, 700], [375, 563, 624, 715], [665, 561, 879, 696], [920, 562, 1167, 727], [1203, 566, 1503, 694], [37, 729, 227, 1009], [273, 715, 416, 1010], [467, 715, 622, 1010], [685, 726, 868, 1009], [888, 715, 1054, 1009], [1100, 715, 1254, 1005], [1287, 733, 1515, 1010]]) },
   // An anchor, a bottle, a shield, bread, a horseshoe and a witch's hat, each on its bracket
   'shop-signs': { scale: 0.9, things: numbered('sign', [[38, 12, 482, 510], [552, 15, 972, 531], [1044, 14, 1504, 556], [32, 517, 513, 1014], [548, 519, 978, 1016], [1031, 519, 1501, 1011]]) },
   // Flakes of ash, the largest first

@@ -230,6 +230,16 @@ export const ash = (b, k = 0.5) => b.set((c, t) => {
   }
 }, 0, { w: 330, h: 184, on: 'act', crisp: true, hand: 0, res: 4, z: -5, live: true, fps: 40, size: 1.1, k: 0.3 + k })
 
+// Banners on tall poles, hanging from their bars. Only the cloth moves. kind: which one on the sheet
+export const standards = (b, xs, { kind = 1, high = 128, cloth = 62, ...how } = {}) => xs.forEach((x, i) => b.set((c, t) => {
+  c.fillStyle = '#110905'
+  // It ends behind the tip of the cloth, or it would be seen through what is cut out of that
+  const top = cloth * 0.86 - high
+  c.beginPath(); c.moveTo(-1.9, 2); c.lineTo(-1.5, top * 0.45); c.lineTo(-1, top); c.lineTo(1, top); c.lineTo(1.3, top * 0.55); c.lineTo(2, 2); c.fill()
+  c.translate(0, cloth - high)
+  rippling(c, `banner.${kind}`, cloth, t * 0.8 + i * 2.3, { much: 2.2, firm: 0.16 })
+}, x, { w: cloth + 14, h: high + 6, below: 4, hand: 0, res: 7, on: 'act', z: -2, live: true, fps: 24, dark: 0.85, ...how }))
+
 // The sea: a few rows of waves, the last ones in front of everything. y: how high it stands
 export const sea = (b, { y = 0, rows = 3, body = 0.5, front = 1, x = 0, half = 260, still = 0.6, ...how } = {}) => {
   for (let i = 0; i < rows; i++) b.set((c, t) => waves(c, half, t * still, i, body + 0.06 * i), x + (i % 2) * 0.4, { y: (typeof y === 'number' ? y : 0) - 0.05 - i * 0.16, on: i < rows - front ? 'mid' : 'act', z: i < rows - front ? undefined : 0.9 + i * 0.1, w: half * 2 + 40, h: 40, below: 60, live: true, fps: 20, res: 2, ...how })

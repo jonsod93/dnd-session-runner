@@ -355,8 +355,10 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
   }
   const torso = part(spec.torso)
   const head = part(spec.head, spec.headScale)
-  const armsOf = (spec) => Object.fromEntries(['r', 'l'].map((side) => [side, { pocketed: spec.arms[side].pocketed, still: spec.arms[side].still && part(spec.arms[side].still, spec.arms[side].scale), other: spec.arms[side].other && part(spec.arms[side].other), moves: part(spec.arms[side].moves, spec.arms[side].reach, spec.arms[side].turned), rest: spec.arms[side].rest, hidden: spec.arms[side].hidden, bows: spec.arms[side].bows, tells: spec.arms[side].tells, led: spec.arms[side].led, at: spec.shoulders[side].map((v, i) => v * m * (i ? -1 : 1)), wide: wideOf(spec.arms[side].moves, spec.arms[side].reach ?? 1) }]))
+  const armsOf = (spec) => Object.fromEntries(['r', 'l'].map((side) => [side, { pocketed: spec.arms[side].pocketed, still: spec.arms[side].still && part(spec.arms[side].still, spec.arms[side].scale), other: spec.arms[side].other && part(spec.arms[side].other), moves: part(spec.arms[side].moves, spec.arms[side].reach, spec.arms[side].turned), rest: spec.arms[side].rest, hidden: spec.arms[side].hidden, stick: spec.arms[side].stick && part(spec.arms[side].stick), tells: spec.arms[side].tells, led: spec.arms[side].led, at: spec.shoulders[side].map((v, i) => v * m * (i ? -1 : 1)), wide: wideOf(spec.arms[side].moves, spec.arms[side].reach ?? 1) }]))
   const arms = armsOf(spec)
+  // The bow of a violin is stiff, and as sharp as a staff
+  if (arms.r.stick) { arms.r.stick.mesh.layers.set(1); arms.r.stick.mesh.material.uniforms.uStiff.value = 1 }
   // Who is not the same from both sides, such as somebody with one hand: other arms when they look left
   const mirrored = spec.mirrored && armsOf(spec.mirrored)
   if (mirrored) for (const [set, looks] of [[arms, 1], [mirrored, -1]]) for (const side of ['r', 'l']) set[side].moves.looks = looks
@@ -590,8 +592,7 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
           const lay = (one, k, shown) => {
             if (!one) return null
             const line = [S]
-            // The bow, over the strings
-            const stroke = set.bows && one === set.still && actor.playing?.(t) > 0.5 ? 0.07 * Math.sin(t * 2.3) + 0.02 * Math.sin(t * 5.1) : set.tells && one === set.still ? showing(stay.acts, t, /^Idle_Talk/) * (0.09 * Math.sin(t * 1.7) + 0.04 * Math.sin(t * 2.9)) : 0
+            const stroke = set.tells && one === set.still ? showing(stay.acts, t, /^Idle_Talk/) * (0.09 * Math.sin(t * 1.7) + 0.04 * Math.sin(t * 2.9)) : 0
             ;['upper', 'lower', 'hand'].slice(0, one.lengths.length).forEach((name, i) => line.push(go(line[i], way(`${name}_${s}`, one === set.moves && set.rest ? set.rest[i] : one.angles[i], k) + stroke * i, name === 'hand' ? one.lengths[i] : reach(`${name}_${s}`, one.lengths[i], k))))
             // Playing an instrument, the hands are where that is
             const natural = led[s] ?? actor.hands?.[s] ?? (s === 'r' && eased > 0.01 && !trail ? [S[0] + 0.16 * size, S[1] + lift - 0.56 * size, eased, 0.1] : s === 'r' && guard > 0.01 ? [S[0] + 0.36 * size, S[1] + lift - 0.4 * size, guard, 0.5] : null)
@@ -608,6 +609,24 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
               const W = go(E, angle(sub(goal, E)), b)
               for (const [i, v] of [[1, E], [2, W]]) line[i] = line[i].map((c, n) => lerp(c, v[n], to[2]))
               if (line[3]) line[3] = go(line[2], to[5] ?? angle(sub(line[2], line[1])) + (to[3] ?? 0), one.lengths[2])
+            }
+            // The bow goes to and fro over the strings, along itself, and the hand goes with it
+            if (set.stick && one === set.still) {
+              const [grip, tip] = set.stick.joints.map(on)
+              const wrist = on(one.joints[2])
+              const along = angle(sub(tip, grip))
+              const goal = go(line[2], along, (actor.playing?.(t) ?? 0) * (0.028 * Math.sin(t * 2.3) + 0.007 * Math.sin(t * 5.1)) * size)
+              const [a, b] = one.lengths
+              const d = Math.min(long(sub(goal, S)), (a + b) * 0.995)
+              const w = angle(sub(goal, S))
+              const side = Math.sign(Math.sin(angle(sub(line[1], S)) - angle(sub(line[2], S)))) || 1
+              const E = go(S, w + side * Math.acos(clamp((a * a + d * d - b * b) / (2 * a * d))), a)
+              const W = go(E, angle(sub(goal, E)), b)
+              const moved = sub(W, line[2])
+              line[1] = E; line[2] = W
+              if (line[3]) line[3] = [line[3][0] + moved[0], line[3][1] + moved[1]]
+              const off = sub(W, wrist)
+              carry(set.stick, up([grip, tip].map(([x, y]) => [x + off[0], y + off[1]])), clamp(shown))
             }
             one.lay(up(line), out, z + 0.01, set.hidden ? 0 : set.led ? shown * clamp((led[s]?.[2] ?? 0) * 1.4) : shown, one === set.moves && set.wide ? set.wide.map((v) => lerp(v, 1, k)) : undefined)
             return line

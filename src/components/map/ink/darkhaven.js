@@ -1,6 +1,6 @@
-import { banner, spire } from '../scenes/props'
+import { spire } from '../scenes/props'
 import { portal } from './art'
-import { ash, capital, chamber, columns, hollow, khemrath, lockedDoor, moths, place, stands, umbrial } from './sets'
+import { ash, capital, chamber, columns, hollow, khemrath, lockedDoor, moths, place, standards, stands, umbrial } from './sets'
 import { building, endeavor, skullThrone } from './creatures'
 import { follows } from './story'
 import { thing } from './things'
@@ -23,7 +23,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
   beat('«The capital»', (b) => {
     capital(b, 0.4)
     ash(b)
-    ;[-2.6, 2.8].forEach((x, i) => b.set((c, t) => banner(c, 124, t * 0.35 + i), x, { w: 90, h: 134, size: 1.1, on: 'act', z: -2, live: true, fps: 24, dark: 0.85 }))
+    standards(b, [-2.6, 2.8])
     b.shot(-0.2, 3.5, 8.4).pan('«does not simply knock»-1', 0, 1.8, 4.8)
     b.mood({ dim: 0.2, back: 1.3 })
     b.party({ odd: 0.6, samuel: -0.4, marigold: 0.1, chamel: -1.3 }, { later: true, walk: 1, takes: 5 })
@@ -33,7 +33,7 @@ export const build = follows('19-darkhaven', ({ beat }) => {
     b.shot(0.2, 1.7, 4.2)
     b.mood({ dim: 0.24 })
     // Nobody knows who that is, or even whether it is a man or a woman: there is only a mask
-    b.set((c) => { c.strokeStyle = '#110905'; c.lineWidth = 0.7; for (let i = 0; i < 22; i++) { const [a, far] = [(i / 22) * Math.PI * 2 + 0.1, 230 + 60 * Math.sin(i * 2.4)]; c.beginPath(); c.moveTo(Math.cos(a) * 14, -Math.sin(a) * 18); c.quadraticCurveTo(Math.cos(a) * far * 0.5, -Math.sin(a) * far * 0.5 + 16, Math.cos(a + 0.05) * far, -Math.sin(a + 0.05) * far); c.stroke() } }, 1.7, { y: 1.95, w: 600, h: 300, below: 300, on: 'mid', z: -4, dark: 2 })
+    b.set((c) => { c.strokeStyle = '#110905'; c.lineWidth = 0.7; for (let i = 0; i < 22; i++) { const [a, far] = [(i / 22) * Math.PI * 2 + 0.1, 230 + 60 * Math.sin(i * 2.4)]; c.beginPath(); c.moveTo(Math.cos(a) * 30, -Math.sin(a) * 36); c.quadraticCurveTo(Math.cos(a) * far * 0.5, -Math.sin(a) * far * 0.5 + 16, Math.cos(a + 0.05) * far, -Math.sin(a + 0.05) * far); c.stroke() } }, 1.7, { y: 1.95, w: 600, h: 300, below: 300, on: 'mid', z: -4, dark: 2 })
     b.set(mask, 1.7, { y: 1.95, w: 84, h: 48, below: 48, size: 1.05, hand: 0, res: 8, on: 'act', z: -0.8, in: 0.4, takes: 1.6, move: (s) => [0.02 * Math.sin(s * 0.7), 0.05 * Math.sin(s * 0.9)], turn: (s) => 0.05 * Math.sin(s * 0.6) })
     b.party({ odd: -0.9, samuel: -1.8, marigold: -1.4, chamel: -2.6 }, { later: true })
   })

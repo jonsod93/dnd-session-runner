@@ -1,5 +1,4 @@
-import { banner } from '../scenes/props'
-import { ash, capital, spears } from './sets'
+import { ash, capital, spears, standards } from './sets'
 import { follows } from './story'
 
 export const build = follows('21-darkhaven-once-more', ({ beat }) => {
@@ -9,7 +8,7 @@ export const build = follows('21-darkhaven-once-more', ({ beat }) => {
     ash(b)
     b.shot(-0.2, 3.5, 8.4).pan('«the same ash»', 0, 2, 5.2, 4)
     b.mood({ dim: 0.2, back: 1.3 })
-    ;[-2.6, 2.8].forEach((x, i) => b.set((c, t) => banner(c, 124, t * 0.35 + i), x, { w: 90, h: 134, size: 1.1, on: 'act', z: -2, live: true, fps: 24, dark: 0.85 }))
+    standards(b, [-2.6, 2.8])
     b.party({ odd: 0.6, samuel: -0.4, marigold: 0.1, chamel: -1.3 }, { later: true, walk: 1, takes: 6 })
   })
   // Hours earlier
