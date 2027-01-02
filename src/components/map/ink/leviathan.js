@@ -109,7 +109,7 @@ export const build = follows('06-leviathan', ({ beat }) => {
   beat('«admiral flay»', (b) => {
     chamber(b, 31)
     b.shot(0.5, 1.55, 3.8)
-    b.who('flay', { x: 1.4, face: -1, do: [[0.8, 'talk'], ['«She offered amulets»', 'hold'], ['«little errand»', 'stand']] })
+    b.who('flay', { x: 1.4, face: -1, do: [[0.8, 'talk'], ['«little errand»', 'stand']] })
     b.who('illithid', { x: 2.45, face: -1, z: -0.4, nod: 0.05 })
     b.party({ odd: -0.4, samuel: -1.3, marigold: -0.9, chamel: -2.2 })
     // One for each of them

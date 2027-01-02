@@ -29,8 +29,8 @@ const kindOf = (who) => KINDS[who] ?? KINDS[who[0]]
 const WOMEN = new Set(['guide', 'w2', 'w5', 'w8', 'sorn', 'h4', 'h5', 'h6', 'e4', 'e5', 'e6', 'd4', 'd5', 'd6', 't4', 't5', 't6', 'g4', 'g5', 'g6', 'o4', 'o5', 'o6', 'u4', 'n5', 'amara', 'calai', 'eldrina', 'kestrell', 'fellcrest', 'seraphine', 'matriarch', 'flay', 'anthracia', 'avalla', 'dryad', 'saretha', 'veiled', 'curls', 'linsa', 'cilanthe'])
 const WIDE = new Set(['h6', 'e6', 't6', 'o6']) // sleeves so wide that the far one only looks right as it hangs
 // Whose hands are in their pockets, folded or busy in the drawing. They stand like that, and
-// use the arms of somebody dressed much like them for everything else: [r, l]
-const LENT = { guide: [null, 'guide.r'], e4: [null, 'e4.r'], e5: [null, 'e5.r'], lad: ['lad.l'], tyke: ['lad.l', 'lad.l'], ash: ['merrick.r', 'merrick.l'], brecca: ['merrick.r', 'merrick.l'], flay: ['merrick.r', 'merrick.l'], solan: ['heir.l', 'heir.l'], heir: ['heir.l'], anthracia: [null, 'anthracia.r'], qar: ['qar.l'], saretha: [null, 'saretha.r'], linsa: [null, 'linsa.r'], veiled: [null, 'veiled.r'], lizard: [null, 'lizard.r'] }
+// use the arms of somebody dressed much like them for everything else: [r, l]. Not Flay's left one: that is a blade
+const LENT = { guide: [null, 'guide.r'], e4: [null, 'e4.r'], e5: [null, 'e5.r'], lad: ['lad.l'], tyke: ['lad.l', 'lad.l'], ash: ['merrick.r', 'merrick.l'], brecca: ['merrick.r', 'merrick.l'], flay: ['merrick.r'], solan: ['heir.l', 'heir.l'], heir: ['heir.l'], anthracia: [null, 'anthracia.r'], qar: ['qar.l'], saretha: [null, 'saretha.r'], linsa: [null, 'linsa.r'], veiled: [null, 'veiled.r'], lizard: [null, 'lizard.r'] }
 // Who never takes their hands out of their pockets, for nobody else's arms look right on them. Give
 // them nothing to hold, and nothing to do but to stand and walk
 const POCKETED = new Set(['aldric', 'edric'])
