@@ -1,4 +1,4 @@
-import { raven } from './beasts'
+import { BEAT, raven } from './beasts'
 import { khraff } from './creatures'
 import { hollow, kingsDoor as door, nooses, place, sea, spears, tents, vessel, woods } from './sets'
 import { follows } from './story'
@@ -147,9 +147,9 @@ export const build = follows('07-the-hanged-kings-tomb', ({ beat }) => {
     woods(b, [[-4.4, 71, 170, 1.2], [-2.6, 73, 190, 1.2]])
     b.party({ odd: { x: -0.6, as: 'kneel', nod: 0.2 }, samuel: { x: -1.7, as: 'kneel', nod: 0.3 }, marigold: { x: 0.1, gap: -0.62, nod: [['«stolen a library»', 0.35]] }, chamel: { x: -2.6, as: 'kneel', nod: 0.4 } })
     place(b, 'crates', 2.3, 42, { on: 'act', z: -0.4, res: 6 })
-    const land = b.ramp([['«talking raven»-3.4', 1, 4.3]])
+    const land = b.ramp([['«talking raven»-5.1', 1, 5.9]])
     const sits = b.ramp([['«talking raven»+0.7', 1, 0.7]])
-    b.set((c, t) => raven(c, t, { lands: land(t) }), 2.35, { w: 84, h: 44, below: 44, size: 1, on: 'act', z: 0.2, live: true, fps: 60, hand: 0, res: 7, flip: true, in: '«talking raven»-3.4', takes: 0.4, k: (s, t) => 1 - sits(t), move: (s, t) => { const far = 1 - land(t); return [3.9 * far, 1.78 + 1.3 * far ** 1.3 + 0.07 * Math.sin(t * 10) * far] } })
+    b.set((c, t) => raven(c, t, { lands: land(t) }), 2.35, { w: 84, h: 44, below: 44, size: 1, on: 'act', z: 0.2, live: true, fps: 60, hand: 0, res: 7, flip: true, in: '«talking raven»-5.1', takes: 0.5, k: (s, t) => 1 - sits(t), move: (s, t) => { const far = 1 - land(t); return [3 * far, 1.78 + 1 * far ** 1.2 + 0.06 * Math.sin(t * BEAT * Math.PI) * far] } })
     b.set((c, t) => khraff(c, t), 2.22, { y: 1.22, w: 52, h: 38, below: 5, hand: 0, res: 14, on: 'act', z: 0.2, live: true, fps: 30, flip: true, k: (s, t) => sits(t) })
     // What it was all about
     b.set((c) => { c.fillStyle = '#110905'; c.rotate(-0.15); c.fillRect(-9, -13, 18, 22) }, 1.02, { y: 0.3, w: 40, h: 24, below: 20, size: 0.75, on: 'act', z: 0.7, in: '«stolen a library»-0.6' })

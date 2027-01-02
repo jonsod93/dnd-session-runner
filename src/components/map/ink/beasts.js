@@ -16,9 +16,23 @@ const eye = (c, x, y, r) => cut(c, () => { c.beginPath(); c.ellipse(x, y, r, r *
 // A raven on the wing, looking right, around its own body. Five drawings, one after the other: with its
 // wings up, on their way down and below it, and with its claws out to land. lands: 0 to 1
 const BEATS = [[0, [399, 256]], [1, [1208, 230]], [4, [1188, 799], true], [1, [1208, 230]]]
+// Far slower than a real one: each drawing is there for a while, and then flows into the next
+export const BEAT = 1.5 // drawings a second
 export function raven(c, t, { lands = 0 } = {}) {
-  const [kind, body, flip] = lands > 0.72 ? [3, [338, 850]] : BEATS[Math.floor(t * 6.5) % BEATS.length]
-  pinned(c, `raven.${kind}`, 0.082, body, { flip, tone: INK })
+  const smooth = (k) => { const u = Math.min(1, Math.max(0, k)); return u * u * (3 - 2 * u) }
+  const show = ([kind, body, flip], k) => {
+    if (k <= 0) return
+    c.save(); c.globalAlpha *= k
+    pinned(c, `raven.${kind}`, 0.082, body, { flip, tone: INK })
+    c.restore()
+  }
+  const at = t * BEAT
+  const n = Math.floor(at)
+  const next = smooth((at - n - 0.45) / 0.55)
+  const down = smooth((lands - 0.8) / 0.15)
+  show(BEATS[n % BEATS.length], Math.min(1, 2 - 2 * next) * Math.min(1, 2 - 2 * down))
+  show(BEATS[(n + 1) % BEATS.length], Math.min(1, 2 * next) * Math.min(1, 2 - 2 * down))
+  show([3, [338, 850]], Math.min(1, 2 * down))
 }
 
 // ── Things ───────────────────────────────────────────────────────────────────
