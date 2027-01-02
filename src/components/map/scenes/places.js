@@ -372,24 +372,6 @@ export function ruin(ctx, w, h, seed) {
   mist(ctx, w * 0.6, h * 0.5, 0.7)
 }
 
-export function cauldron(ctx, t) {
-  for (let i = 0; i < 6; i++) {
-    const k = (t * 0.3 + i / 6) % 1
-    glow(ctx, Math.sin(i * 2 + t) * 9, -27 - k * 46, 10 + k * 12, DARK, 0.45 * Math.sin(k * Math.PI))
-  }
-  flames(ctx, 0, 0, 24, 15, t, 3)
-  ink(ctx, (p) => {
-    p.curve((path) => {
-      path.moveTo(-17, -29)
-      path.bezierCurveTo(-26, -10, -14, -3, 0, -3)
-      path.bezierCurveTo(14, -3, 26, -10, 17, -29)
-    })
-    p.limb([-20, -29], [20, -29], 1.8, 1.8)
-    p.limb([-11, -5], [-14, 0], 1.6, 1.2)
-    p.limb([11, -5], [14, 0], 1.6, 1.2)
-  })
-}
-
 export function mill(ctx, t) {
   ink(ctx, (p) => {
     p.poly([[-19, 0], [-12, -74], [12, -74], [19, 0]])

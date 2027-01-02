@@ -6,6 +6,8 @@
 const numbered = (name, boxes) => Object.fromEntries(boxes.map((box, i) => [`${name}.${i}`, box]))
 
 export const THINGS = {
+  // For Shtriga Nonna's hut. There is a third drawing on the sheet, an armchair that rocks, that is not used
+  'cauldron-and-chairs': { scale: 0.7, things: { cauldron: [20, 108, 874, 694], rocker: [893, 25, 1500, 709] } },
   // Aldric Thornvale's, with pillars. Then a gothic one, one with a glass dome, one on a rock by a bridge, a half-timbered
   // one, one with domes and palms, a keep by the sea, one overgrown with roses and a hunting lodge
   manors: { scale: 1.3, things: numbered('manor', [[2, 51, 519, 306], [536, 15, 1002, 318], [1026, 75, 1534, 307], [0, 327, 485, 657], [505, 350, 1025, 655], [1046, 353, 1535, 657], [8, 676, 489, 995], [505, 678, 1025, 991], [1045, 704, 1535, 990]]) },
