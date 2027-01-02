@@ -32,7 +32,7 @@ export const build = follows('05-saltmere', ({ beat }) => {
     sea(b, { y: -0.35, x: 0.4 })
     pier(b, -1.3, 260)
     pour(b)
-    b.who('h3', { x: 0, y: PIER, face: -1, z: 0.2, do: [[0.8, 'talk'], ['«asked about a place»', 'call']], turns: [['«asked about a place»-0.4', 1]] })
+    b.who('h3', { x: 0, y: PIER, face: -1, z: 0.2, do: [[0.8, 'talk'], ['«he was simply»-0.4', 'stand']] })
     b.party({ odd: -1.1, samuel: -1.9, marigold: -1.5, chamel: -2.8 }, { alone: true, y: PIER })
     b.who('merrick', { x: 2.3, y: PIER, face: 1, back: 0.7, z: -0.4, from: '«He had asked about»-0.6', to: '«he was simply»+1.8', enter: 1.4, leave: 1.6, nod: -0.1 })
   })

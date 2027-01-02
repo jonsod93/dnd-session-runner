@@ -351,7 +351,8 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
   const wideOf = (name, scale) => {
     if (spec.sheet?.parts[name]) return undefined
     const [upper, fore] = girthOf(name, CUTOUTS[Object.keys(CUTOUTS).find((k) => CUTOUTS[k].parts[name])], drawn[Object.keys(CUTOUTS).find((k) => CUTOUTS[k].parts[name])]).map((girth, i) => Math.min(2.4, Math.max(1, (ARM[i] * size * (spec.body === 'woman' ? 0.8 : 1)) / (girth * m * scale))))
-    return upper > 1.04 || fore > 1.04 ? [upper, (upper + fore) / 2, 1 + (fore - 1) * 0.45, 1] : undefined
+    // Not at the shoulder: what is cut off square there would stick out of the chest
+    return upper > 1.04 || fore > 1.04 ? [1, (upper + fore) / 2, 1 + (fore - 1) * 0.45, 1] : undefined
   }
   const torso = part(spec.torso)
   const head = part(spec.head, spec.headScale)
