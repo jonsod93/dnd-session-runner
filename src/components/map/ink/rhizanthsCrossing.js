@@ -50,7 +50,8 @@ export const build = follows('11-rhizanths-crossing', ({ beat }) => {
   // At dawn
   const dawn = (b, { wall = false } = {}) => {
     minarets(b, [[-4.6, 46, 78, 2], [-3.1, 40, 58, 3], [3.4, 44, 74, 5], [4.9, 40, 58, 7]])
-    ;[-3.9, -2.5, 2.6, 3.9].forEach((x, i) => {
+    // Nobody in the party in front of them, or it looks as if they hang there themselves
+    ;[-5.4, -4.1, 2.6, 3.9].forEach((x, i) => {
       b.set(gallows, x, { w: 60, h: 130, size: 1.1, on: 'mid', z: -6, dark: 1.8 })
       b.who(`citizens.${1 + (i % 3)}#g${i}`, { x: x + 0.13, y: 1.45, z: -2, light: true, as: 'hang', limp: 0.4, nod: 0.5, back: 0.6, clean: false, face: i % 2 ? 1 : -1, tilt: (s, t) => 0.035 * Math.sin(t * 0.8 + i) })
     })
@@ -69,7 +70,8 @@ export const build = follows('11-rhizanths-crossing', ({ beat }) => {
   // Family gatherings
   beat('«then came the footsteps»-0.8', (b) => {
     dawn(b)
-    b.shot(1.4, 1.8, 4.8).pan('«Sister said the»-0.6', 1.2, 1.7, 3.8).pan('«She told him»-0.4', 0.9, 1.6, 3.2).pan('«How had he»-0.4', 1.6, 1.8, 4.2).pan('«Then he killed»-0.6', 1.2, 1.6, 3)
+    // Never so close that Chámel, furthest to the left, is not seen on a very wide screen
+    b.shot(1.4, 1.8, 4.8).pan('«Sister said the»-0.6', 1.05, 1.7, 3.8).pan('«She told him»-0.4', 0.75, 1.6, 3.4).pan('«How had he»-0.4', 1.3, 1.8, 4.2).pan('«Then he killed»-0.6', 0.7, 1.6, 3.3)
     b.mood({ dim: 0.24 }).mood({ dim: 0.42 }, '«Then he killed»-0.6', undefined, 2.4)
     const king = b.who('hanged_king', { x: 5.6, enter: false, go: [[0, 2.4, 6, 'formal'], ['«Then he killed»-0.5', 1.75, 1.6, 'formal']], face: -1, turns: [], do: [['«Then he killed»+0.8', 'hold'], ['«going quite»-2', 'stand']], nod: [['«Sister said the»', 0.12]] })
     spears(b, king)
@@ -77,8 +79,8 @@ export const build = follows('11-rhizanths-crossing', ({ beat }) => {
     b.who('peddler', { x: 0.5, size: 1.12, face: 1, clean: false, nod: [['«She told him»', -0.12], ['«How had he»', 0.05]], bow: [['«Then he killed»+1', -0.3]], y: [['«Then he killed»+1.2', 0.22, 2.4]], unravel: ['«Then he killed»+1.9', 4.4, 1.05, 1.62], to: '«Then he killed»+6.5', leave: 0.2 })
     b.light(0.5, 1.5, 1.2, 0.35, 0, '«going quite»-3')
     b.light((s, t) => { const k = Math.min(1, Math.max(0, (t - b.T('«Then he killed»') - 2) / 3)); return [0.6 + 1.1 * k, 1.9 - 0.4 * k] }, 0, 0.3, 0.7, '«Then he killed»+1.8', '«going quite»-2.2')
-    b.party({ odd: { x: -1.3, nod: [['«going quite»-1', 0.35]] }, samuel: -2.2, marigold: -0.7, chamel: -2.9 }, { alone: true })
-    ;[-1.2, -2.1, -0.6, -2.8].forEach((x) => b.light(x, 0.95, 0.16, 0.8, '«little charms grew»-0.4', '«going quite»+1', 1.2))
+    b.party({ odd: { x: -1.3, nod: [['«going quite»-1', 0.35]] }, samuel: -2.05, marigold: -0.7, chamel: -2.75 }, { alone: true })
+    ;[-1.2, -1.95, -0.6, -2.65].forEach((x) => b.light(x, 0.95, 0.16, 0.8, '«little charms grew»-0.4', '«going quite»+1', 1.2))
   })
   beat('«He turned to»', (b) => {
     dawn(b)
@@ -86,7 +88,7 @@ export const build = follows('11-rhizanths-crossing', ({ beat }) => {
     b.mood({ dim: 0.3 })
     const king = b.who('hanged_king', { x: 1.2, face: -1, tilt: undefined, nod: [[0.8, 0.5, 1.6], ['«and left»-0.4', 0]], turns: [['«and left»-0.3', 1]], go: [['«and left»', 5.6, 4.6, 'formal']] })
     spears(b, king)
-    b.party({ marigold: { x: -0.4, nod: [[0.8, -0.35, 1.6]] }, odd: -1.7, samuel: -2.5 }, { alone: true })
+    b.party({ marigold: { x: -0.4, nod: [[0.8, -0.35, 1.6]] }, odd: -1.7, samuel: -2.45, chamel: -3.15 }, { alone: true })
   }, { forms: 0.9 })
   // A story worth telling to a prince
   beat('«Such things do»', (b) => {
