@@ -261,6 +261,21 @@ export function tables(c, w, { kind = 'table', laid = false, flip = false } = {}
   }
 }
 
+// An altar with a candle at each end and nothing between them: in its drawing a bowl of fire
+// stands there. Its top is at `high`
+const BOWL = [694, 650, 80, 92.5]
+export function altar(c, high) {
+  const [x, y, w, h] = boxes.altar
+  const k = high / (y + h - 743)
+  c.save()
+  c.beginPath()
+  c.rect(-999, -999, 1998, 1998)
+  c.rect((BOWL[0] - x - w / 2) * k, (BOWL[1] - y - h) * k, BOWL[2] * k, BOWL[3] * k)
+  c.clip('evenodd')
+  thing(c, 'altar', h * k)
+  c.restore()
+}
+
 // ── The jungle ───────────────────────────────────────────────────────────────
 
 // Trees that were old already when the first ship came by. near: the ones on both sides

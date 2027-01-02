@@ -1,7 +1,8 @@
 import { portal } from './art'
 import { firstBeggar } from './creatures'
-import { hollow, kingsDoor, minarets, nooses, place } from './sets'
+import { hollow, kingsDoor, minarets, place } from './sets'
 import { follows } from './story'
+import { altar } from './things'
 
 // Shelf upon shelf, one row of vaults on top of the other
 const walls = (b, how = {}) => { for (const [row, xs] of [[0, [-8.6, -4.3, 0, 4.3, 8.6]], [1, [-6.45, -2.15, 2.15, 6.45]]]) for (const x of xs) place(b, 'skulls', x + 0.4, 104, { y: -0.1 + row * 3.28, size: 1, z: -8, dark: row ? 0.5 : 0.62, res: 3.4, ...how }) }
@@ -33,14 +34,18 @@ export const build = follows('13-shavezkora', ({ beat }) => {
     ;[[-3, 4.8], [-0.4, 3.7], [2.2, 2.6]].forEach(([x, y]) => b.light(x, y, 0.3, 0.6))
   })
   // The oldest of them all
-  // wakes: when it leaves the floor. Before that it is only an old skull
-  const UP = 1.2
+  // wakes: when it leaves its altar. Before that it is only an old skull
+  const TOP = 25 // of the altar
+  const LIES = TOP / 31 - 0.02
+  const UP = 1.22
   const vault = (b, how = {}, wakes) => {
-    const up = wakes ? b.ramp([[wakes, 1, 2.6]]) : () => 1
-    const speaks = wakes ? b.ramp([[wakes.replace('-3.2', '-0.1'), 1, 0.4]]) : () => 1
-    const high = (t) => 0.07 + up(t) * (UP - 0.07 + 0.045 * Math.sin(t * 1.1))
+    const up = wakes ? b.ramp([[wakes, 1, 1.9]]) : () => 1
+    const speaks = wakes ? b.ramp([[wakes.replace('-2.4', '-0.1'), 1, 0.4]]) : () => 1
+    const high = (t) => LIES + up(t) * (UP - LIES + 0.045 * Math.sin(t * 1.1))
     hollow(b, 23, { w: 400, h: 180 })
-    b.set((c, t) => firstBeggar(c, t, { speaks: speaks(t), size: 0.00066 }), 1.8, { y: 0, w: 24, h: 22, below: 5, hand: 0, res: 24, on: 'act', z: -0.1, live: true, fps: 40, flip: true, move: (s, t) => [0, high(t)], turn: (s, t) => up(t) * 0.05 * Math.sin(t * 0.7) + 0.16 * (1 - up(t)) })
+    b.set((c) => altar(c, TOP), 1.8, { w: 54, h: 54, below: 4, hand: 0, res: 14, on: 'mid', z: -0.6, dark: 1.1 })
+    for (const x of [1.25, 2.35]) b.light(x, 1.5, 0.1, 0.35)
+    b.set((c, t) => firstBeggar(c, t, { speaks: speaks(t), size: 0.00066 }), 1.8, { y: 0, w: 24, h: 22, below: 5, hand: 0, res: 24, on: 'act', z: -0.1, live: true, fps: 40, flip: true, move: (s, t) => [0, high(t)], turn: (s, t) => up(t) * 0.05 * Math.sin(t * 0.7) - 0.06 * (1 - up(t)) })
     // The light behind its eyes
     ;[[1.785, 0.09, 0.75], [1.615, 0.06, 0.75], [1.74, 0.75, 0.26]].forEach(([x, size, strength]) => b.light((s, t) => [x, 0.375 + high(t)], 0, size, strength, wakes, undefined, 1.6))
     b.who('chamel', { x: -0.4, face: 1, z: 0.2, ...how })
@@ -48,7 +53,7 @@ export const build = follows('13-shavezkora', ({ beat }) => {
   // What it remembers is seen above, further away
   const seen = (b, name, x, how) => b.who(name, { x, z: -1.4, back: 0.75, ...how })
   beat('«until eventually there»', (b) => {
-    vault(b, { x: -4.6, enter: false, go: [[0, -0.4, 4]], nod: [['«for you»', 0.1]], do: [] }, '«The first time»-3.2')
+    vault(b, { x: -4.6, enter: false, go: [[0, -0.4, 4]], nod: [['«for you»', 0.1]], do: [] }, '«The first time»-2.4')
     b.shot(0.6, 1.6, 4.2).pan('«The first time»-0.4', 1.2, 1.7, 2.9).pan('«I begged my»-0.6', -0.4, 1.7, 4.8)
     seen(b, 'steward.0', -2.4, { from: '«I begged my»-0.4', as: 'kneel', do: [['«I begged my»+0.4', 'kneel']], nod: [['«I begged my»+1', -0.3]] })
     ;[-3.4, -4.1].forEach((x, i) => seen(b, `steward.${i + 1}`, x, { from: '«I begged my»', face: 1 }))
@@ -84,11 +89,10 @@ export const build = follows('13-shavezkora', ({ beat }) => {
     minarets(b, [[-4, 44, 72, 1], [-2.4, 36, 96, 2], [2.4, 42, 80, 4], [4, 38, 66, 5]])
     b.shot(0, 1.8, 4.8).pan('«A noose»-0.5', 0, 2.2, 4.6, 2).pan('«his city»', 0, 2.2, 5.6)
     b.mood({ dim: 0.26 })
-    b.who('ruler', { x: 0, face: -1, z: 0, do: [[0.8, 'call'], ['«A noose»-1', 'stand']], to: '«A noose»-0.3', leave: 0.8 })
+    b.who('ruler', { x: 0, face: -1, z: 0, do: [[0.8, 'call'], ['«A noose»-1.8', 'stand']], to: '«A noose»-0.4', leave: 0.8 })
     b.crowd(['citizens.1', 'citizens.2', 'citizens.3'], [-2, -2.8, -3.6], { as: 'kneel', nod: 0.4, face: 1, to: '«his city»+0.2' })
     const sway = (n) => (s, t) => 0.04 * Math.sin(t * 0.8 + n)
-    nooses(b, [[0, 4.6, 30, 1]], { in: '«A noose»-0.5', on: 'act', out: '«A noose»+0.3', takes: 0.6 })
-    b.who('ruler#h', { x: 0, y: 1.8, z: 0, from: '«A noose»+0.2', as: 'hang', limp: 0.45, nod: 0.5, face: -1, tilt: sway(0), clean: false })
+    b.who('ruler#h', { x: 0, y: 2.15, z: 0, from: '«A noose»-0.3', as: 'hang', limp: 0.45, nod: 0.5, face: -1, tilt: sway(0), clean: false })
     ;[-3.2, -1.7, 1.8, 3.3].forEach((x, i) => { b.who(`citizens.${1 + (i % 3)}#h${i}`, { x, y: 1.3, z: -2, light: true, from: `«his city»+${(0.4 + i * 0.3).toFixed(1)}`, as: 'hang', limp: 0.4, nod: 0.5, back: 0.5, tilt: sway(i + 1), clean: false }) })
   })
   // Before the dinner in Zah'raan, so Odd still has both his hands
