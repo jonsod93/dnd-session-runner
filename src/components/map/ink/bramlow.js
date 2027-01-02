@@ -4,7 +4,7 @@ import { ease, lerp } from './figure'
 import { hash } from './hash'
 import { during, route } from './play'
 import { retold } from './story'
-import { leap, pillar, ring, rings, thing, wideAt } from './things'
+import { pillar, ring, rings, thing, wideAt } from './things'
 import { ridge } from './art'
 import { PER_UNIT, drawn } from './drawn'
 import { cutOut, eyes, flame, grass, gem, logs, palisade, pediment, shard } from './props'
@@ -180,7 +180,7 @@ function camp(play) {
 
   // And one more than there should be
   play.person(girl, {
-    path: route([[68.4, -7.6], [71.4, 0.3], [80.6, 0.3], [83.8, 0.3], [89, -6.8]], { z: 0.25, turns: [[80.8, -1]] }), from: 68, to: 89.4, enters: false, leaves: false,
+    path: route([[68.4, -7.6], [71.4, 0.3], [80.6, 0.3], [83.8, 0.3], [89, -6.8]], { z: 0.25, turns: [[82.4, -1]] }), from: 68, to: 89.4, enters: false, leaves: false,
     acts: [[-99, 'Sprint_Loop', { speed: 0.85 }], [71.3, 'Sword_Idle', { blend: 0.3 }], [71.95, 'Death01', { speed: 0.9, blend: 0.15 }], [78.2, 'LayToIdle', { speed: 0.42, blend: 1 }], [81.8, 'Idle_Loop', { blend: 0.6 }], [83.8, 'Walk_Loop', { speed: 1.5, blend: 0.4 }]],
   })
   play.hits.push([68.05, -3.1, 1.3, 7], [72.05, 0.5, 0.9, 8], [73.95, 2.2, 1.5, 10])
@@ -298,9 +298,8 @@ function sanctuary(play) {
   })
 }
 
-// The water of the spring, 0,0 in the middle of it: a drop falls in it while they come closer.
-// Then it leaps up around him, and turns black from the middle while it ripples
-const FALLS = [107, 119.4]
+// The water of the spring, 0,0 in the middle of it: rings spread over it while they come
+// closer. Then it leaps up around him, and turns black from the middle while it ripples
 const RIPPLES = [[107, 3], [111.9, 2], [113, 2], [ERUPTS, 5], [119.4, 5], [124, 2], [129, 2], [136, 2], [143, 2]] // when, and how many rings after each other
 function spring(c, t) {
   const wide = POOL[2] * 31 * 0.95
@@ -332,13 +331,6 @@ function spring(c, t) {
   }
   c.globalCompositeOperation = 'source-over'
   c.restore()
-  for (const at of FALLS) {
-    const s = t - at
-    const big = at > ERUPTS ? 74 : 46
-    c.globalAlpha = at > ERUPTS ? 1 : 0.8
-    if (s > -0.55 && s < 0) { c.save(); c.translate(0, -66 * (1 - ((s + 0.55) / 0.55) ** 2)); thing(c, 'drop', 8, { tone: '#000' }); c.restore() }
-    if (s > 0.05 && s < 1.6) { const k = (s - 0.05) / 1.55; const up = Math.sin(Math.PI * k ** 0.7); leap(c, big, up, k < 0.9 ? 1.05 * up - 0.02 : 0) }
-  }
   // All around him, as high as his chest
   const s = (t - ERUPTS) / 1.6
   if (s > 0 && s < 1) { c.globalAlpha = 1; c.save(); c.scale(0.8 + 0.4 * s, Math.sin(Math.PI * s ** 0.5)); thing(c, 'liquid.7', 52, { tone: '#000' }); c.restore() }

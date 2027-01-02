@@ -437,6 +437,14 @@ export function cutout(pack, scene, spec, { light = false } = {}) {
         for (const s of ['r', 'l']) { const k = s === 'r' ? 1 : -1; set(`thigh_${s}`, down + 0.05 * k); set(`calf_${s}`, down - 0.07 + 0.03 * k); set(`foot_${s}`, down + 0.5); set(`upper_${s}`, down - 0.42); set(`lower_${s}`, down + 0.16); set(`hand_${s}`, down + 0.3) }
         now.head = { angle: idle.head.angle - 0.82, long: 0 }
       }
+      // Whoever gets up off the ground does so with their arms beside them: seen from the side, an arm that
+      // swings round in front of the body shoots out of the chest
+      const rises = showing(stay.acts, t, /^LayToIdle/) * ease((Math.sin(now.back.angle) - 0.1) / 0.5)
+      if (rises > 0) for (const s of ['r', 'l']) for (const [name, a] of [['upper', -0.34], ['lower', 0.3], ['hand', 0.36]]) {
+        const one = now[`${name}_${s}`]
+        one.angle = turnTo(one.angle, -Math.PI / 2 + a * (s === 'r' ? 1 : 0.7), rises)
+        if (name !== 'hand') one.long = lerp(one.long, 0.27 * size, rises)
+      }
       const calm = stay.path.flat?.(t) ? 0 : stay.path.calm ? stay.path.calm(t) : showing(stay.acts, t, /^Idle_/)
       const idles = calm * showing(stay.acts, t, arms.r.tells ? /^Idle_/ : /^Idle_Loop/)
       // A weapon is drawn and put away in a moment, and not from one picture to the next
