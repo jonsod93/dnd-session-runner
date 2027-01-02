@@ -1,5 +1,5 @@
 import { rubble } from '../scenes/places'
-import { lily, stones } from './art'
+import { stones } from './art'
 import { nonna, sandLizard } from './creatures'
 import { minarets, palms, place, sands, spears, tents } from './sets'
 import { follows } from './story'
@@ -38,9 +38,10 @@ export const build = follows('11-rhizanths-crossing', ({ beat }) => {
     b.mood({ night: 0.2 }).mood({ dim: 0.16 }, '«someone else had»')
     // Fungus, of the sort that makes people see things
     // The large ones stand behind the others, so that people are still seen in front of them
-    ;[[0, 78, 0], [1.2, 17, 7], [1.3, 112, 5], [2.35, 20, 9], [2.7, 88, 8], [-0.05, 13, 6], [4.5, 124, 4], [3.15, 14, 1], [-1.6, 58, 3]].forEach(([x, h, kind], n) => place(b, `mushroom.${kind}`, x, h, { ...(h < 40 ? { on: 'act', z: 0.7, res: 8 } : { dark: 0.86, z: -7 }), flip: n % 3 === 1, in: `«someone else had»+${(n * 0.25).toFixed(2)}`, takes: 1.8 }))
-    b.set((c) => lily(c, 14), 3.5, { hand: 0, w: 50, h: 44, size: 1.1, on: 'act', z: 0.4 })
-    b.light(3.5, 0.85, 0.5, 0.5, 0.5)
+    ;[[0, 78, 0], [1.2, 17, 7], [1.3, 112, 5], [2.35, 20, 9], [2.7, 88, 8], [-0.05, 13, 6], [5.5, 124, 4], [3.15, 14, 1], [-1.6, 58, 3]].forEach(([x, h, kind], n) => place(b, `mushroom.${kind}`, x, h, { ...(h < 40 ? { on: 'act', z: 0.7, res: 8 } : { dark: 0.86, z: -7 }), flip: n % 3 === 1, in: `«someone else had»+${(n * 0.25).toFixed(2)}`, takes: 1.8 }))
+    // The moonrose
+    place(b, 'moonrose', 3.5, 38, { res: 14, size: 1.1, on: 'act', z: 0.4 })
+    b.light(3.5, 1.15, 0.5, 0.5, 0.5)
     b.crowd(['bandit.0', 'bandit.1', 'bandit.2'], [0.5, 1.9, 2.8], { from: '«tended by people»-0.6', face: 1, armed: ['«very much did not»+0.3'], turns: [['«very much did not»-0.2', -1]], do: [['«very much did not»+0.6', 'guard']] })
     b.party({ odd: { x: -0.7, do: [['«very much did not»+0.8', 'guard']] }, samuel: -1.7, marigold: -1.2, chamel: { x: -2.5, do: [['«very much did not»+1', 'guard']] } }, { walk: 1, takes: 3.4, armed: ['«very much did not»+0.4'] })
     // She came along, for the company

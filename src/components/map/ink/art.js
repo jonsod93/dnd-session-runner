@@ -405,19 +405,6 @@ export function portal(c, w, h, { seed = 1, tone = INK, pointed = false, planks 
   c.restore()
   for (const s of [-1, 1]) { c.strokeStyle = tone; if (planks) { cut(c, () => { c.lineWidth = 0.8; c.beginPath(); c.arc(s * w * 0.075, -h * 0.4, 2.6, 0, 7); c.stroke() }, 0.8) } }
 }
-// A water lily that opened on land
-export function lily(c, size) {
-  c.fillStyle = INK
-  limb(c, spline([[0, 0], [size * 0.05, -size * 0.6], [-size * 0.02, -size * 1.1]]), (k) => size * (0.05 - 0.015 * k))
-  for (const [n, wide, long, y] of [[9, 1.42, 1, 0], [7, 1.0, 0.94, -0.04], [5, 0.58, 0.88, -0.08]]) for (let i = 0; i < n; i++) {
-    const a = lerp(-wide, wide, i / (n - 1))
-    const at = (u, w) => [Math.sin(a) * size * long * u + Math.cos(a) * w * size, -size * (1.08 - y) - Math.cos(a) * size * long * u + Math.sin(a) * w * size + 0.16 * size * Math.abs(a) * u]
-    const petal = spline([at(0, 0), at(0.34, 0.13), at(0.72, 0.11), at(1, 0), at(0.72, -0.11), at(0.34, -0.13)], { closed: true, fine: 6 })
-    cut(c, () => { c.lineWidth = size * 0.035; c.beginPath(); petal.forEach(([x, v], k) => (k ? c.lineTo(x, v) : c.moveTo(x, v))); c.stroke() }, 0.7)
-    shape(c, petal)
-  }
-}
-
 // An anvil on its stump, the horn to the right. As high as the hips of whoever stands at it.
 export function anvil(c, seed = 1) {
   const knock = (n) => (hash(seed * 9 + n) - 0.5) * 0.7

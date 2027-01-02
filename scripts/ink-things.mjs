@@ -6,6 +6,8 @@
 const numbered = (name, boxes) => Object.fromEntries(boxes.map((box, i) => [`${name}.${i}`, box]))
 
 export const THINGS = {
+  // The moonrose that grows outside Rhizanth's Crossing. Five more roses on the sheet are not used
+  roses: { scale: 0.7, things: { moonrose: [22, 168, 312, 910] } },
   // For Shtriga Nonna's hut. There is a third drawing on the sheet, an armchair that rocks, that is not used
   'cauldron-and-chairs': { scale: 0.7, things: { cauldron: [20, 108, 874, 694], rocker: [893, 25, 1500, 709] } },
   // Aldric Thornvale's, with pillars. Then a gothic one, one with a glass dome, one on a rock by a bridge, a half-timbered
