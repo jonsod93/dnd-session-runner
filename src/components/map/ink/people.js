@@ -64,6 +64,8 @@ const GROWN = { w9: 1.2, w4: 1.08, w7: 1.03, w1: 1.02 }
 // Without their capes when they sit, lie down or stand close: those are stiff, and hide too much
 const serves = (realm, how) => (i) => { const body = WATCH[realm][i % WATCH[realm].length]; return { body, k: GROWN[body] ?? 1, ...how } }
 const SPECIAL = {
+  // Those in Vel'kihrm who follow the king: two hobgoblins, a tabaxi and one of the lizardfolk
+  follower: (i) => [{ body: 'satchel' }, { body: 't3' }, { body: 'scarf' }, { body: 'lizardfolk', k: 1.02 }][i % 4],
   kihrm_guard: serves('kihrm'), valhedria_guard: serves('valhedria'), mirgorun_guard: serves('mirgorun'),
   kihrm_bare: serves('kihrm', { mantle: false }), valhedria_bare: serves('valhedria', { mantle: false }), mirgorun_bare: serves('mirgorun', { mantle: false }),
   // The Queen's Wit, when he does not play

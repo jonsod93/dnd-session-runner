@@ -20,20 +20,20 @@ const KINDS = { h: [0.00228, 1], e: [0.00228, 1], t: [0.0023, 1], d: [0.00248, 0
   aldric: [0.00122, 1], brecca: [0.00123, 1], merrick: [0.00121, 1], solan: [0.00122, 1], heir: [0.00122, 1], flay: [0.0012, 1], illithid: [0.0012, 1], veradis: [0.00103, 0.74], aeron: [0.00104, 0.74],
   anthracia: [0.00121, 1], athenodorus: [0.00128, 1], avalla: [0.00122, 1], erasmus: [0.00128, 1], cloak: [0.00187, 1], qar: [0.0012, 1], rhazim: [0.00121, 1], dryad: [0.00218, 1],
   saretha: [0.00325, 1], goliath: [0.00325, 1], hooded: [0.00325, 1], veiled: [0.00325, 1], panther: [0.00325, 1], lizard: [0.00325, 1], curls: [0.00325, 1], feral: [0.00162, 1], linsa: [0.00115, 0.9], morines: [0.0013, 1], cilanthe: [0.0012, 1], ash: [0.00104, 0.84],
-  lizardfolk: [0.00385, 1], sorn: [0.00192, 1], wit: [0.00188, 1], guide: [0.00195, 1],
+  lizardfolk: [0.00385, 1], sorn: [0.00192, 1], wit: [0.00188, 1], guide: [0.00195, 1], satchel: [0.00192, 1], scarf: [0.00194, 1],
   // The guards, see scripts/ink-guards.mjs
   w1: [0.00455, 1], w2: [0.00455, 1], w3: [0.0044, 0.8], w4: [0.0043, 1], w5: [0.0044, 1], w6: [0.0046, 0.72], w7: [0.0044, 1], w8: [0.0043, 1], w9: [0.0042, 1], w0: [0.0039, 0.64], edric: [0.00201, 1],
   lad: [0.0019, 0.735], tyke: [0.0019, 0.69], younger: [0.0016, 0.62], elder: [0.0017, 0.71], tilo: [0.0018, 0.93],
 }
 const kindOf = (who) => KINDS[who] ?? KINDS[who[0]]
-const WOMEN = new Set(['guide', 'w2', 'w5', 'w8', 'sorn', 'h4', 'h5', 'h6', 'e4', 'e5', 'e6', 'd4', 'd5', 'd6', 't4', 't5', 't6', 'g4', 'g5', 'g6', 'o4', 'o5', 'o6', 'u4', 'n5', 'amara', 'calai', 'eldrina', 'kestrell', 'fellcrest', 'seraphine', 'matriarch', 'flay', 'anthracia', 'avalla', 'dryad', 'saretha', 'veiled', 'curls', 'linsa', 'cilanthe'])
+const WOMEN = new Set(['guide', 'satchel', 'scarf', 'w2', 'w5', 'w8', 'sorn', 'h4', 'h5', 'h6', 'e4', 'e5', 'e6', 'd4', 'd5', 'd6', 't4', 't5', 't6', 'g4', 'g5', 'g6', 'o4', 'o5', 'o6', 'u4', 'n5', 'amara', 'calai', 'eldrina', 'kestrell', 'fellcrest', 'seraphine', 'matriarch', 'flay', 'anthracia', 'avalla', 'dryad', 'saretha', 'veiled', 'curls', 'linsa', 'cilanthe'])
 const WIDE = new Set(['h6', 'e6', 't6', 'o6']) // sleeves so wide that the far one only looks right as it hangs. With a staff in that hand they have the arm of number 5, or the sleeve would hide it
 // Whose hands are in their pockets, folded or busy in the drawing. They stand like that, and
 // use the arms of somebody dressed much like them for everything else: [r, l]. Not Flay's left one: that is a blade
 const LENT = { guide: [null, 'guide.r'], e4: [null, 'e4.r'], e5: [null, 'e5.r'], lad: ['lad.l'], tyke: ['lad.l', 'lad.l'], ash: ['merrick.r', 'merrick.l'], brecca: ['merrick.r', 'merrick.l'], flay: ['merrick.r'], solan: ['heir.l', 'heir.l'], heir: ['heir.l'], anthracia: [null, 'anthracia.r'], qar: ['qar.l'], saretha: [null, 'saretha.r'], linsa: [null, 'linsa.r'], veiled: [null, 'veiled.r'], lizard: [null, 'lizard.r'] }
 // Who never takes their hands out of their pockets, for nobody else's arms look right on them. Give
 // them nothing to hold, and nothing to do but to stand and walk
-const POCKETED = new Set(['aldric', 'edric'])
+const POCKETED = new Set(['aldric', 'edric', 'scarf'])
 // Whose feet both point the wrong way in the drawing, and in whose boots they walk
 const BOOTS = { saretha: 'veiled', hooded: 'veiled' }
 // Who hold their arms away from their body in the drawing, and let them hang when nothing is going on

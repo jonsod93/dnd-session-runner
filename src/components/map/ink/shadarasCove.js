@@ -36,7 +36,7 @@ export const build = follows('08-shadaras-cove', ({ beat }) => {
     b.crowd(['voice.0', 'voice.1', 'voice.2'], [-0.1, 0.9, 1.8], { from: 0.6, face: -1, to: '«had followers in»-1' })
     b.party({ odd: -1.6, samuel: -2.5, marigold: -2, chamel: -3.1 })
     nooses(b, [[-0.6, 4, 30, 2], [1.4, 4.2, 40, 3], [3.2, 4, 34, 4]], { in: '«had followers in»-0.8', dark: 2 })
-    b.crowd(['cultist'], [0.4, 1.4, 2.4, 3.3], { from: '«had followers in»-0.6', face: -1, armed: true })
+    b.crowd(['follower.0', 'follower.1', 'follower.2', 'follower.3'], [0.25, 1.15, 2.05, 2.95], { from: '«had followers in»-0.6', face: -1 })
   })
   // She, of all people, would want to hear it
   beat('«So samuel sent»-2.6', (b) => {
