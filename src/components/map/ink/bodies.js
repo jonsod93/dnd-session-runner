@@ -103,7 +103,7 @@ export function bodied(look, scene, fine) {
     tails: [
       ...(part('cape') ? [{ part: part('cape'), from: 'back', side: -1 }] : []),
       ...(part('mantle') && look.mantle !== false ? [{ part: part('mantle'), from: 'back', stiff: 1.2, ...(/^w\d/.test(body) && { behind: 0.25 }) }] : []),
-      ...['cloak', 'train'].filter(part).map((name) => ({ part: part(name), free: true, stiff: 0.6 })),
+      ...['cloak', 'train'].filter((name) => part(name) && look.mantle !== false).map((name) => ({ part: part(name), free: true, stiff: 0.6 })),
       ...(!own && partOf(`${head}.braid`) ? [{ part: `${head}.braid`, scale: headScale, from: 'head', behind: 0.12, stiff: 0.9 }] : []),
       // Hair that the wind has hold of
       ...(!own && partOf(`${head}.hair`) ? [{ part: `${head}.hair`, scale: headScale, from: 'head', free: true, stiff: 0.45, ...FALLS[head] }] : []),

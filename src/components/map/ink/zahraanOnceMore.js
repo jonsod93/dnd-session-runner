@@ -102,7 +102,7 @@ export const build = follows('14-zahraan-once-more', ({ beat }) => {
     b.shot(0.3, 1.6, 4)
     b.mood({ dim: 0.2 })
     columns(b, [-3.8, 3.8], { broken: [0] })
-    b.who('athenodorus', { x: 1.1, face: -1, armed: true, as: 'guard', do: [['«ended up quite»-0.6', 'fall']] })
+    b.who('athenodorus_bare', { x: 1.1, face: -1, armed: true, do: [['«ended up quite»-0.6', 'fall']] })
     b.party({ samuel: { x: -0.2, do: [['«ended up quite»-1.6', 'dash'], ['«And samuel took»+0.1', 'tend']], go: [['«And samuel took»-1', 0.9, 1.2]], armed: [0, '«And samuel took»-1'] }, odd: -1.2, chamel: -2.1 }, { as: 'stand', later: true })
   })
   // A sword with a small voice inside it

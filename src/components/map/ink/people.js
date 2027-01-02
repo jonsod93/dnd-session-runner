@@ -68,6 +68,8 @@ const SPECIAL = {
   follower: (i) => [{ body: 'satchel' }, { body: 't3' }, { body: 'scarf' }, { body: 'lizardfolk', k: 1.02 }][i % 4],
   kihrm_guard: serves('kihrm'), valhedria_guard: serves('valhedria'), mirgorun_guard: serves('mirgorun'),
   kihrm_bare: serves('kihrm', { mantle: false }), valhedria_bare: serves('valhedria', { mantle: false }), mirgorun_bare: serves('mirgorun', { mantle: false }),
+  // His cape is cut around him as he stands, and comes loose when he moves
+  athenodorus_bare: () => ({ ...look('ATHENODORUS'), mantle: false }),
   // The Queen's Wit, when he does not play
   wit: () => ({ body: 'wit', k: 1 }),
   ash: () => ({ body: 'ash' }),
