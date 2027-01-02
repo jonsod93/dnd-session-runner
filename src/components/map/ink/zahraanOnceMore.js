@@ -58,8 +58,8 @@ export const build = follows('14-zahraan-once-more', ({ beat }) => {
     b.shot(0, 1.8, 4.4).pan('«Kneeling»-0.8', 1, 2.2, 3.5).pan('«someone found him»-0.6', -0.4, 1.7, 4.4, 1.6)
     place(b, 'kneeling', 1.1, 107, { y: 0.47, on: 'act', z: -2, dark: 0.85, res: 9 })
     b.who('chamel', { x: -4.6, enter: false, go: [[0, -0.6, 3.4]], nod: [['«woven into»', -0.25], ['«someone found him»', 0]], do: [['«Old thread»-0.4', 'hold'], ['«someone found him»-0.2', 'stand']], turns: [['«someone found him»+0.5', -1]] })
-    b.who('cloak', { x: -4.4, enter: false, from: '«someone found him»-1.4', go: [['«someone found him»-1.2', -2, 2.4]] })
-    b.who('erasmus', { x: -5.4, enter: false, from: '«someone found him»-1.2', go: [['«someone found him»-0.9', -2.9, 2.6]] })
+    b.who('avalla', { x: -4.4, enter: false, from: '«someone found him»-2.3', go: [['«someone found him»-2.1', -2, 2.4]] })
+    b.who('qar', { x: -5.4, enter: false, from: '«someone found him»-2.1', go: [['«someone found him»-1.8', -2.9, 2.6]] })
   }
   // Nothing that would ever come back to bite them
   beat('«You remember bramlow»', (b) => {
