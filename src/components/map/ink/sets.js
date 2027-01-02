@@ -186,7 +186,24 @@ export const creeping = (c, k, reach = 190) => {
 // night
 export const umbrial = (b, kind, x, high, { y = 0.12, ...how } = {}) => b.set((c, t) => rippling(c, `umbrial.${kind}`, high, t * 0.8, { much: 2.6 * (high / 80), flip: true }), x, { y, w: wideAt(`umbrial.${kind}`, high) + 12, h: high + 6, below: 6, hand: 0, res: 6, on: 'act', z: -1, live: true, fps: 30, move: (s) => [0, 0.05 * Math.sin(s * 0.9 + kind)], ...how })
 // Blaze, a chef made of fire. low: how far he is bowed down, a function of time, 0 to 1
-export const blaze = (b, x, { low = () => 0, high = 66, flip = false, ...how } = {}) => b.set((c, t) => { const k = low(t); c.scale(1 + 0.12 * k, 1 - 0.36 * k); rippling(c, 'blaze', high, t, { much: 2.2, burns: true, flip, tone: '#000' }) }, x, { w: 62, h: 74, below: 4, hand: 0, res: 8, on: 'blaze', z: -0.4, live: true, fps: 40, ...how })
+export const blaze = (b, x, { low = () => 0, high = 66, flip = false, ...how } = {}) => {
+  // He keeps his shape, and only smoulders at the edges
+  b.water({ rise: 0.1, cool: 7, hush: 1 }, how.in)
+  b.set((c, t) => {
+    const k = low(t)
+    c.scale(1 + 0.12 * k, 1 - 0.36 * k)
+    rippling(c, 'blaze', high, t, { much: 0.9, burns: true, flip, tone: '#000' })
+    // His eyes, wider than they are drawn, or the fire would close them. They flicker along with the rest
+    const sway = 0.9 * 0.66 * (Math.sin(t * 3.4 + 2.15) + 0.4 * Math.sin(t * 6.1 + 3.6))
+    c.globalCompositeOperation = 'destination-out'
+    for (const [px, py, wide, tall, turn] of [[581, 362, 33, 15, 0.95], [652, 376, 24, 13, -0.75]]) {
+      c.beginPath()
+      c.ellipse(sway + ((flip ? -1 : 1) * (px - 510) * high) / 1515, ((py - 1520) * high) / 1515, (wide * high) / 1515, (tall * high) / 1515, flip ? -turn : turn, 0, 7)
+      c.fill()
+    }
+    c.globalCompositeOperation = 'source-over'
+  }, x, { w: 62, h: 74, below: 4, hand: 0, res: 11, on: 'blaze', z: -0.4, live: true, fps: 40, ...how })
+}
 // The door that Samuel's key belongs to, with its lock where the middle of the sun was
 export const lockedDoor = (b, x, how = {}) => b.set((c) => { portal(c, 62, 80, { seed: 5 }); c.translate(0, -34); c.save(); c.globalCompositeOperation = 'destination-out'; c.translate(0, 1.6); thing(c, 'keyhole', 35, { wide: 1.16 }); c.restore(); thing(c, 'keyhole', 32) }, x, { hand: 0, w: 80, h: 90, size: 1.1, on: 'act', z: -2, dark: 0.9, ...how })
 // Red moths, on the sheet of fire: with mood({ red: 1 }). k: how close they gather around

@@ -4,7 +4,7 @@ import { barbedDevil, boneDevil } from './creatures'
 import { follows } from './story'
 
 const mountain = (b, how = {}) => tiralkar(b, -0.4, how)
-const cookery = (b) => { chamber(b, 55); stands(b, 1.5, { w: 70 }); place(b, 'barrels', 4, 42, { on: 'act', z: -1.6, dark: 0.8, res: 6 }); b.mood({ warm: 0.5 }) }
+const cookery = (b) => { chamber(b, 55); stands(b, 1.3, { w: 54 }); place(b, 'barrels', 4.75, 42, { on: 'act', z: -1.6, dark: 0.8, res: 6 }); b.mood({ warm: 0.5 }) }
 
 // Old Bloodbones
 const BONES = { w: 190, h: 142, below: 14, hand: 0, res: 5, on: 'act', z: -0.6, live: true, fps: 30 }
@@ -40,10 +40,10 @@ export const build = follows('16-tiralkar', ({ beat }) => {
   // The chef's name was Blaze. Fitting.
   beat('«At an inn»', (b) => {
     cookery(b)
-    b.shot(0.2, 1.6, 4.2).pan('«name was blaze»-0.4', 1.2, 1.5, 2.9)
-    b.party({ odd: -0.6, samuel: -1.5, marigold: { x: -0.1, gap: 0.8 }, chamel: -2.3 }, { later: true })
-    blaze(b, 1.6, { flip: true, in: '«name was blaze»-0.4', takes: 1.4 })
-    b.light(1.6, 1.3, 1.2, 0.35, '«name was blaze»')
+    b.shot(0.2, 1.6, 4.2).pan('«name was blaze»-0.4', 1.35, 1.55, 3.25)
+    b.party({ odd: -0.5, samuel: -1.3, marigold: { x: 0, gap: 0.8 }, chamel: -2.05 }, { later: true })
+    blaze(b, 2.95, { flip: true, in: '«name was blaze»-0.4', takes: 1.4 })
+    b.light(2.95, 1.3, 1.2, 0.35, '«name was blaze»')
   })
   // A living thing, and seeing fuel
   beat('«once people who»', (b) => {
@@ -68,10 +68,10 @@ export const build = follows('16-tiralkar', ({ beat }) => {
   })
   beat('«Now he cooks»', (b) => {
     cookery(b)
-    b.shot(0.9, 1.4, 3.2)
-    blaze(b, 1.6, { flip: true })
-    b.light(1.6, 1.3, 1.2, 0.35)
-    b.party({ odd: -0.4, marigold: { x: 0.2, gap: 0.8 }, samuel: -1.3 }, { later: true })
+    b.shot(1.35, 1.5, 3.25)
+    blaze(b, 2.95, { flip: true })
+    b.light(2.95, 1.3, 1.2, 0.35)
+    b.party({ odd: -0.5, samuel: -1.3, marigold: { x: 0, gap: 0.8 }, chamel: -2.05 }, { later: true })
   })
   // Suddenly it was nobody's problem at all
   const shore = (b, tide) => {
