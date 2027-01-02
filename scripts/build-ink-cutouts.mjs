@@ -272,7 +272,7 @@ SHEETS.treant.picture = 'dryad-treant.webp'
 // Their faces are grey in the drawing, but not to be looked through
 SHEETS.khemrath.faint = 98
 // Whole things: apart keeps what belongs to their neighbours out
-for (const [name, { scale, things, black, nested, picture = name }] of Object.entries(THINGS)) SHEETS[name] = { picture: `${picture}.webp`, black, nested, scale, quality: 0.8, apart: true, parts: Object.fromEntries(Object.entries(things).map(([thing, [l, t, r, b]]) => [thing, [[[l, t], [r, t], [r, b], [l, b]], [[(l + r) / 2, b], [(l + r) / 2, t]]]])) }
+for (const [name, { scale, things, black, nested, glass, picture = name }] of Object.entries(THINGS)) SHEETS[name] = { picture: `${picture}.webp`, black, nested, glass, scale, quality: 0.8, apart: !Object.values(things)[0][0].length, parts: Object.fromEntries(Object.entries(things).map(([thing, [l, t, r, b, ...more]]) => [thing, l.length ? [[l, t, r, b, ...more], [l, r]] : [[[l, t], [r, t], [r, b], [l, b]], [[(l + r) / 2, b], [(l + r) / 2, t]]]])) }
 // It looks to the left, and is drawn on a canvas instead (see traced.js). The joint is what a
 // piece turns around.
 SHEETS.beast = {
@@ -361,6 +361,7 @@ const i=new Image();i.onload=()=>{
       // The faint lines inside let a little light through
       const low=S.faint??34
       if(l>low&&l<118)v=Math.min(v,1-Math.min(.42,(l-low)/110))
+      if(S.glass)v=l<76?1-.72*Math.max(0,(l-18)/58):Math.max(0,.28*(218-l)/142)
       if(S.black)v=Math.min(1,Math.max(0,(118-l)/50))
       v*=e.data[n+3]/255
       d.data[n]=d.data[n+1]=d.data[n+2]=v*255;d.data[n+3]=255

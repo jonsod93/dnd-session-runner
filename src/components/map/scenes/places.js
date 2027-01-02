@@ -477,30 +477,6 @@ export function domes(ctx, w, h, seed, tone = WASH, foot = 0.8) {
   if (foot) mist(ctx, w * 0.6, h * 0.6, foot)
 }
 
-// Glass, with somebody still inside
-export function glassTomb(ctx, h, seed) {
-  ctx.fillStyle = 'rgba(250, 242, 214, 0.75)'
-  ctx.strokeStyle = 'rgba(43, 28, 16, 0.7)'
-  ctx.lineWidth = 0.9
-  const points = Array.from({ length: 7 }, (_, i) => {
-    const k = i / 6
-    return [(k - 0.5) * h * 0.62, -h * Math.sin(k * Math.PI) ** 0.5 * (0.6 + 0.55 * hash(seed + i))]
-  })
-  ctx.beginPath()
-  ctx.moveTo(-h * 0.34, 2)
-  points.forEach(([x, y]) => ctx.lineTo(x, y))
-  ctx.lineTo(h * 0.34, 2)
-  ctx.closePath()
-  ctx.fill()
-  ctx.stroke()
-  ctx.beginPath()
-  for (let i = 1; i < 6; i += 2) {
-    ctx.moveTo(...points[i])
-    ctx.lineTo((hash(seed * 3 + i) - 0.5) * h * 0.4, 0)
-  }
-  ctx.stroke()
-}
-
 export function arena(ctx, w, h) {
   ink(ctx, (p) => {
     p.poly([[-w / 2, 0], [-w / 2, -h], [w / 2, -h], [w / 2, 0]])

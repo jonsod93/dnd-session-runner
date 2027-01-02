@@ -6,6 +6,16 @@
 const numbered = (name, boxes) => Object.fromEntries(boxes.map((box, i) => [`${name}.${i}`, box]))
 
 export const THINGS = {
+  // Soldiers in glass, outside Zah'raan: with a sword and a shield, on his knees, reaching up, hit by two arrows, and
+  // an archer who crawls. They touch each other, so here it is outlines instead of boxes, that end where the ground is.
+  // glass: what is dark grey lets light through, and the black in it does not
+  'glass-soldiers': { scale: 1.1, glass: true, things: numbered('glass', [
+    [[0, 106], [170, 106], [235, 330], [252, 400], [265, 468], [290, 520], [400, 840], [400, 900], [430, 895], [470, 915], [562, 950], [562, 966], [0, 966]],
+    [[300, 72], [500, 72], [560, 200], [600, 380], [603, 460], [603, 482], [282, 482], [266, 472], [266, 462], [276, 440], [280, 355]],
+    [[845, 8], [735, 150], [690, 270], [630, 325], [605, 465], [604, 484], [570, 600], [505, 528], [470, 600], [480, 740], [425, 718], [412, 780], [430, 850], [380, 876], [380, 884], [430, 898], [965, 898], [1015, 878], [1017, 866], [1000, 850], [1000, 810], [1034, 700], [1034, 606], [985, 540], [985, 395], [940, 395], [935, 230], [870, 8]],
+    [[990, 20], [1520, 20], [1520, 534], [990, 534]],
+    [[1510, 534], [1536, 534], [1536, 982], [750, 982], [750, 970], [850, 945], [900, 930], [940, 905], [985, 915], [1016, 872], [1022, 864], [1100, 745], [1290, 615]],
+  ]) },
   // The moonrose that grows outside Rhizanth's Crossing. Five more roses on the sheet are not used
   roses: { scale: 0.7, things: { moonrose: [22, 168, 312, 910] } },
   // For Shtriga Nonna's hut. There is a third drawing on the sheet, an armchair that rocks, that is not used

@@ -1,4 +1,3 @@
-import { glassTomb } from '../scenes/places'
 import { gateway, stones } from './art'
 import { shard } from './props'
 import { columns, hollow, place, ring, sands, secondSun, stands } from './sets'
@@ -14,13 +13,12 @@ export const build = follows('12-zahraan', ({ beat }) => {
   beat('«Past fields of»', (b) => {
     sands(b, 4, { h: 40 })
     secondSun(b, 0.4, { in: '«the city beneath»-1.4', takes: 2.6, size: 0.86 })
-    b.shot(-0.4, 1.5, 4.4).pan('«the city beneath»-1', 0.4, 3.75, 8.6, 2.4).pan('«she collapsed at»-1', 0.6, 1.2, 3.2, 3)
+    b.shot(-0.6, 1.9, 5.2).pan('«the city beneath»-1', 0.4, 3.75, 8.6, 2.4).pan('«she collapsed at»-1', 0.6, 1.2, 3.2, 3)
     b.mood({ warm: 0.6 })
     b.light(-2.4, 4.2, 0.9, 0.7, 0.4).light(0.4, 5.83, 1.7, 0.62, '«second sun»-0.8')
-    ;[[-3.4, 84, 0], [-2.1, 70, 1], [3.3, 92, 2], [4.6, 76, 3]].forEach(([x, h, n]) => {
-      b.who(`soldier#g${n}`, { x, light: true, face: n % 2 ? 1 : -1, armed: true, as: n % 2 ? 'guard' : 'block', back: 0.55, z: -1, from: 0 })
-      b.set((c) => glassTomb(c, h, n + 1), x, { w: 100, h: 130, size: 1, on: 'act', z: -0.6, dark: 0.55 })
-    })
+    // Those close by are as large as life, and there are more of them the further one looks
+    ;[[-4.6, 112, 0], [6, 65, 1], [3.4, 115, 2], [8.4, 84, 3, true], [-7.9, 65, 4]].forEach(([x, h, n, flip]) => place(b, `glass.${n}`, x, h, { flip, y: -h * 0.0012, res: 6, on: 'act', z: -1.5, dark: 0.7 }))
+    ;[[-9.5, 78, 2], [-7.2, 60, 3], [-4.9, 52, 4, true], [-2.9, 66, 0, true], [-0.9, 40, 1, true], [1.9, 44, 3], [4.5, 50, 1], [7.2, 66, 0], [9.6, 56, 4]].forEach(([x, h, n, flip]) => place(b, `glass.${n}`, x, h, { flip, res: 5, on: 'mid', z: -7, dark: 0.62 }))
     b.party({
       odd: { x: 0, do: [['«she collapsed at»+1.4', 'kneel']], turns: [['«she collapsed at»+0.6', 1]] }, samuel: -1.6, marigold: { x: 0.9, do: [['«she collapsed at»', 'fall']], nod: [['«Marigold saw little»', 0.3]] }, chamel: -2.4,
     }, { walk: 1, takes: 6 })
