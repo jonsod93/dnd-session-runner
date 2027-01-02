@@ -80,13 +80,12 @@ export const build = follows('10-the-corpse-of-a-nightmare', ({ beat }) => {
   })
   beat('«A bustling place»', (b) => {
     b.shot(0, 2, 5.4)
-    b.mood({ warm: 0.5 }).mood({ dim: 0.24 }, '«Doesnt that sound»-0.6')
+    // What he says last is ominous enough by itself
+    b.mood({ warm: 0.5 })
     minarets(b, [[-4.2, 44, 62, 1], [-2.4, 38, 88, 2], [2.8, 42, 76, 4], [4.6, 40, 60, 5]])
     palms(b, [[-1, 100, 4]], { wild: true })
     palms(b, [[1.6, 116, 5]])
     b.party({ odd: 0.2, samuel: -0.8, marigold: -0.2, chamel: -1.6 }, { walk: 1, takes: 6 })
     b.crowd(['citizens.0', 't1'], [2.2, 3.4], { face: -1 })
-    // Somebody else is on his way there
-    b.who('hanged_king', { x: 1.1, face: -1, size: 1.75, z: -3, back: 0.3, from: '«Doesnt that sound»-0.8', enter: 1.8 })
   })
 })
