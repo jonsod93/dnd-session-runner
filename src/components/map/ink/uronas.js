@@ -1,10 +1,9 @@
 import { room } from '../scenes/places'
-import { house as home } from './art'
 import { caveMouth } from './creatures'
 import { ease, lerp } from './figure'
 import { ribbon } from './props'
 import { conducting, height, raise } from './puppets'
-import { place, ruins, shelves, stands } from './sets'
+import { homes, place, ruins, shelves, stands } from './sets'
 import { follows } from './story'
 
 // Uronas. The narrator himself: first as he is, then behind the stage with the puppets he
@@ -13,6 +12,8 @@ import { follows } from './story'
 const SIZE = 5.5
 const LOW = -6.6 // how far down he stands behind the stage
 const SPOT = 1.1 // where he raises them
+// Aldric's house
+const thornvale = (b, how = {}) => place(b, 'manor.0', 2.9, 104, { size: 1.2, dark: 0.74, ...how })
 
 export const build = follows('01-uronas', ({ beat }) => {
   beat('«Ah a visitor»', (b) => {
@@ -51,7 +52,7 @@ export const build = follows('01-uronas', ({ beat }) => {
     puppet('aldric', { up: '«died»-8', free: '«died»+2.6', down: '«died»+1.2', nod: [['«died»-4.6', -0.12], ['«died»-1.6', 0.1]], limp: [['«died»', 0.55]] })
 
     // His house, and those who had no business being in the same room
-    b.set((c) => home(c, 88, 52, 4), 2.9, { w: 150, h: 144, size: 1.2, hand: 0, in: '«a fine house»', takes: 2 })
+    thornvale(b, { in: '«a fine house»', takes: 2 })
     puppet('samuel', { up: '«Samuel who cannot»-1.6', free: '«Samuel who cannot»+2.6', then: [['«Samuel who cannot»+3.2', 4.05, 3.4]], turns: [['«Samuel who cannot»+7.4', -1]], z: -0.2 })
     puppet('marigold', { up: '«Marigold who hears»-1.4', free: '«Marigold who hears»+2', tall: 1.38, then: [['«Marigold who hears»+2.4', 3.2, 3.2]], turns: [['«Marigold who hears»+6.4', -1]], z: 0.3 })
     puppet('odd', { up: '«who dreamt of being»-0.9', free: '«who dreamt of being»+5.2', then: [['«who dreamt of being»+5.8', 2.4, 2.2]], turns: [['«who dreamt of being»+10.4', -1]], armed: ['«who dreamt of being»+1.2', '«who dreamt of being»+5.7'], do: [['«who dreamt of being»+1.2', 'guard'], ['«who dreamt of being»+2.4', 'strike'], ['«who dreamt of being»+4.8', 'stand']], strikes: [['«who dreamt of being»+2.4', 2]], limp: [['«who dreamt of being»+4.6', 0.4], ['«who dreamt of being»+5.6', 0]], z: 0.1 })
@@ -111,7 +112,7 @@ export const build = follows('01-uronas', ({ beat }) => {
   beat('«tip from a street»-1.4', (b) => {
     b.shot(0.5, 1.5, 3.9)
     b.mood({ dim: 0.16, warm: 0.3 })
-    b.set((c) => home(c, 88, 52, 4), 2.9, { w: 150, h: 144, size: 1.2, hand: 0 })
+    thornvale(b)
     b.who('ash', { x: 1.6, face: -1, nod: [[1, -0.18], [2.2, 0.1], [3.4, -0.12]], turns: [['«beneath the manor»', 1]] })
     b.party({ odd: -1.1, samuel: { x: 0.3, bow: [[1, 0.16]] }, marigold: -0.4, chamel: -1.9 }, { face: 1 })
   })
@@ -146,7 +147,7 @@ export const build = follows('01-uronas', ({ beat }) => {
   beat('«Investigate the war»', (b) => {
     b.shot(0.3, 1.75, 4.2).pan('«Trust each other»', 0.1, 1.45, 3.3)
     ruins(b, [[3.4, 1, 80]])
-    b.set((c) => home(c, 54, 46, 1), -3.4, { w: 92, h: 126, size: 1.3, hand: 0 })
+    homes(b, [[-3.6, 2, 1.4]])
     b.smoke(3.2, 1.6)
     b.party({ odd: { x: 0.9, turns: [['«Trust each other»', -1]] }, samuel: -0.1, marigold: 0.45, chamel: { x: -0.95 } }, { face: 1 })
   })

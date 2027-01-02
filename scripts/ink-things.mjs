@@ -6,6 +6,9 @@
 const numbered = (name, boxes) => Object.fromEntries(boxes.map((box, i) => [`${name}.${i}`, box]))
 
 export const THINGS = {
+  // Aldric Thornvale's, with pillars. Then a gothic one, one with a glass dome, one on a rock by a bridge, a half-timbered
+  // one, one with domes and palms, a keep by the sea, one overgrown with roses and a hunting lodge
+  manors: { scale: 1.3, things: numbered('manor', [[2, 51, 519, 306], [536, 15, 1002, 318], [1026, 75, 1534, 307], [0, 327, 485, 657], [505, 350, 1025, 655], [1046, 353, 1535, 657], [8, 676, 489, 995], [505, 678, 1025, 991], [1045, 704, 1535, 990]]) },
   // Nine that hang from a bar: a star, a dragon, a tree, a sword, a tower, the moon, the sun, a kraken and a lily. Four
   // flags that fly: a lion, a torn one, a striped one and a long one. Bunting and a pennant, four drapes and more
   // bunting. Seven that stand or hang, without a mark
