@@ -19,7 +19,7 @@ export const build = follows('15-solans-caravan', ({ beat }) => {
   beat('«Then came the»', (b) => {
     sands(b, 6)
     tents(b, [[-3.4, 11, 124]])
-    dunefarer(b, 5, { sail: 0, goes: false, lizards: [[3.35, 0.6]], z: -2.2, dark: 0.6 })
+    dunefarer(b, 5.5, { sail: 0, goes: false, z: -2.2, dark: 0.6 })
     b.shot(0.2, 1.6, 4.4).pan('«missing one son»-0.6', 0.7, 1.5, 3.2)
     b.who('solan', { x: 1.2, face: -1, do: [[1.4, 'hold'], [5, 'stand'], ['«missing one son»', 'no'], ['«missing one son»+2.6', 'stand']], nod: [['«missing one son»+1.6', 0.35]] })
     b.party({ odd: -0.6, samuel: -1.5, marigold: -1.1, chamel: -2.3 }, { later: true })
@@ -91,7 +91,8 @@ export const build = follows('15-solans-caravan', ({ beat }) => {
     dunefarer(b, -1.5, { sail: set, lizards: [[4.7], [5.5, 1]], turn: rock, dark: 0.6 })
     const y = PLATFORM
     b.party({ odd: { x: -4.05, do: [['«lay back as»-1', 'sit']], face: 1 }, samuel: { x: -3, nod: [['«lay back as»', -0.15]] }, marigold: { x: -1.65 }, chamel: { x: -0.85, playing: [['«silk catching»']] } }, { later: true, y, z: -0.4, alone: true })
-    b.who('solan', { x: 0.95, y, z: -0.4, face: 1, nod: -0.05 })
+    b.who('solan', { x: 0.6, y, z: -0.4, face: 1, nod: -0.05 })
+    b.who('boy', { x: 1.4, y, z: -0.4, face: 1 })
     b.set((c, t) => { c.fillStyle = '#110905'; c.beginPath(); c.moveTo(-330, 60); for (let i = 0; i <= 33; i++) c.lineTo(-330 + i * 20, 4 + 5 * Math.sin(i * 0.7 + t * 1.6)); c.lineTo(330, 60); c.fill() }, 0, { w: 680, h: 12, below: 50, on: 'act', z: 0.9, live: true, fps: 30, res: 1.6 })
   })
 })
