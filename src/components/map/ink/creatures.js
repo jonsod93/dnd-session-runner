@@ -87,6 +87,26 @@ export function werewolf(c, t, { howl = 1 } = {}) {
   })
 }
 
+// ── The faithful of Zengar ───────────────────────────────────────────────────
+
+// Yuan-ti, who keep watch in the temple. One looks right, and holds out a hand: lifts, how far it is raised
+export function priestessOfZengar(c, t, { lifts = 0 } = {}) {
+  drawnAt(c, 0.0039, [435, 499], () => {
+    c.translate(0, 499); c.scale(1, 1 + 0.004 * wave(t, 1.3)); c.translate(0, -499)
+    piece(c, 'priestess.arm', [469, 158], 0.3 - 0.42 * lifts + 0.02 * wave(t, 0.9))
+    paste(c, ['priestess.body'], INKED)
+    piece(c, 'priestess.head', [425, 125], 0.03 * wave(t, 0.7) - 0.05 * lifts)
+  })
+}
+// The other one is a snake from the waist down, with the hood of a cobra
+export function guardOfZengar(c, t) {
+  drawnAt(c, 0.0046, [700, 1003], () => {
+    c.translate(0, 1003); c.scale(1, 1 + 0.005 * wave(t, 1.1)); c.translate(0, -1003)
+    paste(c, ['coil.body'], INKED)
+    piece(c, 'coil.head', [712, 640], 0.045 * wave(t, 0.8))
+  })
+}
+
 // ── Khraff ───────────────────────────────────────────────────────────────────
 
 // Sits and talks, looking right

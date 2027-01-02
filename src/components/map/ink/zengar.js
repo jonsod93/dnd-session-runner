@@ -1,3 +1,4 @@
+import { guardOfZengar, priestessOfZengar } from './creatures'
 import { altar, rubble } from '../scenes/places'
 import { swordBridge } from './beasts'
 import { thing } from './things'
@@ -34,7 +35,10 @@ export const build = follows('09-the-ruins-of-zengar', ({ beat }) => {
     ;[[-0.4, 0, 1, 12.5], [0, 0, 5, 11.5], [0.39, 0, 0, 13], [0.79, 0, 11, 11.5], [1.17, 0, 9, 12.5], [-0.2, 0.33, 2, 12.5], [0.2, 0.34, 14, 13], [0.6, 0.35, 3, 13], [0.99, 0.33, 12, 12.5], [0.01, 0.69, 8, 11.5], [0.41, 0.7, 7, 13], [0.82, 0.69, 10, 13]].forEach(([x, up, kind, high], i) => place(b, `skull.${kind}`, x, high, { y: ALTAR + up, res: 14, on: 'act', z: -1.4 + 0.02 * i, in: `«altars piled»+${(i * 0.17 - 0.5).toFixed(1).replace(/^(?=\d)/, '')}`.replace('+-', '-') }))
     const land = (n) => ({ y: [[0, 5, 0.01], [0.15 + n * 0.2, 0, 1]], do: [[-9, 'float'], [0.55 + n * 0.2, 'kneel', { blend: 0.35 }], [3.4 + n * 0.3, 'stand']] })
     b.party({ odd: { x: -1.2, ...land(0) }, samuel: { x: -2.2, ...land(1) }, marigold: { x: -1.7, ...land(2) }, chamel: { x: -2.9, ...land(3) } }, { enter: false, foot: undefined })
-    b.crowd(['cultist'], [2, 3.2], { from: '«and faithful»-0.6', face: 1, each: (n) => ({ turns: n ? [] : [['«beloved spirit»', -1]] }) })
+    // She turns to the altar, and the other one keeps an eye on everything else
+    const prays = b.ramp([['«beloved spirit»-0.6', 1, 1.8]])
+    b.set((c, t) => priestessOfZengar(c, t, { lifts: prays(t) }), 2.35, { w: 56, h: 64, below: 3, hand: 0, res: 9, on: 'act', z: -0.3, live: true, fps: 30, flip: true, in: '«and faithful»-0.6', takes: 1.2 })
+    b.set((c, t) => guardOfZengar(c, t), 3.75, { w: 62, h: 74, below: 3, hand: 0, res: 8, on: 'act', z: -0.5, live: true, fps: 30, in: '«and faithful»+2.1', takes: 1.2 })
   }, { forms: 1 })
   // The spirit in the flesh
   beat('«wish to disturb anyone»-1.2', (b) => {
