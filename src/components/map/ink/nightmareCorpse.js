@@ -51,7 +51,7 @@ export const build = follows('10-the-corpse-of-a-nightmare', ({ beat }) => {
     b.shot(-0.6, 1.6, 4.4).pan('«How fortunate»+1', 0.8, 1.5, 3.8).pan('«on the path»-0.6', 0.6, 1.4, 3.4).pan('«Then she turned»-0.4', 0.6, 1.3, 2.7).pan('«one last thing»', 0.2, 1.5, 3.8)
     b.mood({ dim: 0.06 }).mood({ dim: 0.3 }, '«You carry a key»-0.4', '«one last thing»')
     b.party({
-      odd: { x: -0.4, nod: [[0.4, 0.3], ['«How fortunate»+2', 0]] }, samuel: { x: -1.2, nod: [[0.4, 0.3], ['«How fortunate»+2', 0], ['«You carry a key»', 0.3, 1.6]], go: [['«Then she turned»-0.8', 0.2, 1.8]], do: [['«You carry a key»+0.4', 'hold'], ['«one last thing»', 'stand']] },
+      odd: { x: -0.4, nod: [[0.4, 0.3], ['«How fortunate»+2', 0]] }, samuel: { x: -1.2, nod: [[0.4, 0.3], ['«How fortunate»+2', 0]], go: [['«Then she turned»-0.8', 0.2, 1.8]], breathes: 1 },
       marigold: { x: -1.9, nod: [[0.4, 0.3], ['«How fortunate»+2', 0]] }, chamel: { x: -2.6, nod: [[0.4, 0.35], ['«How fortunate»+2', 0]] },
     }, { walk: 1, takes: 7 })
     b.who('old_woman', { x: 2, face: -1, from: '«How fortunate»', do: [['«on the path»-0.4', 'talk'], ['«Then she turned»', 'hold'], ['«one last thing»-0.4', 'talk'], ['«even offered them»-0.6', 'stand']] })
