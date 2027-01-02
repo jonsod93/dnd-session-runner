@@ -73,9 +73,9 @@ export const build = follows('01-uronas', ({ beat }) => {
     const tale = b.ramp([['«this is a love story»-2.6', 1, 2], ['«this is a love story»+7', 0, 1.6]])
     const proud = b.ramp([['«they fit my puzzle»-3.4', 1, 2.6]])
     const up = b.ramp([[1.6, 1, 2]])
-    // His right hand hangs at his side until he is proud of them
+    // His right hand hangs at his side: raised, it would hide behind his beard
     const hands = conducting(held, (t) => ({
-      r: [-0.2 + 1.3 * proud(t), 0.55 + 2.2 * proud(t), -2.6, 0.9 * proud(t), proud(t)],
+      r: [-0.2, 0.55, -2.6, 0],
       l: [0.1 + 1.6 * tale(t) + 2.5 * proud(t), 0.4 + 2.7 * tale(t) + 2.2 * proud(t), -4.9, 0.9 * up(t), Math.max(tale(t), proud(t))],
     }))
     b.who('idris', {
