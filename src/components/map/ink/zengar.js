@@ -4,7 +4,7 @@ import { swordBridge } from './beasts'
 import { thing } from './things'
 import { cliffs, columns, greens, hollow, place } from './sets'
 import { follows } from './story'
-import { glaiveBeast, glaiveTail, zengar } from './traced'
+import { glaiveBeast, glaiveEye, glaiveTail, zengar } from './traced'
 
 const ALTAR = 1.03 // how high it is
 const falling = (b, begin, until) => b.set((c, t) => rubble(c, 330, 190, t * 0.8, 3, 0.8), 0, { w: 360, h: 200, size: 1.1, on: 'act', z: 0.8, live: true, in: begin, out: until, takes: 0.7 })
@@ -19,7 +19,10 @@ export const build = follows('09-the-ruins-of-zengar', ({ beat }) => {
       marigold: { x: -0.6, go: [['«they fled»+0.1', 1.4, 1.9, 'run']], y: sink(2), alone: true }, chamel: { x: -1.8, go: [['«they fled»+0.2', 0.2, 1.8, 'run']], y: sink(3) },
     }, { face: 1, foot: [0, 0.04] })
     b.who('corben', { x: 1.2, face: -1, do: [[0.8, 'call'], [3, 'stand']], turns: [['«they fled»-0.4', 1]], go: [['«they fled»-0.2', 6, 2.2, 'run']] })
-    b.set((c, t) => glaiveBeast(c, t, { gait: t * 6.4 }), -7.4, { w: 200, h: 134, below: 16, size: 1.15, on: 'act', z: -0.6, live: true, hand: 0, glows: true, res: 3, in: '«it came»-1.6', move: (s, t) => [Math.min(4, Math.max(0, t - b.T('«it came»') + 1.2) * 1.75), 0] })
+    // Slowly at first, and after them as soon as they run
+    const comes = (t) => { const s = Math.max(0, t - b.T('«it came»') + 1.4); return Math.min(3.9, 0.85 * Math.min(s, 2.5) + 1.7 * Math.max(0, s - 2.5)) }
+    b.eye((s, t) => { const [x, y] = glaiveEye(t, { gait: t * 6.4, size: 1.15 }); return [-7.4 + comes(t) + x, y] }, 0.12, 0.7, '«it came»-1')
+    b.set((c, t) => glaiveBeast(c, t, { gait: t * 6.4 }), -7.4, { w: 200, h: 134, below: 16, size: 1.15, on: 'act', z: -0.6, live: true, hand: 0, glows: true, res: 3, in: '«it came»-1.6', move: (s, t) => [comes(t), 0] })
     b.set((c) => { c.fillStyle = '#110905'; c.beginPath(); c.ellipse(0, 6, 130, 13, 0, 0, 7); c.fill() }, 1, { w: 280, h: 20, below: 24, on: 'act', z: 0.9, in: '«holding them up»-0.3', takes: 0.5 })
   }, { melts: 0.7 })
   // A temple. Why not.
@@ -106,6 +109,7 @@ export const build = follows('09-the-ruins-of-zengar', ({ beat }) => {
     const pulled = (t) => (t - b.from < 2.7 ? 0 : 1 - hit(t))
     b.who('corben', { x: 1.6, face: -1, do: [[0.95, 'hit']], tilt: (t) => -0.5 * Math.min(1, 5 * pulled(t)), bow: [[1, -0.25, 0.3], [2.7, 0.3, 0.5]], limp: [[1.4, 0.7, 0.8]], shift: (t) => (148 / 31) * pulled(t), y: (s) => 0.22 * Math.sin(Math.PI * Math.min(1, pulled(s + b.from) * 1.6) * 0.5), to: 4.9, leave: 0.4 })
     b.set((c, t) => { const k = hit(t); if (k > 0.02) glaiveTail(c, k) }, 1.6, { w: 360, h: 124, below: 30, on: 'act', z: 0.6, live: true, hand: 0, glows: true, res: 3 })
+    b.eye((s, t) => { const [x, y] = glaiveEye(t * 0.6, { size: 1.15, flip: true }); return [6.1 + x, y] }, 0.12, 0.7, 0.6)
     b.set((c, t) => glaiveBeast(c, t * 0.6, { tail: hit(t) }), 6.1, { w: 200, h: 134, below: 16, size: 1.15, on: 'act', z: -0.3, live: true, fps: 30, flip: true, hand: 0, glows: true, res: 3, in: 0.3, takes: 0.5 })
     b.party({ odd: { x: -0.3, do: [[1.2, 'crouch']] }, samuel: -1.3, marigold: -0.8, chamel: { x: -2, do: [[1.3, 'crouch']] } }, { alone: true })
     b.hit(1, 1.5, 1.3, 13)

@@ -303,6 +303,12 @@ export async function tell(play, recording, write) {
       },
       // Ink that falls from above, or wells up at a point: force above 0 is down
       drop(when, x, y = null, size = 0.045, force = 5, long = 1.1) { const at = T(when); if (!Number.isNaN(at)) play.drops.push([at, long, x, y, size, force]); return b },
+      // An eye that the water must not close. at: where it is, as for a light
+      eye(at, wide, strength, begin, until) {
+        const [a, c] = [T2(begin, from), T2(until, to)]
+        play.clears.push((t) => (t < Math.max(a, from) || t >= Math.min(c, to) ? null : [...at(t - from, t), wide * 1.5]))
+        return b.light(at, 0, wide, strength, begin, until, 0.6)
+      },
       hit(when, x, y = 1.2, force = 7) { const at = T(when); if (!Number.isNaN(at)) play.hits.push([at, x, y, force]); return b },
       // warm, dim (how much darker), night, back, red, between two moments
       mood(values, begin, until, takes = 1.6) { const [a, c] = [T2(begin, from), T2(until, to)]; if (!Number.isNaN(a)) look.push([a, c, takes, values, a <= from + 0.01]); return b },

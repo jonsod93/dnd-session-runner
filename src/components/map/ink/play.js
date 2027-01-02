@@ -141,6 +141,7 @@ export async function openPlay(canvas, build, { width, height, flow: current = F
   const play = {
     pack, stage, people, act: stage.sheets.act,
     length: 0,
+    clears: [], // where the water stays clear, each of them by time: [x, y, size] or null
     drops: [], // [when, how long, x, y or null for the top, size, force: down, or up below 0]
     hits: [], // [when, x, y, force]
     dark: () => null, // light on black, [x, y, how far it has spread], and what drives it away again:
@@ -329,12 +330,13 @@ export async function openPlay(canvas, build, { width, height, flow: current = F
     })
     const hit = play.hits.find(([when]) => t >= when && t < when + 0.12)
     const { span } = { span: here.camera(t)[2] }
-    const faces = people.filter((one) => one.clean && t >= one.from && t < one.to).slice(0, 5).map((one) => {
+    // The eyes of beasts come first
+    const faces = [...play.clears.map((at) => at(t)).filter(Boolean).map(([x, y, wide]) => [...seen(x, y), wide / span, 1]), ...people.filter((one) => one.clean && t >= one.from && t < one.to).map((one) => {
       const { matrixWorld } = one.figure.bones.Head
       face.setFromMatrixPosition(matrixWorld)
       const way = Math.sin(one.figure.root.rotation.y)
       return [...seen(face.x + way * 0.2 * one.figure.size, face.y + 0.13 * one.figure.size), (0.34 / span) * one.figure.size, 0.9 * (one.solid ?? 1) * (1 - (one.turns ?? 0))]
-    })
+    })].slice(0, 5)
     const formed = ease((t - here.from - 0.15) / here.forms) * (here.to < Infinity ? 1 - ease((t - here.to + here.melts) / here.melts) : 1)
     const lights = play.lights(t).slice(0, LIGHTS).map(([x, y, wide, strength]) => [...seen(x, y), wide / span, strength])
     const moon = play.moon(t)

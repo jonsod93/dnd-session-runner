@@ -13,10 +13,11 @@ const piece = (c, name, [x, y], angle, then) => { c.save(); c.translate(x, y); c
 
 // It faces right here. gait: where it is in its run, or 0 as it stands. tail: how far its
 // tail has shot off to somewhere else (see glaiveTail), from 0 to 1
+const EYE = [144, 668]
 export function glaiveBeast(c, t, { gait = 0, tail = 0 } = {}) {
   c.save()
   c.scale(-0.125, 0.125)
-  c.translate(-730, -962)
+  c.translate(-750, -984)
   const run = gait ? 1 : 0
   const breath = Math.sin(t * 1.5)
   // It bounds: down in front, then up again
@@ -24,23 +25,35 @@ export function glaiveBeast(c, t, { gait = 0, tail = 0 } = {}) {
   const sway = 0.045 * Math.sin(t * 1.1) + run * 0.07 * Math.sin(gait + 1)
   if (tail < 0.98) {
     c.globalAlpha = 1 - tail
-    piece(c, 'b.tail', [1085, 470], sway, () => piece(c, 'b.whip', [1385, 330], sway * 1.2, () => piece(c, 'b.glaive', [1130, 110], sway * 1.5 + 0.03 * Math.sin(t * 1.7))))
+    piece(c, 'b.tail', [1075, 525], sway, () => piece(c, 'b.whip', [1440, 335], sway * 1.2, () => piece(c, 'b.glaive', [1120, 140], sway * 1.5 + 0.03 * Math.sin(t * 1.7))))
     c.globalAlpha = 1
   }
-  piece(c, 'b.mid', [840, 590], run * 0.5 * Math.sin(gait + 2.4))
-  piece(c, 'b.leg', [1010, 545], -run * 0.42 * Math.sin(gait) + 0.006 * breath)
-  piece(c, 'b.jaw', [300, 688], 0.05 + 0.05 * Math.sin(t * 1.3) - run * 0.1 * Math.max(0, Math.sin(gait)))
+  piece(c, 'b.fore', [360, 690], run * 0.42 * Math.cos(gait + 0.7))
+  piece(c, 'b.mid', [830, 625], run * 0.5 * Math.sin(gait + 2.4))
+  piece(c, 'b.leg', [1000, 580], -run * 0.42 * Math.sin(gait) + 0.006 * breath)
+  piece(c, 'b.jaw', [288, 705], -0.08 + 0.05 * Math.sin(t * 1.3) - run * (0.12 + 0.12 * Math.max(0, Math.sin(gait))))
   paste(c, ['b.body'], INKED)
-  piece(c, 'b.arm', [470, 630], run * 0.5 * Math.cos(gait) + 0.008 * breath)
+  // Its eye, a little larger than it is drawn and open around the slit
+  cut(c, () => { c.beginPath(); c.ellipse(...EYE, 31, 36, 0, 0, 7); c.ellipse(EYE[0] - 4, EYE[1], 6, 27, 0, 0, 7); c.fill('evenodd') })
+  piece(c, 'b.arm', [590, 595], run * 0.5 * Math.cos(gait) + 0.008 * breath)
   c.restore()
+}
+
+// Where its eye is, in metres from where it stands
+export function glaiveEye(t, { gait = 0, size = 1, flip = false } = {}) {
+  const run = gait ? 1 : 0
+  const a = run * 0.09 * Math.sin(gait) + 0.006 * Math.sin(t * 1.5)
+  const [x, y] = [EYE[0] - 700, EYE[1] - 700 - run * 46 * Math.max(0, Math.cos(gait))]
+  const k = (0.125 * size) / 31
+  return [(flip ? 1 : -1) * k * (700 + x * Math.cos(a) - y * Math.sin(a) - 750), -k * (700 + x * Math.sin(a) + y * Math.cos(a) - 984)]
 }
 
 // Only its tail, reaching in from the right with the blade ahead. k: how far it has come
 export function glaiveTail(c, k) {
   c.save()
   c.translate(108 - 148 * k, -36)
-  c.rotate(-0.2 - 0.12 * (1 - k)); c.scale(0.17, 0.17); c.translate(-535, -45)
-  piece(c, 'b.whip', [1130, 110], -0.35, () => piece(c, 'b.tail', [1385, 330], -0.5))
+  c.rotate(-0.05 - 0.12 * (1 - k)); c.scale(0.17, 0.17); c.translate(-520, -42)
+  piece(c, 'b.whip', [1120, 140], -0.35, () => piece(c, 'b.tail', [1440, 335], -0.5))
   paste(c, ['b.glaive'], INKED)
   c.restore()
 }
