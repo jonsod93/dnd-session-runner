@@ -52,7 +52,7 @@ export function glaiveEye(t, { gait = 0, size = 1, flip = false } = {}) {
 export function glaiveTail(c, k) {
   c.save()
   c.translate(108 - 148 * k, -36)
-  c.rotate(-0.05 - 0.12 * (1 - k)); c.scale(0.17, 0.17); c.translate(-520, -42)
+  c.rotate(-0.05 + 0.05 * (1 - k)); c.scale(0.17, 0.17); c.translate(-520, -42)
   piece(c, 'b.whip', [1120, 140], -0.35, () => piece(c, 'b.tail', [1440, 335], -0.5))
   paste(c, ['b.glaive'], INKED)
   c.restore()
